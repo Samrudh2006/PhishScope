@@ -50,8 +50,14 @@ def load_numbers(results_dir: str, manifest_path: str) -> dict:
     modern_fp, modern_n, modern_rate = fp_rate("modern_ham")
     hard_fp, hard_n, hard_rate = fp_rate("spamassassin_hard_ham")
 
-    pot = cross.get("pot_to_nazario", {})
-    naz = cross.get("nazario_to_pot", {})
+    def direction(key):
+        block = cross.get(key, {})
+        test = dict(block.get("test", {}))
+        test["roc_auc"] = block.get("test_auc", 0)
+        return test
+
+    pot = direction("pot_to_nazario")
+    naz = direction("nazario_to_pot")
     return {
         "threshold": pooled["threshold"],
         "n": pooled["n"], "phishing": pooled["phishing"], "ham": pooled["ham"], "spam": pooled["spam"],

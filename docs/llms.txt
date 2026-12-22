@@ -22,7 +22,7 @@ Held-out test split of 5,116 messages (3,098 phishing, 1,475 ham, 543 spam), at 
 
 Corpus: 16,786 de-duplicated real messages from the Apache SpamAssassin public corpus (2002-2005), Jose Nazario's phishing corpus, rf-peixoto/phishing_pot and 581 messages from the Apache public mailing-list archives (2024-2026). Split 11,670 dev / 5,116 test, grouped by sender domain and normalised subject so campaign variants cannot straddle the split.
 
-Cross-corpus (fit on one corpus, score another): phishing_pot -> Nazario F1 0.000, ROC AUC 0.000; Nazario -> phishing_pot F1 0.000, ROC AUC 0.000.
+Cross-corpus (fit on one corpus, score another): phishing_pot -> Nazario F1 0.594, ROC AUC 0.926; Nazario -> phishing_pot F1 0.251, ROC AUC 0.623.
 
 ## Limits
 - Modern mailing-list mail: 9 of 191 held-out 2024-2026 messages flagged (4.71%). These are legitimate technical list posts whose only risk evidence is link volume and plain http.
