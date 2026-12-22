@@ -252,6 +252,8 @@ def json_ld(n: dict) -> str:
         "keywords": ["open source phishing email analyzer", "SPF DKIM DMARC checker",
                      "explainable phishing verdict", ".eml phishing triage"],
         "sameAs": [ARTICLE],
+        "isBasedOn": REPO,
+        "subjectOf": {"@type": "Article", "url": ARTICLE, "name": "An explained phishing verdict, and the honest cost of explaining it"},
     }
     return '<script type="application/ld+json">\n' + _json.dumps(data, indent=2) + '\n</script>'
 
