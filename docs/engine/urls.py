@@ -88,7 +88,7 @@ def _skeleton(text: str) -> str:
     return re.sub(r"[^a-z]", "", out)
 
 
-def analyze_url(record: URLRecord) -> URLRecord:
+def analyze_url(record: URLRecord, legacy_http: bool = False) -> URLRecord:
     raw = record.raw
     low = raw.lower()
     if low.startswith("data:"):
@@ -121,7 +121,7 @@ def analyze_url(record: URLRecord) -> URLRecord:
     record.path = unquote(parts.path or "")
     record.query = parts.query or ""
 
-    if record.scheme == "http":
+    if record.scheme == "http" and not legacy_http:
         record.add("no_tls", "plain http:// link", 3)
 
     # credentials smuggled into the authority: http://brand.com@evil.tld/
@@ -232,7 +232,8 @@ def analyze_url(record: URLRecord) -> URLRecord:
     return record
 
 
-def extract_urls(parsed: ParsedEmail, html: HTMLScanResult | None = None) -> list[URLRecord]:
+def extract_urls(parsed: ParsedEmail, html: HTMLScanResult | None = None,
+                 legacy_http: bool = False) -> list[URLRecord]:
     """Harvest every URL in the message, de-duplicated by raw value."""
     found: list[URLRecord] = []
     seen: set[str] = set()
@@ -273,7 +274,7 @@ def extract_urls(parsed: ParsedEmail, html: HTMLScanResult | None = None) -> lis
                 push(url, f"header:{header}")
 
     for record in found:
-        analyze_url(record)
+        analyze_url(record, legacy_http=legacy_http)
     return found
 
 

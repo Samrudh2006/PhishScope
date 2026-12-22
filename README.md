@@ -97,13 +97,13 @@ Split: 11,280 dev / 4,925 test, grouped by (From domain, normalised subject) so 
 | Metric | Value |
 | --- | ---: |
 | Messages (`test_pooled.n`) | 4,925 (3,098 phishing, 1,284 ham, 543 spam) |
-| Precision (`test_pooled.precision`) | 0.941 |
-| Recall (`test_pooled.recall`) | 0.887 |
-| F1 (`test_pooled.f1`) | 0.913 |
-| Accuracy (`test_pooled.accuracy`) | 0.894 |
-| ROC AUC (`test_pooled.roc_auc`) | 0.963 |
-| Ham false-positive rate (`test_pooled.ham_false_positive_rate`) | 3.19% (41 of 1,284) |
-| Spam caught at the phishing threshold (`test_pooled.spam_detection_rate`) | 24.3% |
+| Precision (`test_pooled.precision`) | 0.961 |
+| Recall (`test_pooled.recall`) | 0.905 |
+| F1 (`test_pooled.f1`) | 0.932 |
+| Accuracy (`test_pooled.accuracy`) | 0.917 |
+| ROC AUC (`test_pooled.roc_auc`) | 0.975 |
+| Ham false-positive rate (`test_pooled.ham_false_positive_rate`) | 3.27% (113 of 1,284) |
+| Spam caught at the phishing threshold (`test_pooled.spam_detection_rate`) | 13.1% |
 
 Spam detection is low by design: PhishScope triages phishing, and most of the 2003-era bulk spam in that corpus is advertising, not credential theft. It is reported rather than hidden.
 
@@ -113,14 +113,14 @@ Spam detection is low by design: PhishScope triages phishing, and most of the 20
 
 ![Score distribution](docs/img/chart-scores.png)
 
-**Per-source recall** (`eval/results/per_source_test.csv`): phishing_pot 0.951, Nazario #0 0.879, #1 0.879, #2 0.788, #3 0.854, 2005 0.750. The `hard_ham` slice is the weak spot: 33 of 70 messages (47%) score above the malicious line. That is a **rule problem, not a threshold choice**: those messages are pre-TLS newsletters whose only risk evidence is link volume and plain `http://`, and the engine has no signal that says "bulk marketing". Raising the threshold would not separate them without also losing phishing recall. The planned fix is an era-aware link score plus a newsletter classifier, listed in the roadmap; it is not fixed here because every attempt so far traded recall for it.
+**Per-source recall** (`eval/results/per_source_test.csv`): phishing_pot 0.938, Nazario #0 0.802, #1 0.887, #2 0.818, #3 0.899, 2005 0.750. The `hard_ham` slice is the weak spot: 30 of 70 messages (42.9%) score above the malicious line. That is a **rule problem, not a threshold choice**: those messages are pre-TLS newsletters whose only risk evidence is link volume and plain `http://`, and the engine has no signal that says "bulk marketing". Raising the threshold would not separate them without also losing phishing recall. The planned fix is an era-aware link score plus a newsletter classifier, listed in the roadmap; it is not fixed here because every attempt so far traded recall for it.
 
 **Cross-corpus check** (`eval/results/cross_corpus.json`) — fit on one corpus, score another:
 
 | Direction | Precision | Recall | F1 | ROC AUC |
 | --- | ---: | ---: | ---: | ---: |
-| phishing_pot → Nazario | 0.877 | 0.291 | 0.437 | 0.719 |
-| Nazario → phishing_pot | 0.525 | 0.099 | 0.166 | 0.463 |
+| phishing_pot → Nazario | 0.964 | 0.464 | 0.626 | 0.927 |
+| Nazario → phishing_pot | 0.752 | 0.150 | 0.249 | 0.678 |
 
 This is the honest limit of the tool: it is tuned for modern mail with HTML bodies, links and authentication headers. On 2005-2015 plain-text phishing it keeps precision but loses most of its recall.
 
@@ -132,9 +132,9 @@ The same split, the same test rows, two detectors (`eval/results/baseline_tfidf.
 
 | Setting | PhishScope F1 | PhishScope AUC | TF-IDF + logistic regression F1 | TF-IDF AUC |
 | --- | ---: | ---: | ---: | ---: |
-| Pooled test split | 0.913 | 0.963 | **0.999** | **1.000** |
-| phishing_pot → Nazario | 0.437 | 0.719 | 0.003 | **0.989** |
-| Nazario → phishing_pot | 0.166 | 0.463 | **0.652** | **0.999** |
+| Pooled test split | 0.932 | 0.975 | **0.999** | **1.000** |
+| phishing_pot → Nazario | 0.626 | 0.927 | 0.003 | **0.989** |
+| Nazario → phishing_pot | 0.249 | 0.678 | **0.652** | **0.999** |
 
 ![PhishScope vs baseline](docs/img/chart-comparison.png)
 
@@ -232,6 +232,7 @@ Every decision below was measured on the dev split, then confirmed once on the h
 | Global anchor rule (malicious needs an identity, auth, credential or attachment anchor) | precision 0.975, but recall fell 0.90 -> 0.62 | rejected |
 | Anchor rule limited to bulk mail (`List-Unsubscribe` / `Precedence`) | ham false positives 3.7% -> 3.2%, `hard_ham` 56% -> 47% | shipped |
 | Lexical density feature (phishing word list) | F1 0.913 -> 0.905, ham false positives up | built, excluded from the fitted weights |
+| Era-aware `http://` scoring (plain http is not risk before 2016) | F1 0.913 -> **0.932**; cross-corpus phishing_pot -> Nazario F1 0.437 -> **0.626**, AUC 0.719 -> **0.927**; `hard_ham` false positives 47.1% -> 42.9% | shipped - the largest single gain |
 
 ## Roadmap
 

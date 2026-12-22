@@ -10,7 +10,7 @@ from . import auth as auth_mod
 from . import content as content_mod
 from . import scoring
 from . import urls as urls_mod
-from .eml import parse_email
+from .eml import parse_date, parse_email
 from .htmlscan import scan_html
 
 __version__ = "1.0.0"
@@ -63,7 +63,11 @@ def analyze_bytes(raw: bytes, source: str = "<memory>", live_dns: bool = False) 
     html = scan_html(parsed.html_body) if parsed.html_body else None
 
     auth = auth_mod.assess(parsed, raw=raw, live_dns=live_dns)
-    url_records = urls_mod.extract_urls(parsed, html)
+    # Mail older than 2016 predates universal TLS; scoring plain http:// there
+    # says more about the era than about the sender.
+    sent = parse_date(parsed.date)
+    legacy_http = bool(sent and sent.year < 2016)
+    url_records = urls_mod.extract_urls(parsed, html, legacy_http=legacy_http)
     content = content_mod.assess(parsed, html, url_records)
 
     att_results = []
