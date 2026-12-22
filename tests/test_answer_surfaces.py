@@ -59,6 +59,10 @@ def test_console_head_has_software_application_json_ld():
     assert data["url"].startswith("https://samrudh2006.github.io/PhishScope")
     numbers = _numbers()
     assert f"{numbers['precision']:.3f}" in data["description"]
+    assert f"{numbers['recall']:.3f}" in data["description"]
+    assert f"{numbers['f1']:.3f}" in data["description"]
+    assert f"{100 * numbers['ham_fp']:.2f}%" in data["description"]
+    assert data.get("isBasedOn"), "JSON-LD lost its isBasedOn link"
 
 
 def test_facts_page_and_readme_agree_on_the_headline_numbers():
