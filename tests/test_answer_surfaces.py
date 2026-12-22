@@ -83,3 +83,17 @@ def test_cross_corpus_figures_are_not_zeros():
         assert f"{f1:.3f}" in text, f"{key} F1 missing from the facts page"
     section = text.split("Cross-corpus")[1].split("</table>")[0]
     assert "0.000" not in section, "cross-corpus table rendered zeros"
+
+
+def test_external_validation_page_matches_its_json():
+    """The external numbers live in one JSON; the page and README quote it."""
+    import json
+    ext = json.load(open(os.path.join(ROOT, "eval", "results", "external_urls.json")))
+    page = open(os.path.join(ROOT, "docs", "EXTERNAL.md"), "r", encoding="utf-8").read()
+    readme = open(os.path.join(ROOT, "README.md"), "r", encoding="utf-8").read()
+    recall = f"{100 * ext['phishing']['flag_rate']:.1f}%"
+    fpr = f"{100 * ext['benign']['flag_rate']:.1f}%"
+    for text, name in ((page, "EXTERNAL.md"), (readme, "README.md")):
+        assert recall in text, f"{name} does not quote the phishing flag rate"
+        assert fpr in text, f"{name} does not quote the benign flag rate"
+    assert str(ext["datasets"]["phishing"]["available"]) in page

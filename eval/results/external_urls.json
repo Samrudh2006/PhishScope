@@ -1,0 +1,143 @@
+{
+ "benign": {
+  "flag_rate": 0.01,
+  "flagged": 3,
+  "label": "benign",
+  "median_score": 0,
+  "n": 300,
+  "top_flags": [
+   [
+    "moderate_tld",
+    8
+   ],
+   [
+    "suspicious_tld",
+    4
+   ],
+   [
+    "random_domain",
+    3
+   ],
+   [
+    "brand_lookalike_host",
+    3
+   ],
+   [
+    "punycode",
+    1
+   ]
+  ]
+ },
+ "confusion": {
+  "fn": 281,
+  "fp": 3,
+  "tn": 297,
+  "tp": 19
+ },
+ "datasets": {
+  "benign": {
+   "available": 300,
+   "name": "Tranco list (top 100k)",
+   "terms": "research list, free to use with attribution",
+   "url": "https://tranco-list.eu/"
+  },
+  "phishing": {
+   "available": 300,
+   "name": "OpenPhish public feed",
+   "terms": "free public feed; commercial use requires a licence from OpenPhish",
+   "url": "https://openphish.com/feed.txt"
+  }
+ },
+ "false_positive_rate": 0.01,
+ "fetched": "2026-12-23",
+ "phishing": {
+  "flag_rate": 0.0633,
+  "flagged": 19,
+  "label": "phishing",
+  "median_score": 3,
+  "n": 300,
+  "top_flags": [
+   [
+    "no_tls",
+    128
+   ],
+   [
+    "numeric_domain",
+    61
+   ],
+   [
+    "long_host",
+    51
+   ],
+   [
+    "brand_lookalike_host",
+    17
+   ],
+   [
+    "credential_path",
+    12
+   ],
+   [
+    "moderate_tld",
+    6
+   ],
+   [
+    "suspicious_tld",
+    4
+   ],
+   [
+    "deep_subdomain",
+    2
+   ]
+  ]
+ },
+ "precision": 0.8636,
+ "recall": 0.0633,
+ "seed": 20261223,
+ "sweep": [
+  {
+   "benign_false_positive_rate": 0.0633,
+   "phishing_recall": 0.63,
+   "threshold": 1
+  },
+  {
+   "benign_false_positive_rate": 0.0633,
+   "phishing_recall": 0.63,
+   "threshold": 2
+  },
+  {
+   "benign_false_positive_rate": 0.0633,
+   "phishing_recall": 0.61,
+   "threshold": 3
+  },
+  {
+   "benign_false_positive_rate": 0.0367,
+   "phishing_recall": 0.32,
+   "threshold": 5
+  },
+  {
+   "benign_false_positive_rate": 0.0133,
+   "phishing_recall": 0.1267,
+   "threshold": 8
+  },
+  {
+   "benign_false_positive_rate": 0.01,
+   "phishing_recall": 0.0633,
+   "threshold": 10
+  },
+  {
+   "benign_false_positive_rate": 0.01,
+   "phishing_recall": 0.0567,
+   "threshold": 15
+  },
+  {
+   "benign_false_positive_rate": 0.0,
+   "phishing_recall": 0.01,
+   "threshold": 20
+  }
+ ],
+ "task": "URL-level link scoring (not message triage)",
+ "threshold": 10,
+ "threshold_note": "the score content.py uses to call a link high-risk",
+ "what_this_is": "Each URL is scored by phishscope.urls.analyze_url in isolation. Header, body and attachment logic is not exercised, and no message-level claim follows from this."
+}
