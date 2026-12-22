@@ -28,6 +28,35 @@ the evaluator, the charts and the README all use it, so a reported number is alw
 computed at the cutoff the product uses. Before that helper existed the evaluator
 used `int(round(46.5))`, which is 46 - a cutoff the product never applied.
 
+## Rules fixed after the modern slice landed
+
+The 2024-2026 slice showed four rules scoring ordinary list mail as evidence.
+Each was a rule defect rather than a threshold problem, and each is now pinned
+by a test in `tests/test_rule_fixes.py`:
+
+- **Config-key hrefs were links.** Documentation HTML writes
+  `href="http://session.timeout.ms"`, and `.ms`/`.id` are real ccTLDs, so those
+  anchors became plain-http "links". `urls.looks_like_url` now requires a path,
+  query, `www.`, userinfo, or a bare host whose suffix people write.
+- **Filename anchor text was a domain mismatch.** Markdown-style links show
+  `dynamodbsinkwriter.java`, and `.java` matched a two-or-more-letter TLD, so the
+  link looked like a display mismatch. The anchor text now has to look like a
+  link before it can disagree with its target.
+- **Concealed text fired on layout.** Signature fragments inside `height:0`
+  wrappers counted as hidden text. The finding now needs 12+ characters, the
+  hidden-depth tracking counts every element instead of a short tag list, and the
+  content scan deliberately reads concealed text (phishing hides the payload from
+  the reader, not from the filter).
+- **Provider infrastructure looked like impersonation.** `ci3.googleusercontent.com`
+  and `media-amazon.com` are where Google and Amazon serve images; they are now
+  in those brands' own domain lists, and a plain-http link back to the sender's
+  own domain no longer counts as missing TLS.
+
+Measured effect on the held-out split: ham false positives 1.83% -> 1.76%,
+`modern_ham` 6.8% -> 5.8%, `hard_ham` unchanged at 8.6%, pooled F1 0.952 -> 0.953,
+cross-corpus pot->nazario 0.626 -> 0.619 and nazario->pot 0.249 -> 0.242. The
+cross-corpus dip is reported rather than smoothed over.
+
 ## Bulk-mail anchor rule
 
 A message carrying `List-Unsubscribe` or `Precedence: bulk/list/junk` cannot reach the

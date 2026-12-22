@@ -1,162 +1,164 @@
 # Errors at threshold 47
 
-False positives: 125 of 2018
-False negatives: 172 of 3098
+False positives: 121 of 2018
+False negatives: 168 of 3098
 
 ## Highest-scoring non-phishing mail
 - `97` modern_ham `cisco.com.invalid` Re: Kafka Stream App Rolling Restarts - Too Many Rebalances Per Partition
   - DMARC passed and aligned
   - SPF passes for a different domain than the From header
-  - urgency pressure: immediately
-- `81` spamassassin_spam `isppan.waw.pl` Order your Viagra and weight-loss here 6117kFvc5--9
-  - riskiest link 194.44.46.21: host is a bare IP address; link text shows remove.php but points to 194.44.46.21
-  - 1 high-risk link(s)
-  - no SPF result in the headers
-- `69` modern_ham `ibm.com.invalid` [SQL]: Registering spark extensions which utilise DataSourceV2Strategy in Spark 4
-  - riskiest link github.com: credential-harvest wording in path: session; link text shows sql.sparksession but points to github.com
-  - hidden text in the body (e.g. 'Dear community,')
-  - 1 high-risk link(s)
-- `68` spamassassin_hard_ham `lindows.com` Lindows.com: Michael's Minute: Do the Math...Dispel the Myths
+  - Reply-To points to a different domain than From
+- `70` spamassassin_hard_ham `lindows.com` Lindows.com: Michael's Minute: Do the Math...Dispel the Myths
   - riskiest link www.lindows.com: path references 'walmart' on a non-walmart domain; link text shows walmart.com but points to lindows.com
-  - 1 high-risk link(s)
   - no SPF result in the headers
-- `68` spamassassin_spam_2 `aol.com` Never pay eBay listing fees again!
+  - 1 high-risk link(s)
+- `69` spamassassin_spam_2 `aol.com` Never pay eBay listing fees again!
+  - no SPF result in the headers
   - asks the reader to verify/enter account credentials: verify your email
-  - body talks about 'ebay' but the sender domain is aol.com
-  - urgency pressure: within 24 hours
-- `66` spamassassin_hard_ham `lindows.com` Lindows.com: Michael's Minute: Lindows.com Report Card
+  - no authentication results at all
+- `68` spamassassin_hard_ham `lindows.com` Lindows.com: Michael's Minute: Lindows.com Report Card
   - riskiest link www.lindows.com: path references 'walmart' on a non-walmart domain; link text shows walmart.com but points to lindows.com
-  - 1 high-risk link(s)
   - no SPF result in the headers
+  - 1 high-risk link(s)
 - `65` spamassassin_spam_2 `msn.com` Wishing you a wonderful day
+  - no SPF result in the headers
   - asks the reader to verify/enter account credentials: your account will be
   - riskiest link johnson2276.itctv.com: path references 'ebay' on a non-ebay domain
-  - body talks about 'paypal' but the sender domain is msn.com
-- `64` spamassassin_spam_2 `btamail.net.cn` Easy as 123 - Accept Credit Cards...
+- `65` spamassassin_spam_2 `btamail.net.cn` Easy as 123 - Accept Credit Cards...
   - riskiest link 81.9.8.29: host is a bare IP address; credential-harvest wording in path: account
+  - no SPF result in the headers
   - 1 high-risk link(s)
+- `64` spamassassin_spam_2 `yahoo.com` The Government grants you $25,000!
+  - riskiest link 211.141.69.11: host is a bare IP address; non-standard port 10411
   - no SPF result in the headers
-- `64` spamassassin_spam_2 `yahoo.com` A Free Sample and Tape for You dwgxb
+  - 1 high-risk link(s)
+- `63` spamassassin_hard_ham `rhn.spamassassin.taint.org` Red Hat Linux 8.0 now available on Red Hat Network
+  - no SPF result in the headers
+  - riskiest link rhn.redhat.com: path references 'chase' on a non-chase domain
+  - no authentication results at all
+- `63` spamassassin_spam_2 `yahoo.com` A Free Sample and Tape for You dwgxb
+  - no SPF result in the headers
   - asks the reader to verify/enter account credentials: verify your information
-  - no SPF result in the headers
   - no authentication results at all
 - `63` spamassassin_spam_2 `hotmail.com` Do you need a second MORTGAGE?                    26828
   - riskiest link 61.129.81.70: URL hides the real host behind an @ sign; host is a bare IP address
-  - body talks about 'target' but the sender domain is hotmail.com
+  - no SPF result in the headers
   - 4 high-risk link(s)
-- `63` spamassassin_spam_2 `yahoo.com` The Government grants you $25,000!
-  - riskiest link 211.141.69.11: host is a bare IP address; non-standard port 10411
-  - 1 high-risk link(s)
-  - reward/lottery framing: claim your, million dollars
-- `62` spamassassin_spam_2 `playful.com` Fw: Offring Membership To 16 Sites For Life yyyy@netnoteinc.com aymou
-  - riskiest link 209.203.174.6: host is a bare IP address; link text shows opting-out.php but points to 209.203.174.6
-  - 18 high-risk link(s)
-  - subject claims a reply/forward but the message is not a reply
-- `61` spamassassin_hard_ham `rhn.spamassassin.taint.org` Red Hat Linux 8.0 now available on Red Hat Network
-  - riskiest link rhn.redhat.com: path references 'chase' on a non-chase domain
-  - reward/lottery framing: usd
-  - no SPF result in the headers
-- `61` spamassassin_spam_2 `william.free4all.com` Important
-  - almost no text, the message is essentially just links
-  - no SPF result in the headers
-  - no authentication results at all
-- `61` spamassassin_spam_2 `william.free4all.com` Important
-  - almost no text, the message is essentially just links
-  - no SPF result in the headers
-  - no authentication results at all
-- `61` spamassassin_spam_2 `consumerpackage.net` yyyy, claim the money you never knew you had
+- `62` spamassassin_spam_2 `consumerpackage.net` yyyy, claim the money you never knew you had
   - riskiest link opt-out.consumerpackage.net: link text shows netnoteinc.com but points to consumerpackage.net
+  - no SPF result in the headers
   - 1 high-risk link(s)
-  - reward/lottery framing: claim your, unclaimed
+- `61` spamassassin_easy_ham `spamassassin.taint.org` The Ozone Hole is getting smaller... But Leroy's Getting LARRRRRGER
+  - no SPF result in the headers
+  - riskiest link www.newsisfree.com: path references 'yahoo' on a non-yahoo domain
+  - no authentication results at all
+- `61` spamassassin_spam_2 `william.free4all.com` Important
+  - no SPF result in the headers
+  - no authentication results at all
+  - message has no readable body
+- `61` spamassassin_spam_2 `william.free4all.com` Important
+  - no SPF result in the headers
+  - no authentication results at all
+  - message has no readable body
 - `61` spamassassin_spam_2 `earthlink.net` Work at Home
   - riskiest link 211.141.66.70: host is a bare IP address; non-standard port 10211
+  - no SPF result in the headers
   - 2 high-risk link(s)
-  - almost no text, the message is essentially just links
+- `60` spamassassin_spam `framesetup.com` Huge natural tits
+  - no SPF result in the headers
+  - no authentication results at all
+  - riskiest link www.jeweldive.com: non-standard port 81
 - `60` spamassassin_spam `msn.com` Never pay eBay listing fees again!
+  - no SPF result in the headers
   - asks the reader to verify/enter account credentials: verify your email
-  - body talks about 'ebay' but the sender domain is msn.com
-  - urgency pressure: within 24 hours
+  - no authentication results at all
 - `60` spamassassin_spam `att.net` Your eBay account is about to expire!
+  - no SPF result in the headers
   - asks the reader to verify/enter account credentials: verify your email
-  - body talks about 'ebay' but the sender domain is att.net
-  - urgency pressure: within 24 hours
+  - no authentication results at all
 - `60` spamassassin_spam_2 `yahoo.com` Hi Kathy, are you and your friend coming over?                   A
   - riskiest link %77%77%77.%70%72%65%73%74%69%67%65%63%61%73%69%6e%6f.%63%6f%6d: URL hides the real host behind an @ sign; heavily encoded URL; unusually long hostname
+  - no SPF result in the headers
   - 3 high-risk link(s)
-  - urgency pressure: immediately
+- `60` spamassassin_spam_2 `yahoo.com` Hi Erin, are we going to do it again tonight?H
+  - riskiest link %77%77%77.%70%72%65%73%74%69%67%65%63%61%73%69%6e%6f.%63%6f%6d: URL hides the real host behind an @ sign; heavily encoded URL; unusually long hostname
+  - no SPF result in the headers
+  - 3 high-risk link(s)
 
 ## Lowest-scoring phishing mail
-- `30` nazario_2 `transpac.com.mx` video box virtual ideal regalo
-  - Return-Path domain fullzero.com.ar differs from From domain transpac.com.mx
+- `29` nazario_2 `transpac.com.mx` video box virtual ideal regalo
+  - no SPF result in the headers
+  - no authentication results at all
   - Reply-To points to a different domain than From
-  - no SPF result in the headers
-- `31` nazario_2 `tinhornfathometer.com` EBay NEEDS YOU!!!!
-  - almost no text, the message is essentially just links
-  - subject is mostly capital letters
-  - no SPF result in the headers
-- `31` nazario_2 `ubbi.com` PROMO DVD JUNIO !!!        YMVBQSXWIZ
-  - subject is mostly capital letters
+- `30` nazario_2 `tinhornfathometer.com` EBay NEEDS YOU!!!!
   - no SPF result in the headers
   - no authentication results at all
+  - subject uses repeated exclamation marks
+- `30` nazario_2 `ubbi.com` PROMO DVD JUNIO !!!        YMVBQSXWIZ
+  - no SPF result in the headers
+  - no authentication results at all
+  - subject uses repeated exclamation marks
 - `31` nazario_2 `hoptown.net` Re: solyrVjiagra
-  - subject claims a reply/forward but the message is not a reply
   - no SPF result in the headers
   - no authentication results at all
+  - subject claims a reply/forward but the message is not a reply
 - `31` nazario_2 `allieddrywall.com` Re: kilohVjiagra
-  - subject claims a reply/forward but the message is not a reply
   - no SPF result in the headers
   - no authentication results at all
+  - subject claims a reply/forward but the message is not a reply
 - `31` nazario_2 `downwinders.org` Re: eapuyREjPLICA
-  - subject claims a reply/forward but the message is not a reply
   - no SPF result in the headers
   - no authentication results at all
+  - subject claims a reply/forward but the message is not a reply
 - `31` nazario_2 `getsystemsinc.com` Re:
-  - subject claims a reply/forward but the message is not a reply
-  - almost no text, the message is essentially just links
   - no SPF result in the headers
+  - no authentication results at all
+  - subject claims a reply/forward but the message is not a reply
 - `31` nazario_2 `carolina-handling.com` Re: capotVjjagra
-  - subject claims a reply/forward but the message is not a reply
   - no SPF result in the headers
   - no authentication results at all
+  - subject claims a reply/forward but the message is not a reply
 - `31` nazario_3 `magnusinc.com` FW: Shipping Number Dq6Ve851k
+  - no SPF result in the headers
+  - no authentication results at all
   - subject claims a reply/forward but the message is not a reply
-  - almost no text, the message is essentially just links
+- `32` nazario_2 `ebay.de` RE: IV%ORC055 SPG - Ihr Hinweis an eBay Sicherheit.   (KMM9250224V13355L0KM)
+  - riskiest link pages.ebay.de: host carries the 'ebay' brand but is not a ebay domain
   - no SPF result in the headers
-- `33` nazario_2 `earthling.net` Unparalleled gambling experience with our top rated online casino! Trusted software, unmat
+  - 5 high-risk link(s)
+- `34` nazario_2 `earthling.net` Unparalleled gambling experience with our top rated online casino! Trusted software, unmat
+  - no SPF result in the headers
+  - no authentication results at all
   - Return-Path domain consultant.com differs from From domain earthling.net
+- `34` nazario_2 `icarus-e.com` How much does your image cost?
   - no SPF result in the headers
   - no authentication results at all
-- `33` nazario_2 `icarus-e.com` How much does your image cost?
   - Return-Path domain cisco.com differs from From domain icarus-e.com
-  - no SPF result in the headers
-  - no authentication results at all
-- `33` phishing_pot `campusucc.edu.co` Anklageschreiben wegen eines Verbrechens
+- `35` phishing_pot `campusucc.edu.co` Anklageschreiben wegen eines Verbrechens
   - Reply-To points to a different domain than From
   - bulk-mail markers present (List-Unsubscribe / Precedence)
-- `35` nazario_2 `ebay.de` RE: IV%ORC055 SPG - Ihr Hinweis an eBay Sicherheit.   (KMM9250224V13355L0KM)
-  - riskiest link pages.ebay.de: host carries the 'ebay' brand but is not a ebay domain
-  - 5 high-risk link(s)
-  - subject claims a reply/forward but the message is not a reply
 - `36` nazario_2 `cncnet.net` screwing Ian
+  - no SPF result in the headers
+  - no authentication results at all
   - threat framing: fine
-  - no SPF result in the headers
-  - no authentication results at all
 - `36` nazario_3 `paypal.com` PayPal offers $100 just for your time !
-  - Reply-To points to a different domain than From
   - no SPF result in the headers
   - no authentication results at all
+  - Reply-To points to a different domain than From
 - `37` nazario_0 `r.ircspecials.com` username, Get an Un-secured Gold Visa Card
   - no SPF result in the headers
   - no authentication results at all
+- `37` nazario_0 `mx1930.aa04.com` Complimentary $300 Visa Gift Card  with participation
+  - no SPF result in the headers
+  - no authentication results at all
+  - 34 links in one message
+- `37` nazario_0 `mx18198.ff02.com` $300 Visa Gift Card is yours to keep - participation required
+  - no SPF result in the headers
+  - no authentication results at all
+  - 34 links in one message
 - `37` nazario_1 `impr-mx.com` Un-secured Gold Visa Card
   - no SPF result in the headers
   - no authentication results at all
 - `37` nazario_1 `vrbank.de` vrbank.de
-  - no SPF result in the headers
-  - no authentication results at all
-- `37` nazario_1 `postbank-de.com` PostBank OnlineBanking
-  - no SPF result in the headers
-  - no authentication results at all
-- `37` nazario_2 `co-opnetwork.org` In attention of all Credit Union CO-OP Network customers
   - no SPF result in the headers
   - no authentication results at all

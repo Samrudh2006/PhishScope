@@ -65,6 +65,15 @@ _HIDDEN_STYLE = re.compile(
     r"color\s*:\s*white|position\s*:\s*absolute\s*;\s*left\s*:\s*-\d{3,})",
     re.I,
 )
+# Concealed text is still text: phishing hides the payload from the reader and
+# expects a filter to read it, so the content scan deliberately includes it.
+# The *finding* is what needs a size floor - single words and signature
+# fragments ("Best,") sit inside height:0 wrappers in ordinary mail.
+MIN_HIDDEN_CHARS = 12
+
+
+VOID_TAGS = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link",
+             "meta", "param", "source", "track", "wbr"}
 
 
 class _Scanner(HTMLParser):
@@ -72,7 +81,7 @@ class _Scanner(HTMLParser):
         super().__init__(convert_charrefs=True)
         self.result = HTMLScanResult()
         self._text_parts: list[str] = []
-        self._hidden_depth = 0
+        self._hidden_stack: list[bool] = []
         self._current_anchor: Anchor | None = None
         self._anchor_depth = 0
         self._in_script = False
@@ -90,7 +99,7 @@ class _Scanner(HTMLParser):
 
         if tag == "a":
             self._current_anchor = Anchor(href=a.get("href", ""), title=a.get("title", ""))
-            self._anchor_depth = self._hidden_depth
+            self._anchor_depth = len(self._hidden_stack)
         elif tag == "img":
             src = a.get("src", "")
             if src:
@@ -101,7 +110,7 @@ class _Scanner(HTMLParser):
                 self.result.iframes.append(src)
         elif tag == "form":
             self._current_form = Form(action=a.get("action", ""), method=a.get("method", ""))
-            self._form_depth = self._hidden_depth
+            self._form_depth = len(self._hidden_stack)
         elif tag == "input":
             itype = a.get("type", "").lower()
             name = a.get("name", "") or a.get("id", "")
@@ -121,8 +130,8 @@ class _Scanner(HTMLParser):
         elif tag == "style":
             self._in_style = True
 
-        if hidden:
-            self._hidden_depth += 1
+        if tag not in VOID_TAGS:
+            self._hidden_stack.append(hidden)
         if tag in {"br", "p", "div", "tr", "td", "li", "h1", "h2", "h3"}:
             self._text_parts.append(" ")
 
@@ -145,8 +154,8 @@ class _Scanner(HTMLParser):
             self._in_script = False
         elif tag == "style":
             self._in_style = False
-        if self._hidden_depth and tag in {"div", "span", "p", "td", "font", "body"}:
-            self._hidden_depth -= 1
+        if tag not in VOID_TAGS and self._hidden_stack:
+            self._hidden_stack.pop()
 
     # -- text -----------------------------------------------------------
     def handle_data(self, data: str) -> None:
@@ -159,7 +168,7 @@ class _Scanner(HTMLParser):
             return
         if self._current_anchor is not None:
             self._current_anchor.text += data
-        if self._hidden_depth:
+        if any(self._hidden_stack):
             stripped = data.strip()
             if stripped:
                 self.result.hidden_text.append(stripped[:300])

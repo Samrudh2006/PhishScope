@@ -2,49 +2,49 @@
   "pot_to_nazario": {
     "train_rows": 8403,
     "test_rows": 3200,
-    "threshold": 52.5,
+    "threshold": 53.5,
     "train": {
-      "tp": 4031,
-      "fp": 38,
-      "tn": 4095,
-      "fn": 239,
-      "precision": 0.9907,
-      "recall": 0.944,
-      "f1": 0.9668
+      "tp": 4003,
+      "fp": 33,
+      "tn": 4100,
+      "fn": 267,
+      "precision": 0.9918,
+      "recall": 0.9375,
+      "f1": 0.9639
     },
     "test": {
-      "tp": 637,
-      "fp": 24,
-      "tn": 1803,
-      "fn": 736,
-      "precision": 0.9637,
-      "recall": 0.4639,
-      "f1": 0.6264
+      "tp": 623,
+      "fp": 18,
+      "tn": 1809,
+      "fn": 750,
+      "precision": 0.9719,
+      "recall": 0.4538,
+      "f1": 0.6187
     },
-    "test_auc": 0.927
+    "test_auc": 0.9295
   },
   "nazario_to_pot": {
     "train_rows": 7010,
     "test_rows": 3552,
-    "threshold": 51.5,
+    "threshold": 50.5,
     "train": {
-      "tp": 2393,
-      "fp": 175,
-      "tn": 3958,
-      "fn": 484,
-      "precision": 0.9319,
-      "recall": 0.8318,
-      "f1": 0.879
+      "tp": 2432,
+      "fp": 202,
+      "tn": 3931,
+      "fn": 445,
+      "precision": 0.9233,
+      "recall": 0.8453,
+      "f1": 0.8826
     },
     "test": {
-      "tp": 258,
-      "fp": 85,
-      "tn": 1742,
-      "fn": 1467,
-      "precision": 0.7522,
-      "recall": 0.1496,
-      "f1": 0.2495
+      "tp": 250,
+      "fp": 93,
+      "tn": 1734,
+      "fn": 1475,
+      "precision": 0.7289,
+      "recall": 0.1449,
+      "f1": 0.2418
     },
-    "test_auc": 0.6777
+    "test_auc": 0.627
   }
 }

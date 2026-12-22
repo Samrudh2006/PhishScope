@@ -88,7 +88,60 @@ def _skeleton(text: str) -> str:
     return re.sub(r"[^a-z]", "", out)
 
 
-def analyze_url(record: URLRecord, legacy_http: bool = False) -> URLRecord:
+# Suffixes we accept on a *schemeless* value. Documentation and mailing-list
+# HTML is full of anchors whose href is a bare token (``auto.commit.interval.ms``,
+# ``client.id``); the last label of such a token often happens to be a real ccTLD
+# (``.ms`` Montserrat, ``.id`` Indonesia), so a plain "does it end in a TLD" test
+# invents links that nobody can click. A schemeless value is only treated as a
+# link when its suffix is one people actually write bare.
+COMMON_SUFFIXES = {
+    "com", "net", "org", "edu", "gov", "mil", "int", "io", "dev", "app", "ai",
+    "co", "info", "biz", "xyz", "cloud", "tech", "online", "site", "shop", "store",
+    "uk", "de", "fr", "nl", "se", "no", "dk", "fi", "pl", "es", "it", "ch", "at",
+    "be", "ie", "pt", "ca", "us", "au", "nz", "jp", "cn", "in", "sg", "hk", "tw",
+    "kr", "br", "mx", "ar", "za", "ru", "ua", "tr", "il", "ae", "sa",
+}
+
+
+AMBIGUOUS_UNIT_SUFFIXES = {"ms", "id"}
+
+
+def looks_like_url(value: str) -> bool:
+    """Is this value a link at all, or a bare token that merely contains dots?
+
+    Documentation and mailing-list HTML is full of anchors whose href is a
+    configuration key (``http://session.timeout.ms``). Those carry a scheme and
+    dotted labels, so neither "starts with http" nor "ends in a TLD" is enough:
+    ``.ms`` and ``.id`` are real ccTLDs as well as the last label of a Kafka
+    setting. A value counts as a link when it has a path or query, a www. prefix,
+    userinfo, or a bare host whose suffix people actually write.
+    """
+    low = (value or "").strip().lower()
+    if not low:
+        return False
+    for prefix in ("http://", "https://", "//"):
+        if low.startswith(prefix):
+            low = low[len(prefix):]
+            break
+    if low.startswith("www."):
+        return True
+    if "/" in low or "?" in low or "#" in low:
+        return True
+    head = low.split("/")[0]
+    if "@" in head:
+        return True
+    labels = [label for label in head.split(".") if label]
+    if len(labels) < 2:
+        return False
+    suffix = labels[-1]
+    if ".".join(labels[-2:]) in intel.MULTI_LABEL_SUFFIXES:
+        return len(labels) <= 3
+    if suffix in AMBIGUOUS_UNIT_SUFFIXES:
+        return False
+    return suffix in COMMON_SUFFIXES
+
+
+def analyze_url(record: URLRecord, legacy_http: bool = False, own_domain: str = "") -> URLRecord:
     raw = record.raw
     low = raw.lower()
     if low.startswith("data:"):
@@ -121,7 +174,9 @@ def analyze_url(record: URLRecord, legacy_http: bool = False) -> URLRecord:
     record.path = unquote(parts.path or "")
     record.query = parts.query or ""
 
-    if record.scheme == "http" and not legacy_http:
+    if record.scheme == "http" and not legacy_http and record.registrable != (own_domain or ""):
+        # A plain-http link back to the sender's own domain is how ordinary list
+        # and documentation mail links to itself; it says nothing about intent.
         record.add("no_tls", "plain http:// link", 3)
 
     # credentials smuggled into the authority: http://brand.com@evil.tld/
@@ -219,7 +274,7 @@ def analyze_url(record: URLRecord, legacy_http: bool = False) -> URLRecord:
     anchor = (record.anchor_text or "").strip()
     if anchor:
         anchor_urls = re.findall(r"(?:https?://)?([a-z0-9][a-z0-9\-\.]+\.[a-z]{2,})", anchor, re.I)
-        for shown in anchor_urls:
+        for shown in [s for s in anchor_urls if looks_like_url(s)]:
             shown_dom = intel.registrable_domain(shown.lower())
             if shown_dom and record.registrable and shown_dom != record.registrable:
                 record.add(
@@ -233,7 +288,7 @@ def analyze_url(record: URLRecord, legacy_http: bool = False) -> URLRecord:
 
 
 def extract_urls(parsed: ParsedEmail, html: HTMLScanResult | None = None,
-                 legacy_http: bool = False) -> list[URLRecord]:
+                 legacy_http: bool = False, own_domain: str = "") -> list[URLRecord]:
     """Harvest every URL in the message, de-duplicated by raw value."""
     found: list[URLRecord] = []
     seen: set[str] = set()
@@ -241,6 +296,8 @@ def extract_urls(parsed: ParsedEmail, html: HTMLScanResult | None = None,
     def push(raw: str, source: str, anchor_text: str = "") -> None:
         raw = _clean(raw)
         if not raw or raw.startswith(("#", "mailto:", "tel:", "cid:")):
+            return
+        if not looks_like_url(raw):
             return
         key = raw.lower()
         if key in seen:
@@ -274,7 +331,7 @@ def extract_urls(parsed: ParsedEmail, html: HTMLScanResult | None = None,
                 push(url, f"header:{header}")
 
     for record in found:
-        analyze_url(record, legacy_http=legacy_http)
+        analyze_url(record, legacy_http=legacy_http, own_domain=own_domain)
     return found
 
 

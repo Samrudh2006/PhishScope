@@ -6,6 +6,7 @@ import time
 from dataclasses import dataclass, field
 
 from . import attachments as attachments_mod
+from . import intel
 from . import auth as auth_mod
 from . import content as content_mod
 from . import scoring
@@ -67,7 +68,8 @@ def analyze_bytes(raw: bytes, source: str = "<memory>", live_dns: bool = False) 
     # says more about the era than about the sender.
     sent = parse_date(parsed.date)
     legacy_http = bool(sent and sent.year < 2016)
-    url_records = urls_mod.extract_urls(parsed, html, legacy_http=legacy_http)
+    own_domain = intel.registrable_domain(parsed.from_domain or "")
+    url_records = urls_mod.extract_urls(parsed, html, legacy_http=legacy_http, own_domain=own_domain)
     content = content_mod.assess(parsed, html, url_records)
 
     att_results = []

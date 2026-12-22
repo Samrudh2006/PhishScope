@@ -77,6 +77,11 @@ def assess(parsed: ParsedEmail, html: HTMLScanResult | None, urls) -> ContentAss
     result = ContentAssessment()
     from_org = intel.registrable_domain(parsed.from_domain)
     body = (html.text if html is not None and html.text else parsed.text_body) or ""
+    # Phrase signals read concealed text too: phishing hides the credential
+    # request from the reader, not from the filter. Link and length heuristics
+    # below still use the visible body only.
+    concealed = " ".join(html.hidden_text) if html is not None else ""
+    scan = f"{body}\n{concealed}" if concealed else body
     result.text = body
 
     # ---- display name vs address --------------------------------------
@@ -97,8 +102,8 @@ def assess(parsed: ParsedEmail, html: HTMLScanResult | None, urls) -> ContentAss
     # also behaves like a credential phish; newsletters legitimately write
     # "Apple Core" in a subject line.
     deceptive_body = bool(
-        _count_phrases(body, intel.CREDENTIAL_PHRASES)
-        or _count_phrases(body, intel.URGENCY_PHRASES)
+        _count_phrases(scan, intel.CREDENTIAL_PHRASES)
+        or _count_phrases(scan, intel.URGENCY_PHRASES)
         or (html is not None and html.has_password_field)
     )
     if brand and from_org and deceptive_body:
@@ -135,11 +140,11 @@ def assess(parsed: ParsedEmail, html: HTMLScanResult | None, urls) -> ContentAss
 
     # ---- body phrases --------------------------------------------------
     phrases = {
-        "urgency": _count_phrases(body, intel.URGENCY_PHRASES),
-        "reward": _count_phrases(body, intel.REWARD_PHRASES),
-        "credential": _count_phrases(body, intel.CREDENTIAL_PHRASES),
-        "greeting": _count_phrases(body, intel.GENERIC_GREETINGS),
-        "threat": _count_phrases(body, intel.THREAT_PHRASES),
+        "urgency": _count_phrases(scan, intel.URGENCY_PHRASES),
+        "reward": _count_phrases(scan, intel.REWARD_PHRASES),
+        "credential": _count_phrases(scan, intel.CREDENTIAL_PHRASES),
+        "greeting": _count_phrases(scan, intel.GENERIC_GREETINGS),
+        "threat": _count_phrases(scan, intel.THREAT_PHRASES),
     }
     result.phrases = {k: v for k, v in phrases.items() if v}
 
@@ -158,7 +163,7 @@ def assess(parsed: ParsedEmail, html: HTMLScanResult | None, urls) -> ContentAss
     if phrases["greeting"]:
         result.add("generic_greeting", "generic greeting: " + phrases["greeting"][0], 3)
 
-    words = _WORD.findall(body.lower())
+    words = _WORD.findall(scan.lower())
     if words:
         hits = sum(1 for w in words if w in SUSPICIOUS_WORDS)
         density = hits / max(len(words), 1) * 100
@@ -187,8 +192,9 @@ def assess(parsed: ParsedEmail, html: HTMLScanResult | None, urls) -> ContentAss
                         12,
                     )
                     break
-        if html.hidden_text:
-            sample = html.hidden_text[0][:60]
+        substantial = [t for t in html.hidden_text if len(t) >= 12]
+        if substantial:
+            sample = substantial[0][:60]
             result.add("hidden_text", f"hidden text in the body (e.g. '{sample}')", 6)
         if html.zero_width_count >= 5:
             result.add("zero_width", f"{html.zero_width_count} zero-width characters used for obfuscation", 5)

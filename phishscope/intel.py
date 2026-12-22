@@ -140,10 +140,15 @@ BRANDS: dict[str, tuple[str, ...]] = {
     "onedrive": ("onedrive.com", "microsoft.com", "live.com"),
     "apple": ("apple.com", "icloud.com"),
     "icloud": ("icloud.com", "apple.com"),
-    "google": ("google.com", "gmail.com", "googlemail.com", "youtube.com", "googleapis.com"),
+    # googleusercontent.com and gstatic.com are where Google serves user content
+    # and static assets (Groups avatars, Docs images); treating them as impostors
+    # flagged ordinary mailing-list mail that embeds a Google-hosted image.
+    "google": ("google.com", "gmail.com", "googlemail.com", "youtube.com", "googleapis.com",
+               "googleusercontent.com", "gstatic.com", "goo.gl", "withgoogle.com"),
     "gmail": ("gmail.com", "google.com"),
     "amazon": ("amazon.com", "amazon.in", "amazon.co.uk", "amazon.de", "amazonaws.com",
-               "amazon.co.jp", "amazon.ca", "amazon.com.au", "amazon.ae", "amazon.sg"),
+               "amazon.co.jp", "amazon.ca", "amazon.com.au", "amazon.ae", "amazon.sg",
+               "media-amazon.com", "ssl-images-amazon.com", "amzn.to"),
     "aws": ("aws.amazon.com", "amazonaws.com", "amazon.com"),
     "paypal": ("paypal.com", "paypal.me", "paypalobjects.com"),
     "netflix": ("netflix.com", "nflxext.com", "nflximg.com"),
