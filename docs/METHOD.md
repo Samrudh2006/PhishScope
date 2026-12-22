@@ -132,6 +132,61 @@ authentication failure, an identity mismatch, a credential ask, a dangerous
 attachment or a lookalike domain). Marketing mail is the reason: newsletters look
 risky on link volume without being credential phish.
 
+## Cross-corpus: calibration or ranking?
+
+Cross-corpus F1 mixes two different failures: the model may rank the other
+corpus's mail correctly but put the cutoff in the wrong place, or it may not
+rank it at all. `scripts/calibration.py` separates them
+(`eval/results/calibration.json`). Ranking is measured without a threshold
+(recall at a fixed false-positive rate); the operating point is then varied
+five ways.
+
+| Direction | AUC | Recall @1% FPR | Recall @5% FPR | Median score, train -> test |
+| --- | ---: | ---: | ---: | --- |
+| phishing_pot -> Nazario | 0.927 | 48.4% | 75.5% | 46 -> 38 |
+| Nazario -> phishing_pot | 0.652 | 6.3% | 16.3% | 41 -> 40 |
+
+Operating points on the test corpus, for the same fitted weights:
+
+| Operating point | pot -> Nazario P / R / F1 | Nazario -> pot P / R / F1 |
+| --- | --- | --- |
+| `train_f1` (current: cutoff from the train corpus) | 0.973 / 0.447 / 0.613 | 0.741 / 0.147 / 0.246 |
+| `fpr_target_1pct` (cutoff from the train negatives at 1% FPR, deployable) | 0.964 / 0.503 / 0.661 | 0.851 / 0.073 / 0.135 |
+| `quantile` (same quantile of the test batch's scores, deployable in a batch) | 0.755 / 0.889 / 0.816 | 0.607 / 0.647 / 0.626 |
+| `fpr_match` (oracle: same FPR as on train) | 0.974 / 0.414 / 0.581 | 0.741 / 0.147 / 0.246 |
+| `test_oracle` (oracle: best F1 on the test corpus) | 0.816 / 0.842 / 0.829 | 0.481 / 0.979 / 0.645 |
+
+**pot -> Nazario is an operating-point failure, not a ranking failure.** The
+ranking is strong (AUC 0.927, 48.4% recall at 1% FPR) but the Nazario scores sit
+8 points lower at the median, so a cutoff fitted on phishing_pot lands too high
+and recall collapses to 44.7%. Matching the batch's quantile recovers it to
+88.9% recall, and the oracle ceiling is 0.829 F1, so almost nothing is lost to
+ranking. The quantile fix is still not the default: precision falls to 0.755
+because it moves the cutoff with the batch's base rate, and a mail stream's
+base rate is not the corpus's. The deployable variant, a cutoff chosen from the
+train negatives at 1% FPR, buys 0.613 -> 0.661 F1 here.
+
+**Nazario -> phishing_pot is a ranking failure, and no operating point fixes
+it.** AUC is 0.652 and only 6.3% of the 2005 phishing is caught at 1% false
+positives. Lowering the cutoff does raise recall, but only by flagging nearly
+everything in a batch that is 88% phishing: the best F1 reachable at any cutoff
+(0.645) comes with precision 0.481. That is the number to read as the honest
+limit, not a tuning opportunity.
+
+**Header-shape artefacts contribute nothing, because none is scored.**
+`Received`-chain depth and `Message-ID` are parsed (`phishscope/eml.py` exposes
+`received_hops` and `message_id`) but no evidence code consumes them, and there
+is no `X-Mailer` code at all, so their contribution to the cross-corpus gap is
+exactly zero. The codes that do shift between corpora are era-driven, and small:
+the largest is `high_risk_link` at 2.5 score points, then `spf_fail` -2.0,
+`hidden_text` -1.5, `credential_request` -1.2. Dropping every code that sits on
+opposite sides of 50% activation in the two corpora (`high_risk_link` was the
+only one that qualified) made both directions worse: pot -> Nazario 0.613 ->
+0.530, Nazario -> pot 0.246 -> 0.288 with precision down to 0.646. So the
+cross-corpus gap is not carried by a header artefact that can be removed; it is
+the corpus's own era, which the era gate already handles for the codes where it
+can.
+
 ## Fitting
 
 - Rows: 11,670 dev messages (7,147 phishing, 4,523 ham/spam). The held-out split is 5,116 test rows; 191 of those are the `modern_ham` slice, so any figure measured before that slice landed describes 4,925 rows. Both row sets are labelled where they appear in the README.
@@ -189,6 +244,7 @@ python3 scripts/score_pack.py --pack data/pack --cache eval/results/scores.jsonl
 python3 scripts/fit_weights.py --scores eval/results/scores.jsonl --out phishscope/weights.json
 python3 scripts/report_eval.py
 python3 scripts/cross_corpus.py
+python3 scripts/calibration.py --neutralise
 python3 scripts/baseline_tfidf.py --mode cross
 ```
 

@@ -131,6 +131,8 @@ Spam detection is low by design: PhishScope triages phishing, and most of the 20
 | phishing_pot → Nazario | 0.973 | 0.447 | 0.613 | 0.927 |
 | Nazario → phishing_pot | 0.741 | 0.147 | 0.246 | 0.652 |
 
+The two directions fail differently, and `scripts/calibration.py` measures which is which (`eval/results/calibration.json`). phishing_pot -> Nazario is an operating-point problem: ranking is strong (AUC 0.927, 48.4% of the Nazario phishing caught at 1% false positives), but its scores sit lower at the median so a cutoff fitted on phishing_pot lands too high. Nazario -> phishing_pot is a ranking problem: AUC 0.652, 6.3% recall at 1% false positives, and the best F1 any cutoff reaches (0.645) needs precision 0.481, which means flagging nearly everything. `docs/METHOD.md` has the operating-point table, including the batch-quantile fix that recovers pot -> Nazario to 0.816 F1 and why it is not the default.
+
 This is the honest limit of the tool: it is tuned for modern mail with HTML bodies, links and authentication headers. On 2005-2015 plain-text phishing it keeps precision but loses most of its recall.
 
 ---
