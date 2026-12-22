@@ -1,0 +1,164 @@
+"""Produce every number quoted in the README.
+
+Loads the cached evidence vectors, applies the frozen model(s) and writes the
+metrics, sweeps, per-source tables and error lists to ``eval/results``.
+
+    python3 scripts/report_eval.py --scores eval/results/scores.jsonl
+
+Nothing here refits anything: the weights file is the only source of
+coefficients, so a number in the README can always be traced back to
+``scripts/fit_weights.py`` and the dev split.
+"""
+
+from __future__ import annotations
+
+import argparse
+import csv
+import json
+import os
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+from phishscope.evaluate import (apply_model, confusion, modern_slice, per_source, prf,
+                                 roc_auc, sweep)
+
+
+def metrics_block(rows: list[dict], threshold: int) -> dict:
+    counts = confusion(rows, threshold)
+    precision, recall, f1 = prf(counts["tp"], counts["fp"], counts["fn"])
+    ham = [r for r in rows if r["label"] == "ham"]
+    spam = [r for r in rows if r["label"] == "spam"]
+    phish = [r for r in rows if r["label"] == "phishing"]
+    ham_fp = sum(1 for r in ham if r["score"] >= threshold)
+    return {
+        "n": len(rows),
+        "phishing": len(phish),
+        "spam": len(spam),
+        "ham": len(ham),
+        "threshold": threshold,
+        "tp": counts["tp"], "fp": counts["fp"], "tn": counts["tn"], "fn": counts["fn"],
+        "precision": round(precision, 4),
+        "recall": round(recall, 4),
+        "f1": round(f1, 4),
+        "accuracy": round((counts["tp"] + counts["tn"]) / len(rows), 4) if rows else 0.0,
+        "roc_auc": round(roc_auc(rows), 4),
+        "ham_false_positive_rate": round(ham_fp / len(ham), 4) if ham else None,
+        "spam_detection_rate": round(sum(1 for r in spam if r["score"] >= threshold) / len(spam), 4) if spam else None,
+    }
+
+
+def errors_markdown(rows: list[dict], threshold: int, limit: int = 20) -> str:
+    fps = sorted([r for r in rows if r["score"] >= threshold and r["label"] != "phishing"],
+                 key=lambda r: -r["score"])[:limit]
+    fns = sorted([r for r in rows if r["score"] < threshold and r["label"] == "phishing"],
+                 key=lambda r: r["score"])[:limit]
+    total_fp = sum(1 for r in rows if r["score"] >= threshold and r["label"] != "phishing")
+    total_fn = sum(1 for r in rows if r["score"] < threshold and r["label"] == "phishing")
+    out = [f"# Errors at threshold {threshold}", "",
+           f"False positives: {total_fp} of {sum(1 for r in rows if r['label'] != 'phishing')}",
+           f"False negatives: {total_fn} of {sum(1 for r in rows if r['label'] == 'phishing')}", ""]
+    out.append("## Highest-scoring non-phishing mail")
+    for row in fps:
+        out.append(f"- `{row['score']}` {row['source']} `{row['from_domain']}` {row['subject'][:90]}")
+        for note in row.get("top", []):
+            out.append(f"  - {note}")
+    out.append("")
+    out.append("## Lowest-scoring phishing mail")
+    for row in fns:
+        out.append(f"- `{row['score']}` {row['source']} `{row['from_domain']}` {row['subject'][:90]}")
+        for note in row.get("top", []):
+            out.append(f"  - {note}")
+    return "\n".join(out) + "\n"
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--scores", default="eval/results/scores.jsonl")
+    parser.add_argument("--model", default="phishscope/weights.json")
+    parser.add_argument("--noauth-model", default="eval/results/weights_noauth.json")
+    parser.add_argument("--out-dir", default="eval/results")
+    args = parser.parse_args()
+
+    rows = []
+    with open(args.scores, "r", encoding="utf-8") as fh:
+        for line in fh:
+            line = line.strip()
+            if line:
+                rows.append(json.loads(line))
+
+    with open(args.model, "r", encoding="utf-8") as fh:
+        model = json.load(fh)
+    threshold = int(round(model["thresholds"]["malicious"]))
+
+    scored = apply_model(rows, model)
+    test = [r for r in scored if r["split"] == "test"]
+    dev = [r for r in scored if r["split"] == "dev"]
+    test_modern = modern_slice(test)
+
+    report: dict = {
+        "model": {"file": args.model, "thresholds": model["thresholds"],
+                  "trained_on": model.get("trained_on", {}), "dev_metrics": model.get("dev_metrics", {})},
+        "test_pooled": metrics_block(test, threshold),
+        "test_modern_slice": metrics_block(test_modern, threshold),
+        "dev_pooled": metrics_block(dev, threshold),
+    }
+
+    if os.path.exists(args.noauth_model):
+        with open(args.noauth_model, "r", encoding="utf-8") as fh:
+            noauth = json.load(fh)
+        noauth_threshold = int(round(noauth["thresholds"]["malicious"]))
+        scored_noauth = apply_model(rows, noauth)
+        test_noauth = [r for r in scored_noauth if r["split"] == "test"]
+        report["noauth_model"] = {
+            "file": args.noauth_model,
+            "thresholds": noauth["thresholds"],
+            "trained_on": noauth.get("trained_on", {}),
+            "test_pooled": metrics_block(test_noauth, noauth_threshold),
+            "test_modern_slice": metrics_block(modern_slice(test_noauth), noauth_threshold),
+        }
+
+    os.makedirs(args.out_dir, exist_ok=True)
+    with open(os.path.join(args.out_dir, "metrics.json"), "w", encoding="utf-8") as fh:
+        json.dump(report, fh, indent=2)
+
+    table = sweep(test)
+    with open(os.path.join(args.out_dir, "sweep_test.csv"), "w", encoding="utf-8", newline="") as fh:
+        writer = csv.DictWriter(fh, fieldnames=list(table[0].keys()))
+        writer.writeheader()
+        writer.writerows(table)
+
+    sources = per_source(test, threshold)
+    with open(os.path.join(args.out_dir, "per_source_test.csv"), "w", encoding="utf-8", newline="") as fh:
+        writer = csv.DictWriter(fh, fieldnames=list(sources[0].keys()))
+        writer.writeheader()
+        writer.writerows(sources)
+    report["per_source_test"] = sources
+
+    with open(os.path.join(args.out_dir, "predictions_test.csv"), "w", encoding="utf-8", newline="") as fh:
+        writer = csv.writer(fh)
+        writer.writerow(["id", "source", "label", "score", "verdict", "from_domain", "subject"])
+        for row in sorted(test, key=lambda r: -r["score"]):
+            writer.writerow([row["id"], row["source"], row["label"], row["score"], row["verdict"],
+                             row["from_domain"], row["subject"]])
+
+    with open(os.path.join(args.out_dir, "errors_test.md"), "w", encoding="utf-8") as fh:
+        fh.write(errors_markdown(test, threshold))
+
+    with open(os.path.join(args.out_dir, "metrics.json"), "w", encoding="utf-8") as fh:
+        json.dump(report, fh, indent=2)
+
+    for key in ("test_pooled", "test_modern_slice"):
+        block = report[key]
+        print(f"{key}: n={block['n']} P={block['precision']:.3f} R={block['recall']:.3f} "
+              f"F1={block['f1']:.3f} AUC={block['roc_auc']:.3f} hamFP={block['ham_false_positive_rate']}")
+    if "noauth_model" in report:
+        for key in ("test_pooled", "test_modern_slice"):
+            block = report["noauth_model"][key]
+            print(f"noauth/{key}: n={block['n']} P={block['precision']:.3f} R={block['recall']:.3f} "
+                  f"F1={block['f1']:.3f} AUC={block['roc_auc']:.3f} hamFP={block['ham_false_positive_rate']}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

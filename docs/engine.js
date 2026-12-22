@@ -1,0 +1,196 @@
+/* Live scan: runs the real PhishScope engine in this tab via Pyodide.
+   Nothing is uploaded; the message never leaves the browser. */
+(() => {
+  "use strict";
+
+  const CDN = "https://cdn.jsdelivr.net/pyodide/v0.26.4/full/";
+  const MODULES = ["__init__", "analyzer", "auth", "content", "eml", "htmlscan",
+    "intel", "urls", "attachments", "scoring", "report", "dnsq"];
+
+  const dot = document.getElementById("engineDot");
+  const label = document.getElementById("engineLabel");
+
+  const engine = {
+    pyodide: null,
+    loading: null,
+    ready: false,
+  };
+
+  function setStatus(kind, text) {
+    dot.className = `dot ${kind}`;
+    label.textContent = text;
+  }
+
+  async function fetchText(url) {
+    const res = await fetch(url, { cache: "force-cache" });
+    if (!res.ok) throw new Error(`${url} -> ${res.status}`);
+    return res.text();
+  }
+
+  async function init() {
+    if (engine.ready) return engine.pyodide;
+    if (engine.loading) return engine.loading;
+
+    engine.loading = (async () => {
+      setStatus("loading", "engine: loading python runtime");
+      if (!window.loadPyodide) {
+        await new Promise((resolve, reject) => {
+          const script = document.createElement("script");
+          script.src = `${CDN}pyodide.js`;
+          script.onload = resolve;
+          script.onerror = () => reject(new Error("pyodide download failed"));
+          document.head.appendChild(script);
+        });
+      }
+      const pyodide = await window.loadPyodide({ indexURL: CDN });
+      setStatus("loading", "engine: mounting phishscope");
+
+      await pyodide.runPythonAsync("import os\nos.makedirs('/phishscope', exist_ok=True)");
+      for (const name of MODULES) {
+        const source = await fetchText(`./engine/${name}.py`);
+        pyodide.FS.writeFile(`/phishscope/${name}.py`, source);
+      }
+      try {
+        const weights = await fetchText("./engine/weights.json");
+        pyodide.FS.writeFile("/phishscope/weights.json", weights);
+      } catch (err) {
+        console.warn("weights.json missing, engine falls back to hand weights", err);
+      }
+
+      await pyodide.runPythonAsync(`
+import json, sys
+sys.path.insert(0, "/")
+from phishscope.analyzer import analyze_bytes, __version__ as engine_version
+
+def _phishscope_analyze(text):
+    return json.dumps(analyze_bytes(text.encode("utf-8", "replace")).to_dict(), default=str)
+
+def _phishscope_version():
+    return engine_version
+`);
+      engine.pyodide = pyodide;
+      engine.ready = true;
+      const version = pyodide.runPython("_phishscope_version()");
+      setStatus("ready", `engine: ready (v${version})`);
+      const chip = document.getElementById("appVersion");
+      if (chip) chip.textContent = `v${version}`;
+      return pyodide;
+    })().catch((err) => {
+      setStatus("error", "engine: failed to load");
+      throw err;
+    });
+
+    return engine.loading;
+  }
+
+  async function analyze(text) {
+    const pyodide = await init();
+    const fn = pyodide.globals.get("_phishscope_analyze");
+    const payload = fn(text);
+    fn.destroy();
+    return JSON.parse(payload);
+  }
+
+  // ---------------------------------------------------------------- ui
+  const drop = document.getElementById("dropZone");
+  const fileInput = document.getElementById("fileInput");
+  const rawInput = document.getElementById("rawInput");
+  const statusEl = document.getElementById("scanStatus");
+  const resultEl = document.getElementById("scanResult");
+
+  async function runAnalysis(text, name) {
+    if (!text || !text.trim()) {
+      statusEl.textContent = "Paste a message or choose a file first.";
+      return;
+    }
+    statusEl.textContent = "analysing...";
+    resultEl.hidden = true;
+    try {
+      const started = performance.now();
+      const analysis = await analyze(text);
+      const elapsed = Math.round(performance.now() - started);
+      statusEl.textContent = `analysed ${name || "message"} in ${elapsed} ms`;
+      renderResult(analysis, name);
+      window.PhishScope.addIncident(analysis, "live");
+      window.PhishScope.toast(`Added to queue: ${analysis.verdict} (${analysis.score}/100)`);
+    } catch (err) {
+      console.error(err);
+      statusEl.textContent = `analysis failed: ${err.message}`;
+      setStatus("error", "engine: error");
+    }
+  }
+
+  function renderResult(analysis, name) {
+    const email = analysis.email || {};
+    const auth = analysis.authentication || {};
+    const findings = (analysis.findings || []).slice(0, 6);
+    resultEl.hidden = false;
+    resultEl.innerHTML = `
+      <div class="verdict-row">
+        <span class="big-score">${analysis.score}</span>
+        <span class="stamp ${analysis.verdict}">${analysis.verdict}</span>
+        <span class="meta">${window.PhishScope.esc(name || "pasted message")}</span>
+      </div>
+      <div class="meta" style="margin-bottom:10px">
+        ${window.PhishScope.esc(email.from_display || "")} &lt;${window.PhishScope.esc(email.from_address || "-")}&gt;
+        &middot; ${window.PhishScope.esc(email.subject || "(no subject)")}
+      </div>
+      <div class="section">
+        <h3>Authentication</h3>
+        <div class="authrow"><span class="mech">SPF</span>${pill(auth.spf && auth.spf.result)}<span class="meta">${window.PhishScope.esc((auth.spf && auth.spf.domain) || "no identity")}</span></div>
+        <div class="authrow"><span class="mech">DKIM</span>${pill((auth.dkim || []).some((d) => d.result === "pass") ? "pass" : ((auth.dkim || [])[0] || {}).result)}<span class="meta">${(auth.signatures || []).length} signature(s)</span></div>
+        <div class="authrow"><span class="mech">DMARC</span>${pill(auth.dmarc && auth.dmarc.result)}<span class="meta">${window.PhishScope.esc((auth.dmarc && auth.dmarc.detail) || "")}</span></div>
+      </div>
+      <div class="section">
+        <h3>Evidence</h3>
+        ${findings.map((f) => `<div class="finding"><span class="w">${f.contribution >= 0 ? "+" : ""}${Number(f.contribution || 0).toFixed(2)}</span><span class="cat">${window.PhishScope.esc(f.category)}</span><span>${window.PhishScope.esc(f.note)}</span></div>`).join("") || '<div class="meta">No positive findings.</div>'}
+      </div>
+      <div class="meta">${window.PhishScope.esc(analysis.action)}</div>
+    `;
+  }
+
+  function pill(result) {
+    const value = (result || "none").toLowerCase();
+    const cls = value === "pass" ? "pass" : (["fail", "softfail", "permerror"].includes(value) ? "fail" : "none");
+    return `<span class="pill ${cls}">${window.PhishScope.esc(value)}</span>`;
+  }
+
+  function bind() {
+    drop.addEventListener("click", () => fileInput.click());
+    fileInput.addEventListener("change", async () => {
+      const file = fileInput.files && fileInput.files[0];
+      if (!file) return;
+      const text = await file.text();
+      rawInput.value = text.slice(0, 400000);
+      runAnalysis(text, file.name);
+    });
+    ["dragenter", "dragover"].forEach((evt) => drop.addEventListener(evt, (event) => {
+      event.preventDefault();
+      drop.classList.add("hot");
+    }));
+    ["dragleave", "drop"].forEach((evt) => drop.addEventListener(evt, (event) => {
+      event.preventDefault();
+      drop.classList.remove("hot");
+    }));
+    drop.addEventListener("drop", async (event) => {
+      const file = event.dataTransfer.files && event.dataTransfer.files[0];
+      if (!file) return;
+      const text = await file.text();
+      rawInput.value = text.slice(0, 400000);
+      runAnalysis(text, file.name);
+    });
+    document.getElementById("btnAnalyze").addEventListener("click", () => runAnalysis(rawInput.value, "pasted message"));
+    document.getElementById("btnClear").addEventListener("click", () => {
+      rawInput.value = "";
+      resultEl.hidden = true;
+      statusEl.textContent = "";
+    });
+    // warm the runtime in the background so the first scan feels quick
+    setTimeout(() => { init().catch(() => {}); }, 1200);
+  }
+
+  window.PhishScope = window.PhishScope || {};
+  window.PhishScope.engine = engine;
+  window.PhishScope.analyze = analyze;
+  document.addEventListener("DOMContentLoaded", bind);
+})();

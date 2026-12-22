@@ -1,0 +1,179 @@
+"""Evidence aggregation: weighted findings -> 0-100 risk score -> analyst verdict.
+
+Two scoring paths:
+
+* **Fitted model (default).** ``phishscope/weights.json`` holds coefficients
+  learned on the dev split by ``scripts/fit_weights.py``. Each evidence code
+  contributes ``coefficient * points`` to a logit, squashed to 0-100. The
+  coefficients are frozen before the test split is evaluated, and the file
+  records exactly which rows produced them.
+* **Hand weights (fallback).** Used when no weights file is present, e.g. in a
+  fresh checkout before the fit script runs. Same evidence, hand-assigned
+  points and category caps.
+
+Either way every point in the score traces to a named finding with a note.
+"""
+
+from __future__ import annotations
+
+import json
+import math
+import os
+from dataclasses import dataclass, field
+
+WEIGHTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "weights.json")
+
+VERDICT_MALICIOUS = 70
+VERDICT_SUSPICIOUS = 40
+SCALE = 52.0
+
+CATEGORY_CAPS = {"auth": 45, "identity": 35, "content": 40, "url": 45, "attachment": 45}
+
+
+@dataclass
+class Finding:
+    code: str
+    note: str
+    points: int
+    category: str
+    contribution: float = 0.0
+
+    def to_dict(self) -> dict:
+        return {
+            "code": self.code,
+            "note": self.note,
+            "points": self.points,
+            "category": self.category,
+            "contribution": round(self.contribution, 3),
+        }
+
+
+@dataclass
+class Score:
+    score: int
+    verdict: str
+    action: str
+    raw: float
+    categories: dict = field(default_factory=dict)
+    findings: list[Finding] = field(default_factory=list)
+    model: str = "hand"
+
+    def to_dict(self) -> dict:
+        return {
+            "score": self.score,
+            "verdict": self.verdict,
+            "action": self.action,
+            "raw_points": round(self.raw, 3),
+            "categories": self.categories,
+            "model": self.model,
+            "findings": [f.to_dict() for f in self.findings],
+        }
+
+
+def load_model(path: str = WEIGHTS_PATH) -> dict | None:
+    try:
+        with open(path, "r", encoding="utf-8") as fh:
+            model = json.load(fh)
+        if "weights" in model and "intercept" in model:
+            return model
+    except (OSError, json.JSONDecodeError):
+        pass
+    return None
+
+
+def verdict_for(score: float, model: dict | None = None) -> tuple[str, str]:
+    if model and "thresholds" in model:
+        malicious = model["thresholds"].get("malicious", VERDICT_MALICIOUS)
+        suspicious = model["thresholds"].get("suspicious", VERDICT_SUSPICIOUS)
+    else:
+        malicious, suspicious = VERDICT_MALICIOUS, VERDICT_SUSPICIOUS
+    if score >= malicious:
+        return "malicious", "Quarantine and report to the security team"
+    if score >= suspicious:
+        return "suspicious", "Hold for analyst review; do not click links"
+    return "benign", "Deliver with normal filtering"
+
+
+def _cap(points: float, category: str) -> float:
+    cap = CATEGORY_CAPS.get(category, 40)
+    return max(-cap, min(cap, points))
+
+
+def _collect(auth, content, urls, attachment_findings) -> list[Finding]:
+    findings: list[Finding] = []
+    for f in auth.findings:
+        findings.append(Finding(f.code, f.note, f.points, "auth"))
+    for f in content.findings:
+        findings.append(Finding(f.code, f.note, f.points, f.category))
+
+    if urls:
+        strongest = max(urls, key=lambda u: u.score)
+        if strongest.score:
+            findings.append(
+                Finding(
+                    "risky_url",
+                    f"riskiest link {strongest.host or strongest.raw}: " + "; ".join(strongest.notes[:3]),
+                    min(strongest.score, 30),
+                    "url",
+                )
+            )
+        flagged = [u for u in urls if u.score >= 10]
+        if len(flagged) > 1:
+            findings.append(
+                Finding("multiple_risky_urls", f"{len(flagged)} links carry risk flags",
+                        min(4 * (len(flagged) - 1), 12), "url")
+            )
+
+    for att in attachment_findings:
+        if att["score"]:
+            findings.append(
+                Finding(
+                    "risky_attachment",
+                    f"{att['filename'] or 'unnamed'}: " + "; ".join(att["notes"][:3]),
+                    min(att["score"], 35),
+                    "attachment",
+                )
+            )
+    return findings
+
+
+def combine(auth, content, urls, attachment_findings, model: dict | None = None) -> Score:
+    model = model if model is not None else load_model()
+    findings = _collect(auth, content, urls, attachment_findings)
+
+    if model:
+        weights = model["weights"]
+        totals: dict[str, float] = {}
+        for finding in findings:
+            totals[finding.code] = totals.get(finding.code, 0.0) + finding.points
+        z = float(model["intercept"])
+        contributions = {}
+        for code, points in totals.items():
+            weight = weights.get(code)
+            if weight is None:
+                continue
+            contributions[code] = weight * points
+            z += weight * points
+        z = max(-30.0, min(30.0, z))
+        probability = 1.0 / (1.0 + math.exp(-z))
+        score = int(round(100 * probability))
+        for finding in findings:
+            finding.contribution = contributions.get(finding.code, 0.0)
+        findings.sort(key=lambda f: abs(f.contribution), reverse=True)
+        verdict, action = verdict_for(score, model)
+        return Score(score=score, verdict=verdict, action=action, raw=z,
+                     categories={k: round(v, 2) for k, v in contributions.items()},
+                     findings=findings, model="fitted")
+
+    categories: dict[str, float] = {}
+    for finding in findings:
+        categories[finding.category] = categories.get(finding.category, 0) + finding.points
+    capped = {cat: _cap(value, cat) for cat, value in categories.items()}
+    raw = sum(capped.values())
+    score = int(round(100 * (1 - math.exp(-max(raw, 0.0) / SCALE))))
+    score = max(0, min(100, score))
+    verdict, action = verdict_for(score, None)
+    findings.sort(key=lambda f: (abs(f.points), f.code), reverse=True)
+    return Score(score=score, verdict=verdict, action=action, raw=raw,
+                 categories={k: round(v, 1) for k, v in capped.items()},
+                 findings=findings, model="hand")

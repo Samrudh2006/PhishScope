@@ -1,0 +1,288 @@
+"""URL extraction and per-URL analysis.
+
+Every URL in a message is normalised, attributed to where it was found
+(anchor, image, form action, plain text, header) and checked against the
+offline reputation tables. Each check emits a flag code plus a human note so
+the analyst report can explain itself.
+"""
+
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass, field
+from urllib.parse import parse_qsl, unquote, urlsplit
+
+from . import intel
+from .eml import ParsedEmail, body_urls
+from .htmlscan import HTMLScanResult
+
+_TRAILING = ".,;:!?)]}'\""
+
+
+@dataclass
+class URLRecord:
+    raw: str
+    source: str
+    scheme: str = ""
+    host: str = ""
+    registrable: str = ""
+    path: str = ""
+    query: str = ""
+    anchor_text: str = ""
+    flags: list[str] = field(default_factory=list)
+    notes: list[str] = field(default_factory=list)
+    score: int = 0
+
+    def add(self, flag: str, note: str, points: int) -> None:
+        self.flags.append(flag)
+        self.notes.append(note)
+        self.score += points
+
+    def to_dict(self) -> dict:
+        return {
+            "url": self.raw,
+            "source": self.source,
+            "host": self.host,
+            "registrable_domain": self.registrable,
+            "anchor_text": self.anchor_text,
+            "flags": self.flags,
+            "notes": self.notes,
+            "score": self.score,
+        }
+
+
+def _clean(url: str) -> str:
+    url = (url or "").strip().strip("<>").rstrip(_TRAILING)
+    return url.replace("\r", "").replace("\n", "")
+
+
+def _is_http(url: str) -> bool:
+    low = url.lower()
+    return low.startswith("http://") or low.startswith("https://") or low.startswith("//")
+
+
+def _brand_hit(label_text: str) -> tuple[str, tuple[str, ...]] | None:
+    """Find a brand token in a host label or path segment."""
+    text = label_text.lower()
+    text = re.sub(r"[^a-z0-9]+", " ", text)
+    tokens = set(text.split())
+    for brand, domains in intel.BRANDS.items():
+        if brand in tokens:
+            return brand, domains
+        # tolerate separators used to dodge token matching: pay-pal, micro_soft
+        if brand in text.replace(" ", ""):
+            if len(brand) >= 5:
+                return brand, domains
+    return None
+
+
+def _skeleton(text: str) -> str:
+    """Collapse common homoglyph tricks to ascii lookalikes."""
+    table = {
+        "0": "o", "1": "l", "3": "e", "4": "a", "5": "s", "7": "t", "8": "b",
+        "rn": "m", "vv": "w", "l": "i", "ii": "u",
+    }
+    out = text.lower()
+    for k, v in table.items():
+        out = out.replace(k, v)
+    return re.sub(r"[^a-z]", "", out)
+
+
+def analyze_url(record: URLRecord) -> URLRecord:
+    raw = record.raw
+    low = raw.lower()
+    if low.startswith("data:"):
+        record.add("data_uri", "data: URI instead of a normal link", 6)
+        return record
+
+    if not _is_http(raw):
+        return record
+
+    candidate = raw if raw.startswith("http") else "http:" + raw
+    try:
+        parts = urlsplit(candidate)
+    except ValueError:
+        record.add("unparseable", "URL could not be parsed", 2)
+        return record
+
+    record.scheme = (parts.scheme or "").lower()
+    try:
+        host = (parts.hostname or "").lower().strip(".")
+    except ValueError:
+        record.add("unparseable", "URL host could not be parsed", 3)
+        return record
+    try:
+        port = parts.port
+    except ValueError:
+        port = None
+        record.add("unparseable", "URL has a malformed port", 2)
+    record.host = host
+    record.registrable = intel.registrable_domain(host)
+    record.path = unquote(parts.path or "")
+    record.query = parts.query or ""
+
+    if record.scheme == "http":
+        record.add("no_tls", "plain http:// link", 3)
+
+    # credentials smuggled into the authority: http://brand.com@evil.tld/
+    netloc = parts.netloc or ""
+    if "@" in netloc:
+        record.add("userinfo", "URL hides the real host behind an @ sign", 12)
+
+    if intel._looks_like_ip(host):
+        record.add("ip_literal", "host is a bare IP address", 12)
+
+    if host.startswith("xn--") or ".xn--" in host:
+        record.add("punycode", "internationalised (punycode) hostname", 8)
+
+    if record.registrable in intel.URL_SHORTENERS:
+        record.add("shortener", "link shortener hides the destination", 5)
+
+    if record.registrable in intel.FREE_HOSTING:
+        record.add("free_host", f"free hosting / file share domain ({record.registrable})", 7)
+
+    tld = host.rsplit(".", 1)[-1] if "." in host else ""
+    if tld in intel.HIGH_ABUSE_TLDS:
+        record.add("suspicious_tld", f"high-abuse TLD .{tld}", 7)
+    elif tld in intel.MODERATE_ABUSE_TLDS:
+        record.add("moderate_tld", f"frequently abused TLD .{tld}", 3)
+
+    labels = host.split(".") if host else []
+    if len(labels) >= 5:
+        record.add("deep_subdomain", f"{len(labels)} host labels", 3)
+
+    # brand impersonation: brand appears in the host but the registrable
+    # domain is not one the brand owns.
+    brand_in_host = _brand_hit(host.replace(".", " "))
+    if brand_in_host:
+        brand, official = brand_in_host
+        if not any(record.registrable == d or record.registrable.endswith("." + d) for d in official):
+            record.add(
+                "brand_lookalike_host",
+                f"host carries the '{brand}' brand but is not a {brand} domain",
+                16,
+            )
+
+    # homoglyph / typo squatting against a brand (paypa1.com, rnicrosoft.com)
+    if record.registrable and brand_in_host is None:
+        reg_label = record.registrable.split(".")[0]
+        skel = _skeleton(reg_label)
+        for brand in intel.BRANDS:
+            if len(brand) >= 5 and skel == _skeleton(brand) and reg_label != brand:
+                record.add("typosquat", f"'{reg_label}' imitates '{brand}'", 14)
+                break
+
+    path_query = (record.path + "?" + record.query).lower()
+    tokens = [t for t in intel.CREDENTIAL_URL_TOKENS if t in path_query]
+    if tokens:
+        record.add(
+            "credential_path",
+            "credential-harvest wording in path: " + ", ".join(sorted(set(tokens))[:4]),
+            5,
+        )
+
+    brand_in_path = _brand_hit(record.path.replace("/", " ").replace("-", " ").replace("_", " "))
+    if brand_in_path and not brand_in_host:
+        brand, official = brand_in_path
+        if not any(record.registrable == d or record.registrable.endswith("." + d) for d in official):
+            record.add(
+                "brand_in_path",
+                f"path references '{brand}' on a non-{brand} domain",
+                9,
+            )
+
+    for key, _value in parse_qsl(record.query, keep_blank_values=True):
+        if key.lower() in intel.REDIRECT_PARAMS and _value.lower().startswith(("http", "//")):
+            record.add("open_redirect", "link bounces through a redirect parameter", 6)
+            break
+
+    if re.search(r"%[0-9a-f]{2}%[0-9a-f]{2}", low) or re.search(r"\\x[0-9a-f]{2}", low):
+        record.add("encoded_path", "heavily encoded URL", 3)
+
+    if port and port not in (80, 443):
+        record.add("nonstandard_port", f"non-standard port {port}", 5)
+
+    if len(host) > 45:
+        record.add("long_host", "unusually long hostname", 2)
+
+    # Random-looking registrable label: phishing infrastructure is often
+    # freshly generated (hjrmsdzxasgyxeu.com), while real brands are words.
+    reg_label = (record.registrable or "").split(".")[0]
+    if len(reg_label) >= 10 and reg_label.isalpha():
+        vowels = sum(1 for ch in reg_label if ch in "aeiou")
+        if vowels / len(reg_label) < 0.22 or re.search(r"[bcdfghjklmnpqrstvwxz]{5,}", reg_label):
+            record.add("random_domain", f"random-looking domain label '{reg_label}'", 6)
+    if re.search(r"\d{4,}", reg_label):
+        record.add("numeric_domain", f"domain label carries a long number '{reg_label}'", 4)
+
+    # anchor text that shows one domain but links to another
+    anchor = (record.anchor_text or "").strip()
+    if anchor:
+        anchor_urls = re.findall(r"(?:https?://)?([a-z0-9][a-z0-9\-\.]+\.[a-z]{2,})", anchor, re.I)
+        for shown in anchor_urls:
+            shown_dom = intel.registrable_domain(shown.lower())
+            if shown_dom and record.registrable and shown_dom != record.registrable:
+                record.add(
+                    "display_mismatch",
+                    f"link text shows {shown_dom} but points to {record.registrable}",
+                    14,
+                )
+                break
+
+    return record
+
+
+def extract_urls(parsed: ParsedEmail, html: HTMLScanResult | None = None) -> list[URLRecord]:
+    """Harvest every URL in the message, de-duplicated by raw value."""
+    found: list[URLRecord] = []
+    seen: set[str] = set()
+
+    def push(raw: str, source: str, anchor_text: str = "") -> None:
+        raw = _clean(raw)
+        if not raw or raw.startswith(("#", "mailto:", "tel:", "cid:")):
+            return
+        key = raw.lower()
+        if key in seen:
+            # keep the richest context for duplicates
+            if anchor_text:
+                for rec in found:
+                    if rec.raw.lower() == key and not rec.anchor_text:
+                        rec.anchor_text = anchor_text
+            return
+        seen.add(key)
+        found.append(URLRecord(raw=raw, source=source, anchor_text=anchor_text))
+
+    if html is not None:
+        for anchor in html.anchors:
+            if anchor.href:
+                push(anchor.href, "html_anchor", anchor.text)
+        for src in html.images:
+            push(src, "html_image")
+        for src in html.iframes:
+            push(src, "html_iframe")
+        for form in html.forms:
+            if form.action:
+                push(form.action, "html_form")
+
+    for url in body_urls(parsed):
+        push(url, "text_body")
+
+    for header in ("List-Unsubscribe", "List-Help", "Content-Base"):
+        for value in parsed.header_all(header):
+            for url in re.findall(r"https?://[^\s<>]+", value):
+                push(url, f"header:{header}")
+
+    for record in found:
+        analyze_url(record)
+    return found
+
+
+def summarize_urls(records: list[URLRecord]) -> dict:
+    hosts = {r.registrable for r in records if r.registrable}
+    return {
+        "count": len(records),
+        "unique_hosts": len(hosts),
+        "hosts": sorted(hosts)[:40],
+        "max_score": max((r.score for r in records), default=0),
+        "flagged": [r.to_dict() for r in records if r.flags],
+    }

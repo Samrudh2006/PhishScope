@@ -1,0 +1,57 @@
+{
+  "model": "logistic-regression over evidence codes",
+  "trained_on": {
+    "split": "dev",
+    "rows": 11280,
+    "positives": 7147,
+    "negatives": 4133,
+    "feature_count": 32,
+    "l2": 2.0,
+    "source": "eval/results/scores.jsonl"
+  },
+  "intercept": -2.3564739273831137,
+  "weights": {
+    "brand_in_body_offdomain": -0.20168199423769215,
+    "compauth_fail": 0.8148930619124838,
+    "credential_request": 0.8335981943686757,
+    "display_name_brand_spoof": 0.46522947374263895,
+    "display_name_email_mismatch": 0.13279805868334563,
+    "dkim_fail": 0.4560915752161314,
+    "dkim_unaligned": 0.4448231251419846,
+    "dmarc_fail": 0.35275306471816376,
+    "dmarc_pass": -0.6948447457474789,
+    "fake_reply": -0.4785677981855013,
+    "generic_greeting": 0.5473665200903283,
+    "hidden_text": 0.8898135156206843,
+    "high_risk_link": -0.38906962847766147,
+    "link_only_body": 0.2947695883145526,
+    "links_off_sender_domain": -0.17088351045245453,
+    "multiple_risky_urls": -0.08958652318155387,
+    "reply_to_freemail": 0.060094918391497276,
+    "reply_to_mismatch": -0.06612991792214962,
+    "return_path_mismatch": -0.1831461692707175,
+    "reward_language": 0.24348073304292087,
+    "risky_attachment": 0.2992304589034051,
+    "risky_url": 0.29047215350830086,
+    "spf_fail": 1.0806803178194586,
+    "spf_neutral": 1.3847431813195288,
+    "spf_softfail": 1.0056347930123757,
+    "spf_unaligned": 0.9106153510391499,
+    "stale_signature": 0.002145008054792853,
+    "subject_brand": 0.17179852147974076,
+    "subject_caps": -0.14521174820065505,
+    "threat_language": -0.06370676971050984,
+    "urgency_language": 0.330099673027038,
+    "zero_width": 0.8053461775365566
+  },
+  "thresholds": {
+    "malicious": 52.5,
+    "suspicious": 42.5
+  },
+  "dev_metrics": {
+    "auc": 0.9671,
+    "precision": 0.95,
+    "recall": 0.8879,
+    "f1": 0.9179
+  }
+}

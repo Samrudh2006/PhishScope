@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+.venv/
+data/raw/
+data/pack/
+eval/results/scores.jsonl
+.DS_Store
+node_modules/

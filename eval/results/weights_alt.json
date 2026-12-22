@@ -1,0 +1,63 @@
+{
+  "model": "logistic-regression over evidence codes",
+  "trained_on": {
+    "split": "dev",
+    "rows": 11280,
+    "positives": 7147,
+    "negatives": 4133,
+    "feature_count": 38,
+    "l2": 2.0,
+    "source": "eval/results/scores.jsonl"
+  },
+  "intercept": -2.8020485144264633,
+  "weights": {
+    "brand_in_body_offdomain": -0.12216109836464327,
+    "credential_request": 0.8208835473152206,
+    "display_name_brand_spoof": 0.46960417396684023,
+    "display_name_email_mismatch": 0.1378831450112885,
+    "dkim_fail": 0.5065047412346968,
+    "dkim_unaligned": 0.5724754836875868,
+    "dmarc_fail": 0.4076877330415463,
+    "dmarc_pass": -0.7129732570941998,
+    "empty_body": 1.2156424097447256,
+    "fake_reply": -0.5049622237715832,
+    "generic_greeting": 0.43216232685438305,
+    "hidden_text": 0.7985646738271214,
+    "high_risk_link": -0.33689739938749513,
+    "html_only": 0.9229620583958921,
+    "iframe": -1.4903576142865744,
+    "link_flood": -1.013589561880519,
+    "link_only_body": 0.13507245050173147,
+    "links_off_sender_domain": -0.197220159617146,
+    "many_link_domains": -0.10982930899972924,
+    "multiple_risky_urls": -0.10202193813735183,
+    "null_return_path": 1.13474551992409,
+    "reply_to_freemail": 0.14760064218765795,
+    "reply_to_mismatch": -0.10836479872908855,
+    "return_path_mismatch": -0.1384813298075433,
+    "reward_language": 0.29419506553019553,
+    "risky_attachment": 0.3156977214768096,
+    "risky_url": 0.24767235859980896,
+    "spf_fail": 1.097264466745267,
+    "spf_neutral": 1.1745864103337222,
+    "spf_softfail": 0.966198038749889,
+    "spf_unaligned": 1.0766075101861043,
+    "stale_signature": 0.09870794013240713,
+    "subject_brand": 0.07353223955249533,
+    "subject_caps": -0.2972985940046059,
+    "subject_exclaim": -1.017666344563392,
+    "threat_language": -0.022720101415331612,
+    "urgency_language": 0.28733938211357696,
+    "zero_width": 0.9512628365304732
+  },
+  "thresholds": {
+    "malicious": 48.0,
+    "suspicious": 33.0
+  },
+  "dev_metrics": {
+    "auc": 0.9762,
+    "precision": 0.9577,
+    "recall": 0.9281,
+    "f1": 0.9427
+  }
+}

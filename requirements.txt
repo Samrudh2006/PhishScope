@@ -1,0 +1,4 @@
+# Core engine: standard library only.
+# Optional extras:
+numpy>=1.24          # scripts/fit_weights.py, scripts/cross_corpus.py
+scikit-learn>=1.3    # scripts/baseline_tfidf.py (comparison baseline)

@@ -1,0 +1,97 @@
+"""Cross-corpus check: fit on one corpus, evaluate on another.
+
+This is the guard against corpus artefacts. If the engine only works because
+2002 ham looks nothing like 2026 phishing, a model fitted on one corpus will
+collapse on the other. The script fits with the same procedure as
+``scripts/fit_weights.py`` and prints both directions.
+
+    python3 scripts/cross_corpus.py --scores eval/results/scores.jsonl
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+import os
+
+import numpy as np
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+from scripts.fit_weights import best_threshold, build_matrix, fit_logistic, metrics, _auc
+
+
+def load(path: str) -> list[dict]:
+    rows = []
+    with open(path, "r", encoding="utf-8") as fh:
+        for line in fh:
+            line = line.strip()
+            if line:
+                row = json.loads(line)
+                if row.get("verdict") != "error":
+                    rows.append(row)
+    return rows
+
+
+def fit_and_eval(train: list[dict], test: list[dict], exclude: set[str], l2: float = 2.0) -> dict:
+    counts: dict[str, int] = {}
+    for row in train:
+        for code in (row.get("features") or {}):
+            counts[code] = counts.get(code, 0) + 1
+    vocab = sorted(code for code, count in counts.items() if count >= 20 and code not in exclude)
+    X_train = build_matrix(train, vocab)
+    y_train = np.array([1.0 if r["label"] == "phishing" else 0.0 for r in train])
+    w = fit_logistic(X_train, y_train, l2=l2)
+    train_scores = 100 / (1 + np.exp(-np.clip(X_train @ w, -30, 30)))
+    threshold, train_result = best_threshold(train_scores, y_train)
+
+    X_test = build_matrix(test, vocab)
+    y_test = np.array([1.0 if r["label"] == "phishing" else 0.0 for r in test])
+    test_scores = 100 / (1 + np.exp(-np.clip(X_test @ w, -30, 30)))
+    test_result = metrics(test_scores, y_test, threshold)
+    return {
+        "train_rows": len(train), "test_rows": len(test),
+        "threshold": round(threshold, 1),
+        "train": {k: round(v, 4) if isinstance(v, float) else v for k, v in train_result.items()},
+        "test": {k: round(v, 4) if isinstance(v, float) else v for k, v in test_result.items()},
+        "test_auc": round(_auc(test_scores, y_test), 4),
+    }
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--scores", default="eval/results/scores.jsonl")
+    parser.add_argument("--out", default="eval/results/cross_corpus.json")
+    args = parser.parse_args()
+
+    rows = load(args.scores)
+    exclude: set[str] = {"no_auth_headers", "spf_absent", "dkim_unsigned", "dmarc_none", "spf_none",
+                         "html_only", "empty_body", "iframe", "link_flood", "subject_exclaim",
+                         "many_link_domains", "null_return_path"}
+
+    pot = [r for r in rows if r["source"] == "phishing_pot"]
+    naz = [r for r in rows if r["source"].startswith("nazario")]
+    ham = [r for r in rows if r["source"].startswith("spamassassin")]
+    # only ham/spam negatives are usable for training
+    pot_train = [r for r in pot if r["split"] == "dev"] + [r for r in ham if r["split"] == "dev"]
+    pot_test = [r for r in pot if r["split"] == "test"] + [r for r in ham if r["split"] == "test"]
+    naz_train = [r for r in naz if r["split"] == "dev"] + [r for r in ham if r["split"] == "dev"]
+    naz_test = [r for r in naz if r["split"] == "test"] + [r for r in ham if r["split"] == "test"]
+
+    results = {
+        "pot_to_nazario": fit_and_eval(pot_train, naz_test, exclude),
+        "nazario_to_pot": fit_and_eval(naz_train, pot_test, exclude),
+    }
+    with open(args.out, "w", encoding="utf-8") as fh:
+        json.dump(results, fh, indent=2)
+    for name, result in results.items():
+        t = result["test"]
+        print(f"{name}: train n={result['train_rows']} test n={result['test_rows']} "
+              f"threshold={result['threshold']} P={t['precision']:.3f} R={t['recall']:.3f} "
+              f"F1={t['f1']:.3f} AUC={result['test_auc']:.3f}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
