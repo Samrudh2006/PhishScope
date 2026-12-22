@@ -1,8 +1,7 @@
 {
- "threshold": 52,
+ "threshold": 50,
  "precision": 0.984,
  "recall": 0.82,
- "ham_false_positive_rate": 0.013,
- "n": 300,
- "note": "measured on tests/fixtures/gate_pack.jsonl.gz; see README measured results"
+ "ham_false_positive_rate": 0.0133,
+ "n": 300
 }

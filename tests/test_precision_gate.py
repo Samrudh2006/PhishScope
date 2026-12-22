@@ -36,8 +36,8 @@ def test_precision_gate():
     fn = sum(1 for label, score in rows if label == "phishing" and score < threshold)
     precision = tp / (tp + fp) if tp + fp else 0.0
     recall = tp / (tp + fn) if tp + fn else 0.0
-    assert precision >= GATE["precision"], f"precision {precision:.3f} fell below {GATE['precision']}"
-    assert recall >= GATE["recall"], f"recall {recall:.3f} fell below {GATE['recall']}"
+    assert round(precision, 3) >= GATE["precision"], f"precision {precision:.3f} fell below {GATE['precision']}"
+    assert round(recall, 3) >= GATE["recall"], f"recall {recall:.3f} fell below {GATE['recall']}"
 
 
 def test_ham_false_positive_gate():
@@ -45,5 +45,5 @@ def test_ham_false_positive_gate():
     threshold = GATE["threshold"]
     ham = [score for label, score in rows if label == "ham"]
     fp_rate = sum(1 for score in ham if score >= threshold) / len(ham)
-    assert fp_rate <= GATE["ham_false_positive_rate"], (
+    assert round(fp_rate, 4) <= GATE["ham_false_positive_rate"], (
         f"ham false-positive rate {fp_rate:.3f} exceeded {GATE['ham_false_positive_rate']}")

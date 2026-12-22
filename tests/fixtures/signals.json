@@ -222,5 +222,47 @@
   "label": "phish",
   "source": "phishing_pot:sample-10505.eml",
   "score": 100
+ },
+ "phish:bulk_marketing": {
+  "path": "tests/fixtures/signals/phish-bulk_marketing.eml",
+  "code": "bulk_marketing",
+  "label": "phish",
+  "source": "phishing_pot:sample-10.eml",
+  "score": 75
+ },
+ "ham:dmarc_fail": {
+  "path": "tests/fixtures/signals/ham-dmarc_fail.eml",
+  "code": "dmarc_fail",
+  "label": "ham",
+  "source": "spamassassin_easy_ham:00001.7c53336b37003a9286aba55d2945844c",
+  "score": 35
+ },
+ "ham:credential_request": {
+  "path": "tests/fixtures/signals/ham-credential_request.eml",
+  "code": "credential_request",
+  "label": "ham",
+  "source": "spamassassin_easy_ham:00001.7c53336b37003a9286aba55d2945844c",
+  "score": 35
+ },
+ "ham:password_form": {
+  "path": "tests/fixtures/signals/ham-password_form.eml",
+  "code": "password_form",
+  "label": "ham",
+  "source": "spamassassin_easy_ham:00001.7c53336b37003a9286aba55d2945844c",
+  "score": 35
+ },
+ "ham:brand_lookalike_host": {
+  "path": "tests/fixtures/signals/ham-brand_lookalike_host.eml",
+  "code": "brand_lookalike_host",
+  "label": "ham",
+  "source": "spamassassin_easy_ham:00001.7c53336b37003a9286aba55d2945844c",
+  "score": 35
+ },
+ "ham:risky_attachment": {
+  "path": "tests/fixtures/signals/ham-risky_attachment.eml",
+  "code": "risky_attachment",
+  "label": "ham",
+  "source": "spamassassin_easy_ham:00001.7c53336b37003a9286aba55d2945844c",
+  "score": 35
  }
 }

@@ -9,7 +9,16 @@ from phishscope.scoring import load_model, verdict_for
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 PHISH = os.path.join(HERE, "fixtures", "signals", "phish-dmarc_fail.eml")
-HAM = os.path.join(HERE, "fixtures", "signals", "ham-dmarc_fail.eml")
+def _first_ham():
+    import json
+    signals = json.load(open(os.path.join(HERE, "fixtures", "signals.json")))
+    for entry in signals.values():
+        if entry["label"] == "ham":
+            return os.path.join(HERE, os.path.relpath(entry["path"], "tests"))
+    raise FileNotFoundError("no ham fixture")
+
+
+HAM = _first_ham()
 
 
 def _analyze(path: str):
