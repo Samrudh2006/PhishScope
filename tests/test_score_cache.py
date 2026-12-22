@@ -19,7 +19,7 @@ import struct
 import subprocess
 import sys
 
-from phishscope.evaluate import ENGINE, fresh_ids, load_cache
+from phishscope.evaluate import ENGINE, compact_cache, fresh_ids, load_cache
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -121,8 +121,7 @@ def test_compact_rewrites_the_cache_to_one_row_per_id(tmp_path):
         json.dumps({"id": "a", "engine": "000000000000", "score": 1}),
         json.dumps({"id": "a", "engine": ENGINE, "score": 2}),
     ]) + "\n")
-    from scripts.score_pack import compact
-    before, after = compact(str(cache))
+    before, after = compact_cache(str(cache))
     assert (before, after) == (2, 1)
     assert load_cache(str(cache))[0]["score"] == 2
 

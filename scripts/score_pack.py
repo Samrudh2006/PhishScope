@@ -26,7 +26,7 @@ import time
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from phishscope.analyzer import analyze_bytes
-from phishscope.evaluate import ENGINE, fresh_ids
+from phishscope.evaluate import ENGINE, compact_cache, fresh_ids
 
 
 def iter_pack(pack_path: str, index: list[dict]):
@@ -74,36 +74,6 @@ def score_row(record: dict, raw: bytes) -> dict:
         "n_attachments": len(analysis.attachments),
         "elapsed_ms": round(analysis.elapsed_ms, 2),
     }
-
-
-def compact(cache_path: str) -> tuple[int, int]:
-    """Rewrite the cache with one current-engine row per id.
-
-    Appending is what makes an interrupted run cheap, but the file then holds
-    rows from older engines and earlier passes. Readers dedupe, and this keeps
-    the file honest as well so a row count means something again.
-    """
-    if not os.path.exists(cache_path):
-        return 0, 0
-    rows: dict[str, dict] = {}
-    total = 0
-    with open(cache_path, "r", encoding="utf-8") as fh:
-        for line in fh:
-            line = line.strip()
-            if not line:
-                continue
-            total += 1
-            row = json.loads(line)
-            if row.get("engine") == ENGINE:
-                rows[row["id"]] = row
-    if total == len(rows):
-        return total, total
-    tmp = f"{cache_path}.tmp"
-    with open(tmp, "w", encoding="utf-8") as fh:
-        for row in rows.values():
-            fh.write(json.dumps(row) + "\n")
-    os.replace(tmp, cache_path)
-    return total, len(rows)
 
 
 def main() -> int:
@@ -154,7 +124,7 @@ def main() -> int:
     print(f"wrote {written} rows in {elapsed:.1f}s ({rate:.1f}/s); cache now {len(done) + written} "
           f"rows for engine {ENGINE}")
     if not args.no_compact:
-        before, after = compact(args.cache)
+        before, after = compact_cache(args.cache)
         if before != after:
             print(f"compacted cache: {before} lines -> {after} rows for engine {ENGINE}")
     return 0

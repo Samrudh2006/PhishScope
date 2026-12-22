@@ -171,6 +171,37 @@ def score_corpus(records: list[dict], cache_path: str, limit: int | None = None,
     return added
 
 
+def compact_cache(cache_path: str) -> tuple[int, int]:
+    """Rewrite the cache with one current-engine row per id.
+
+    Appending is what makes an interrupted run cheap, but the file then holds
+    rows from older engines and earlier passes. Readers dedupe, and this keeps
+    the file honest too so a row count means something again. Returns
+    (lines before, rows after).
+    """
+    if not os.path.exists(cache_path):
+        return 0, 0
+    rows: dict[str, dict] = {}
+    total = 0
+    with open(cache_path, "r", encoding="utf-8") as fh:
+        for line in fh:
+            line = line.strip()
+            if not line:
+                continue
+            total += 1
+            row = json.loads(line)
+            if row.get("engine") == ENGINE:
+                rows[row["id"]] = row
+    if total == len(rows):
+        return total, total
+    tmp = f"{cache_path}.tmp"
+    with open(tmp, "w", encoding="utf-8") as fh:
+        for row in rows.values():
+            fh.write(json.dumps(row) + "\n")
+    os.replace(tmp, cache_path)
+    return total, len(rows)
+
+
 def load_cache(cache_path: str) -> list[dict]:
     """Rows from the cache, last write wins per id and stale engines dropped."""
     by_id: dict[str, dict] = {}
