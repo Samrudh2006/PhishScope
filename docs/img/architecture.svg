@@ -1,87 +1,107 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 470" width="960" height="470" font-family="DejaVu Sans, Helvetica, Arial, sans-serif">
-  <rect width="960" height="470" fill="#fbfaf7"/>
-  <text x="28" y="38" font-size="19" font-weight="700" fill="#101b2d">PhishScope pipeline</text>
-  <text x="28" y="60" font-size="12.5" fill="#5b6a80">One message in, one explained verdict out. The model weights are fitted offline and frozen.</text>
-
-  <!-- input -->
-  <rect x="28" y="92" width="132" height="70" rx="6" fill="#14243d"/>
-  <text x="44" y="120" font-size="12.5" fill="#f4f1ea" font-weight="700">Message</text>
-  <text x="44" y="138" font-size="11" fill="#cfd8e6">.eml file / stdin</text>
-  <text x="44" y="153" font-size="11" fill="#cfd8e6">or browser drop</text>
-
-  <!-- parser -->
-  <rect x="196" y="92" width="150" height="70" rx="6" fill="#ffffff" stroke="#d9d5cb"/>
-  <text x="210" y="118" font-size="12.5" font-weight="700" fill="#101b2d">Parser</text>
-  <text x="210" y="136" font-size="10.5" fill="#5b6a80">raw header block</text>
-  <text x="210" y="151" font-size="10.5" fill="#5b6a80">MIME walk, parts</text>
-
-  <!-- engines -->
-  <rect x="382" y="72" width="196" height="52" rx="6" fill="#ffffff" stroke="#d9d5cb"/>
-  <text x="396" y="94" font-size="12" font-weight="700" fill="#101b2d">Authentication</text>
-  <text x="396" y="111" font-size="10.5" fill="#5b6a80">SPF / DKIM / DMARC, alignment</text>
-
-  <rect x="382" y="132" width="196" height="52" rx="6" fill="#ffffff" stroke="#d9d5cb"/>
-  <text x="396" y="154" font-size="12" font-weight="700" fill="#101b2d">Links</text>
-  <text x="396" y="171" font-size="10.5" fill="#5b6a80">extract, brand lookalikes, TLDs</text>
-
-  <rect x="382" y="192" width="196" height="52" rx="6" fill="#ffffff" stroke="#d9d5cb"/>
-  <text x="396" y="214" font-size="12" font-weight="700" fill="#101b2d">Attachments</text>
-  <text x="396" y="231" font-size="10.5" fill="#5b6a80">type sniff, macros, archives</text>
-
-  <rect x="382" y="252" width="196" height="52" rx="6" fill="#ffffff" stroke="#d9d5cb"/>
-  <text x="396" y="274" font-size="12" font-weight="700" fill="#101b2d">Content</text>
-  <text x="396" y="291" font-size="10.5" fill="#5b6a80">identity, phrases, HTML tricks</text>
-
-  <!-- evidence -->
-  <rect x="618" y="132" width="150" height="112" rx="6" fill="#ffffff" stroke="#d9d5cb"/>
-  <text x="632" y="156" font-size="12" font-weight="700" fill="#101b2d">Evidence</text>
-  <text x="632" y="174" font-size="10.5" fill="#5b6a80">40 named codes,</text>
-  <text x="632" y="189" font-size="10.5" fill="#5b6a80">each with a note</text>
-  <text x="632" y="210" font-size="10.5" fill="#5b6a80">fitted weights</text>
-  <text x="632" y="225" font-size="10.5" fill="#5b6a80">(dev split only)</text>
-
-  <!-- score -->
-  <rect x="808" y="132" width="124" height="112" rx="6" fill="#14243d"/>
-  <text x="822" y="160" font-size="12" font-weight="700" fill="#f4f1ea">Verdict</text>
-  <text x="822" y="182" font-size="22" font-weight="700" fill="#f4f1ea">0-100</text>
-  <text x="822" y="202" font-size="10.5" fill="#cfd8e6">malicious</text>
-  <text x="822" y="217" font-size="10.5" fill="#cfd8e6">suspicious</text>
-  <text x="822" y="232" font-size="10.5" fill="#cfd8e6">benign</text>
-
-  <!-- outputs -->
-  <rect x="808" y="266" width="124" height="112" rx="6" fill="#ffffff" stroke="#d9d5cb"/>
-  <text x="822" y="290" font-size="12" font-weight="700" fill="#101b2d">Output</text>
-  <text x="822" y="309" font-size="10.5" fill="#5b6a80">CLI report</text>
-  <text x="822" y="325" font-size="10.5" fill="#5b6a80">JSON</text>
-  <text x="822" y="341" font-size="10.5" fill="#5b6a80">Markdown ticket</text>
-  <text x="822" y="357" font-size="10.5" fill="#5b6a80">console incident</text>
-
-  <!-- arrows -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 1080" width="780" height="1080" font-family="DejaVu Sans, Helvetica, Arial, sans-serif">
   <defs>
-    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-      <path d="M 0 0 L 10 5 L 0 10 z" fill="#5b6a80"/>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#5b6a80"/>
     </marker>
   </defs>
-  <g stroke="#5b6a80" stroke-width="1.3" fill="none" marker-end="url(#arrow)">
-    <path d="M160 127 L196 127"/>
-    <path d="M346 127 L362 127 L362 98 L382 98"/>
-    <path d="M346 127 L362 127 L362 158 L382 158"/>
-    <path d="M346 127 L362 127 L362 218 L382 218"/>
-    <path d="M346 127 L362 127 L362 278 L382 278"/>
-    <path d="M578 98 L600 98 L600 168 L618 168"/>
-    <path d="M578 158 L618 174"/>
-    <path d="M578 218 L600 218 L600 196 L618 196"/>
-    <path d="M578 278 L600 278 L600 208 L618 208"/>
-    <path d="M768 188 L808 188"/>
-    <path d="M870 244 L870 266"/>
+  <rect width="780" height="1080" fill="#fbfaf7"/>
+  <text x="32" y="46" font-size="23" font-weight="700" fill="#101b2d">PhishScope pipeline</text>
+  <text x="32" y="72" font-size="14" fill="#5b6a80">One message in, one explained verdict out. Module names are the real files.</text>
+
+  <!-- 1 input -->
+  <rect x="32" y="98" width="420" height="74" rx="7" fill="#14243d"/>
+  <text x="50" y="126" font-size="15" font-weight="700" fill="#f4f1ea">1. Message</text>
+  <text x="50" y="148" font-size="12.5" fill="#cfd8e6">.eml file, stdin, or a drop in the browser</text>
+  <text x="50" y="164" font-size="12.5" fill="#cfd8e6">entry point: analyze_bytes(raw, source)</text>
+
+  <!-- 2 parser -->
+  <rect x="32" y="200" width="420" height="92" rx="7" fill="#ffffff" stroke="#d9d5cb"/>
+  <text x="50" y="228" font-size="15" font-weight="700" fill="#101b2d">2. Parse</text>
+  <text x="50" y="250" font-size="12.5" fill="#5b6a80">phishscope/eml.py</text>
+  <text x="50" y="268" font-size="12" fill="#5b6a80">raw header block (unfolded, duplicates kept), MIME walk,</text>
+  <text x="50" y="284" font-size="12" fill="#5b6a80">text/HTML bodies, attachment inventory</text>
+
+  <!-- 3 engines -->
+  <rect x="32" y="320" width="420" height="212" rx="7" fill="#ffffff" stroke="#d9d5cb"/>
+  <text x="50" y="348" font-size="15" font-weight="700" fill="#101b2d">3. Evidence engines (independent)</text>
+  <text x="50" y="372" font-size="12.5" font-weight="700" fill="#2a3a52">phishscope/auth.py</text>
+  <text x="50" y="389" font-size="12" fill="#5b6a80">Authentication-Results, Received-SPF, DKIM body hash, alignment</text>
+  <text x="50" y="414" font-size="12.5" font-weight="700" fill="#2a3a52">phishscope/urls.py</text>
+  <text x="50" y="431" font-size="12" fill="#5b6a80">harvest from HTML, text, headers; brand, TLD, redirect checks</text>
+  <text x="50" y="456" font-size="12.5" font-weight="700" fill="#2a3a52">phishscope/attachments.py</text>
+  <text x="50" y="473" font-size="12" fill="#5b6a80">magic bytes, double extensions, macros, archives, hashes</text>
+  <text x="50" y="498" font-size="12.5" font-weight="700" fill="#2a3a52">phishscope/content.py</text>
+  <text x="50" y="515" font-size="12" fill="#5b6a80">identity, phrase families, HTML tricks, bulk markers</text>
+
+  <!-- 4 evidence -->
+  <rect x="32" y="552" width="420" height="92" rx="7" fill="#ffffff" stroke="#d9d5cb"/>
+  <text x="50" y="580" font-size="15" font-weight="700" fill="#101b2d">4. Evidence set</text>
+  <text x="50" y="602" font-size="12.5" fill="#5b6a80">phishscope/scoring.py</text>
+  <text x="50" y="620" font-size="12" fill="#5b6a80">named codes with notes; fitted weights; bulk-mail anchor rule</text>
+
+  <!-- 5 verdict -->
+  <rect x="32" y="664" width="420" height="92" rx="7" fill="#14243d"/>
+  <text x="50" y="692" font-size="15" font-weight="700" fill="#f4f1ea">5. Verdict</text>
+  <text x="50" y="714" font-size="12.5" fill="#cfd8e6">0-100 score, band (malicious / suspicious / benign)</text>
+  <text x="50" y="732" font-size="12.5" fill="#cfd8e6">per-finding contribution, recommended action</text>
+
+  <!-- 6 outputs -->
+  <rect x="32" y="776" width="420" height="104" rx="7" fill="#ffffff" stroke="#d9d5cb"/>
+  <text x="50" y="804" font-size="15" font-weight="700" fill="#101b2d">6. Output</text>
+  <text x="50" y="826" font-size="12.5" fill="#5b6a80">phishscope/report.py -&gt; text, Markdown ticket, JSON</text>
+  <text x="50" y="844" font-size="12.5" fill="#5b6a80">phishscope/cli.py -&gt; scan, scan-dir, eval, serve</text>
+  <text x="50" y="862" font-size="12.5" fill="#5b6a80">docs/app.js -&gt; incident queue, actions, ticket export</text>
+
+  <!-- arrows down -->
+  <g stroke="#5b6a80" stroke-width="1.4" fill="none" marker-end="url(#a)">
+    <path d="M242 172 L242 200"/>
+    <path d="M242 292 L242 320"/>
+    <path d="M242 532 L242 552"/>
+    <path d="M242 644 L242 664"/>
+    <path d="M242 756 L242 776"/>
   </g>
 
-  <!-- training lane -->
-  <rect x="28" y="330" width="700" height="108" rx="6" fill="#ffffff" stroke="#d9d5cb" stroke-dasharray="4 3"/>
-  <text x="44" y="354" font-size="12" font-weight="700" fill="#101b2d">Offline evaluation lane</text>
-  <text x="44" y="374" font-size="10.5" fill="#5b6a80">16,205 real messages (phishing_pot, Nazario, SpamAssassin ham and spam)</text>
-  <text x="44" y="391" font-size="10.5" fill="#5b6a80">dedupe -> campaign-grouped split 70/30 -> score dev -> fit weights -> freeze -> score test once</text>
-  <text x="44" y="410" font-size="10.5" fill="#5b6a80">outputs: metrics.json, sweep CSV, per-source CSV, error list, cross-corpus check</text>
-  <text x="44" y="428" font-size="10.5" fill="#b42318">the test split is never used to choose a weight or a threshold</text>
-  <path d="M690 330 L690 300 L618 300 L618 244" stroke="#5b6a80" stroke-width="1.3" fill="none" marker-end="url(#arrow)" stroke-dasharray="4 3"/>
+  <!-- side lane: same code in browser -->
+  <rect x="492" y="98" width="256" height="212" rx="7" fill="#ffffff" stroke="#d9d5cb" stroke-dasharray="5 4"/>
+  <text x="510" y="126" font-size="14" font-weight="700" fill="#101b2d">Browser console</text>
+  <text x="510" y="148" font-size="12" fill="#5b6a80">Pyodide loads docs/engine/</text>
+  <text x="510" y="165" font-size="12" fill="#5b6a80">(a copy of phishscope/) and</text>
+  <text x="510" y="182" font-size="12" fill="#5b6a80">calls the same analyze_bytes.</text>
+  <text x="510" y="206" font-size="12" fill="#b42318">Same code path as the CLI.</text>
+  <text x="510" y="230" font-size="12" fill="#5b6a80">No server, no upload: the</text>
+  <text x="510" y="247" font-size="12" fill="#5b6a80">message stays in the tab.</text>
+  <text x="510" y="271" font-size="12" fill="#5b6a80">docs/data/replay.json holds</text>
+  <text x="510" y="288" font-size="12" fill="#5b6a80">precomputed verdicts, labelled</text>
+  <text x="510" y="305" font-size="12" fill="#5b6a80">as such in the UI.</text>
+  <path d="M452 420 L470 420 L470 200 L492 200" stroke="#5b6a80" stroke-width="1.4" fill="none" marker-end="url(#a)" stroke-dasharray="5 4"/>
+
+  <!-- side lane: evaluation -->
+  <rect x="492" y="336" width="256" height="404" rx="7" fill="#ffffff" stroke="#d9d5cb" stroke-dasharray="5 4"/>
+  <text x="510" y="364" font-size="14" font-weight="700" fill="#101b2d">Offline evaluation</text>
+  <text x="510" y="386" font-size="12" fill="#5b6a80">scripts/pack_corpus.py</text>
+  <text x="510" y="403" font-size="11.5" fill="#5b6a80">16,205 real messages -&gt; flat pack</text>
+  <text x="510" y="427" font-size="12" fill="#5b6a80">phishscope/corpus.py</text>
+  <text x="510" y="444" font-size="11.5" fill="#5b6a80">dedupe, campaign-grouped 70/30 split</text>
+  <text x="510" y="468" font-size="12" fill="#5b6a80">scripts/score_pack.py</text>
+  <text x="510" y="485" font-size="11.5" fill="#5b6a80">evidence vector per message</text>
+  <text x="510" y="509" font-size="12" fill="#5b6a80">scripts/fit_weights.py</text>
+  <text x="510" y="526" font-size="11.5" fill="#5b6a80">L2 logistic fit on dev only</text>
+  <text x="510" y="550" font-size="12" font-weight="700" fill="#b42318">phishscope/weights.json</text>
+  <text x="510" y="567" font-size="11.5" fill="#5b6a80">frozen coefficients + thresholds</text>
+  <text x="510" y="591" font-size="12" fill="#5b6a80">scripts/report_eval.py</text>
+  <text x="510" y="608" font-size="11.5" fill="#5b6a80">metrics, sweep, per-source, errors</text>
+  <text x="510" y="632" font-size="12" fill="#5b6a80">scripts/cross_corpus.py</text>
+  <text x="510" y="649" font-size="11.5" fill="#5b6a80">fit one corpus, score another</text>
+  <text x="510" y="673" font-size="12" fill="#5b6a80">scripts/baseline_tfidf.py</text>
+  <text x="510" y="690" font-size="11.5" fill="#5b6a80">second-opinion baseline, same split</text>
+  <text x="510" y="716" font-size="11.5" fill="#b42318">the test split is never used to fit</text>
+
+  <!-- ci -->
+  <rect x="32" y="904" width="716" height="72" rx="7" fill="#ffffff" stroke="#d9d5cb"/>
+  <text x="50" y="930" font-size="14" font-weight="700" fill="#101b2d">CI gate</text>
+  <text x="50" y="952" font-size="12" fill="#5b6a80">.github/workflows/ci.yml runs tests/test_signals.py (one real phishing and one real ham fixture per code)</text>
+  <text x="50" y="968" font-size="12" fill="#5b6a80">and tests/test_precision_gate.py, which fails if precision or the ham false-positive rate drops below tests/gate.json.</text>
+
+  <text x="32" y="1020" font-size="12" fill="#5b6a80">Legend: solid arrows are the live path for one message; dashed boxes are supporting systems.</text>
+  <text x="32" y="1042" font-size="12" fill="#5b6a80">Weights come from the dev split only; the test split is scored once, in scripts/report_eval.py.</text>
 </svg>

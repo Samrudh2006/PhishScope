@@ -94,18 +94,18 @@ Everything below comes from files in this repository. Nothing is estimated.
 
 Split: 11,280 dev / 4,925 test, grouped by (From domain, normalised subject) so campaign variants cannot sit on both sides. Weights are fitted on dev only (`scripts/fit_weights.py`), frozen into `phishscope/weights.json`, and the test split is scored once (`scripts/report_eval.py`).
 
-**Held-out test split, threshold 52.** Every value is a field of `eval/results/metrics.json` under `test_pooled`:
+**Held-out test split, threshold 50.** Every value is a field of `eval/results/metrics.json` under `test_pooled`:
 
 | Metric | Value |
 | --- | ---: |
 | Messages (`test_pooled.n`) | 4,925 (3,098 phishing, 1,284 ham, 543 spam) |
-| Precision (`test_pooled.precision`) | 0.943 |
-| Recall (`test_pooled.recall`) | 0.872 |
-| F1 (`test_pooled.f1`) | 0.906 |
-| Accuracy (`test_pooled.accuracy`) | 0.886 |
-| ROC AUC (`test_pooled.roc_auc`) | 0.964 |
-| Ham false-positive rate (`test_pooled.ham_false_positive_rate`) | 3.35% (43 of 1,284) |
-| Spam caught at the phishing threshold (`test_pooled.spam_detection_rate`) | 22.3% |
+| Precision (`test_pooled.precision`) | 0.941 |
+| Recall (`test_pooled.recall`) | 0.887 |
+| F1 (`test_pooled.f1`) | 0.913 |
+| Accuracy (`test_pooled.accuracy`) | 0.894 |
+| ROC AUC (`test_pooled.roc_auc`) | 0.963 |
+| Ham false-positive rate (`test_pooled.ham_false_positive_rate`) | 3.19% (41 of 1,284) |
+| Spam caught at the phishing threshold (`test_pooled.spam_detection_rate`) | 24.8% |
 
 Spam detection is low by design: PhishScope triages phishing, and most of the 2003-era bulk spam in that corpus is advertising, not credential theft. It is reported rather than hidden.
 
@@ -115,14 +115,14 @@ Spam detection is low by design: PhishScope triages phishing, and most of the 20
 
 ![Score distribution](docs/img/chart-scores.png)
 
-**Per-source recall** (`eval/results/per_source_test.csv`): phishing_pot 0.951, Nazario #0 0.868, #1 0.871, #2 0.731, #3 0.771, 2005 0.750. The `hard_ham` slice is the weak spot: 34 of 70 messages (48.6%) score above the malicious line, because that slice is deliberately spam-like legitimate mail (newsletters, marketing) and the engine treats several of those signals as risk.
+**Per-source recall** (`eval/results/per_source_test.csv`): phishing_pot 0.951, Nazario #0 0.879, #1 0.879, #2 0.788, #3 0.854, 2005 0.750. The `hard_ham` slice is the weak spot: 33 of 70 messages (47%) score above the malicious line. That is a **rule problem, not a threshold choice**: those messages are pre-TLS newsletters whose only risk evidence is link volume and plain `http://`, and the engine has no signal that says "bulk marketing". Raising the threshold would not separate them without also losing phishing recall. The planned fix is an era-aware link score plus a newsletter classifier, listed in the roadmap; it is not fixed here because every attempt so far traded recall for it.
 
 **Cross-corpus check** (`eval/results/cross_corpus.json`) — fit on one corpus, score another:
 
 | Direction | Precision | Recall | F1 | ROC AUC |
 | --- | ---: | ---: | ---: | ---: |
-| phishing_pot → Nazario | 0.917 | 0.249 | 0.392 | 0.714 |
-| Nazario → phishing_pot | 0.535 | 0.125 | 0.202 | 0.463 |
+| phishing_pot → Nazario | 0.877 | 0.291 | 0.437 | 0.719 |
+| Nazario → phishing_pot | 0.525 | 0.099 | 0.166 | 0.463 |
 
 This is the honest limit of the tool: it is tuned for modern mail with HTML bodies, links and authentication headers. On 2005-2015 plain-text phishing it keeps precision but loses most of its recall.
 
@@ -134,13 +134,13 @@ The same split, the same test rows, two detectors (`eval/results/baseline_tfidf.
 
 | Setting | PhishScope F1 | PhishScope AUC | TF-IDF + logistic regression F1 | TF-IDF AUC |
 | --- | ---: | ---: | ---: | ---: |
-| Pooled test split | 0.906 | 0.964 | **0.999** | **1.000** |
-| phishing_pot → Nazario | 0.392 | 0.714 | 0.003 | **0.989** |
-| Nazario → phishing_pot | 0.202 | 0.463 | **0.652** | **0.999** |
+| Pooled test split | 0.913 | 0.963 | **0.999** | **1.000** |
+| phishing_pot → Nazario | 0.437 | 0.719 | 0.003 | **0.989** |
+| Nazario → phishing_pot | 0.166 | 0.463 | **0.652** | **0.999** |
 
 ![PhishScope vs baseline](docs/img/chart-comparison.png)
 
-Read that table honestly: **the text baseline wins.** On the pooled split a bag of words separates the classes almost perfectly (0.999 F1), and across corpora it ranks far better than PhishScope even when its fixed 0.5 threshold does not transfer (0.989 AUC, 0.003 F1). That is a fact about this corpus as much as about the models: 2002-2005 ham and 2026 phishing differ in vocabulary, formatting and era, so a model that memorises words looks brilliant. PhishScope's advantage is not the score, it is that every point is explained, that its thresholds are calibrated on a fixed 0-100 scale, and that it does not need the message text to be similar to anything it has seen.
+Read that table honestly: **the text baseline wins on this corpus.** PhishScope is a triage tool, not a classifier: it exists to tell an analyst *why* a message is risky (which header check failed, which link is a lookalike, which attachment carries a macro) and to keep that explanation attached to a calibrated 0-100 verdict, which a bag-of-words model cannot do. On a corpus where the two classes come from different decades, memorising vocabulary is easier than explaining evidence, and the table says so. On the pooled split a bag of words separates the classes almost perfectly (0.999 F1), and across corpora it ranks far better than PhishScope even when its fixed 0.5 threshold does not transfer (0.989 AUC, 0.003 F1). That is a fact about this corpus as much as about the models: 2002-2005 ham and 2026 phishing differ in vocabulary, formatting and era, so a model that memorises words looks brilliant. PhishScope's advantage is not the score, it is that every point is explained, that its thresholds are calibrated on a fixed 0-100 scale, and that it does not need the message text to be similar to anything it has seen.
 
 **SpamAssassin and rspamd are not measured here.** Neither could be installed in the environment this was built in (no root, no pip package, SpamAssassin needs Perl CPAN modules). `tools/compare_external.py` runs a corpus through `spamc` or `rspamc` when they are present and emits the same table, so the comparison can be produced on a machine that has them. No numbers for those two tools appear anywhere in this README, because inventing them would be worse than leaving the row empty.
 

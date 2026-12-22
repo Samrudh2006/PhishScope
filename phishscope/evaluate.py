@@ -36,8 +36,8 @@ def apply_model(rows: list[dict], model: dict | None) -> list[dict]:
             weight = weights.get(code)
             if weight is not None:
                 z += weight * points
-        from .scoring import score_from_logit
-        score = score_from_logit(z)
+        from .scoring import finalize_score
+        score = finalize_score(set(row.get("features", {})), z, model)
         verdict = "malicious" if score >= thresholds.get("malicious", 70) else (
             "suspicious" if score >= thresholds.get("suspicious", 40) else "benign")
         out.append({**row, "score": score, "verdict": verdict})

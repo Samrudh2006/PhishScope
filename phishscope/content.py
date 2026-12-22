@@ -203,6 +203,15 @@ def assess(parsed: ParsedEmail, html: HTMLScanResult | None, urls) -> ContentAss
             if base_dom and from_org and base_dom != from_org:
                 result.add("base_href_offsite", f"<base href> points to {base_dom}", 8)
 
+    precedence = (parsed.header("Precedence") or "").lower()
+    if parsed.header("List-Unsubscribe") or precedence in ("bulk", "list", "junk"):
+        result.add(
+            "bulk_marketing",
+            "bulk-mail markers present (List-Unsubscribe / Precedence)",
+            0,
+            category="content",
+        )
+
     if parsed.html_body and not parsed.text_body:
         result.add("html_only", "HTML-only message with no plain-text part", 2)
     if not body.strip():

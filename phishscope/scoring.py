@@ -70,7 +70,7 @@ class Score:
         }
 
 
-LOGIT_SPAN = 6.0
+LOGIT_SPAN = 11.0
 
 
 def score_from_logit(z: float) -> int:
@@ -82,6 +82,32 @@ def score_from_logit(z: float) -> int:
     """
     value = (max(-LOGIT_SPAN, min(LOGIT_SPAN, z)) + LOGIT_SPAN) / (2 * LOGIT_SPAN)
     return int(round(100 * value))
+
+
+# A malicious verdict needs at least one anchor: evidence that ties the message
+# to a false identity, a failed authentication check, a credential ask or a
+# dangerous attachment. Marketing mail can look risky on link and wording
+# signals alone, and those belong in the suspicious band, not the blocked one.
+ANCHOR_CODES = {
+    "dmarc_fail", "spf_fail", "spf_softfail", "spf_unaligned", "dkim_fail",
+    "dkim_unaligned", "compauth_fail", "reply_to_mismatch", "reply_to_freemail",
+    "return_path_mismatch", "display_name_brand_spoof", "display_name_email_mismatch",
+    "brand_from_freemail", "credential_request", "password_form", "form_posts_offsite",
+    "brand_lookalike_host", "typosquat", "ip_literal", "brand_in_body_offdomain",
+    "risky_attachment", "html_attachment_credential_form", "base_href_offsite",
+    "links_off_sender_domain", "subject_brand", "unsigned_from",
+}
+
+
+def finalize_score(codes: set[str], z: float, model: dict | None) -> int:
+    score = score_from_logit(z)
+    # Only bulk/marketing mail is capped: a newsletter can carry risk-looking
+    # links and urgency wording without being a credential phish, while a plain
+    # message with no anchors is often exactly the old-style phish we must keep.
+    if model and "bulk_marketing" in codes and not (codes & ANCHOR_CODES):
+        ceiling = int(model.get("thresholds", {}).get("malicious", VERDICT_MALICIOUS)) - 1
+        score = min(score, max(ceiling, 0))
+    return score
 
 
 def load_model(path: str = WEIGHTS_PATH) -> dict | None:
@@ -168,7 +194,7 @@ def combine(auth, content, urls, attachment_findings, model: dict | None = None)
                 continue
             contributions[code] = weight * points
             z += weight * points
-        score = score_from_logit(z)
+        score = finalize_score({f.code for f in findings}, z, model)
         for finding in findings:
             finding.contribution = contributions.get(finding.code, 0.0)
         findings.sort(key=lambda f: abs(f.contribution), reverse=True)
