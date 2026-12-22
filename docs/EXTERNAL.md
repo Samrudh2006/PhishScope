@@ -32,43 +32,83 @@ Each URL was scored in isolation by `phishscope.urls.analyze_url`. "Flagged"
 means score >= 10, which is the cutoff `content.py` uses to call a
 link high-risk inside a message.
 
-| Metric at threshold 10 | Value |
-| --- | ---: |
-| Phishing URLs flagged (recall) | 6.3% (19 of 300) |
-| Benign URLs flagged (false-positive rate) | 1.0% (3 of 300) |
-| Precision | 0.864 |
-| Median URL score, phishing | 3 |
-| Median URL score, benign | 0 |
+| Metric at threshold 10 | Before the link fixes | After the link fixes |
+| --- | ---: | ---: |
+| Phishing URLs flagged (recall) | 6.3% (19 of 300) | **54.3% (163 of 300)** |
+| Benign URLs flagged (false-positive rate) | 1.0% (3 of 300) | 1.0% (3 of 300) |
+| Precision | 0.864 | **0.982** |
+| Median URL score, phishing | 3 | 10 |
+| Median URL score, benign | 0 | 0 |
 
-Recall across the threshold sweep, with the benign false-positive rate beside it:
+Recall across the threshold sweep, with the benign false-positive rate beside it
+(the cutoff is not moved; the sweep is reported as it falls out):
 
 | URL score threshold | Phishing recall | Benign false-positive rate |
 | ---: | ---: | ---: |
-| 1 | 63.0% | 6.3% |
-| 2 | 63.0% | 6.3% |
-| 3 | 61.0% | 6.3% |
-| 5 | 32.0% | 3.7% |
-| 8 | 12.7% | 1.3% |
-| 10 | 6.3% | 1.0% |
-| 15 | 5.7% | 1.0% |
-| 20 | 1.0% | 0.0% |
+| 1 | 86.3% | 6.3% |
+| 2 | 86.3% | 6.3% |
+| 3 | 86.3% | 6.3% |
+| 5 | 80.7% | 3.7% |
+| 8 | 56.7% | 1.3% |
+| 10 | **54.3%** | **1.0%** |
+| 15 | 16.7% | 1.0% |
+| 20 | 4.0% | 0.0% |
 
 ## What the result says
 
-The link scorer is precise and blunt: at the cutoff the product uses it flags
-6.3% of live phishing URLs and 1.0% of the
-top-100k sites. Lowering the threshold to 1 (any URL flag at all) lifts recall to
-63.0% at
-6.3% false positives, which is the honest shape of
-the signal: it separates, but weakly, because most live phishing URLs are plain
-https URLs on compromised or free-hosting domains (`workers.dev`, S3 website
-endpoints) where the URL alone carries no tell. The flags that do fire on the
-phishing side are `no_tls` 128, `numeric_domain` 61, `long_host` 51, `brand_lookalike_host` 17, `credential_path` 12, `moderate_tld` 6; on the benign side `moderate_tld` 8, `suspicious_tld` 4, `random_domain` 3, `brand_lookalike_host` 3, `punycode` 1.
+The link scorer separates live phishing URLs from high-traffic domains at
+54.3% recall and 1.0% false positives at the cutoff the product uses. Two of the
+three changes behind that number were bug fixes, not tuning:
 
-The gap is a scope boundary rather than a bug: catching those URLs needs
-path-and-kit heuristics or URL reputation, neither of which a header-and-body
-triage tool has. It is reported here because a URL feed is the only external
-ground truth available without a data agreement.
+- **Free hosting was matched against the registrable domain.** Platforms such
+  as `vercel.app`, `pages.dev`, `workers.dev` and `github.io` are public
+  suffixes, so the registrable domain of a tenant *is* the tenant
+  (`verification-resource-center.vercel.app`), and an equality check against the
+  free-hosting list never fired. The check is now a host-suffix match, and the
+  list covers object storage and edge platforms (`s3-website` endpoints,
+  `scw.cloud`, `appspot.com`, `gitbook.io`, `onrender.com`, `fly.dev`,
+  `deno.dev`). 222 of the 300 live phishing URLs sit on one of these hosts.
+- **Brand-in-path was suppressed by a brand token in the host.** A tenant host
+  like `<user>.github.io` carries `github` as a brand token, which made the
+  path check skip `/docusign/` entirely. The two checks are now independent.
+- **Credential wording in a subdomain label** (`verification-…`, `secure-…`) is
+  a new flag at 5 points, matched on whole labels so `techupdate.zdnet.com` does
+  not read as an `update` lure.
+
+Two more heuristics were built and **not shipped**, because the price was wrong:
+
+| Rejected | What it bought | What it cost |
+| --- | --- | --- |
+| Token-shaped path segment (random alphanumeric segment, 2 points) | +0.4pp recall at the cutoff (54.3% -> 54.7%) | ham messages with a high-risk link 3.33% -> 5.16%: it fires on tracking pixels, unsubscribe UUIDs and CDN hashes |
+| Email address in the query string (4 points) | nothing at the cutoff (0 extra phishing URLs flagged) | 26 fires across the ham links |
+
+## What the fixes cost on legitimate mail
+
+The Tranco sample is 300 bare domains, so it cannot see path or label
+heuristics at all. `scripts/external_ham_links.py` prices them on links that
+actually arrived in legitimate mail: 2,432 messages from the ham corpora in this
+repo, 5,281 unique links.
+
+| Measure | Before | After |
+| --- | ---: | ---: |
+| Ham messages with at least one link at or above 10 | 3.12% (76 of 2,432) | 3.33% (81 of 2,432) |
+| `easy_ham` | 7 of 800 | 9 of 800 |
+| `easy_ham_2` | 14 of 800 | 15 of 800 |
+| `hard_ham` | 39 of 251 | 40 of 251 |
+| `modern_ham` | 16 of 581 | 17 of 581 |
+
+The five extra messages are old `blogspot.com` posts (a free-hosting host, which
+is the flag working as designed) and one `outlook`-in-path icon URL. On the
+message-level corpus the same change moved the pooled test-split ham
+false-positive rate from 1.36% to 1.22%.
+
+The remaining 137 misses are almost entirely bare domains with no path
+(`https://instareel.fr/`), domains with a misspelled brand
+(`faccebook.com.vn`), or fresh domains whose only tell is their age. That is
+the scope boundary, not a bug: a header-and-body triage tool has no reputation
+feed, so a URL string with no path, no brand and no encoding carries nothing to
+score. Closing it needs domain age or a reputation feed, which is listed in the
+roadmap rather than guessed at here.
 
 ## What a message-level external check would need
 
@@ -94,4 +134,9 @@ mail under a written licence.
     curl -sL -o /tmp/tranco.csv "https://tranco-list.eu/download/<list_id>/100000"
     python3 scripts/external_urls.py --phishing /tmp/openphish.txt --benign /tmp/tranco.csv
 
-Output: `eval/results/external_urls.json`.
+    python3 scripts/external_ham_links.py
+
+Output: `eval/results/external_urls.json`, `eval/results/external_urls_rows.json`
+(per-URL scores, so a rule change can be compared on the same URLs) and
+`eval/results/ham_link_cost.json` (the same scorer on links that arrived in
+legitimate mail, which is where path and label heuristics show their cost).

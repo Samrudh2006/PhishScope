@@ -194,8 +194,15 @@ def analyze_url(record: URLRecord, legacy_http: bool = False, own_domains: set[s
     if record.registrable in intel.URL_SHORTENERS:
         record.add("shortener", "link shortener hides the destination", 5)
 
-    if record.registrable in intel.FREE_HOSTING:
-        record.add("free_host", f"free hosting / file share domain ({record.registrable})", 7)
+    # Free hosting / object storage is checked by host suffix, not by
+    # registrable domain: platforms such as vercel.app, pages.dev and
+    # workers.dev are treated as public suffixes, so the registrable domain of
+    # a tenant is the tenant itself and an equality check never matches.
+    free_host = next(
+        (d for d in intel.FREE_HOSTING if host == d or host.endswith("." + d)), None
+    )
+    if free_host:
+        record.add("free_host", f"free hosting / file share domain ({free_host})", 7)
 
     tld = host.rsplit(".", 1)[-1] if "." in host else ""
     if tld in intel.HIGH_ABUSE_TLDS:
@@ -238,13 +245,38 @@ def analyze_url(record: URLRecord, legacy_http: bool = False, own_domains: set[s
         )
 
     brand_in_path = _brand_hit(record.path.replace("/", " ").replace("-", " ").replace("_", " "))
-    if brand_in_path and not brand_in_host:
+    if brand_in_path:
         brand, official = brand_in_path
-        if not any(record.registrable == d or record.registrable.endswith("." + d) for d in official):
+        # Independent of the host check: a tenant host such as
+        # <user>.github.io carries "github" as a brand token, which used to
+        # suppress the path check for /docusign/ and friends entirely.
+        host_brand = brand_in_host[0] if brand_in_host else None
+        owned = any(
+            record.registrable == d or record.registrable.endswith("." + d) for d in official
+        )
+        if not owned and host_brand != brand:
             record.add(
                 "brand_in_path",
                 f"path references '{brand}' on a non-{brand} domain",
                 9,
+            )
+
+    # Credential wording in a subdomain label: the kit pages behind
+    # verification-resource-center.vercel.app carry the lure in the host, not
+    # the path, so the path-only check above never sees it.
+    sub_labels = labels[:-2] if len(labels) > 2 else []
+    if free_host:
+        sub_labels = [lb for lb in labels if lb != free_host and not free_host.endswith("." + lb)]
+    # Whole-label matching only: "techupdate.zdnet.com" must not read as an
+    # "update" lure, while "verification-resource-center.vercel.app" must.
+    sub_words = {w for label in sub_labels for w in re.split(r"[^a-z0-9]+", label.lower()) if w}
+    if sub_words and not brand_in_host:
+        host_tokens = [t for t in intel.CREDENTIAL_URL_TOKENS if t in sub_words]
+        if host_tokens:
+            record.add(
+                "credential_host",
+                "credential wording in host: " + ", ".join(sorted(set(host_tokens))[:3]),
+                5,
             )
 
     for key, _value in parse_qsl(record.query, keep_blank_values=True):

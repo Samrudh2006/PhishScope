@@ -29,10 +29,10 @@
   ]
  },
  "confusion": {
-  "fn": 281,
+  "fn": 137,
   "fp": 3,
   "tn": 297,
-  "tp": 19
+  "tp": 163
  },
  "datasets": {
   "benign": {
@@ -51,12 +51,16 @@
  "false_positive_rate": 0.01,
  "fetched": "2026-12-23",
  "phishing": {
-  "flag_rate": 0.0633,
-  "flagged": 19,
+  "flag_rate": 0.5433,
+  "flagged": 163,
   "label": "phishing",
-  "median_score": 3,
+  "median_score": 10,
   "n": 300,
   "top_flags": [
+   [
+    "free_host",
+    222
+   ],
    [
     "no_tls",
     128
@@ -74,65 +78,61 @@
     17
    ],
    [
+    "credential_host",
+    15
+   ],
+   [
     "credential_path",
     12
    ],
    [
     "moderate_tld",
     6
-   ],
-   [
-    "suspicious_tld",
-    4
-   ],
-   [
-    "deep_subdomain",
-    2
    ]
   ]
  },
- "precision": 0.8636,
- "recall": 0.0633,
+ "precision": 0.9819,
+ "recall": 0.5433,
  "seed": 20261223,
  "sweep": [
   {
    "benign_false_positive_rate": 0.0633,
-   "phishing_recall": 0.63,
+   "phishing_recall": 0.8633,
    "threshold": 1
   },
   {
    "benign_false_positive_rate": 0.0633,
-   "phishing_recall": 0.63,
+   "phishing_recall": 0.8633,
    "threshold": 2
   },
   {
    "benign_false_positive_rate": 0.0633,
-   "phishing_recall": 0.61,
+   "phishing_recall": 0.8633,
    "threshold": 3
   },
   {
    "benign_false_positive_rate": 0.0367,
-   "phishing_recall": 0.32,
+   "phishing_recall": 0.8067,
    "threshold": 5
   },
   {
    "benign_false_positive_rate": 0.0133,
-   "phishing_recall": 0.1267,
+   "phishing_recall": 0.5667,
    "threshold": 8
   },
   {
    "benign_false_positive_rate": 0.01,
-   "phishing_recall": 0.0633,
+   "phishing_recall": 0.5433,
    "threshold": 10
   },
   {
    "benign_false_positive_rate": 0.01,
-   "phishing_recall": 0.0567,
+   "phishing_recall": 0.1667,
    "threshold": 15
   },
   {
    "benign_false_positive_rate": 0.0,
-   "phishing_recall": 0.01,
+   "phishing_recall": 0.04,
    "threshold": 20
   }
  ],

@@ -96,6 +96,8 @@ def main() -> int:
     parser.add_argument("--benign-cap", type=int, default=100000)
     parser.add_argument("--sample", type=int, default=300)
     parser.add_argument("--out", default="eval/results/external_urls.json")
+    parser.add_argument("--rows-out", default="eval/results/external_urls_rows.json",
+                        help="per-URL scores, so a rule change can be compared on the same URLs")
     args = parser.parse_args()
 
     rng = random.Random(SEED)
@@ -161,6 +163,9 @@ def main() -> int:
         "false_positive_rate": round(fpr, 4) if fpr is not None else None,
     }
     os.makedirs(os.path.dirname(args.out) or ".", exist_ok=True)
+    with open(args.rows_out, "w", encoding="utf-8") as fh:
+        json.dump({"fetched": result["fetched"], "rows": phishing_rows + benign_rows}, fh)
+        fh.write("\n")
     with open(args.out, "w", encoding="utf-8") as fh:
         json.dump(result, fh, indent=1, sort_keys=True)
         fh.write("\n")

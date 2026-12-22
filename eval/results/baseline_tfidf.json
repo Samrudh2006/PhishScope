@@ -1,8 +1,8 @@
 {
   "tool": "tfidf-logreg-baseline",
   "sklearn_version": "1.7.2",
-  "train_rows": 11280,
-  "test_rows": 4925,
+  "train_rows": 11670,
+  "test_rows": 5116,
   "threshold": 0.5,
   "precision": 1.0,
   "recall": 0.9981,

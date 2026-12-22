@@ -41,13 +41,13 @@
     <caption>Held-out test split, cutoff 47 (the cutoff the shipped verdict uses)</caption>
     <tbody>
       <tr><th>Messages</th><td>5,116 (3,098 phishing, 1,475 ham, 543 spam)</td></tr>
-      <tr><th>Precision</th><td>0.960</td></tr>
+      <tr><th>Precision</th><td>0.961</td></tr>
       <tr><th>Recall</th><td>0.944</td></tr>
       <tr><th>F1</th><td>0.952</td></tr>
-      <tr><th>Accuracy</th><td>0.942</td></tr>
-      <tr><th>ROC AUC</th><td>0.986</td></tr>
-      <tr><th>Ham false positives</th><td>1.36% (20 of 1,475)</td></tr>
-      <tr><th>Spam caught at the phishing cutoff</th><td>18.97%</td></tr>
+      <tr><th>Accuracy</th><td>0.943</td></tr>
+      <tr><th>ROC AUC</th><td>0.985</td></tr>
+      <tr><th>Ham false positives</th><td>1.22% (18 of 1,475)</td></tr>
+      <tr><th>Spam caught at the phishing cutoff</th><td>18.78%</td></tr>
     </tbody>
   </table>
 
@@ -55,8 +55,8 @@
     <caption>Cross-corpus: fit on one corpus, score the other</caption>
     <thead><tr><th>Direction</th><th>Precision</th><th>Recall</th><th>F1</th><th>ROC AUC</th></tr></thead>
     <tbody>
-      <tr><td>phishing_pot &rarr; Nazario</td><td>0.970</td><td>0.428</td><td>0.594</td><td>0.926</td></tr>
-      <tr><td>Nazario &rarr; phishing_pot</td><td>0.739</td><td>0.151</td><td>0.251</td><td>0.623</td></tr>
+      <tr><td>phishing_pot &rarr; Nazario</td><td>0.973</td><td>0.447</td><td>0.613</td><td>0.927</td></tr>
+      <tr><td>Nazario &rarr; phishing_pot</td><td>0.741</td><td>0.147</td><td>0.246</td><td>0.652</td></tr>
     </tbody>
   </table>
 
@@ -64,7 +64,7 @@
   <ul>
     <li><strong>Modern mailing-list mail still trips it.</strong> 4 of 191 held-out 2024-2026 messages are flagged (2.09%). They are legitimate technical posts whose only risk evidence is link volume and plain http; raising the cutoff would cost phishing recall.</li>
     <li><strong>Consumer mail is not measured.</strong> No public, licence-clear corpus of receipts, shipping notifications, account alerts or brand marketing exists, so precision on that kind of mail is unknown rather than good.</li>
-    <li><strong>It is not a spam filter.</strong> Bulk advertising is out of scope; it catches 18.97% of the spam in this corpus by accident, not by design.</li>
+    <li><strong>It is not a spam filter.</strong> Bulk advertising is out of scope; it catches 18.78% of the spam in this corpus by accident, not by design.</li>
     <li><strong>Authentication is read, not resolved.</strong> SPF, DKIM and DMARC results come from the message as the receiving server recorded them; the CLI can resolve DNS live with a flag, and does not by default.</li>
     <li><strong>A bag of words beats it here.</strong> The baseline reaches F1 0.998 on this corpus because the ham is 2002-2005 mail and the phishing is modern. On 581 modern legitimate messages it flags 78%; PhishScope flags 2.09%.</li>
   </ul>

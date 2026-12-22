@@ -106,13 +106,13 @@ Two test row sets appear in this README and they are not the same set. **5,116**
 | Metric | Value |
 | --- | ---: |
 | Messages (`test_pooled.n`) | 5,116 (3,098 phishing, 1,475 ham, 543 spam) |
-| Precision (`test_pooled.precision`) | 0.960 |
+| Precision (`test_pooled.precision`) | 0.961 |
 | Recall (`test_pooled.recall`) | 0.944 |
 | F1 (`test_pooled.f1`) | 0.952 |
 | Accuracy (`test_pooled.accuracy`) | 0.943 |
-| ROC AUC (`test_pooled.roc_auc`) | 0.986 |
-| Ham false-positive rate (`test_pooled.ham_false_positive_rate`) | 1.36% (20 of 1,475) |
-| Spam caught at the phishing threshold (`test_pooled.spam_detection_rate`) | 19.0% |
+| ROC AUC (`test_pooled.roc_auc`) | 0.985 |
+| Ham false-positive rate (`test_pooled.ham_false_positive_rate`) | 1.22% (18 of 1,475) |
+| Spam caught at the phishing threshold (`test_pooled.spam_detection_rate`) | 18.8% |
 
 Spam detection is low by design: PhishScope triages phishing, and most of the 2003-era bulk spam in that corpus is advertising, not credential theft. It is reported rather than hidden.
 
@@ -122,14 +122,14 @@ Spam detection is low by design: PhishScope triages phishing, and most of the 20
 
 ![Score distribution](docs/img/chart-scores.png)
 
-**Per-source recall** (`eval/results/per_source_test.csv`): phishing_pot 0.975, Nazario #0 0.857, #1 0.895, #2 0.871, #3 0.948, 2005 0.500. On the ham side: `easy_ham` 0.8%, `easy_ham_2` 0.65%, `modern_ham` 2.1% (4 of 191 held-out 2024-2026 list messages), `hard_ham` 8.6%. The `modern_ham` slice is real modern mail, but it is mailing-list mail: no public, licence-clear corpus of modern *consumer* mail (receipts, shipping, account alerts, brand marketing) exists, so that slice cannot be measured yet. The `hard_ham` slice is still the weakest: 6 of 70 messages (8.6%) score above the malicious line, down from 42.9% once the modern slice was in training. That is a **rule problem, not a threshold choice**: those messages are pre-TLS newsletters whose only risk evidence is link volume and plain `http://`, and the engine has no signal that says "bulk marketing". Raising the threshold would not separate them without also losing phishing recall. The planned fix is an era-aware link score plus a newsletter classifier, listed in the roadmap; it is not fixed here because every attempt so far traded recall for it.
+**Per-source recall** (`eval/results/per_source_test.csv`): phishing_pot 0.972, Nazario #0 0.868, #1 0.887, #2 0.856, #3 0.958, 2005 0.500. On the ham side: `easy_ham` 0.8%, `easy_ham_2` 0.43%, `modern_ham` 2.1% (4 of 191 held-out 2024-2026 list messages), `hard_ham` 8.6%. The `modern_ham` slice is real modern mail, but it is mailing-list mail: no public, licence-clear corpus of modern *consumer* mail (receipts, shipping, account alerts, brand marketing) exists, so that slice cannot be measured yet. The `hard_ham` slice is still the weakest: 6 of 70 messages (8.6%) score above the malicious line, down from 42.9% once the modern slice was in training. That is a **rule problem, not a threshold choice**: those messages are pre-TLS newsletters whose only risk evidence is link volume and plain `http://`, and the engine has no signal that says "bulk marketing". Raising the threshold would not separate them without also losing phishing recall. The planned fix is an era-aware link score plus a newsletter classifier, listed in the roadmap; it is not fixed here because every attempt so far traded recall for it.
 
 **Cross-corpus check** (`eval/results/cross_corpus.json`) — fit on one corpus, score another:
 
 | Direction | Precision | Recall | F1 | ROC AUC |
 | --- | ---: | ---: | ---: | ---: |
-| phishing_pot → Nazario | 0.970 | 0.428 | 0.594 | 0.926 |
-| Nazario → phishing_pot | 0.739 | 0.151 | 0.251 | 0.623 |
+| phishing_pot → Nazario | 0.973 | 0.447 | 0.613 | 0.927 |
+| Nazario → phishing_pot | 0.741 | 0.147 | 0.246 | 0.652 |
 
 This is the honest limit of the tool: it is tuned for modern mail with HTML bodies, links and authentication headers. On 2005-2015 plain-text phishing it keeps precision but loses most of its recall.
 
@@ -137,13 +137,13 @@ This is the honest limit of the tool: it is tuned for modern mail with HTML bodi
 
 ## Comparison
 
-The same test rows, two detectors (`eval/results/baseline_tfidf.json`, `eval/results/baseline_tfidf_cross.json`). Both columns are scored on the **4,925** rows that exclude `modern_ham`, because that is the set the baseline was fitted and scored on (`baseline_tfidf.json` records `test_rows: 4925`). The measured-results table above uses all 5,116 test rows, which is why the two PhishScope F1 figures differ (0.952 here on 4,925 rows, 0.952 above on 5,116).
+The same test rows, two detectors (`eval/results/baseline_tfidf.json`, `eval/results/baseline_tfidf_cross.json`). The pooled baseline is fitted and scored on all **5,116** test rows (`baseline_tfidf.json` records `test_rows: 5116`, `train_rows: 11670`); each cross-corpus row records its own `train_rows` / `test_rows`. PhishScope's column is the same engine, re-scored after the link fixes.
 
 | Setting | PhishScope F1 | PhishScope AUC | TF-IDF + logistic regression F1 | TF-IDF AUC |
 | --- | ---: | ---: | ---: | ---: |
-| Pooled test rows (4,925, no `modern_ham`) | 0.952 | 0.986 | **0.999** | **1.000** |
-| phishing_pot → Nazario | 0.626 | 0.927 | 0.003 | **0.989** |
-| Nazario → phishing_pot | 0.249 | 0.678 | **0.652** | **0.999** |
+| Pooled test rows (5,116) | 0.952 | 0.985 | **0.999** | **1.000** |
+| phishing_pot → Nazario | 0.613 | 0.927 | 0.003 | **0.989** |
+| Nazario → phishing_pot | 0.246 | 0.652 | **0.652** | **0.999** |
 
 ![PhishScope vs baseline](docs/img/chart-comparison.png)
 
@@ -162,7 +162,7 @@ The perfect score comes from the headers, not from understanding the message, an
 
 Read that table honestly: **the text baseline wins on this corpus.** PhishScope is a triage tool, not a classifier: it exists to tell an analyst *why* a message is risky (which header check failed, which link is a lookalike, which attachment carries a macro) and to keep that explanation attached to a calibrated 0-100 verdict, which a bag-of-words model cannot do. On a corpus where the two classes come from different decades, memorising vocabulary is easier than explaining evidence, and the table says so. On the pooled split a bag of words separates the classes almost perfectly (0.999 F1), and across corpora it ranks far better than PhishScope even when its fixed 0.5 threshold does not transfer (0.989 AUC, 0.003 F1). That is a fact about this corpus as much as about the models: 2002-2005 ham and 2026 phishing differ in vocabulary, formatting and era, so a model that memorises words looks brilliant. PhishScope's advantage is not the score, it is that every point is explained, that its thresholds are calibrated on a fixed 0-100 scale, and that it does not need the message text to be similar to anything it has seen.
 
-**External check, kept separate.** The numbers above come from a corpus this project assembled. [docs/EXTERNAL.md](docs/EXTERNAL.md) runs the link scorer against live public data: 300 URLs from the OpenPhish feed fetched 2026-12-23, against 300 domains from the Tranco top-100k. At the score-10 cutoff the product uses, it flags 6.3% of live phishing URLs and 1.0% of the top-100k sites (precision 0.864); at score 1 it reaches 63.0% recall at 6.3% false positives. That is a URL-level result: it tests the link scorer, not headers or body, and it is never folded into the message-level figures. A message-level external check needs a raw .eml corpus with real headers, which the freely available published sets do not provide - EXTERNAL.md lists what was checked and what would be needed.
+**External check, kept separate.** The numbers above come from a corpus this project assembled. [docs/EXTERNAL.md](docs/EXTERNAL.md) runs the link scorer against live public data: 300 URLs from the OpenPhish feed fetched 2026-12-23, against 300 domains from the Tranco top-100k. At the score-10 cutoff the product uses, it flags 54.3% of live phishing URLs and 1.0% of the top-100k sites (precision 0.982); at score 1 it reaches 86.3% recall at 6.3% false positives. The same change was priced on legitimate mail: over 2,432 ham messages with links, the share carrying at least one high-risk link went from 3.12% to 3.33%, and the pooled test-split ham false-positive rate fell from 1.36% to 1.22%. That is a URL-level result: it tests the link scorer, not headers or body, and it is never folded into the message-level figures. A message-level external check needs a raw .eml corpus with real headers, which the freely available published sets do not provide - EXTERNAL.md lists what was checked and what would be needed.
 
 **SpamAssassin and rspamd are not measured here.** Neither could be installed in the environment this was built in (no root, no pip package, SpamAssassin needs Perl CPAN modules). `tools/compare_external.py` runs a corpus through `spamc` or `rspamc` when they are present and emits the same table, so the comparison can be produced on a machine that has them. No numbers for those two tools appear anywhere in this README, because inventing them would be worse than leaving the row empty.
 
@@ -262,6 +262,7 @@ Every decision below was measured on the dev split, then confirmed once on the h
 | List-Id-aware sender of record (the list's own domain counts as the sender for link scoring) | `modern_ham` 5.8% -> **4.7%** (11 -> 9 of 191); ham false positives 1.76% -> **1.63%**; `hard_ham` unchanged 8.6%; pooled F1 0.953 -> 0.953 (flat); cross-corpus pot->nazario 0.619 -> 0.594, nazario->pot 0.242 -> 0.251 | shipped - helps the target slice, costs a little cross-corpus recall, both reported |
 | Era-gated authentication absence (no SPF/DKIM/DMARC headers only counts as evidence in mail from 2016 on) | `modern_ham` 4.7% -> **2.1%** (9 -> 4 of 191); ham false positives 1.63% -> **1.36%**; recall 0.946 -> 0.944, F1 0.953 -> 0.952; cross-corpus unchanged 0.594 / 0.251 | shipped - a correctness fix for an era artefact, not a tuning win |
 
+| Link-scorer fixes for free-hosting and kit URLs (free-host match by host suffix, brand-in-path no longer suppressed by a brand token in the host, credential wording in a subdomain label) | external URL check: recall 6.3% -> **54.3%** at an unchanged 1.0% benign false-positive rate (precision 0.864 -> **0.982**); ham messages carrying a high-risk link 3.12% -> 3.33%; pooled test F1 0.952 -> **0.952**, ham false positives 1.36% -> **1.22%**; cross-corpus pot->nazario F1 0.594 -> **0.613**, nazario->pot 0.251 -> 0.246 | shipped - the suffix match was a real bug: platform tenants were never tested against the free-hosting list |
 ## Roadmap
 
 - **Modern ham.** Find or build a licensed modern legitimate-mail corpus; it is the single biggest measurement gap.

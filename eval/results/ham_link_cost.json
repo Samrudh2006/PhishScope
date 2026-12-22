@@ -1,0 +1,51 @@
+{
+ "flag_counts": {
+  "brand_in_path": 53,
+  "brand_lookalike_host": 44,
+  "credential_host": 3,
+  "credential_path": 108,
+  "deep_subdomain": 39,
+  "encoded_path": 41,
+  "free_host": 19,
+  "ip_literal": 19,
+  "long_host": 4,
+  "moderate_tld": 8,
+  "no_tls": 4465,
+  "nonstandard_port": 32,
+  "numeric_domain": 3,
+  "open_redirect": 39,
+  "random_domain": 14,
+  "shortener": 19,
+  "suspicious_tld": 4,
+  "unparseable": 1,
+  "userinfo": 1
+ },
+ "message_rate": 0.0333,
+ "messages": 2432,
+ "messages_with_high_risk_link": 81,
+ "per_corpus": {
+  "easy_ham": {
+   "messages": 800,
+   "with_high_risk_link": 9,
+   "with_links": 550
+  },
+  "easy_ham_2": {
+   "messages": 800,
+   "with_high_risk_link": 15,
+   "with_links": 785
+  },
+  "hard_ham": {
+   "messages": 251,
+   "with_high_risk_link": 40,
+   "with_links": 242
+  },
+  "modern_ham": {
+   "messages": 581,
+   "with_high_risk_link": 17,
+   "with_links": 401
+  }
+ },
+ "task": "link scorer measured on links that arrived in legitimate mail (ham corpora in this repo) - the benign-with-paths counterpart to the Tranco sample",
+ "threshold": 10,
+ "unique_links": 5281
+}

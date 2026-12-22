@@ -298,6 +298,10 @@ FREE_HOSTING = {
     "000webhostapp.com", "herokuapp.com", "glitch.me", "repl.co", "surge.sh",
     "myshopify.com", "webnode.page", "jimdosite.com", "strikingly.com",
     "square.site", "carrd.co", "notion.site", "telegra.ph", "graph.org",
+    # object storage / edge platforms: an attacker can host a landing page
+    # with no account history and a URL that resolves on first try.
+    "amazonaws.com", "s3-website", "scw.cloud", "appspot.com", "fly.dev",
+    "onrender.com", "deno.dev", "gitbook.io", "azureedge.net", "vercel.sh",
     "pages.dev", "workers.dev", "azurewebsites.net", "cloudfront.net",
     "s3.amazonaws.com", "storage.googleapis.com", "blob.core.windows.net",
     "r2.dev", "b-cdn.net", "ngrok.io", "ngrok-free.app", "trycloudflare.com",
