@@ -74,6 +74,35 @@ slice it was built for and the overall ham rate, and the cross-corpus cost is
 reported rather than hidden; a reader who values that direction more should treat
 it as a trade, not a free win.
 
+## Why the text baseline wins on this corpus
+
+`scripts/baseline_ablation.py` refits the TF-IDF + logistic regression baseline
+on three views of the same messages and reports two things: its F1 on the 4,925
+held-out rows, and what it does to the 581 `modern_ham` messages it never saw.
+
+| View | F1 | ROC AUC | modern_ham flagged |
+| --- | ---: | ---: | ---: |
+| Headers only | 1.000 | 1.000 | 98.3% |
+| Headers and body | 0.998 | 1.000 | 78.1% |
+| Body only | 0.988 | 0.998 | 27.2% |
+| PhishScope | 0.954 | 0.987 | 4.1% |
+
+Headers alone are enough for a perfect score, which means the separating signal
+is structural and era-specific rather than a judgement about the message. The
+learned tokens confirm it: the strongest ham features are `2002`, `jul 2002`,
+`spamassassin`, `taint`, `dogma` and `netnoteinc` - corpus dates and provenance -
+while the strongest phishing features are `example com`, `login`, `2005`,
+`2006` and `ms exchange`. On modern legitimate mail the same model flags 78% of
+messages. PhishScope flags 4.1%.
+
+The honest reading is that the baseline's 0.999 is a property of a corpus whose
+classes come from different decades, and that closing the gap by feeding the
+engine era or provenance features would reproduce the artifact rather than fix
+it. What the ablation does support is narrower: the body-only view still reaches
+F1 0.988 with a 27% modern false-positive rate, so there is real vocabulary
+signal in bodies that the rule set uses only through a small phrase list. That
+is a candidate for future work, not something to ship tonight.
+
 ## Bulk-mail anchor rule
 
 A message carrying `List-Unsubscribe` or `Precedence: bulk/list/junk` cannot reach the

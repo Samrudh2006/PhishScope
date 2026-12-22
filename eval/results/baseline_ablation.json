@@ -1,0 +1,99 @@
+{
+ "modern_ham_false_positive_rate": {
+  "body": {
+   "flagged": 158,
+   "n": 581,
+   "rate": 0.2719
+  },
+  "full": {
+   "flagged": 454,
+   "n": 581,
+   "rate": 0.7814
+  },
+  "head": {
+   "flagged": 571,
+   "n": 581,
+   "rate": 0.9828
+  }
+ },
+ "modern_rows": 581,
+ "test_rows": 4925,
+ "top_ham_tokens": [
+  "2002",
+  "localhost",
+  "netnoteinc",
+  "netnoteinc com",
+  "jm",
+  "for jm",
+  "0100",
+  "jul 2002",
+  "taint",
+  "taint org",
+  "sep 2002",
+  "spamassassin",
+  "spamassassin taint",
+  "11 11",
+  "11",
+  "aug 2002",
+  "dogma",
+  "dogma slashnull",
+  "slashnull org",
+  "slashnull",
+  "11 with",
+  "list",
+  "org",
+  "net",
+  "jmason"
+ ],
+ "top_phishing_tokens": [
+  "example com",
+  "example",
+  "login",
+  "mail example",
+  "status",
+  "2006",
+  "login example",
+  "2005",
+  "account",
+  "user",
+  "ms exchange",
+  "user example",
+  "for user",
+  "ms",
+  "to user",
+  "mail1",
+  "domain com",
+  "example org",
+  "2007",
+  "exchange",
+  "nobody",
+  "utf",
+  "paypal",
+  "outlook com",
+  "your account"
+ ],
+ "train_rows": 11280,
+ "views": {
+  "body": {
+   "f1": 0.9882,
+   "n": 4925,
+   "precision": 0.9881,
+   "recall": 0.9884,
+   "roc_auc": 0.9975
+  },
+  "full": {
+   "f1": 0.9984,
+   "n": 4925,
+   "precision": 0.999,
+   "recall": 0.9977,
+   "roc_auc": 1.0
+  },
+  "head": {
+   "f1": 1.0,
+   "n": 4925,
+   "precision": 1.0,
+   "recall": 1.0,
+   "roc_auc": 1.0
+  }
+ }
+}

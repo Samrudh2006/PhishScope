@@ -143,6 +143,17 @@ The same test rows, two detectors (`eval/results/baseline_tfidf.json`, `eval/res
 
 ![PhishScope vs baseline](docs/img/chart-comparison.png)
 
+**Why the baseline wins, measured** (`scripts/baseline_ablation.py`, `eval/results/baseline_ablation.json`). The same TF-IDF + logistic regression, refitted on three views of the message, then asked to classify 2024-2026 legitimate list mail it never saw:
+
+| View of the message | F1 on the 4,925 test rows | ROC AUC | `modern_ham` flagged as phishing |
+| --- | ---: | ---: | ---: |
+| Headers only | **1.000** | **1.000** | **98.3%** (571 of 581) |
+| Headers and body | 0.998 | 1.000 | 78.1% (454 of 581) |
+| Body only | 0.988 | 0.998 | 27.2% (158 of 581) |
+| PhishScope (rules + fitted weights) | 0.954 | 0.987 | **4.1%** (24 of 581) |
+
+The perfect score comes from the headers, not from understanding the message, and the tokens it leans on say why: its strongest ham features are `2002`, `jul 2002`, `spamassassin`, `taint`, `dogma`, `netnoteinc` - the dates and provenance of the 2002-2005 corpus - and its strongest phishing features are `example com`, `login`, `2005`, `2006`, `ms exchange`. It learned which decade a message came from. Handed real modern mail, the same model calls 78% of it phishing (98% if you give it only headers), while PhishScope flags 4.1%. That is the difference the F1 column cannot show, and it is why the comparison is reported with this table rather than as a single number.
+
 Read that table honestly: **the text baseline wins on this corpus.** PhishScope is a triage tool, not a classifier: it exists to tell an analyst *why* a message is risky (which header check failed, which link is a lookalike, which attachment carries a macro) and to keep that explanation attached to a calibrated 0-100 verdict, which a bag-of-words model cannot do. On a corpus where the two classes come from different decades, memorising vocabulary is easier than explaining evidence, and the table says so. On the pooled split a bag of words separates the classes almost perfectly (0.999 F1), and across corpora it ranks far better than PhishScope even when its fixed 0.5 threshold does not transfer (0.989 AUC, 0.003 F1). That is a fact about this corpus as much as about the models: 2002-2005 ham and 2026 phishing differ in vocabulary, formatting and era, so a model that memorises words looks brilliant. PhishScope's advantage is not the score, it is that every point is explained, that its thresholds are calibrated on a fixed 0-100 scale, and that it does not need the message text to be similar to anything it has seen.
 
 **SpamAssassin and rspamd are not measured here.** Neither could be installed in the environment this was built in (no root, no pip package, SpamAssassin needs Perl CPAN modules). `tools/compare_external.py` runs a corpus through `spamc` or `rspamc` when they are present and emits the same table, so the comparison can be produced on a machine that has them. No numbers for those two tools appear anywhere in this README, because inventing them would be worse than leaving the row empty.
