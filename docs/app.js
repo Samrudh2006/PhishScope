@@ -264,6 +264,7 @@
       $("#modalField").innerHTML = fieldHtml;
       $("#modal").classList.add("open");
       const ok = $("#modalOk");
+      ok.textContent = "Save";
       ok.onclick = () => {
         const values = {};
         $$("#modalField [data-name]").forEach((el) => { values[el.dataset.name] = el.value; });
@@ -370,7 +371,21 @@
   function exportTicket() {
     const incident = currentIncident();
     if (!incident) return;
-    const blob = new Blob([ticketMarkdown(incident)], { type: "text/markdown" });
+    const markdown = ticketMarkdown(incident);
+    // Show the ticket before it leaves the console: the analyst reads exactly
+    // what will be attached to the incident.
+    modal.open(
+      "Ticket preview",
+      "This is the Markdown ticket for the incident, with its status and evidence. Download writes it to disk.",
+      `<pre id="ticketPreview" style="max-height:46vh;overflow:auto;background:#f3f1ec;border:1px solid #d9d5cb;border-radius:6px;padding:10px;font-family:var(--mono);font-size:11.5px;white-space:pre-wrap">${esc(markdown)}</pre>`,
+      () => downloadTicket(incident, markdown),
+    );
+    const ok = document.getElementById("modalOk");
+    if (ok) ok.textContent = "Download";
+  }
+
+  function downloadTicket(incident, markdown) {
+    const blob = new Blob([markdown], { type: "text/markdown" });
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
