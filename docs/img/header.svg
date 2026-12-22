@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 150" width="900" height="150">
+  <style>
+    @keyframes type { from { width: 0 } to { width: 560px } }
+    @keyframes blink { 0%, 49% { opacity: 1 } 50%, 100% { opacity: 0 } }
+    @keyframes rise { from { opacity: 0; transform: translateY(6px) } to { opacity: 1; transform: translateY(0) } }
+    .typed { animation: type 2.4s steps(46, end) 0.3s both; }
+    .cursor { animation: blink 1s step-end infinite; }
+    .sub { animation: rise .8s ease-out 1.4s both; }
+    .mark { animation: rise .6s ease-out both; }
+  </style>
+  <rect width="900" height="150" fill="#fbfaf7"/>
+  <g class="mark">
+    <circle cx="66" cy="60" r="21" fill="none" stroke="#14243d" stroke-width="9"/>
+    <path d="M80 74 L92 86" stroke="#14243d" stroke-width="9" stroke-linecap="round"/>
+    <circle cx="66" cy="60" r="7" fill="#b42318"/>
+  </g>
+  <clipPath id="clip"><rect x="108" y="34" width="560" height="40"/></clipPath>
+  <g clip-path="url(#clip)">
+    <text class="typed" x="108" y="66" font-family="DejaVu Sans Mono, Menlo, monospace" font-size="34" font-weight="700" fill="#101b2d">PhishScope - phishing triage console</text>
+  </g>
+  <rect class="cursor" x="668" y="38" width="3" height="30" fill="#b42318"/>
+  <text class="sub" x="110" y="104" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="15" fill="#5b6a80">SPF / DKIM / DMARC, IOC extraction, risk score, analyst verdict - measured on 16,205 real messages.</text>
+</svg>

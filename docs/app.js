@@ -64,7 +64,7 @@
         origin: "replay",
         label: item.label || "",
       }));
-      state.incidents = items;
+      state.incidents = items.sort((a, b) => b.analysis.score - a.analysis.score);
       window.PhishScope.replay = { meta: payload, items };
       document.getElementById("countReplay").textContent = String(items.length);
     } catch (err) {
@@ -82,6 +82,7 @@
       label: "unknown",
     };
     state.incidents.unshift(incident);
+    state.incidents.sort((a, b) => b.analysis.score - a.analysis.score);
     state.selectedId = id;
     renderAll();
     return incident;
