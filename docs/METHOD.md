@@ -15,10 +15,18 @@ score = clip((z + LOGIT_SPAN) / (2 * LOGIT_SPAN), 0, 1) * 100
 it only changes how scores spread. A sigmoid was rejected because real mail piled
 up at 99-100 and an analyst could not rank inside the malicious band.
 
-Thresholds: malicious >= 49.5, suspicious >= 39.5. The malicious line is the
+Thresholds: malicious >= 46.5, suspicious >= 36.5. The malicious line is the
 lowest dev-split threshold whose precision is at least 0.95; the suspicious line is
 the highest dev-split threshold that still catches 90% of positives, capped below the
 malicious line.
+
+The thresholds are floats because the fit searches in half-point steps, but scores
+are integers. The shipped verdict is therefore `score >= ceil(threshold)`, which is
+47 for the malicious line and 37 for the suspicious line in the current model.
+`phishscope.evaluate.flag_threshold` is the only place that conversion happens, and
+the evaluator, the charts and the README all use it, so a reported number is always
+computed at the cutoff the product uses. Before that helper existed the evaluator
+used `int(round(46.5))`, which is 46 - a cutoff the product never applied.
 
 ## Bulk-mail anchor rule
 

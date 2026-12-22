@@ -1,7 +1,7 @@
-# Errors at threshold 46
+# Errors at threshold 47
 
-False positives: 162 of 2018
-False negatives: 155 of 3098
+False positives: 125 of 2018
+False negatives: 172 of 3098
 
 ## Highest-scoring non-phishing mail
 - `97` modern_ham `cisco.com.invalid` Re: Kafka Stream App Rolling Restarts - Too Many Rebalances Per Partition

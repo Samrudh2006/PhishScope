@@ -17,6 +17,17 @@ from .corpus import read_record
 POSITIVE = "phishing"
 
 
+def flag_threshold(thresholds: dict, key: str = "malicious") -> int:
+    """The integer cutoff the shipped verdict actually uses.
+
+    Scores are integers in 0-100, so a model threshold of 46.5 flags a message
+    from 47 upward. Any evaluator that reports numbers for the shipped product
+    has to use this cutoff, not a rounded or truncated version of the float.
+    """
+    import math
+    return math.ceil(float(thresholds.get(key, 70)))
+
+
 def apply_model(rows: list[dict], model: dict | None) -> list[dict]:
     """Recompute scores from cached evidence with the frozen model."""
     if not model:

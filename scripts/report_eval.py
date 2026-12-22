@@ -20,7 +20,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from phishscope.evaluate import (apply_model, confusion, modern_slice, per_source, prf,
+from phishscope.evaluate import (apply_model, confusion, flag_threshold, modern_slice, per_source, prf,
                                  roc_auc, sweep)
 
 
@@ -89,7 +89,7 @@ def main() -> int:
 
     with open(args.model, "r", encoding="utf-8") as fh:
         model = json.load(fh)
-    threshold = int(round(model["thresholds"]["malicious"]))
+    threshold = flag_threshold(model["thresholds"])
 
     scored = apply_model(rows, model)
     test = [r for r in scored if r["split"] == "test"]
@@ -107,7 +107,7 @@ def main() -> int:
     if os.path.exists(args.noauth_model):
         with open(args.noauth_model, "r", encoding="utf-8") as fh:
             noauth = json.load(fh)
-        noauth_threshold = int(round(noauth["thresholds"]["malicious"]))
+        noauth_threshold = flag_threshold(noauth["thresholds"])
         scored_noauth = apply_model(rows, noauth)
         test_noauth = [r for r in scored_noauth if r["split"] == "test"]
         report["noauth_model"] = {
