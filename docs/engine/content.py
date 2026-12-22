@@ -40,6 +40,23 @@ class ContentAssessment:
         }
 
 
+# Words that show up far more often in phishing than in ordinary mail. Used as
+# a density signal so plain-text phishing with no HTML or headers still has a
+# content-level signal to fire on.
+SUSPICIOUS_WORDS = {
+    "verify", "verification", "account", "accounts", "password", "login", "logon",
+    "credential", "credentials", "suspend", "suspended", "suspension", "deactivate",
+    "deactivated", "reactivate", "unlock", "confirm", "confirmation", "update",
+    "billing", "invoice", "payment", "refund", "transaction", "transfer", "wire",
+    "beneficiary", "lottery", "winner", "prize", "claim", "reward", "bonus",
+    "urgent", "immediately", "alert", "warning", "notice", "security", "unauthorized",
+    "unusual", "identity", "ssn", "tax", "irs", "hmrc", "customs", "parcel",
+    "delivery", "shipment", "tracking", "blocked", "restricted", "limited",
+    "expire", "expired", "expiring", "click", "link", "signin", "secure",
+}
+
+_WORD = re.compile(r"[a-z]{3,}")
+
 _EMAIL_IN_TEXT = re.compile(r"[a-z0-9._%+\-]+@[a-z0-9.\-]+\.[a-z]{2,}", re.I)
 
 
@@ -140,6 +157,18 @@ def assess(parsed: ParsedEmail, html: HTMLScanResult | None, urls) -> ContentAss
         result.add("threat_language", "threat framing: " + ", ".join(phrases["threat"][:3]), 3)
     if phrases["greeting"]:
         result.add("generic_greeting", "generic greeting: " + phrases["greeting"][0], 3)
+
+    words = _WORD.findall(body.lower())
+    if words:
+        hits = sum(1 for w in words if w in SUSPICIOUS_WORDS)
+        density = hits / max(len(words), 1) * 100
+        if density >= 1.2:
+            points = 4 if density < 3 else (7 if density < 6 else 10)
+            result.add(
+                "suspicious_vocabulary",
+                f"{hits} phishing-associated words in {len(words)} words ({density:.1f} per 100)",
+                points,
+            )
 
     # ---- HTML structure ------------------------------------------------
     if html is not None:

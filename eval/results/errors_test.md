@@ -6,162 +6,162 @@ False negatives: 397 of 3098
 ## Highest-scoring non-phishing mail
 - `99` spamassassin_spam `isppan.waw.pl` Order your Viagra and weight-loss here 6117kFvc5--9
   - riskiest link 194.44.46.21: plain http:// link; host is a bare IP address; link text shows remove.php but points to 194.44.46.21
-  - no authentication results at all
   - 1 high-risk link(s)
+  - no SPF result in the headers
 - `99` spamassassin_spam_2 `aol.com` Never pay eBay listing fees again!
-  - no authentication results at all
-  - body talks about 'ebay' but the sender domain is aol.com
+  - asks the reader to verify/enter account credentials: verify your email
   - riskiest link www.2003marketing.com: plain http:// link; domain label carries a long number '2003marketing'
+  - body talks about 'ebay' but the sender domain is aol.com
 - `98` spamassassin_hard_ham `lockergnome.com` [Lockergnome Tech Specialist]  Tantamount Revelation
   - riskiest link searchwin2000.techtarget.com: plain http:// link; host carries the 'target' brand but is not a target domain; link text shows 00.html but points to techtarget.com
+  - 8 high-risk link(s)
   - 8 links carry risk flags
-  - no authentication results at all
 - `97` spamassassin_hard_ham `lindows.com` Lindows.com: Michael's Minute: Lindows.com Report Card
   - riskiest link www.lindows.com: plain http:// link; path references 'walmart' on a non-walmart domain; link text shows walmart.com but points to lindows.com
-  - no authentication results at all
   - 1 high-risk link(s)
+  - no SPF result in the headers
 - `97` spamassassin_hard_ham `lindows.com` Lindows.com: Michael's Minute: Do the Math...Dispel the Myths
   - riskiest link www.lindows.com: plain http:// link; path references 'walmart' on a non-walmart domain; link text shows walmart.com but points to lindows.com
-  - no authentication results at all
   - 1 high-risk link(s)
+  - no SPF result in the headers
 - `97` spamassassin_spam `msn.com` Never pay eBay listing fees again!
-  - no authentication results at all
+  - asks the reader to verify/enter account credentials: verify your email
   - body talks about 'ebay' but the sender domain is msn.com
-  - none of the 1 link domains match the sender domain msn.com
+  - urgency pressure: within 24 hours
 - `97` spamassassin_spam `att.net` Your eBay account is about to expire!
-  - no authentication results at all
+  - asks the reader to verify/enter account credentials: verify your email
   - body talks about 'ebay' but the sender domain is att.net
-  - none of the 1 link domains match the sender domain att.net
+  - urgency pressure: within 24 hours
 - `97` spamassassin_spam_2 `yahoo.com` A Free Sample and Tape for You dwgxb
-  - no authentication results at all
   - asks the reader to verify/enter account credentials: verify your information
   - no SPF result in the headers
-- `95` spamassassin_spam_2 `msn.com` Wishing you a wonderful day
-  - riskiest link johnson2276.itctv.com: plain http:// link; path references 'ebay' on a non-ebay domain
   - no authentication results at all
+- `95` spamassassin_spam_2 `msn.com` Wishing you a wonderful day
+  - asks the reader to verify/enter account credentials: your account will be
+  - riskiest link johnson2276.itctv.com: plain http:// link; path references 'ebay' on a non-ebay domain
   - body talks about 'paypal' but the sender domain is msn.com
 - `95` spamassassin_spam_2 `emv2.com` Ireland's first great World Cup result
   - riskiest link 195.200.172.1: plain http:// link; host is a bare IP address; link text shows tesco.ie but points to 195.200.172.1
+  - 11 high-risk link(s)
   - 11 links carry risk flags
-  - no authentication results at all
 - `95` spamassassin_spam_2 `yahoo.com` The Government grants you $25,000!
   - riskiest link 211.141.69.11: plain http:// link; host is a bare IP address; non-standard port 10411
-  - no authentication results at all
+  - 1 high-risk link(s)
   - reward/lottery framing: claim your, million dollars
 - `94` spamassassin_spam_2 `earthlink.net` Work at Home
   - riskiest link 211.141.66.70: plain http:// link; host is a bare IP address; non-standard port 10211
-  - no authentication results at all
-  - 2 links carry risk flags
+  - 2 high-risk link(s)
+  - almost no text, the message is essentially just links
 - `93` spamassassin_hard_ham `lockergnome.com` [Lockergnome Windows Daily]  Entrance Slouch
   - riskiest link outlook.4team.biz: plain http:// link; frequently abused TLD .biz; host carries the 'outlook' brand but is not a outlook domain
-  - 8 links carry risk flags
-  - no authentication results at all
+  - 8 high-risk link(s)
+  - reward/lottery framing: prize
 - `93` spamassassin_spam_2 `yahoo.com` Hi Kathy, are you and your friend coming over?                   A
   - riskiest link %77%77%77.%70%72%65%73%74%69%67%65%63%61%73%69%6e%6f.%63%6f%6d: plain http:// link; URL hides the real host behind an @ sign; heavily encoded URL
-  - no authentication results at all
-  - 3 links carry risk flags
+  - 3 high-risk link(s)
+  - urgency pressure: immediately
 - `92` spamassassin_spam_2 `hotmail.com` Fw: Want to Save yourself a trip to the store? 17579
-  - no authentication results at all
   - hidden text in the body (e.g. 'Do
         you Have an Inkjet or Laser Printer?')
+  - subject claims a reply/forward but the message is not a reply
   - riskiest link www.payless4ink.com: plain http:// link
 - `90` spamassassin_spam_2 `yahoo.com` Hi Erin, are we going to do it again tonight?H
   - riskiest link %77%77%77.%70%72%65%73%74%69%67%65%63%61%73%69%6e%6f.%63%6f%6d: plain http:// link; URL hides the real host behind an @ sign; heavily encoded URL
-  - 4 links carry risk flags
-  - no authentication results at all
+  - 4 high-risk link(s)
+  - urgency pressure: immediately
 - `90` spamassassin_spam_2 `netnoteinc.com` You Won $30 Dollars !
   - riskiest link %77%77%77.%70%72%65%73%74%69%67%65%63%61%73%69%6e%6f.%63%6f%6d: plain http:// link; URL hides the real host behind an @ sign; heavily encoded URL
-  - 4 links carry risk flags
-  - no authentication results at all
+  - 4 high-risk link(s)
+  - urgency pressure: immediately
 - `90` spamassassin_spam_2 `famtriptours.com` 3 Locations Free:Orlando,Las Vegas,Ft Laud.
   - riskiest link www.famtriptravel.com: plain http:// link; link text shows cntr.html but points to famtriptravel.com
-  - no authentication results at all
+  - 1 high-risk link(s)
   - reward/lottery framing: congratulations
 - `90` spamassassin_spam_2 `consumerpackage.net` yyyy, claim the money you never knew you had
   - riskiest link opt-out.consumerpackage.net: plain http:// link; link text shows netnoteinc.com but points to consumerpackage.net
-  - no authentication results at all
+  - 1 high-risk link(s)
   - reward/lottery framing: claim your, unclaimed
 - `89` spamassassin_spam `none.com` CyberAge Dating - Invitation from Jenny
   - riskiest link 80.71.66.102: plain http:// link; host is a bare IP address
-  - no authentication results at all
+  - generic greeting: dear user
   - 1 high-risk link(s)
 
 ## Lowest-scoring phishing mail
 - `2` phishing_pot `` Re: About Charitable Goals - 13/11/2023
-  - empty Return-Path (bounce address) on a user message
   - subject claims a reply/forward but the message is not a reply
+  - no DMARC verdict (none)
   - no SPF record result for the envelope sender
 - `2` phishing_pot `` Re: 09/12/2023 - About Charitable dispositions
-  - empty Return-Path (bounce address) on a user message
   - subject claims a reply/forward but the message is not a reply
+  - no DMARC verdict (none)
   - no SPF record result for the envelope sender
 - `4` phishing_pot `dbxlilrwormukf` ACCÃDER Ã MON FINANCEMENT â
   - Reply-To points to a different domain than From
-  - empty Return-Path (bounce address) on a user message
   - subject is mostly capital letters
+  - no DMARC verdict (none)
 - `5` nazario_2 `hoptown.net` Re: solyrVjiagra
-  - no authentication results at all
-  - riskiest link www.bukeradesaxin.com: plain http:// link
   - subject claims a reply/forward but the message is not a reply
+  - riskiest link www.bukeradesaxin.com: plain http:// link
+  - no SPF result in the headers
 - `5` nazario_2 `allieddrywall.com` Re: kilohVjiagra
-  - no authentication results at all
+  - subject claims a reply/forward but the message is not a reply
   - riskiest link www.bukeradesaxin.com: plain http:// link
-  - subject claims a reply/forward but the message is not a reply
+  - no SPF result in the headers
 - `5` nazario_2 `downwinders.org` Re: eapuyREjPLICA
-  - no authentication results at all
+  - subject claims a reply/forward but the message is not a reply
   - riskiest link www.twobuksinesdays.com: plain http:// link
-  - subject claims a reply/forward but the message is not a reply
+  - no SPF result in the headers
 - `5` nazario_2 `transpac.com.mx` video box virtual ideal regalo
-  - no authentication results at all
-  - Reply-To points to a different domain than From
   - Return-Path domain fullzero.com.ar differs from From domain transpac.com.mx
-- `5` nazario_2 `carolina-handling.com` Re: capotVjjagra
-  - no authentication results at all
-  - riskiest link www.nimeradefasecin.com: plain http:// link
-  - subject claims a reply/forward but the message is not a reply
-- `5` phishing_pot `ð¹ð®ð»ð±ð®ð¹-client-08869109.ð»ð¹` Uw kans op een exclusief verblijf in de natuur ð³
+  - riskiest link img447.imageshack.us: plain http:// link
   - Reply-To points to a different domain than From
+- `5` nazario_2 `carolina-handling.com` Re: capotVjjagra
+  - subject claims a reply/forward but the message is not a reply
+  - riskiest link www.nimeradefasecin.com: plain http:// link
+  - no SPF result in the headers
+- `5` phishing_pot `ð¹ð®ð»ð±ð®ð¹-client-08869109.ð»ð¹` Uw kans op een exclusief verblijf in de natuur ð³
   - Return-Path domain radiofun.hu differs from From domain ð¹ð®ð»ð±ð®ð¹-client-08869109.ð»ð¹
   - riskiest link byunmedia.com: plain http:// link
-- `5` phishing_pot `ð¢ð¬ð¨ð¥ðð­ð¢ð-ððð¯ð¢ðð¬-client-21272947.ð»ð¹l` Uw woning isoleren in 2026, zonder hoge kosten
   - Reply-To points to a different domain than From
+- `5` phishing_pot `ð¢ð¬ð¨ð¥ðð­ð¢ð-ððð¯ð¢ðð¬-client-21272947.ð»ð¹l` Uw woning isoleren in 2026, zonder hoge kosten
   - Return-Path domain ahfb2000.com differs from From domain ð¢ð¬ð¨ð¥ðð­ð¢ð-ððð¯ð¢ðð¬-client-21272947.ð»ð¹l
   - riskiest link awspicturebucket1.s3.eu-west-1.amazonaws.com: 5 host labels
-- `5` phishing_pot `ð¡ððð²ð¹ð¹ð®-client-43992931.ð±ð²` Gewinnen Sie Testpaket im Gesamtwert von 250â¬
   - Reply-To points to a different domain than From
+- `5` phishing_pot `ð¡ððð²ð¹ð¹ð®-client-43992931.ð±ð²` Gewinnen Sie Testpaket im Gesamtwert von 250â¬
   - Return-Path domain yanxihr.com differs from From domain ð¡ððð²ð¹ð¹ð®-client-43992931.ð±ð²
   - riskiest link byunmedia.com: plain http:// link
-- `5` phishing_pot `-----mail.tqnwp7txdiipo` If you said yes to ANY of these 3, read this immediately
   - Reply-To points to a different domain than From
+- `5` phishing_pot `-----mail.tqnwp7txdiipo` If you said yes to ANY of these 3, read this immediately
   - Return-Path domain qf1ptf16xq5ag.com differs from From domain -----mail.tqnwp7txdiipo
   - riskiest link 5lk.vslui.net: plain http:// link
-- `5` phishing_pot `-----mail.aqntkouviuxuf` The 3 AM smoke alarm test that explains chronic tinnitus
   - Reply-To points to a different domain than From
+- `5` phishing_pot `-----mail.aqntkouviuxuf` The 3 AM smoke alarm test that explains chronic tinnitus
   - Return-Path domain jyoslxk0rgwsp.com differs from From domain -----mail.aqntkouviuxuf
   - riskiest link 5lk.vslui.net: plain http:// link
-- `5` phishing_pot `-----mail.8ztkfi4ot051a` Why did my neurologist delete this email when I sent it to him?
   - Reply-To points to a different domain than From
+- `5` phishing_pot `-----mail.8ztkfi4ot051a` Why did my neurologist delete this email when I sent it to him?
+  - urgency pressure: legal action
   - none of the 1 link domains match the sender domain -----mail.8ztkfi4ot051a
   - Return-Path domain vmtvsvjvax07c.com differs from From domain -----mail.8ztkfi4ot051a
 - `5` phishing_pot `ð¹ð®ð»ð±ð®ð¹-client-48106818.ð»ð¹` Uw kans op een exclusief verblijf in de natuur ð³
-  - Reply-To points to a different domain than From
   - Return-Path domain civilsocietyroundtable.co.il differs from From domain ð¹ð®ð»ð±ð®ð¹-client-48106818.ð»ð¹
   - riskiest link byunmedia.com: plain http:// link
+  - Reply-To points to a different domain than From
 - `6` nazario_2 `paran.com` °í°´´Ô  »óÇâ Á¶Á¤µÇ¾ú½À´Ï´Ù È®ÀÎÇØÁÖ¼¼¿ä
-  - no authentication results at all
   - Return-Path domain chol.com differs from From domain paran.com
   - riskiest link ewqwe24324.fehome.com: plain http:// link
+  - subject is mostly capital letters
 - `6` phishing_pot `campusucc.edu.co` Anklageschreiben wegen eines Verbrechens
   - Reply-To points to a different domain than From
 - `7` nazario_2 `ubbi.com` PROMO DVD JUNIO !!!        YMVBQSXWIZ
-  - no authentication results at all
   - subject is mostly capital letters
   - no SPF result in the headers
-- `7` nazario_2 `cncnet.net` screwing Ian
   - no authentication results at all
+- `7` nazario_2 `cncnet.net` screwing Ian
   - threat framing: fine
   - no SPF result in the headers
-- `7` nazario_3 `bol.net.in` Fwd: image.jpg
   - no authentication results at all
-  - almost no text, the message is essentially just links
+- `7` nazario_3 `bol.net.in` Fwd: image.jpg
   - subject claims a reply/forward but the message is not a reply
+  - almost no text, the message is essentially just links
+  - no SPF result in the headers

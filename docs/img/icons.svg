@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 72" width="360" height="72" fill="none" stroke="#14243d" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+  <rect width="360" height="72" fill="#fbfaf7"/>
+  <!-- inbox -->
+  <g transform="translate(16,16)">
+    <path d="M4 8 h24 v18 h-24 z"/><path d="M4 18 h7 l3 4 h6 l3 -4 h7"/>
+  </g>
+  <!-- shield check -->
+  <g transform="translate(76,16)">
+    <path d="M16 4 l12 4 v8 c0 8 -6 12 -12 14 c-6 -2 -12 -6 -12 -14 v-8 z"/><path d="M11 16 l4 4 l7 -8"/>
+  </g>
+  <!-- link -->
+  <g transform="translate(136,16)">
+    <path d="M13 19 l-3 3 a5 5 0 0 1 -7 -7 l5 -5"/><path d="M19 13 l3 -3 a5 5 0 0 1 7 7 l-5 5"/><path d="M11 21 l10 -10"/>
+  </g>
+  <!-- paperclip -->
+  <g transform="translate(196,16)">
+    <path d="M20 8 v14 a6 6 0 0 1 -12 0 v-12 a3 3 0 0 1 6 0 v12"/>
+  </g>
+  <!-- gauge -->
+  <g transform="translate(256,16)">
+    <path d="M4 24 a12 12 0 0 1 24 0"/><path d="M16 24 l7 -7"/>
+  </g>
+  <!-- stamp -->
+  <g transform="translate(316,16)">
+    <path d="M6 26 h20"/><path d="M9 26 v-6 h14 v6"/><path d="M12 20 v-6 h8 v6"/><path d="M14 14 v-6 h4 v6"/>
+  </g>
+</svg>

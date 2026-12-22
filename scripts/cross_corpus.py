@@ -68,7 +68,7 @@ def main() -> int:
     rows = load(args.scores)
     exclude: set[str] = {"no_auth_headers", "spf_absent", "dkim_unsigned", "dmarc_none", "spf_none",
                          "html_only", "empty_body", "iframe", "link_flood", "subject_exclaim",
-                         "many_link_domains", "null_return_path"}
+                         "many_link_domains", "null_return_path", "suspicious_vocabulary"}
 
     pot = [r for r in rows if r["source"] == "phishing_pot"]
     naz = [r for r in rows if r["source"].startswith("nazario")]
