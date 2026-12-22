@@ -17,9 +17,13 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
+import sys
 from collections import Counter
 
 import numpy as np
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 
 def load_rows(path: str, split: str) -> list[dict]:
@@ -134,7 +138,8 @@ def main() -> int:
     X = build_matrix(dev, vocab)
     y = np.array([1.0 if row["label"] == "phishing" else 0.0 for row in dev])
     w = fit_logistic(X, y, l2=args.l2)
-    scores = 100.0 / (1.0 + np.exp(-np.clip(X @ w, -30, 30)))
+    from phishscope.scoring import score_from_logit
+    scores = np.array([score_from_logit(float(z)) for z in X @ w])
 
     # The malicious line is chosen for precision, not F1: a triage tool that
     # blocks mail must be right about the mail it blocks. The suspicious line

@@ -2,8 +2,8 @@
   "model": {
     "file": "phishscope/weights.json",
     "thresholds": {
-      "malicious": 52.5,
-      "suspicious": 42.5
+      "malicious": 51.5,
+      "suspicious": 41.5
     },
     "trained_on": {
       "split": "dev",
@@ -15,10 +15,10 @@
       "source": "eval/results/scores.jsonl"
     },
     "dev_metrics": {
-      "auc": 0.9671,
-      "precision": 0.95,
-      "recall": 0.8879,
-      "f1": 0.9179
+      "auc": 0.9656,
+      "precision": 0.9525,
+      "recall": 0.8861,
+      "f1": 0.9181
     }
   },
   "test_pooled": {
@@ -27,17 +27,17 @@
     "spam": 543,
     "ham": 1284,
     "threshold": 52,
-    "tp": 2701,
-    "fp": 164,
-    "tn": 1663,
-    "fn": 397,
-    "precision": 0.9428,
-    "recall": 0.8719,
-    "f1": 0.9059,
-    "accuracy": 0.8861,
-    "roc_auc": 0.9643,
-    "ham_false_positive_rate": 0.0335,
-    "spam_detection_rate": 0.2228
+    "tp": 2684,
+    "fp": 140,
+    "tn": 1687,
+    "fn": 414,
+    "precision": 0.9504,
+    "recall": 0.8664,
+    "f1": 0.9065,
+    "accuracy": 0.8875,
+    "roc_auc": 0.9637,
+    "ham_false_positive_rate": 0.0319,
+    "spam_detection_rate": 0.1823
   },
   "test_modern_slice": {
     "n": 1731,
@@ -45,14 +45,14 @@
     "spam": 0,
     "ham": 0,
     "threshold": 52,
-    "tp": 1641,
+    "tp": 1637,
     "fp": 0,
     "tn": 0,
-    "fn": 90,
+    "fn": 94,
     "precision": 1.0,
-    "recall": 0.948,
-    "f1": 0.9733,
-    "accuracy": 0.948,
+    "recall": 0.9457,
+    "f1": 0.9721,
+    "accuracy": 0.9457,
     "roc_auc": 0.0,
     "ham_false_positive_rate": null,
     "spam_detection_rate": null
@@ -63,17 +63,17 @@
     "spam": 1303,
     "ham": 2830,
     "threshold": 52,
-    "tp": 6357,
-    "fp": 380,
-    "tn": 3753,
-    "fn": 790,
-    "precision": 0.9436,
-    "recall": 0.8895,
-    "f1": 0.9157,
-    "accuracy": 0.8963,
-    "roc_auc": 0.967,
-    "ham_false_positive_rate": 0.0392,
-    "spam_detection_rate": 0.2064
+    "tp": 6334,
+    "fp": 316,
+    "tn": 3817,
+    "fn": 813,
+    "precision": 0.9525,
+    "recall": 0.8862,
+    "f1": 0.9182,
+    "accuracy": 0.8999,
+    "roc_auc": 0.9657,
+    "ham_false_positive_rate": 0.0385,
+    "spam_detection_rate": 0.1589
   },
   "noauth_model": {
     "file": "eval/results/weights_noauth.json",
@@ -96,17 +96,17 @@
       "spam": 543,
       "ham": 1284,
       "threshold": 48,
-      "tp": 2853,
-      "fp": 128,
-      "tn": 1699,
-      "fn": 245,
-      "precision": 0.9571,
-      "recall": 0.9209,
-      "f1": 0.9386,
-      "accuracy": 0.9243,
-      "roc_auc": 0.9769,
-      "ham_false_positive_rate": 0.007,
-      "spam_detection_rate": 0.2192
+      "tp": 2906,
+      "fp": 165,
+      "tn": 1662,
+      "fn": 192,
+      "precision": 0.9463,
+      "recall": 0.938,
+      "f1": 0.9421,
+      "accuracy": 0.9275,
+      "roc_auc": 0.9768,
+      "ham_false_positive_rate": 0.0101,
+      "spam_detection_rate": 0.2799
     },
     "test_modern_slice": {
       "n": 1731,
@@ -114,14 +114,14 @@
       "spam": 0,
       "ham": 0,
       "threshold": 48,
-      "tp": 1646,
+      "tp": 1661,
       "fp": 0,
       "tn": 0,
-      "fn": 85,
+      "fn": 70,
       "precision": 1.0,
-      "recall": 0.9509,
-      "f1": 0.9748,
-      "accuracy": 0.9509,
+      "recall": 0.9596,
+      "f1": 0.9794,
+      "accuracy": 0.9596,
       "roc_auc": 0.0,
       "ham_false_positive_rate": null,
       "spam_detection_rate": null
@@ -134,13 +134,13 @@
       "positives": 91,
       "negatives": 0,
       "precision": 1.0,
-      "recall": 0.8681,
-      "f1": 0.9294,
+      "recall": 0.8352,
+      "f1": 0.9102,
       "fp_rate": null,
-      "tp": 79,
+      "tp": 76,
       "fp": 0,
       "tn": 0,
-      "fn": 12
+      "fn": 15
     },
     {
       "source": "nazario_1",
@@ -148,13 +148,13 @@
       "positives": 124,
       "negatives": 0,
       "precision": 1.0,
-      "recall": 0.871,
-      "f1": 0.931,
+      "recall": 0.8548,
+      "f1": 0.9217,
       "fp_rate": null,
-      "tp": 108,
+      "tp": 106,
       "fp": 0,
       "tn": 0,
-      "fn": 16
+      "fn": 18
     },
     {
       "source": "nazario_2",
@@ -162,13 +162,13 @@
       "positives": 457,
       "negatives": 0,
       "precision": 1.0,
-      "recall": 0.7309,
-      "f1": 0.8445,
+      "recall": 0.7265,
+      "f1": 0.8416,
       "fp_rate": null,
-      "tp": 334,
+      "tp": 332,
       "fp": 0,
       "tn": 0,
-      "fn": 123
+      "fn": 125
     },
     {
       "source": "nazario_2005",
@@ -190,13 +190,13 @@
       "positives": 693,
       "negatives": 0,
       "precision": 1.0,
-      "recall": 0.7706,
-      "f1": 0.8704,
+      "recall": 0.7619,
+      "f1": 0.8649,
       "fp_rate": null,
-      "tp": 534,
+      "tp": 528,
       "fp": 0,
       "tn": 0,
-      "fn": 159
+      "fn": 165
     },
     {
       "source": "phishing_pot",
@@ -204,13 +204,13 @@
       "positives": 1725,
       "negatives": 0,
       "precision": 1.0,
-      "recall": 0.9507,
-      "f1": 0.9747,
+      "recall": 0.9484,
+      "f1": 0.9735,
       "fp_rate": null,
-      "tp": 1640,
+      "tp": 1636,
       "fp": 0,
       "tn": 0,
-      "fn": 85
+      "fn": 89
     },
     {
       "source": "spamassassin_easy_ham",
@@ -234,10 +234,10 @@
       "precision": 0.0,
       "recall": 0.0,
       "f1": 0.0,
-      "fp_rate": 0.0108,
+      "fp_rate": 0.0086,
       "tp": 0,
-      "fp": 5,
-      "tn": 458,
+      "fp": 4,
+      "tn": 459,
       "fn": 0
     },
     {
@@ -248,10 +248,10 @@
       "precision": 0.0,
       "recall": 0.0,
       "f1": 0.0,
-      "fp_rate": 0.4857,
+      "fp_rate": 0.4714,
       "tp": 0,
-      "fp": 34,
-      "tn": 36,
+      "fp": 33,
+      "tn": 37,
       "fn": 0
     },
     {
@@ -262,10 +262,10 @@
       "precision": 0.0,
       "recall": 0.0,
       "f1": 0.0,
-      "fp_rate": 0.2138,
+      "fp_rate": 0.1793,
       "tp": 0,
-      "fp": 31,
-      "tn": 114,
+      "fp": 26,
+      "tn": 119,
       "fn": 0
     },
     {
@@ -276,10 +276,10 @@
       "precision": 0.0,
       "recall": 0.0,
       "f1": 0.0,
-      "fp_rate": 0.2261,
+      "fp_rate": 0.1834,
       "tp": 0,
-      "fp": 90,
-      "tn": 308,
+      "fp": 73,
+      "tn": 325,
       "fn": 0
     }
   ]

@@ -43,12 +43,13 @@ def fit_and_eval(train: list[dict], test: list[dict], exclude: set[str], l2: flo
     X_train = build_matrix(train, vocab)
     y_train = np.array([1.0 if r["label"] == "phishing" else 0.0 for r in train])
     w = fit_logistic(X_train, y_train, l2=l2)
-    train_scores = 100 / (1 + np.exp(-np.clip(X_train @ w, -30, 30)))
+    from phishscope.scoring import score_from_logit
+    train_scores = np.array([score_from_logit(float(z)) for z in X_train @ w])
     threshold, train_result = best_threshold(train_scores, y_train)
 
     X_test = build_matrix(test, vocab)
     y_test = np.array([1.0 if r["label"] == "phishing" else 0.0 for r in test])
-    test_scores = 100 / (1 + np.exp(-np.clip(X_test @ w, -30, 30)))
+    test_scores = np.array([score_from_logit(float(z)) for z in X_test @ w])
     test_result = metrics(test_scores, y_test, threshold)
     return {
         "train_rows": len(train), "test_rows": len(test),

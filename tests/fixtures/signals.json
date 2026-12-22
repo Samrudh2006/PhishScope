@@ -1,0 +1,226 @@
+{
+ "phish:dmarc_fail": {
+  "path": "tests/fixtures/signals/phish-dmarc_fail.eml",
+  "code": "dmarc_fail",
+  "label": "phish",
+  "source": "phishing_pot:sample-10053.eml",
+  "score": 100
+ },
+ "phish:credential_request": {
+  "path": "tests/fixtures/signals/phish-credential_request.eml",
+  "code": "credential_request",
+  "label": "phish",
+  "source": "phishing_pot:sample-10046.eml",
+  "score": 100
+ },
+ "phish:reply_to_mismatch": {
+  "path": "tests/fixtures/signals/phish-reply_to_mismatch.eml",
+  "code": "reply_to_mismatch",
+  "label": "phish",
+  "source": "phishing_pot:sample-100.eml",
+  "score": 96
+ },
+ "phish:spf_fail": {
+  "path": "tests/fixtures/signals/phish-spf_fail.eml",
+  "code": "spf_fail",
+  "label": "phish",
+  "source": "phishing_pot:sample-10053.eml",
+  "score": 100
+ },
+ "phish:dkim_fail": {
+  "path": "tests/fixtures/signals/phish-dkim_fail.eml",
+  "code": "dkim_fail",
+  "label": "phish",
+  "source": "phishing_pot:sample-10.eml",
+  "score": 100
+ },
+ "phish:return_path_mismatch": {
+  "path": "tests/fixtures/signals/phish-return_path_mismatch.eml",
+  "code": "return_path_mismatch",
+  "label": "phish",
+  "source": "phishing_pot:sample-1.eml",
+  "score": 100
+ },
+ "phish:hidden_text": {
+  "path": "tests/fixtures/signals/phish-hidden_text.eml",
+  "code": "hidden_text",
+  "label": "phish",
+  "source": "phishing_pot:sample-1.eml",
+  "score": 100
+ },
+ "phish:brand_in_body_offdomain": {
+  "path": "tests/fixtures/signals/phish-brand_in_body_offdomain.eml",
+  "code": "brand_in_body_offdomain",
+  "label": "phish",
+  "source": "phishing_pot:sample-10026.eml",
+  "score": 100
+ },
+ "phish:compauth_fail": {
+  "path": "tests/fixtures/signals/phish-compauth_fail.eml",
+  "code": "compauth_fail",
+  "label": "phish",
+  "source": "phishing_pot:sample-1.eml",
+  "score": 100
+ },
+ "phish:display_name_brand_spoof": {
+  "path": "tests/fixtures/signals/phish-display_name_brand_spoof.eml",
+  "code": "display_name_brand_spoof",
+  "label": "phish",
+  "source": "phishing_pot:sample-10414.eml",
+  "score": 100
+ },
+ "phish:display_name_email_mismatch": {
+  "path": "tests/fixtures/signals/phish-display_name_email_mismatch.eml",
+  "code": "display_name_email_mismatch",
+  "label": "phish",
+  "source": "phishing_pot:sample-10038.eml",
+  "score": 100
+ },
+ "phish:dkim_unaligned": {
+  "path": "tests/fixtures/signals/phish-dkim_unaligned.eml",
+  "code": "dkim_unaligned",
+  "label": "phish",
+  "source": "phishing_pot:sample-10.eml",
+  "score": 100
+ },
+ "phish:dmarc_pass": {
+  "path": "tests/fixtures/signals/phish-dmarc_pass.eml",
+  "code": "dmarc_pass",
+  "label": "phish",
+  "source": "phishing_pot:sample-10001.eml",
+  "score": 100
+ },
+ "phish:fake_reply": {
+  "path": "tests/fixtures/signals/phish-fake_reply.eml",
+  "code": "fake_reply",
+  "label": "phish",
+  "source": "phishing_pot:sample-10285.eml",
+  "score": 100
+ },
+ "phish:generic_greeting": {
+  "path": "tests/fixtures/signals/phish-generic_greeting.eml",
+  "code": "generic_greeting",
+  "label": "phish",
+  "source": "phishing_pot:sample-10006.eml",
+  "score": 100
+ },
+ "phish:high_risk_link": {
+  "path": "tests/fixtures/signals/phish-high_risk_link.eml",
+  "code": "high_risk_link",
+  "label": "phish",
+  "source": "phishing_pot:sample-1000.eml",
+  "score": 99
+ },
+ "phish:link_only_body": {
+  "path": "tests/fixtures/signals/phish-link_only_body.eml",
+  "code": "link_only_body",
+  "label": "phish",
+  "source": "phishing_pot:sample-10003.eml",
+  "score": 100
+ },
+ "phish:links_off_sender_domain": {
+  "path": "tests/fixtures/signals/phish-links_off_sender_domain.eml",
+  "code": "links_off_sender_domain",
+  "label": "phish",
+  "source": "phishing_pot:sample-1002.eml",
+  "score": 100
+ },
+ "phish:multiple_risky_urls": {
+  "path": "tests/fixtures/signals/phish-multiple_risky_urls.eml",
+  "code": "multiple_risky_urls",
+  "label": "phish",
+  "source": "phishing_pot:sample-1001.eml",
+  "score": 100
+ },
+ "phish:reply_to_freemail": {
+  "path": "tests/fixtures/signals/phish-reply_to_freemail.eml",
+  "code": "reply_to_freemail",
+  "label": "phish",
+  "source": "phishing_pot:sample-1027.eml",
+  "score": 9
+ },
+ "phish:reward_language": {
+  "path": "tests/fixtures/signals/phish-reward_language.eml",
+  "code": "reward_language",
+  "label": "phish",
+  "source": "phishing_pot:sample-10020.eml",
+  "score": 99
+ },
+ "phish:risky_attachment": {
+  "path": "tests/fixtures/signals/phish-risky_attachment.eml",
+  "code": "risky_attachment",
+  "label": "phish",
+  "source": "nazario_3:phishing3.mbox#43",
+  "score": 92
+ },
+ "phish:risky_url": {
+  "path": "tests/fixtures/signals/phish-risky_url.eml",
+  "code": "risky_url",
+  "label": "phish",
+  "source": "phishing_pot:sample-10.eml",
+  "score": 100
+ },
+ "phish:spf_neutral": {
+  "path": "tests/fixtures/signals/phish-spf_neutral.eml",
+  "code": "spf_neutral",
+  "label": "phish",
+  "source": "phishing_pot:sample-1.eml",
+  "score": 100
+ },
+ "phish:spf_softfail": {
+  "path": "tests/fixtures/signals/phish-spf_softfail.eml",
+  "code": "spf_softfail",
+  "label": "phish",
+  "source": "phishing_pot:sample-10058.eml",
+  "score": 100
+ },
+ "phish:spf_unaligned": {
+  "path": "tests/fixtures/signals/phish-spf_unaligned.eml",
+  "code": "spf_unaligned",
+  "label": "phish",
+  "source": "phishing_pot:sample-10003.eml",
+  "score": 100
+ },
+ "phish:stale_signature": {
+  "path": "tests/fixtures/signals/phish-stale_signature.eml",
+  "code": "stale_signature",
+  "label": "phish",
+  "source": "phishing_pot:sample-2370.eml",
+  "score": 100
+ },
+ "phish:subject_brand": {
+  "path": "tests/fixtures/signals/phish-subject_brand.eml",
+  "code": "subject_brand",
+  "label": "phish",
+  "source": "phishing_pot:sample-10995.eml",
+  "score": 100
+ },
+ "phish:subject_caps": {
+  "path": "tests/fixtures/signals/phish-subject_caps.eml",
+  "code": "subject_caps",
+  "label": "phish",
+  "source": "phishing_pot:sample-10032.eml",
+  "score": 4
+ },
+ "phish:threat_language": {
+  "path": "tests/fixtures/signals/phish-threat_language.eml",
+  "code": "threat_language",
+  "label": "phish",
+  "source": "phishing_pot:sample-10011.eml",
+  "score": 100
+ },
+ "phish:urgency_language": {
+  "path": "tests/fixtures/signals/phish-urgency_language.eml",
+  "code": "urgency_language",
+  "label": "phish",
+  "source": "phishing_pot:sample-10003.eml",
+  "score": 100
+ },
+ "phish:zero_width": {
+  "path": "tests/fixtures/signals/phish-zero_width.eml",
+  "code": "zero_width",
+  "label": "phish",
+  "source": "phishing_pot:sample-10505.eml",
+  "score": 100
+ }
+}

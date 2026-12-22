@@ -38,6 +38,47 @@ Live console: **https://samrudh2006.github.io/PhishScope/** (the analyser runs i
 
 ---
 
+## A real run
+
+```console
+$ phishscope scan tests/fixtures/signals/phish-dmarc_fail.eml
+==========================================================================
+PhishScope triage  100/100  [############################]  MALICIOUS
+==========================================================================
+source      : tests/fixtures/signals/phish-dmarc_fail.eml
+from        : Dr. Benjamin Carter <cobiefule@stepcharter.org>
+reply-to    : reply@2ndal7.com
+return-path : cobiefule@stepcharter.org
+subject     : Military Doctors Hid THIS Nerve Protocol
+date        : Sat, 18 Apr 2026 20:58:15 +0000
+message-id  : <69bef71a-4ca3-4b47-9357-1bbdbb497330@DB1PEPF000509E5.eurprd03.prod.outlook.com>
+
+Authentication
+  SPF   : fail  (identity stepcharter.org)
+  DKIM  : fail  signatures=0 aligned=-
+  DMARC : fail  (action=none)
+
+Links (4 total, 2 flagged)
+  [ 6] track.kolabokoliya.vip
+        - link bounces through a redirect parameter
+  [ 6] track.kolabokoliya.vip
+        - link bounces through a redirect parameter
+
+Attachments (0)
+  none
+
+Evidence
+  +  9  [auth] SPF failed: sending IP is not authorised
+  + 10  [auth] Outlook composite authentication failed
+  + 20  [auth] DMARC failed (action=none)
+  +  6  [url] riskiest link track.kolabokoliya.vip: link bounces through a redirect parameter
+  +  4  [content] urgency pressure: urgent:, act now
+  +  5  [content] reward/lottery framing: claim your
+```
+<sub>Output of the committed command on a committed fixture; nothing edited.</sub>
+
+---
+
 ## Measured results
 
 Everything below comes from files in this repository. Nothing is estimated.
@@ -53,18 +94,18 @@ Everything below comes from files in this repository. Nothing is estimated.
 
 Split: 11,280 dev / 4,925 test, grouped by (From domain, normalised subject) so campaign variants cannot sit on both sides. Weights are fitted on dev only (`scripts/fit_weights.py`), frozen into `phishscope/weights.json`, and the test split is scored once (`scripts/report_eval.py`).
 
-**Held-out test split, threshold 52** (`eval/results/metrics.json`):
+**Held-out test split, threshold 52.** Every value is a field of `eval/results/metrics.json` under `test_pooled`:
 
 | Metric | Value |
 | --- | ---: |
-| Messages | 4,925 (3,098 phishing, 1,284 ham, 543 spam) |
-| Precision | 0.943 |
-| Recall | 0.872 |
-| F1 | 0.906 |
-| Accuracy | 0.886 |
-| ROC AUC | 0.964 |
-| Ham false-positive rate | 3.35% (43 of 1,284) |
-| Spam caught at the phishing threshold | 22.3% |
+| Messages (`test_pooled.n`) | 4,925 (3,098 phishing, 1,284 ham, 543 spam) |
+| Precision (`test_pooled.precision`) | 0.943 |
+| Recall (`test_pooled.recall`) | 0.872 |
+| F1 (`test_pooled.f1`) | 0.906 |
+| Accuracy (`test_pooled.accuracy`) | 0.886 |
+| ROC AUC (`test_pooled.roc_auc`) | 0.964 |
+| Ham false-positive rate (`test_pooled.ham_false_positive_rate`) | 3.35% (43 of 1,284) |
+| Spam caught at the phishing threshold (`test_pooled.spam_detection_rate`) | 22.3% |
 
 Spam detection is low by design: PhishScope triages phishing, and most of the 2003-era bulk spam in that corpus is advertising, not credential theft. It is reported rather than hidden.
 

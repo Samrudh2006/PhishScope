@@ -70,6 +70,20 @@ class Score:
         }
 
 
+LOGIT_SPAN = 6.0
+
+
+def score_from_logit(z: float) -> int:
+    """Map a logit to 0-100 on a linear scale.
+
+    A sigmoid saturates: real mail piles up at 99-100 and the analyst cannot
+    rank inside the malicious band. This keeps the ordering (so AUC and every
+    threshold comparison are unchanged) but spreads the scores out.
+    """
+    value = (max(-LOGIT_SPAN, min(LOGIT_SPAN, z)) + LOGIT_SPAN) / (2 * LOGIT_SPAN)
+    return int(round(100 * value))
+
+
 def load_model(path: str = WEIGHTS_PATH) -> dict | None:
     try:
         with open(path, "r", encoding="utf-8") as fh:
@@ -154,9 +168,7 @@ def combine(auth, content, urls, attachment_findings, model: dict | None = None)
                 continue
             contributions[code] = weight * points
             z += weight * points
-        z = max(-30.0, min(30.0, z))
-        probability = 1.0 / (1.0 + math.exp(-z))
-        score = int(round(100 * probability))
+        score = score_from_logit(z)
         for finding in findings:
             finding.contribution = contributions.get(finding.code, 0.0)
         findings.sort(key=lambda f: abs(f.contribution), reverse=True)

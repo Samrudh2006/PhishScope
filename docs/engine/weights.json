@@ -45,13 +45,13 @@
     "zero_width": 0.8053461775365566
   },
   "thresholds": {
-    "malicious": 52.5,
-    "suspicious": 42.5
+    "malicious": 51.5,
+    "suspicious": 41.5
   },
   "dev_metrics": {
-    "auc": 0.9671,
-    "precision": 0.95,
-    "recall": 0.8879,
-    "f1": 0.9179
+    "auc": 0.9656,
+    "precision": 0.9525,
+    "recall": 0.8861,
+    "f1": 0.9181
   }
 }
