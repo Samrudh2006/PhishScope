@@ -32,6 +32,8 @@ DEFAULT_SOURCES = [
     {"name": "spamassassin_hard_ham", "kind": "dir", "label": "ham", "rel": "hard_ham"},
     {"name": "spamassassin_spam", "kind": "dir", "label": "spam", "rel": "spam"},
     {"name": "spamassassin_spam_2", "kind": "dir", "label": "spam", "rel": "spam_2"},
+    # 2024-2026 public ASF mailing-list mail, held out as its own negative slice.
+    {"name": "modern_ham", "kind": "dir", "label": "ham", "rel": "modern_ham"},
 ]
 
 

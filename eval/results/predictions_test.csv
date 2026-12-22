@@ -919,6 +919,7 @@ phishing_pot:sample-3805.eml,phishing_pot,phishing,100,malicious,bling.com.br,"G
 phishing_pot:sample-3806.eml,phishing_pot,phishing,100,malicious,bling.com.br,"Great news! To join the beta version , and celebrate this  milestone, we've reserved 2500 free Illuvials in the pool just  for our beta test"
 phishing_pot:sample-3807.eml,phishing_pot,phishing,100,malicious,noonspain.com,Hiba from Ledger
 phishing_pot:sample-3809.eml,phishing_pot,phishing,100,malicious,noonspain.com,Hiba from Ledger
+modern_ham:kafka-users-2024-05-f4566df69ebf.eml,modern_ham,ham,100,malicious,cisco.com.invalid,Re: Kafka Stream App Rolling Restarts - Too Many Rebalances Per Partition
 nazario_2:phishing2.mbox#307,nazario_2,phishing,99,malicious,intl.paypal.com,Notification of Limited Account Access (Routing Code: C840-L2984-Q1956-8503)
 nazario_2:phishing2.mbox#973,nazario_2,phishing,99,malicious,email-pp.servehttp.com,Attention! Your PayPal account has been violated!
 nazario_2:phishing2.mbox#1037,nazario_2,phishing,99,malicious,paypal.com,Your account has been flagged!
@@ -1680,6 +1681,7 @@ phishing_pot:sample-3453.eml,phishing_pot,phishing,84,malicious,gmail.com,Bitcoi
 phishing_pot:sample-3477.eml,phishing_pot,phishing,84,malicious,vipcards.com,💰 EXCLUSIVE | Big Wins Await at Titan Spins Casino!
 phishing_pot:sample-3522.eml,phishing_pot,phishing,84,malicious,gmail.com,Notificação Emitida - hSCXPVFj7yxfmvG
 phishing_pot:sample-3800.eml,phishing_pot,phishing,84,malicious,picofun.com,"Re: [Payment Decline] Notifications about issues your transaction, Please Read attached for more information (PDF). [ID-41546-0892] on Sun, "
+modern_ham:spark-user-2025-06-ad9eae3fd988.eml,modern_ham,ham,84,malicious,ibm.com.invalid,[SQL]: Registering spark extensions which utilise DataSourceV2Strategy in Spark 4
 nazario_0:phishing0.mbox#6,nazario_0,phishing,83,malicious,ebay.com,Your eBay Account
 nazario_0:phishing0.mbox#19,nazario_0,phishing,83,malicious,wamu.com,Internet Banking Unauthorized Account Access
 nazario_1:phishing1.mbox#152,nazario_1,phishing,83,malicious,paypal.com,PayPal Account Security Measures CASE PP-102-563-475
@@ -1981,6 +1983,7 @@ phishing_pot:sample-1580.eml,phishing_pot,phishing,72,malicious,sistemadeinfraca
 phishing_pot:sample-1611.eml,phishing_pot,phishing,72,malicious,pedagiodigital238312,Pedágio Digital: regularize e evite suspensão da CNH. ID: 148846477
 phishing_pot:sample-2506.eml,phishing_pot,phishing,72,malicious,qyu88tz41892cfuz,ð ðð¥ðð¥ð¦ð¤ ð§ðð ð¦ð¨ ð«ððððððð
 phishing_pot:sample-31.eml,phishing_pot,phishing,72,malicious,detran979190,Notificação Oficial: Infração grave detectada em seu registro de CNH. Referência: 266009935
+modern_ham:flink-user-2025-06-eddaebf35f47.eml,modern_ham,ham,72,malicious,dream11.com,Re: Correct packages for Fraud Detection tutorial?
 nazario_1:phishing1.mbox#157,nazario_1,phishing,71,malicious,paypal.com,PayPal Account Security Measures CASE PP-467-773-581
 nazario_1:phishing1.mbox#178,nazario_1,phishing,71,malicious,paypal.com,Please Restore Your Account Access CASE PP-778-948-681
 nazario_1:phishing1.mbox#201,nazario_1,phishing,71,malicious,ebay.com,"Section 32 your eBay account needs ipmortant upgrade, fulfil the requirements, fhd"
@@ -2389,6 +2392,7 @@ phishing_pot:sample-12674.eml,phishing_pot,phishing,62,malicious,oaenrjc.ð�
 phishing_pot:sample-12675.eml,phishing_pot,phishing,62,malicious,krvmdof.ðð,Simple access to AARP membership and benefits
 phishing_pot:sample-12679.eml,phishing_pot,phishing,62,malicious,rjafossgzgphhg,Small Phone Screen? Thereâs a Bigger Way to Watch
 phishing_pot:sample-1912.eml,phishing_pot,phishing,62,malicious,visa214207456,"Sua chance de ganhar é todo dia Cadastre seu Cartão Visa e concorra a prêmios diários, R$ 100 mil e um carro novo. : 797477449"
+modern_ham:beam-user-2024-05-95d5d4078f61.eml,modern_ham,ham,62,malicious,sg.com.mx,Beam Summit 2024 - Registration is open!
 nazario_0:phishing0.mbox#110,nazario_0,phishing,61,malicious,erms-02.wamu.com,Confirm Your Washington Mutual Online Banking
 nazario_1:phishing1.mbox#143,nazario_1,phishing,61,malicious,pellin.us,Credit Unions Banks Update
 nazario_2:phishing2.mbox#631,nazario_2,phishing,61,malicious,msn.com,New email address added to your account
@@ -2560,6 +2564,7 @@ phishing_pot:sample-1769.eml,phishing_pot,phishing,58,malicious,medimovil.com.mx
 phishing_pot:sample-2074.eml,phishing_pot,phishing,58,malicious,pakkinrsnimwtu,"WILLKOMMENSBONUS bis zu â¬2,500 + 250 Freispieleâ¨ð"
 phishing_pot:sample-2594.eml,phishing_pot,phishing,58,malicious,kr14rs.onmicrosoft.com,#rodrigofp: V2 Airdrop
 phishing_pot:sample-2798.eml,phishing_pot,phishing,58,malicious,janbaskdigitaldesign.com,Bold move to release tokens to our supporters
+modern_ham:nifi-users-2024-05-0a83465f021f.eml,modern_ham,ham,58,malicious,solventum.com,RE:  Re: Re: IMDSv2 + Hashicorp Vault
 nazario_0:phishing0.mbox#352,nazario_0,phishing,57,malicious,southtrust.com,"Verify Your Details With SouthTrust Bank [Sun, 22 May 2005 13:21:14 +0200]"
 nazario_1:phishing1.mbox#169,nazario_1,phishing,57,malicious,ebay.com,"eBay BiIIing Department: Important Information [Wed, 10 Aug 2005 12:56:56 +0500]"
 nazario_2:phishing2.mbox#156,nazario_2,phishing,57,malicious,ebay.com,"eBay Inc: Official Information [Mon, 19 Dec 2005 09:12:41 -0500]"
@@ -2667,6 +2672,8 @@ phishing_pot:sample-12428.eml,phishing_pot,phishing,55,malicious,ihlfijvzjriojz,
 phishing_pot:sample-12575.eml,phishing_pot,phishing,55,malicious,ðð¼ð»ðððºð²ð»ðð²ð»ð¯ð²ðð½ð®ð¿ð¶ð»ð´-client-71343394.ð»ð¹,Lokale regeling 2026: check of u subsidie krijgt voor energieopslag.
 phishing_pot:sample-12794.eml,phishing_pot,phishing,55,malicious,wuwixobtcbvxwa,Your Dream Bathroom in Just 1 Day*
 phishing_pot:sample-2434.eml,phishing_pot,phishing,55,malicious,mrsm6zyuap8h6jcqh8yrkaua2eqv,"ðºð¸ phishing@pot, Your Ace Hardware YETI PATRIOTIC Bundle Awaits"
+modern_ham:flink-user-2025-06-7e7af2e044aa.eml,modern_ham,ham,55,malicious,gmail.com,[ANNOUNCE] Apache Flink Kubernetes Operator 1.12.0 released
+modern_ham:flink-user-2025-06-ee35e4fd7b0f.eml,modern_ham,ham,55,malicious,gmail.com,Errors on adding job to flink run
 nazario_1:phishing1.mbox#122,nazario_1,phishing,54,malicious,ebay.com,eBay - eBay automatically invites qualified users to be PowerSellers
 nazario_1:phishing1.mbox#321,nazario_1,phishing,54,malicious,fultonbank.com,Confirm Your Fulton Bank Account
 nazario_2:phishing2.mbox#261,nazario_2,phishing,54,malicious,cuoftexas.org,In Attention of all Credit Union of Texas customers !
@@ -2723,6 +2730,10 @@ spamassassin_spam_2:00808.c072069806eb82f9aaf8d21d39789ea6,spamassassin_spam_2,s
 spamassassin_spam_2:01133.facfc10e99d36c8da8e62f27aa065aa2,spamassassin_spam_2,spam,54,malicious,flashmail.com,"tombrandon,Bigger, Fuller Breasts Naturally In Just Weeks"
 spamassassin_spam_2:01377.17adb34fc692245ce301d3db0a3e80c8,spamassassin_spam_2,spam,54,malicious,collectorsinternet.com,Thanksgiving Sale
 phishing_pot:sample-2880.eml,phishing_pot,phishing,54,malicious,centromedicogallo.com,The Startling Reality of Energy Inefficiency.
+modern_ham:kafka-users-2026-09-9d49566aac50.eml,modern_ham,ham,54,malicious,gmail.com,Re: [VOTE] 4.2.2 RC1
+modern_ham:spark-user-2024-05-bfbcb8b6f46c.eml,modern_ham,ham,54,malicious,gmail.com,Re: OOM concern
+modern_ham:spark-user-2024-05-d18c4e2900d2.eml,modern_ham,ham,54,malicious,gmail.com,Re: OOM concern
+modern_ham:spark-user-2025-06-fbe3ce43b352.eml,modern_ham,ham,54,malicious,graphwise.ai.invalid,Re: Inquiry: Extending Spark ML Support via Spark Connect to Scala/Java APIs (SPARK-50812 Analogue)
 nazario_0:phishing0.mbox#108,nazario_0,phishing,53,malicious,mail2.domain.com,"0fficial Information For Washington Mutual Clients [Thu, 10 Feb 2005 21:34:16 -0200]"
 nazario_0:phishing0.mbox#271,nazario_0,phishing,53,malicious,para.co.kr,We cannot cancel your payment N56029720
 nazario_1:phishing1.mbox#117,nazario_1,phishing,53,malicious,southtrust.com,"SouthTrust Bank: Please Validate Your Account [Mon, 11 Jul 2005 01:51:45 -0200]"
@@ -2837,6 +2848,7 @@ phishing_pot:sample-1408.eml,phishing_pot,phishing,52,malicious,flh7f6sy0y0z75kh
 phishing_pot:sample-1709.eml,phishing_pot,phishing,52,malicious,egy0bx54sznswld25apwpw7f9ppm,Receive Peace of Mind or Early Detection: Assess Your Heart Disease Risk Today
 phishing_pot:sample-1919.eml,phishing_pot,phishing,52,malicious,tplpxh8w2bt0q2v10kjwio6ic29h,Tackle your credit card debt by paying 0% interest until 2027
 phishing_pot:sample-2027.eml,phishing_pot,phishing,52,malicious,cevjdf4hx9zw00l9oxsvtc64mlje,Votre kit de randonnÃ©e Quechua gratuit vous attend
+modern_ham:httpd-users-2024-05-ae64adf8ec65.eml,modern_ham,ham,52,malicious,cwu.edu,[users@httpd] Directory Trailing Slash When Behind Load Balancer
 nazario_0:phishing0.mbox#17,nazario_0,phishing,51,malicious,ezysurf.com,eBay Bid Confirmed: Item Number 2372331171
 nazario_0:phishing0.mbox#258,nazario_0,phishing,51,malicious,ebay.com,Final Notification of Fraudulent Account
 nazario_1:phishing1.mbox#62,nazario_1,phishing,51,malicious,southtrust.com,SOUTHTRUST BANK: SPECIAL ANNOUNCE
@@ -3018,6 +3030,8 @@ phishing_pot:sample-3715.eml,phishing_pot,phishing,49,suspicious,zohosalesiq.com
 phishing_pot:sample-3716.eml,phishing_pot,phishing,49,suspicious,zohosalesiq.com,Transcript of the chat session with Jake from DonationHelp
 phishing_pot:sample-3717.eml,phishing_pot,phishing,49,suspicious,zohosalesiq.com,Transcript of the chat session with Jake from DonationHelp
 phishing_pot:sample-3718.eml,phishing_pot,phishing,49,suspicious,zohosalesiq.com,Transcript of the chat session with Mariana from Tenkolend
+modern_ham:flink-user-2024-05-1ccf6cc0ae69.eml,modern_ham,ham,49,suspicious,flink.apache.org,Coordinator of operator ... does not exist or the job vertex this operator belongs to is not initialized.
+modern_ham:spark-user-2025-06-b8fae5469af0.eml,modern_ham,ham,49,suspicious,gmail.com,Re: What is the current canonical way to join more than 2 watermarked streams (Spark 3.5.6)?
 nazario_0:phishing0.mbox#246,nazario_0,phishing,48,suspicious,regions.com,*** Security Issues ***
 nazario_0:phishing0.mbox#283,nazario_0,phishing,48,suspicious,members3.zippyclicks.com,username: Instant Approval Visa Card from IMPACT!
 nazario_0:phishing0.mbox#304,nazario_0,phishing,48,suspicious,members3.zippyclicks.com,username: Instant Approval Visa Card from IMPACT!
@@ -3085,6 +3099,16 @@ phishing_pot:sample-3589.eml,phishing_pot,phishing,48,suspicious,baiafood.com,Se
 phishing_pot:sample-3631.eml,phishing_pot,phishing,48,suspicious,iptesetxkeys.com,"Anna would like to meet you, phishing@pot!"
 phishing_pot:sample-3657.eml,phishing_pot,phishing,48,suspicious,viatrading.com,Thank you for subscribing to Via Trading
 phishing_pot:sample-3686.eml,phishing_pot,phishing,48,suspicious,iptesetxkeys.com,"Anna would like to meet you, phishing@pot!"
+modern_ham:beam-user-2024-05-3db0bc9ac7ee.eml,modern_ham,ham,48,suspicious,beam.apache.org,Re: Fails to deploy a python pipeline to a flink cluster
+modern_ham:beam-user-2024-05-717b2ac978e5.eml,modern_ham,ham,48,suspicious,beam.apache.org,Re: Fails to deploy a python pipeline to a flink cluster
+modern_ham:beam-user-2025-06-beed630b6263.eml,modern_ham,ham,48,suspicious,apache.org,Re: Twister2 Runner
+modern_ham:beam-user-2025-06-e0cd1e0e567f.eml,modern_ham,ham,48,suspicious,beam.apache.org,Re: Twister2 Runner
+modern_ham:flink-user-2024-05-04623896b19f.eml,modern_ham,ham,48,suspicious,apache.org,Re: [ANNOUNCE] Apache Flink CDC 3.1.0 released
+modern_ham:spark-user-2025-06-2c2d511d0f34.eml,modern_ham,ham,48,suspicious,apache.org,[ANNOUNCE] Apache Sedona 1.7.2 released
+modern_ham:tomcat-users-2025-06-e67919f798f5.eml,modern_ham,ham,48,suspicious,apache.org,Re: rewrite.config hot update?
+modern_ham:tomcat-users-2026-09-17fc3318e92e.eml,modern_ham,ham,48,suspicious,apache.org,[UPDATE][SECURITY] CVE-2026-78383 Apache Tomcat - AJP DoS via missing request body
+modern_ham:tomcat-users-2026-09-516318a33124.eml,modern_ham,ham,48,suspicious,apache.org,[ANN] Apache Tomcat Native 1.3.9 released
+modern_ham:tomcat-users-2026-09-877021ed8b0c.eml,modern_ham,ham,48,suspicious,apache.org,[SECURITY] CVE-2026-77762 Apache Tomcat - Stale HPACK emitter injects trailers into recycled pooled Request
 nazario_0:phishing0.mbox#18,nazario_0,phishing,47,suspicious,comnet.com,eBay Bid Confirmed: Item Number 8437190942
 nazario_0:phishing0.mbox#275,nazario_0,phishing,47,suspicious,regions.com,Fraud Prevention Measures
 nazario_0:phishing0.mbox#292,nazario_0,phishing,47,suspicious,excite.com,PayPal. Your PayPal account has been credted with $3882.99USD
@@ -3142,6 +3166,11 @@ phishing_pot:sample-1116.eml,phishing_pot,phishing,47,suspicious,ghjkhoopleaguee
 phishing_pot:sample-138.eml,phishing_pot,phishing,47,suspicious,ezagameroasin02.onmicrosoft.com,"Bonus Gifts CA$1,000,000!M"
 phishing_pot:sample-168.eml,phishing_pot,phishing,47,suspicious,ezagameroasin03.onmicrosoft.com,Claim Your 100% Match + 100 Free Spins Today!
 phishing_pot:sample-3783.eml,phishing_pot,phishing,47,suspicious,undergradcorelab.ufl.edu,RE: RE: Ha ganado un Dewalt EXTREME Drill 📦📦
+modern_ham:beam-user-2024-05-6433259c4f32.eml,modern_ham,ham,47,suspicious,gmail.com,Re: Fails to deploy a python pipeline to a flink cluster
+modern_ham:hbase-user-2024-05-271f1a416d44.eml,modern_ham,ham,47,suspicious,apache.org,Re: [ANNOUNCE] Apache HBase 2.6.0 is now available for download
+modern_ham:hbase-user-2024-05-a043edbb7b3d.eml,modern_ham,ham,47,suspicious,apache.org,[ANNOUNCE] New HBase committer Andor Molnár
+modern_ham:kafka-dev-2025-06-ab4114570896.eml,modern_ham,ham,47,suspicious,apache.org,Re: [ANNOUNCE] New Kafka Committer: Omnia Ibrahim
+modern_ham:tomcat-users-2026-09-781a25c5cfcb.eml,modern_ham,ham,47,suspicious,gmail.com,Re: Clarification on Mitigation for Security Vulnerabilities Fixed in Tomcat 9.0.122
 nazario_0:phishing0.mbox#109,nazario_0,phishing,46,suspicious,wamu.com,Washington Mutual Support
 nazario_2:phishing2.mbox#114,nazario_2,phishing,46,suspicious,ncua.gov,Credit Union Services: update your account records
 nazario_2:phishing2.mbox#323,nazario_2,phishing,46,suspicious,email-change.no-ip.org,New email address added to your account
@@ -3178,6 +3207,7 @@ spamassassin_spam_2:01099.f33c6cb5a233f19e1dc1956871c50681,spamassassin_spam_2,s
 phishing_pot:sample-10325.eml,phishing_pot,phishing,46,suspicious,notafiscal239265121,Ação necessária: sua Nota Fiscal #332238214 expira em 5 dias úteis.
 phishing_pot:sample-11051.eml,phishing_pot,phishing,46,suspicious,starweb.com.br,Re
 phishing_pot:sample-1792.eml,phishing_pot,phishing,46,suspicious,soudal.sk,INFO
+modern_ham:flink-user-2024-05-088cb3ab23c4.eml,modern_ham,ham,46,suspicious,outlook.com,"Re: ""Self-service ingestion pipelines with evolving schema via Flink and Iceberg"" presentation recording from Flink Forward Seattle 2023"
 nazario_2:phishing2.mbox#425,nazario_2,phishing,45,suspicious,bunlaremas.com,EBay Workers Needed!
 nazario_2:phishing2.mbox#679,nazario_2,phishing,45,suspicious,kupbirop.com,EBay Workers Needed !
 nazario_2:phishing2.mbox#764,nazario_2,phishing,45,suspicious,example.com,
@@ -3285,6 +3315,7 @@ spamassassin_spam_2:01325.cf45b154c74e16a83def9f17383b5756,spamassassin_spam_2,s
 phishing_pot:sample-1007.eml,phishing_pot,phishing,45,suspicious,ghjkhoopleaguee04.onmicrosoft.com,Congrats - Promo code winner Y20F013Z!
 phishing_pot:sample-108.eml,phishing_pot,phishing,45,suspicious,ezagameroasin02.onmicrosoft.com,Your reward is available
 phishing_pot:sample-2839.eml,phishing_pot,phishing,45,suspicious,mg.noblerelationships.com,Growing our userbase with the Token Allocation Program
+modern_ham:camel-users-2026-09-4a22f8d03c0d.eml,modern_ham,ham,45,suspicious,gmail.com,Re: Camel 4.21.0 Rest Issues
 nazario_2:phishing2.mbox#1371,nazario_2,phishing,44,suspicious,daum.net,card¼ÒÁöÀÚ ³â5.8~12.5% ÃÖÀú±Ý¸®Àû¿ë
 nazario_2:phishing2.mbox#1387,nazario_2,phishing,44,suspicious,fireandice.org,up to $400 worth of welcome bonuses!
 nazario_3:phishing3.mbox#170,nazario_3,phishing,44,suspicious,postbankde.com,Postbank Online Banking
@@ -3317,6 +3348,7 @@ spamassassin_spam_2:01353.369f79f8f31f3b18bdb5d1006207b52e,spamassassin_spam_2,s
 phishing_pot:sample-2235.eml,phishing_pot,phishing,44,suspicious,gw8sg2iigfvfy3q5gmgnz1dfzfta,* casino rewards ready to claim
 phishing_pot:sample-2238.eml,phishing_pot,phishing,44,suspicious,eqvfoy266w1rucsgivpbo863ppvq,: ð³Stop Throwing Out Money: Pay No Interest Until 2027 ð¨
 phishing_pot:sample-2239.eml,phishing_pot,phishing,44,suspicious,og9cgsxiqfy0c7y24t622xz52t9x,: ð³Stop Throwing Out Money: Pay No Interest Until 2027 ð¨
+modern_ham:spark-user-2024-05-78a0d24fc838.eml,modern_ham,ham,44,suspicious,infomedia.com.au.invalid,Re: [spark-graphframes]: Generating incorrect edges
 nazario_2:phishing2.mbox#1009,nazario_2,phishing,43,suspicious,tinhornfathometer.com,EBay NEEDS YOU!!!!
 nazario_3:phishing3.mbox#337,nazario_3,phishing,43,suspicious,53.com,Identity Theft Solutions
 nazario_3:phishing3.mbox#837,nazario_3,phishing,43,suspicious,ncua.gov,Account Info Verification ID Number: PP-065-617-349
@@ -3366,6 +3398,7 @@ spamassassin_spam_2:01338.a67c3827402b4610bd2a6814cd8cd907,spamassassin_spam_2,s
 phishing_pot:sample-12653.eml,phishing_pot,phishing,43,suspicious,dhbflxr.ðð,Say Goodbye to Blood Sugar Worries
 phishing_pot:sample-12693.eml,phishing_pot,phishing,43,suspicious,gnalgfl.ðð,Support Your Body From Within
 phishing_pot:sample-3274.eml,phishing_pot,phishing,43,suspicious,rmh.org,AW
+modern_ham:flink-user-2024-05-a0aa50fbaf40.eml,modern_ham,ham,43,suspicious,gmx.at,Aw: Re: Advice Needed: Setting Up Prometheus and Grafana Monitoring for Apache Flink on Kubernetes
 nazario_2:phishing2.mbox#1365,nazario_2,phishing,42,suspicious,paran.com,°í°´´Ô  »óÇâ Á¶Á¤µÇ¾ú½À´Ï´Ù È®ÀÎÇØÁÖ¼¼¿ä
 nazario_3:phishing3.mbox#365,nazario_3,phishing,42,suspicious,security.53.com,"Fifth Third Bank: Account Secure Confirmation. [Fri, 24 Nov 2006 12:51:25 -0800]"
 spamassassin_spam_2:00176.644d65f0ab0d19f706a493bd5c3dc5df,spamassassin_spam_2,spam,42,suspicious,insurancemail.net,Let the TBA Doctor Save Your Tough Cases
@@ -3379,6 +3412,14 @@ phishing_pot:sample-1361.eml,phishing_pot,phishing,42,suspicious,-----mail.tqnwp
 phishing_pot:sample-1931.eml,phishing_pot,phishing,42,suspicious,-----mail.aqntkouviuxuf,The 3 AM smoke alarm test that explains chronic tinnitus
 phishing_pot:sample-2090.eml,phishing_pot,phishing,42,suspicious,-----mail.8ztkfi4ot051a,Why did my neurologist delete this email when I sent it to him?
 phishing_pot:sample-32.eml,phishing_pot,phishing,42,suspicious,ð¹ð®ð»ð±ð®ð¹-client-48106818.ð»ð¹,Uw kans op een exclusief verblijf in de natuur ð³
+modern_ham:beam-user-2024-05-21417878464e.eml,modern_ham,ham,42,suspicious,beam.apache.org,Re: Fails to deploy a python pipeline to a flink cluster
+modern_ham:cloudstack-users-2024-05-e1ac5d7fad92.eml,modern_ham,ham,42,suspicious,lifeincloud.com.invalid,RE: Windows VM performance in ACS
+modern_ham:cloudstack-users-2025-06-5509f8809771.eml,modern_ham,ham,42,suspicious,shapeblue.com,Re: [VOTE] Apache CloudStack 4.20.1.0 RC3
+modern_ham:hbase-user-2024-05-5abf7135ee73.eml,modern_ham,ham,42,suspicious,zfabrik.de,Re: HBase Master hangs on startup during upgrade from 2.2.5 to 2.5.7
+modern_ham:kafka-users-2025-06-32157cc8d9b4.eml,modern_ham,ham,42,suspicious,confluent.io.invalid,Re: How to execute the application.
+modern_ham:lucene-java-user-2024-05-fa20aa2f0a0b.eml,modern_ham,ham,42,suspicious,sib.swiss,Re: ArithmeticException: due to integer overflow during lucene merging
+modern_ham:pulsar-users-2026-09-1240b1267e54.eml,modern_ham,ham,42,suspicious,gmail.com,"Free, open-source AI chat tool - Ptero"
+modern_ham:tomcat-users-2025-06-9a9b9878d2a5.eml,modern_ham,ham,42,suspicious,cohesity.com.invalid,Re: Updating configTest to include shutdown port validation
 nazario_0:phishing0.mbox#234,nazario_0,phishing,41,suspicious,r.ircspecials.com,"username, Get an Un-secured Gold Visa Card"
 nazario_0:phishing0.mbox#277,nazario_0,phishing,41,suspicious,r.promoidplace.com,"username, Claim your reserved Home Security System at no cost..."
 nazario_0:phishing0.mbox#293,nazario_0,phishing,41,suspicious,iafkcxfek.shankscape.com,$100K Platinum Visa  card offer to all Members
@@ -3820,6 +3861,43 @@ phishing_pot:sample-2758.eml,phishing_pot,phishing,41,suspicious,tut.by,pIsdlCth
 phishing_pot:sample-2789.eml,phishing_pot,phishing,41,suspicious,richmondanglicanchurch.com,Stay Ahead: The Future of Energy is Here
 phishing_pot:sample-2842.eml,phishing_pot,phishing,41,suspicious,synageglobal.com,Re: Bitcoin details
 phishing_pot:sample-3548.eml,phishing_pot,phishing,41,suspicious,wirangjos.clicklifestyles.com,Annual Tax Return - Your refund is ready to be proceed.
+modern_ham:beam-user-2024-05-1d378351a32d.eml,modern_ham,ham,41,suspicious,beam.apache.org,AvroCoder directBinaryEncoder/Decoder
+modern_ham:beam-user-2024-05-bf4ead2305a2.eml,modern_ham,ham,41,suspicious,beam.apache.org,"Re: Question: Java Apache Beam, mock external Clients initialized in Setup"
+modern_ham:beam-user-2026-09-91ad4d2f7866.eml,modern_ham,ham,41,suspicious,beam.apache.org,Re: [Vulnerability] Apache Beam 2.76.0 (Python) and Vulnerability fix for cryptography=49
+modern_ham:cloudstack-users-2024-05-02e21f69b5c3.eml,modern_ham,ham,41,suspicious,apache.org,Re: [D] logging standards in CloudStack [cloudstack]
+modern_ham:cloudstack-users-2024-05-1c7cee6ee76c.eml,modern_ham,ham,41,suspicious,apache.org,Re: [D] To support multiple ports for autoscaling [cloudstack]
+modern_ham:cloudstack-users-2024-05-56b17cb3cb34.eml,modern_ham,ham,41,suspicious,apache.org,[D] Bash script to install CloudStack [cloudstack]
+modern_ham:cloudstack-users-2024-05-802f7c566219.eml,modern_ham,ham,41,suspicious,apache.org,Re: [D] To support multiple ports for autoscaling [cloudstack]
+modern_ham:cloudstack-users-2024-05-a1896954d6ba.eml,modern_ham,ham,41,suspicious,apache.org,Re: [D] Virtual machine on different hosts but in same isolated network not able to communicate (can't ping each other). [cloudstack]
+modern_ham:cloudstack-users-2025-06-b7f287b3c398.eml,modern_ham,ham,41,suspicious,apache.org,Re: [D] one to many secondary IP for a floating VIP with SG [cloudstack]
+modern_ham:cloudstack-users-2025-06-d590026340b0.eml,modern_ham,ham,41,suspicious,apache.org,CloudStack-go - v2.17.1
+modern_ham:cloudstack-users-2026-09-e826707d7a00.eml,modern_ham,ham,41,suspicious,apache.org,Re: [D] iSCSI overlay for Primera / Alletra Storage MP on CloudStack 4.22.1.1 KVM [cloudstack]
+modern_ham:kafka-dev-2024-05-a41dc4c9a7e0.eml,modern_ham,ham,41,suspicious,apache.org,[jira] [Created] (KAFKA-16730) Initial code for share-group consumer
+modern_ham:kafka-dev-2024-05-ab612e59e0b1.eml,modern_ham,ham,41,suspicious,apache.org,[jira] [Resolved] (KAFKA-16640) Replace TestUtils#resource by scala.util.Using
+modern_ham:kafka-dev-2024-05-f2d4b944c715.eml,modern_ham,ham,41,suspicious,apache.org,[jira] [Resolved] (KAFKA-16793) Heartbeat API for upgrading ConsumerGroup
+modern_ham:kafka-dev-2025-06-29f36b990f70.eml,modern_ham,ham,41,suspicious,apache.org,[jira] [Created] (KAFKA-19357) AsyncConsumer#close hangs during closing because the commitAsync request never completes due to a missing coo
+modern_ham:kafka-dev-2025-06-63fc33e52efc.eml,modern_ham,ham,41,suspicious,apache.org,[jira] [Resolved] (KAFKA-19359) [8.8] [CVE-2025-48734] [commons-beanutils] [1.9.4]
+modern_ham:kafka-dev-2025-06-e6cf4b80b08e.eml,modern_ham,ham,41,suspicious,apache.org,[jira] [Created] (KAFKA-19448) Allow custom topic configurations for RemoteStorageManager
+modern_ham:kafka-dev-2026-09-7901c06ac0fe.eml,modern_ham,ham,41,suspicious,apache.org,Re: [PR] MINOR: Add 4.2.2 docs [kafka-site]
+modern_ham:kafka-dev-2026-09-9900ec82d3f1.eml,modern_ham,ham,41,suspicious,apache.org,[jira] [Created] (KAFKA-21184) Fix the race condition in share session
+modern_ham:kafka-dev-2026-09-9ce95d59a409.eml,modern_ham,ham,41,suspicious,apache.org,[jira] [Resolved] (KAFKA-21138) Correct the docs of `AlterConfigPolicy#validate`
+modern_ham:kafka-users-2024-05-19ee752ce79d.eml,modern_ham,ham,41,suspicious,apache.org,Re: Request to be added to kafka contributors list
+modern_ham:kafka-users-2024-05-d1b16603cdfb.eml,modern_ham,ham,41,suspicious,apache.org,Re: Request to be added to kafka contributors list
+modern_ham:kafka-users-2025-06-b1b23c752135.eml,modern_ham,ham,41,suspicious,apache.org,CVE-2025-27819: Apache Kafka: Possible RCE/Denial of service attack via SASL JAAS JndiLoginModule configuration
+modern_ham:kafka-users-2025-06-bfca61cd1727.eml,modern_ham,ham,41,suspicious,apache.org,Re: Request to add to Contributor list
+modern_ham:kafka-users-2026-09-06bcfb05b5cb.eml,modern_ham,ham,41,suspicious,apache.org,[ANNOUNCE] Apache Kafka 4.2.2
+modern_ham:kafka-users-2026-09-e38c63fafcc3.eml,modern_ham,ham,41,suspicious,kafka.apache.org,Re: Is KRaft dedicated controller(static quorum) → combined mode migration supported in kafka 3.9.1
+modern_ham:lucene-java-user-2024-05-50401ea56b08.eml,modern_ham,ham,41,suspicious,apache.org,Re: Difference between '-' and 'NOT' in Lucene Query.
+modern_ham:nifi-users-2024-05-6142cc0b7107.eml,modern_ham,ham,41,suspicious,gm.com,RE: [EXTERNAL] Re: writing to adls - NiFi on Azure
+modern_ham:nifi-users-2024-05-8274369088ec.eml,modern_ham,ham,41,suspicious,nifi.apache.org,Importing Flow using Nifi Registry
+modern_ham:nifi-users-2026-09-af8dacb10c0e.eml,modern_ham,ham,41,suspicious,apache.org,CVE-2026-82561: Apache NiFi: Missing Authorization for Components Referenced in Flow Update Methods
+modern_ham:pulsar-users-2026-09-be072d0c8927.eml,modern_ham,ham,41,suspicious,apache.org,[ANNOUNCE] Apache Pulsar 5.0.0-M2 released
+modern_ham:tomcat-users-2025-06-3ffc1107a950.eml,modern_ham,ham,41,suspicious,apache.org,Re: adding new SSL certificate without restarting tomcat
+modern_ham:tomcat-users-2025-06-53f656cbd9e8.eml,modern_ham,ham,41,suspicious,apache.org,Servlet 6.2 / Tomcat 12 - Welcome files
+modern_ham:tomcat-users-2025-06-8e56563d7f4f.eml,modern_ham,ham,41,suspicious,apache.org,Re: Problem after tomcat upgrade
+modern_ham:tomcat-users-2026-09-5f4a9803167c.eml,modern_ham,ham,41,suspicious,apache.org,Re: [SECURITY] CVE-2026-73581 Apache Tomcat - OpenSSL and OpenSSL-FFM TLS implementations ignore CRLs when certificate uses a keystore
+modern_ham:tomcat-users-2026-09-759b1720c7c9.eml,modern_ham,ham,41,suspicious,tomcat.apache.org,Re: [SECURITY] CVE-2026-73581 Apache Tomcat - OpenSSL and OpenSSL-FFM TLS implementations ignore CRLs when certificate uses a keystore
+modern_ham:tomcat-users-2026-09-dbf73892a303.eml,modern_ham,ham,41,suspicious,apache.org,Re: [ANN] Apache Tomcat 9.0.122 available
 nazario_2:phishing2.mbox#239,nazario_2,phishing,40,suspicious,katamail.com,HSBC BANK
 nazario_2:phishing2.mbox#356,nazario_2,phishing,40,suspicious,katamail.com,HSBC BANK
 nazario_2:phishing2.mbox#421,nazario_2,phishing,40,suspicious,katamail.com,HSBC BANK
@@ -3862,6 +3940,12 @@ spamassassin_spam_2:01205.47d139ac094945ae2630efb896dc4b43,spamassassin_spam_2,s
 spamassassin_spam_2:01305.2456653e0fbd780a77a3d25229109432,spamassassin_spam_2,spam,40,suspicious,now9.takemetothesavings.com,ADV: Interest rates slashed! Don't wait!                                                   dnjwn
 phishing_pot:sample-1027.eml,phishing_pot,phishing,40,suspicious,namhom.ac.th,"De Mousa, filho do Ministro da Defesa do Irã"
 phishing_pot:sample-10984.eml,phishing_pot,phishing,40,suspicious,starweb.com.br,RE
+modern_ham:beam-user-2024-05-92bcbc5e64db.eml,modern_ham,ham,40,suspicious,gmail.com,Re: Fails to deploy a python pipeline to a flink cluster
+modern_ham:camel-users-2024-05-34dbbcbef52e.eml,modern_ham,ham,40,suspicious,pm.me.invalid,Svar: Re: Camel Quarkus LRA on K8
+modern_ham:hbase-user-2025-06-02ef35667574.eml,modern_ham,ham,40,suspicious,gmail.com,[ANNOUNCE] New HBase committer Charles Connell
+modern_ham:hbase-user-2025-06-24d6a6e406e0.eml,modern_ham,ham,40,suspicious,gmail.com,[ANNOUNCE] New HBase committer Dávid Paksy
+modern_ham:hbase-user-2026-09-36b916ad0040.eml,modern_ham,ham,40,suspicious,apache.org,Experiences running HBase 2.6+ on JDK 21+
+modern_ham:httpd-users-2026-09-660bf9b0aab7.eml,modern_ham,ham,40,suspicious,gmail.com,Re: [users@httpd] Main page works subpage gives error SSL_ERROR_RX_RECORD_TOO_LONG in firefox
 nazario_2:phishing2.mbox#1093,nazario_2,phishing,39,benign,ubbi.com,PROMO DVD JUNIO !!!        YMVBQSXWIZ
 nazario_3:phishing3.mbox#283,nazario_3,phishing,39,benign,ncua.gov,Letter to Credit Unions Regulatory Alert
 nazario_3:phishing3.mbox#872,nazario_3,phishing,39,benign,paypal.com,PayPal offers $100 just for your time !
@@ -3957,6 +4041,10 @@ spamassassin_spam_2:01310.39e7167813c411d9163ceedcba3b3702,spamassassin_spam_2,s
 spamassassin_spam_2:01319.ec67d39c89f4a5865b730879685f3092,spamassassin_spam_2,spam,39,benign,yahoo.com,THIS IS A FREE OFFER!
 phishing_pot:sample-11006.eml,phishing_pot,phishing,39,benign,campusucc.edu.co,Anklageschreiben wegen eines Verbrechens
 phishing_pot:sample-12433.eml,phishing_pot,phishing,39,benign,nczpnxc.ðð,Don't Miss Out on Bathroom Remodel Savings
+modern_ham:flink-user-2024-05-aa0ff8fde6e4.eml,modern_ham,ham,39,benign,flink.apache.org,Flink JDK17 Prod Ready Suppot
+modern_ham:kafka-users-2026-09-2322ae7e5283.eml,modern_ham,ham,39,benign,gmail.com,Re: [VOTE] 4.2.2 RC1
+modern_ham:kafka-users-2026-09-242cd0320769.eml,modern_ham,ham,39,benign,gmail.com,[VOTE] 4.2.2 RC0
+modern_ham:kafka-users-2026-09-e45090a51d83.eml,modern_ham,ham,39,benign,gmail.com,Re: [VOTE] 4.2.2 RC0
 nazario_2:phishing2.mbox#411,nazario_2,phishing,38,benign,example.com,How Do You Market Your Business Now?
 spamassassin_easy_ham:00942.727cb1619115cdee240fa418da19dd1f,spamassassin_easy_ham,ham,38,benign,endeavors.com,Re: Lord of the Ringtones: Arbocks vs. Seelecks
 spamassassin_easy_ham_2:00115.c2fdffd60ddc035e3ac642f69301715f,spamassassin_easy_ham_2,ham,38,benign,linux.ie,Re: [ILUG] [OT] GPL & PHP Question
@@ -4529,6 +4617,16 @@ spamassassin_spam_2:01304.114140cd4c51e9795559b974964aa043,spamassassin_spam_2,s
 spamassassin_spam_2:01361.1b094e93a9a83d77859dcbf6637455d1,spamassassin_spam_2,spam,37,benign,happyman.com,[ILUG] FREE FREE FREE!
 spamassassin_spam_2:01381.7f1f9f4b8ea24fee6b87dc1172177eaf,spamassassin_spam_2,spam,37,benign,sendgreatoffers.com,Best Long Distance On the Net - 3.9 Cents With No Monthly Fees
 phishing_pot:sample-10316.eml,phishing_pot,phishing,37,benign,dbxlilrwormukf,ACCÃDER Ã MON FINANCEMENT â
+modern_ham:flink-user-2024-05-100195f67539.eml,modern_ham,ham,37,benign,gmail.com,Re: Flink kinesis connector 4.3.0 release estimated date
+modern_ham:flink-user-2024-05-7f76646c50d6.eml,modern_ham,ham,37,benign,gmail.com,Re: Re: Looking for help with Job Initialisation issue
+modern_ham:flink-user-2024-05-ba1d82e5fe96.eml,modern_ham,ham,37,benign,gmail.com,SQL failed to restore from savepoint after change in default-parallelism
+modern_ham:flink-user-2025-06-4eea7a19eef4.eml,modern_ham,ham,37,benign,gmail.com,Interest Check: Flink-Pinot Connector with SQL & Upsert Support
+modern_ham:spark-user-2024-05-00e07cb73108.eml,modern_ham,ham,37,benign,163.com,Re: Re: EXT: Dual Write to HDFS and MinIO in faster way
+modern_ham:spark-user-2024-05-4f112a7b8ee3.eml,modern_ham,ham,37,benign,gmail.com,Spark not creating staging dir for insertInto partitioned table
+modern_ham:spark-user-2024-05-89c39478eca9.eml,modern_ham,ham,37,benign,gmail.com,[Spark SQL]: Does Spark support processing records with timestamp NULL in stateful streaming?
+modern_ham:spark-user-2024-05-a1ca10f933bb.eml,modern_ham,ham,37,benign,gmail.com,Re: BUG :: UI Spark
+modern_ham:spark-user-2025-06-5339fd89fe15.eml,modern_ham,ham,37,benign,gmail.com,What is the current canonical way to join more than 2 watermarked streams (Spark 3.5.6)?
+modern_ham:spark-user-2025-06-d8c0533cdd24.eml,modern_ham,ham,37,benign,gmail.com,[ANNOUNCE] Apache Spark Connect Swift Client 0.3.0 released
 nazario_2:phishing2.mbox#1324,nazario_2,phishing,36,benign,hoptown.net,Re: solyrVjiagra
 nazario_2:phishing2.mbox#1328,nazario_2,phishing,36,benign,allieddrywall.com,Re: kilohVjiagra
 nazario_2:phishing2.mbox#1376,nazario_2,phishing,36,benign,downwinders.org,Re: eapuyREjPLICA
@@ -4804,6 +4902,84 @@ spamassassin_spam_2:00757.c2da75286819a139e27438ca5c5ba762,spamassassin_spam_2,s
 spamassassin_spam_2:01003.d15cfb579697f595c4aff7197433cd72,spamassassin_spam_2,spam,35,benign,e-kolay.net,[scoop] BiLiYORUZ REKLAMA iHTiYACINIZ VAR! BUNUN iCiN BURADAYIZ.. 24.07.2002 15:57:41
 spamassassin_spam_2:01170.0f6cbb8149f3e19d1b3054960e2cceb5,spamassassin_spam_2,spam,35,benign,hotpop.com,Weekly Stock Report vjf
 spamassassin_spam_2:01374.b902d53d7f737be700d6de60a42122d9,spamassassin_spam_2,spam,35,benign,veezy.com,[WM] (no subject)
+modern_ham:beam-user-2024-05-3d96f1499e38.eml,modern_ham,ham,35,benign,gmail.com,Kafka Connector is not reading from an specific Kafka Partition
+modern_ham:beam-user-2024-05-4bf07e7fc26b.eml,modern_ham,ham,35,benign,gmail.com,Re: Fails to deploy a python pipeline to a flink cluster
+modern_ham:beam-user-2024-05-fc5ea30c0f45.eml,modern_ham,ham,35,benign,gmail.com,Re: Fails to deploy a python pipeline to a flink cluster
+modern_ham:beam-user-2025-06-8a41b18e9d4c.eml,modern_ham,ham,35,benign,gmail.com,Re: Question about Beam SQL and Security
+modern_ham:beam-user-2025-06-adc7b87d2abc.eml,modern_ham,ham,35,benign,schrodinger.com,Twister2 Runner
+modern_ham:camel-users-2024-05-0988223f4bb9.eml,modern_ham,ham,35,benign,gmail.com,Re: Svar: Re: Camel Quarkus 3.10.0/4.4.5 missing extension?
+modern_ham:camel-users-2024-05-421e2e2117b3.eml,modern_ham,ham,35,benign,btc-ag.com,Camel Spring RabbitMQ with setMaximumRetryAttempts: Wrong count?
+modern_ham:camel-users-2024-05-5c386f2ca08d.eml,modern_ham,ham,35,benign,pm.me.invalid,Svar: Re: Svar: Re: Saga with LRA service not executing comp* routes
+modern_ham:camel-users-2024-05-69ca86a78a13.eml,modern_ham,ham,35,benign,pm.me.invalid,Svar: Re: Camel Quarkus 3.10.0/4.4.5 missing extension?
+modern_ham:camel-users-2024-05-a3882fe27d94.eml,modern_ham,ham,35,benign,gmail.com,[ANNOUNCEMENT] Apache Camel Karavan 4.6.0 Release
+modern_ham:camel-users-2024-05-b37ca6d67fe5.eml,modern_ham,ham,35,benign,redhat.com,Re: Svar: Re: Svar: Re: Saga with LRA service not executing comp* routes
+modern_ham:camel-users-2024-05-bd66af6d2548.eml,modern_ham,ham,35,benign,gmail.com,Re: Issue with Jackson Configuration Migration from Camel 4.0.3 to Camel 4.5.0
+modern_ham:camel-users-2024-05-c441fd683831.eml,modern_ham,ham,35,benign,pm.me.invalid,Svar: Re: Svar: Re: Saga with LRA service not executing comp* routes
+modern_ham:camel-users-2024-05-e4a95bddd46d.eml,modern_ham,ham,35,benign,gmail.com,[RESULT] [VOTE] Release Apache Camel Kamelets 4.4.2
+modern_ham:camel-users-2025-06-3ae3c0f02422.eml,modern_ham,ham,35,benign,gmail.com,Re: Bug in SMB reconnect handling
+modern_ham:camel-users-2025-06-e87d87829ef5.eml,modern_ham,ham,35,benign,gmail.com,[RESULT] [VOTE] Release Apache Camel Kamelets 4.10.5
+modern_ham:camel-users-2026-09-42d4087be557.eml,modern_ham,ham,35,benign,gmail.com,Re: Camel HTTP tries to gunzip when actually the response is already decoded
+modern_ham:camel-users-2026-09-69d581f97359.eml,modern_ham,ham,35,benign,gmail.com,Re: Batch JMS Consumer
+modern_ham:camel-users-2026-09-cbe3166b0e38.eml,modern_ham,ham,35,benign,gmail.com,[VOTE] Release Camel Kafka Connector 4.22.0
+modern_ham:cloudstack-users-2024-05-d0dbfdf9964b.eml,modern_ham,ham,35,benign,shapeblue.com,Hypervisors Survey - Last Call
+modern_ham:cloudstack-users-2025-06-2065846a91c2.eml,modern_ham,ham,35,benign,gmail.com,Re: SharedFS deployed up and running but not functioning
+modern_ham:cloudstack-users-2025-06-67781bf4bc3e.eml,modern_ham,ham,35,benign,gmail.com,Re: [D] Error CloudStack 4.20.0.0 - IPV6 Shared Network Advanced Zone - Error 431 Invalid IP address cannot parse [cloudstack]
+modern_ham:cloudstack-users-2026-09-25e3f1b65071.eml,modern_ham,ham,35,benign,gmail.com,is there any GuestExec functionality like in apache cloudstack?
+modern_ham:cloudstack-users-2026-09-f5a86a868fa7.eml,modern_ham,ham,35,benign,thenap.com,Questions about firewalld and systemvm networking for a POC
+modern_ham:flink-user-2025-06-40b91557158c.eml,modern_ham,ham,35,benign,gmail.com,Re: Flink Operator v1.12 breaks jobs upgrades
+modern_ham:flink-user-2025-06-b71fca0dae41.eml,modern_ham,ham,35,benign,gmail.com,Re: Is there anyway to control the size of my ListState in my KeyedProcessFunction
+modern_ham:flink-user-2026-09-30067c0473ab.eml,modern_ham,ham,35,benign,gmail.com,Re: [Security] CVE impact assessment for Apache Flink 2.2.1 (Scala 2.12) — Log4j dependency vulnerabilities
+modern_ham:flink-user-2026-09-4cc4fb3af290.eml,modern_ham,ham,35,benign,gmail.com,[ANNOUNCE] Apache Flink Kubernetes Operator 1.16.1 released
+modern_ham:hbase-user-2024-05-7496cc832fe5.eml,modern_ham,ham,35,benign,zfabrik.de,Re: HBase Master hangs on startup during upgrade from 2.2.5 to 2.5.7
+modern_ham:hbase-user-2024-05-e1e7aeaaaa5f.eml,modern_ham,ham,35,benign,gmail.com,Question regards sudden drop of compactionQueueLength metric
+modern_ham:httpd-users-2024-05-39ec47a41ea5.eml,modern_ham,ham,35,benign,ymkatz.net,Re: [users@httpd] Apache HTTP Server 2.4 EOL
+modern_ham:httpd-users-2024-05-53fd3aea3da3.eml,modern_ham,ham,35,benign,sinpi.net,[users@httpd] ap_trust_cgilike_cl changes in 2.4.59
+modern_ham:httpd-users-2025-06-8dcf54572969.eml,modern_ham,ham,35,benign,gmail.com,Re: [users@httpd] Re: mod_rewrite: Conditionally set RemoteIPHeader
+modern_ham:httpd-users-2026-09-2c6ce5f16890.eml,modern_ham,ham,35,benign,gmail.com,Re: [users@httpd] RE: wtf is apache failing to start and does not log anything in /error_log or ssl_error_log
+modern_ham:httpd-users-2026-09-4127b0310c43.eml,modern_ham,ham,35,benign,f1-outsourcing.eu,RE: [users@httpd] RE: wtf is apache failing to start and does not log anything in /error_log or ssl_error_log
+modern_ham:httpd-users-2026-09-42b794c03f15.eml,modern_ham,ham,35,benign,gmail.com,Re: [users@httpd] Main page works subpage gives error SSL_ERROR_RX_RECORD_TOO_LONG in firefox
+modern_ham:httpd-users-2026-09-95d568bd3e7c.eml,modern_ham,ham,35,benign,gmail.com,Re: [users@httpd] Main page works subpage gives error SSL_ERROR_RX_RECORD_TOO_LONG in firefox
+modern_ham:httpd-users-2026-09-962fce140026.eml,modern_ham,ham,35,benign,f1-outsourcing.eu,RE: [users@httpd] RE: wtf is apache failing to start and does not log anything in /error_log or ssl_error_log
+modern_ham:httpd-users-2026-09-a618a3bcb3d7.eml,modern_ham,ham,35,benign,gmail.com,Re: [users@httpd] RE: wtf is apache failing to start and does not log anything in /error_log or ssl_error_log
+modern_ham:httpd-users-2026-09-be027aad4318.eml,modern_ham,ham,35,benign,gmail.com,[users@httpd] Main page works subpage gives error SSL_ERROR_RX_RECORD_TOO_LONG in firefox
+modern_ham:httpd-users-2026-09-d2110a979c20.eml,modern_ham,ham,35,benign,gmail.com,Re: [users@httpd] RE: wtf is apache failing to start and does not log anything in /error_log or ssl_error_log
+modern_ham:httpd-users-2026-09-e8f88d7627c5.eml,modern_ham,ham,35,benign,f1-outsourcing.eu,RE: [users@httpd] RE: wtf is apache failing to start and does not log anything in /error_log or ssl_error_log
+modern_ham:kafka-dev-2024-05-05ea6a50eb60.eml,modern_ham,ham,35,benign,ivanyu.me,Re: [VOTE] KIP-899: Allow producer and consumer clients to rebootstrap
+modern_ham:kafka-dev-2024-05-53a3f14c9a39.eml,modern_ham,ham,35,benign,aiven.io.invalid,Re: [DISCUSS] Apache Kafka 3.8.0 release
+modern_ham:kafka-dev-2024-05-b192900746fc.eml,modern_ham,ham,35,benign,confluent.io.invalid,Re: [DISCUSS] KIP-936 Throttle number of active PIDs
+modern_ham:kafka-dev-2026-09-05b5d5ebd204.eml,modern_ham,ham,35,benign,gmail.com,Re: 4.4.0 Release Manager
+modern_ham:kafka-dev-2026-09-15aaf685342c.eml,modern_ham,ham,35,benign,gmail.com,Re: 4.4.0 Release Manager
+modern_ham:kafka-dev-2026-09-6beaf0f5a488.eml,modern_ham,ham,35,benign,gmail.com,Please add me as a contributor
+modern_ham:kafka-dev-2026-09-9fa777dc53af.eml,modern_ham,ham,35,benign,gmail.com,Re: 4.4.0 Release Manager
+modern_ham:kafka-dev-2026-09-a0e198189bc6.eml,modern_ham,ham,35,benign,gmail.com,Re: 4.4.0 Release Manager
+modern_ham:kafka-users-2024-05-43ce6f0f6cfa.eml,modern_ham,ham,35,benign,hotmail.com,Request to be added to kafka contributors list
+modern_ham:kafka-users-2024-05-4d5a8f6e4676.eml,modern_ham,ham,35,benign,gmail.com,Re: Apache zookeeper going down every 168 hours
+modern_ham:kafka-users-2024-05-a061d1db6a9e.eml,modern_ham,ham,35,benign,liftoff.io,Re: Kafka retention bug (?)
+modern_ham:kafka-users-2024-05-eee96f49c9ff.eml,modern_ham,ham,35,benign,man.poznan.pl,Kafka strange behaviors seen in logs
+modern_ham:kafka-users-2025-06-10175fe80cfe.eml,modern_ham,ham,35,benign,t-online.de,Re: Unsubscription Request
+modern_ham:kafka-users-2025-06-53e98895e6b7.eml,modern_ham,ham,35,benign,gmail.com,Newbie help
+modern_ham:kafka-users-2025-06-b8e6e9a6670d.eml,modern_ham,ham,35,benign,gmail.com,Re: Kafka - Failed to clean up log for __consumer_offsets-45 in dir
+modern_ham:kafka-users-2026-09-8032303164a4.eml,modern_ham,ham,35,benign,gmail.com,Re: Is KRaft dedicated controller(static quorum) → combined mode migration supported in kafka 3.9.1
+modern_ham:kafka-users-2026-09-e6226baa4068.eml,modern_ham,ham,35,benign,scholz.cz,Re: [VOTE] 4.4.0 RC1
+modern_ham:lucene-java-user-2024-05-2a1af393b443.eml,modern_ham,ham,35,benign,sib.swiss,Re: ArithmeticException: due to integer overflow during lucene merging
+modern_ham:lucene-java-user-2024-05-5567f82384dc.eml,modern_ham,ham,35,benign,sib.swiss,Re: ArithmeticException: due to integer overflow during lucene merging
+modern_ham:lucene-java-user-2024-05-cbd1f53b8841.eml,modern_ham,ham,35,benign,jobdiva.com.invalid,Zipcode radius search outside certain miles of a zipcode
+modern_ham:lucene-java-user-2024-05-edfbedea0687.eml,modern_ham,ham,35,benign,sib.swiss,ArithmeticException: due to integer overflow during lucene merging
+modern_ham:lucene-java-user-2025-06-074f68032a38.eml,modern_ham,ham,35,benign,gmail.com,Re: Point query on a LatLonPoint field
+modern_ham:lucene-java-user-2025-06-1f43ee4eb1f4.eml,modern_ham,ham,35,benign,ryantate.com,no .contexts from BlendedInfixSuggester results
+modern_ham:lucene-java-user-2025-06-23a5d97f5e7b.eml,modern_ham,ham,35,benign,gmail.com,Re: Point query on a LatLonPoint field
+modern_ham:lucene-java-user-2025-06-7430135f384a.eml,modern_ham,ham,35,benign,gmail.com,Re: Point query on a LatLonPoint field
+modern_ham:nifi-users-2024-05-25458d146a02.eml,modern_ham,ham,35,benign,solventum.com,IMDSv2 + Hashicorp Vault
+modern_ham:nifi-users-2024-05-8f525348f16a.eml,modern_ham,ham,35,benign,gmail.com,Re: writing to adls - NiFi on Azure
+modern_ham:tomcat-users-2024-05-01ec12aeb9eb.eml,modern_ham,ham,35,benign,gmail.com,missing headers
+modern_ham:tomcat-users-2024-05-0e4d4a32eb82.eml,modern_ham,ham,35,benign,christopherschultz.net,Re: Upgrade query
+modern_ham:tomcat-users-2024-05-37d7977dbbfb.eml,modern_ham,ham,35,benign,psmnv.com,"RE: Database Connection Requests Initiated but Not Sent on the Wire (Some, Not All)"
+modern_ham:tomcat-users-2024-05-a9741ef9ba0a.eml,modern_ham,ham,35,benign,psmnv.com,"RE: Database Connection Requests Initiated but Not Sent on the Wire (Some, Not All)"
+modern_ham:tomcat-users-2024-05-ba468480efaa.eml,modern_ham,ham,35,benign,gmail.com,"Re: Database Connection Requests Initiated but Not Sent on the Wire (Some, Not All)"
+modern_ham:tomcat-users-2024-05-dec81efb97a3.eml,modern_ham,ham,35,benign,psmnv.com,"RE: Database Connection Requests Initiated but Not Sent on the Wire (Some, Not All)"
+modern_ham:tomcat-users-2025-06-57a79a68014d.eml,modern_ham,ham,35,benign,christopherschultz.net,Re: Unexpected behavior of dead-simple servlet
+modern_ham:tomcat-users-2025-06-846a503b0964.eml,modern_ham,ham,35,benign,cohesity.com.invalid,Updating configTest to include shutdown port validation
+modern_ham:tomcat-users-2026-09-36db8654313b.eml,modern_ham,ham,35,benign,mailing.copernik.eu,Re: Questions regarding Mail Security SPF/DMARC and tomcat group emails
 spamassassin_easy_ham:02433.9cfb47708291604f2c38393706175160,spamassassin_easy_ham,ham,34,benign,maine.rr.com,[zzzzteana] Hit a Bigfoot in Maine?  You own it!
 spamassassin_hard_ham:00218.c8c8534c14d8e1b43c43a7565a16f28a,spamassassin_hard_ham,ham,34,benign,classic-novels.com,"Classic Novels, Aesop's Fables, Issue 49"
 spamassassin_spam:00187.efd97ab2034b3384606e21db00014ecb,spamassassin_spam,spam,34,benign,yahoo.com,How would you like to create your own DVD library? 4863d-5
@@ -4839,6 +5015,20 @@ spamassassin_easy_ham_2:01267.0c40327f0086718a2bf75ff74d7aa5fb,spamassassin_easy
 spamassassin_spam_2:00101.1eefdf65cf34445662c1d308ef78d103,spamassassin_spam_2,spam,33,benign,msn.com,Fwd: Accepting Credit Cards (Faq) [g1010pn]
 spamassassin_spam_2:00892.98aff9f92339cedef0ce0b9bade2765f,spamassassin_spam_2,spam,33,benign,hotmail.com,FW:>Re: Herbal Supplements only $24.99! Limited supply.                   NTZY
 spamassassin_spam_2:01075.07ee7f1ab5ad6659c47baa5ef3691a80,spamassassin_spam_2,spam,33,benign,wu-tang.net,Fw: Re: Account For Lesbian Teen-Sex  foml
+modern_ham:camel-users-2026-09-a611f8ae9b45.eml,modern_ham,ham,33,benign,gmail.com,Re: Batch JMS Consumer
+modern_ham:cloudstack-users-2024-05-181aaeaaeb01.eml,modern_ham,ham,33,benign,gmail.com,Re: HA for management server
+modern_ham:cloudstack-users-2025-06-595d20571439.eml,modern_ham,ham,33,benign,gmail.com,Re: Need help: cloudstack libvirtd/kvm service is failing
+modern_ham:cloudstack-users-2025-06-97ee19f85603.eml,modern_ham,ham,33,benign,gmail.com,Upgrade error from 4.19.1.1 to 4.20.1
+modern_ham:cloudstack-users-2025-06-e74b9e9cfa93.eml,modern_ham,ham,33,benign,gmail.com,Re: Need help: cloudstack libvirtd/kvm service is failing
+modern_ham:cloudstack-users-2026-09-f053679350cc.eml,modern_ham,ham,33,benign,trtek.tr,[BUG][VMware] attachVolume fails: HTTP 500 reading unattached VMDK before adapter rewrite (ACS 4.23)
+modern_ham:flink-user-2024-05-526b32aa4231.eml,modern_ham,ham,33,benign,flink.apache.org,RE: Re: Looking for help with Job Initialisation issue
+modern_ham:hbase-user-2024-05-5b5fb91c7c8d.eml,modern_ham,ham,33,benign,gmail.com,"Re: Build failure on Apple (M1/M3) for hbase-common package for io.opentelemetry:opentelemetry-context, while it works on Intel Mac"
+modern_ham:httpd-users-2024-05-2b5ff0eb1796.eml,modern_ham,ham,33,benign,gmail.com,[users@httpd] How to Perform stateless restarts with checkpointing enabled
+modern_ham:httpd-users-2025-06-9ab16407a090.eml,modern_ham,ham,33,benign,gmx.com.invalid,Re: [users@httpd] mod_fcgid: can't apply process slot
+modern_ham:httpd-users-2026-09-ee0b292cffee.eml,modern_ham,ham,33,benign,gmail.com,Re: [users@httpd] Main page works subpage gives error SSL_ERROR_RX_RECORD_TOO_LONG in firefox
+modern_ham:kafka-dev-2024-05-c293446cd2a8.eml,modern_ham,ham,33,benign,confluent.io.invalid,Re: [DISCUSS] KIP-1038: Add Custom Error Handler to Producer
+modern_ham:kafka-dev-2025-06-fcdab9e8ab77.eml,modern_ham,ham,33,benign,gmail.com,Re: [DISCUSS] Apache Kafka 4.1.0 release
+modern_ham:kafka-users-2025-06-6e0537e78710.eml,modern_ham,ham,33,benign,gmail.com,How to retrieve consumer group offset committed timestamp?
 spamassassin_spam:00009.027bf6e0b0c4ab34db3ce0ea4bf2edab,spamassassin_spam,spam,32,benign,firemail.de,RE: Important Information Concerning Your Bank Account
 spamassassin_spam:00497.ebf699da617b11135f3aa9173b9781b9,spamassassin_spam,spam,32,benign,hotmail.com,Do you need a second MORTGAGE?                   22956
 spamassassin_spam_2:00315.81905f8867f52179286a6a5bdd1483fa,spamassassin_spam_2,spam,32,benign,mail5.domainset,Too many credit card bills! - this fixes that!
@@ -4924,3 +5114,4 @@ spamassassin_easy_ham:00583.7db5166f3ec5a8bcf81bf1b639b48361,spamassassin_easy_h
 spamassassin_easy_ham:00165.a626a87fa5b56f724e6a00e7c1ec163a,spamassassin_easy_ham,ham,27,benign,r2-dvd.org,[zzzzteana] FW: please give generously
 spamassassin_easy_ham_2:01256.9494ea8b24d04fed1503e96c2f3a7a4d,spamassassin_easy_ham_2,ham,27,benign,idirect.net,RE: when building a rpm i386-redhat-linux- is appended to man page
 spamassassin_easy_ham_2:01261.8335ae817bc240842df41dd7c3de2420,spamassassin_easy_ham_2,ham,27,benign,idirect.net,RE: when building a rpm i386-redhat-linux- is appended to man page
+modern_ham:nifi-users-2025-06-943440f40a96.eml,modern_ham,ham,27,benign,gmx.fr,Re: ERROR in bootstrap log

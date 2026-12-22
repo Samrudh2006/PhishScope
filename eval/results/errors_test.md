@@ -1,9 +1,17 @@
 # Errors at threshold 50
 
-False positives: 113 of 1827
+False positives: 125 of 2018
 False negatives: 294 of 3098
 
 ## Highest-scoring non-phishing mail
+- `100` modern_ham `cisco.com.invalid` Re: Kafka Stream App Rolling Restarts - Too Many Rebalances Per Partition
+  - DMARC passed and aligned
+  - SPF passes for a different domain than the From header
+  - urgency pressure: immediately
+- `84` modern_ham `ibm.com.invalid` [SQL]: Registering spark extensions which utilise DataSourceV2Strategy in Spark 4
+  - riskiest link github.com: credential-harvest wording in path: session; link text shows sql.sparksession but points to github.com
+  - hidden text in the body (e.g. 'Dear community,')
+  - 1 high-risk link(s)
 - `82` spamassassin_spam `isppan.waw.pl` Order your Viagra and weight-loss here 6117kFvc5--9
   - riskiest link 194.44.46.21: host is a bare IP address; link text shows remove.php but points to 194.44.46.21
   - 1 high-risk link(s)
@@ -24,6 +32,10 @@ False negatives: 294 of 3098
   - asks the reader to verify/enter account credentials: verify your email
   - body talks about 'ebay' but the sender domain is aol.com
   - urgency pressure: within 24 hours
+- `72` modern_ham `dream11.com` Re: Correct packages for Fraud Detection tutorial?
+  - riskiest link javadoc.io: link text shows apache.flink but points to javadoc.io
+  - hidden text in the body (e.g. 'Disclaimer: This message and its attachments contain confide')
+  - 1 high-risk link(s)
 - `70` spamassassin_spam_2 `emv2.com` Ireland's first great World Cup result
   - riskiest link 195.200.172.1: host is a bare IP address; link text shows tesco.ie but points to 195.200.172.1
   - 11 high-risk link(s)
@@ -68,22 +80,10 @@ False negatives: 294 of 3098
   - asks the reader to verify/enter account credentials: verify your email
   - body talks about 'ebay' but the sender domain is att.net
   - urgency pressure: within 24 hours
-- `61` spamassassin_easy_ham `lbedford.org` Re: [ILUG] cheap linux PCs
-  - riskiest link xbox-linux.sourceforge.net: host carries the 'xbox' brand but is not a xbox domain; heavily encoded URL
-  - 1 high-risk link(s)
-  - Return-Path domain linux.ie differs from From domain lbedford.org
-- `61` spamassassin_spam `missouri.co.jp` ^^^^^Cell Phone Belt Clips $1.95^^^^^^                           18070
-  - riskiest link 202.101.163.34: host is a bare IP address; non-standard port 81
-  - 1 high-risk link(s)
-  - no SPF result in the headers
-- `61` spamassassin_spam_2 `hotmail.com` Internet Connectivity that beats the prices & Quality of the Big Boys!
-  - riskiest link 65.112.138.121: host is a bare IP address; path references 'aol' on a non-aol domain
-  - 9 high-risk link(s)
-  - 9 links carry risk flags
-- `61` spamassassin_spam_2 `yahoo.com` Hi Kathy, are you and your friend coming over?                   A
-  - riskiest link %77%77%77.%70%72%65%73%74%69%67%65%63%61%73%69%6e%6f.%63%6f%6d: URL hides the real host behind an @ sign; heavily encoded URL; unusually long hostname
-  - 3 high-risk link(s)
-  - urgency pressure: immediately
+- `62` modern_ham `sg.com.mx` Beam Summit 2024 - Registration is open!
+  - riskiest link adnmhp.stripocdn.email: frequently abused TLD .email; path references 'linkedin' on a non-linkedin domain
+  - hidden text in the body (e.g. 'Dear Beam Community,')
+  - 2 high-risk link(s)
 
 ## Lowest-scoring phishing mail
 - `35` nazario_2 `transpac.com.mx` video box virtual ideal regalo

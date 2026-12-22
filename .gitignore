@@ -6,3 +6,4 @@ data/pack/
 eval/results/scores.jsonl
 .DS_Store
 node_modules/
+eval/modern_ham_progress.json

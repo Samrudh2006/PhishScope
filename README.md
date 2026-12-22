@@ -88,6 +88,7 @@ Everything below comes from files in this repository. Nothing is estimated.
 | [phishing_pot](https://github.com/rf-peixoto/phishing_pot) | 5,995 | phishing | see repo |
 | [Nazario phishing corpus](https://monkey.org/~jose/phishing/) | 4,250 | phishing | CC-BY-4.0 |
 | [SpamAssassin public corpus](https://spamassassin.apache.org/old/publiccorpus/) — easy_ham, easy_ham_2, hard_ham | 4,114 | ham | Apache-2.0 |
+| [Apache public list archives](https://www.apache.org/foundation/public-archives) — 2024-2026 mailing-list mail, `modern_ham` | 581 | ham | ASF Public Forum Archive Policy (published without conditions; copyright stays with senders) |
 | SpamAssassin public corpus — spam, spam_2 | 1,846 | spam | Apache-2.0 |
 
 Split: 11,280 dev / 4,925 test, grouped by (From domain, normalised subject) so campaign variants cannot sit on both sides. Weights are fitted on dev only (`scripts/fit_weights.py`), frozen into `phishscope/weights.json`, and the test split is scored once (`scripts/report_eval.py`).
@@ -96,13 +97,13 @@ Split: 11,280 dev / 4,925 test, grouped by (From domain, normalised subject) so 
 
 | Metric | Value |
 | --- | ---: |
-| Messages (`test_pooled.n`) | 4,925 (3,098 phishing, 1,284 ham, 543 spam) |
-| Precision (`test_pooled.precision`) | 0.961 |
+| Messages (`test_pooled.n`) | 5,116 (3,098 phishing, 1,475 ham, 543 spam) |
+| Precision (`test_pooled.precision`) | 0.957 |
 | Recall (`test_pooled.recall`) | 0.905 |
-| F1 (`test_pooled.f1`) | 0.932 |
-| Accuracy (`test_pooled.accuracy`) | 0.917 |
+| F1 (`test_pooled.f1`) | 0.930 |
+| Accuracy (`test_pooled.accuracy`) | 0.918 |
 | ROC AUC (`test_pooled.roc_auc`) | 0.975 |
-| Ham false-positive rate (`test_pooled.ham_false_positive_rate`) | 3.27% (113 of 1,284) |
+| Ham false-positive rate (`test_pooled.ham_false_positive_rate`) | 3.66% (54 of 1,475) |
 | Spam caught at the phishing threshold (`test_pooled.spam_detection_rate`) | 13.1% |
 
 Spam detection is low by design: PhishScope triages phishing, and most of the 2003-era bulk spam in that corpus is advertising, not credential theft. It is reported rather than hidden.
@@ -113,7 +114,7 @@ Spam detection is low by design: PhishScope triages phishing, and most of the 20
 
 ![Score distribution](docs/img/chart-scores.png)
 
-**Per-source recall** (`eval/results/per_source_test.csv`): phishing_pot 0.938, Nazario #0 0.802, #1 0.887, #2 0.818, #3 0.899, 2005 0.750. The `hard_ham` slice is the weak spot: 30 of 70 messages (42.9%) score above the malicious line. That is a **rule problem, not a threshold choice**: those messages are pre-TLS newsletters whose only risk evidence is link volume and plain `http://`, and the engine has no signal that says "bulk marketing". Raising the threshold would not separate them without also losing phishing recall. The planned fix is an era-aware link score plus a newsletter classifier, listed in the roadmap; it is not fixed here because every attempt so far traded recall for it.
+**Per-source recall** (`eval/results/per_source_test.csv`): phishing_pot 0.938, Nazario #0 0.802, #1 0.887, #2 0.818, #3 0.899, 2005 0.750. On the ham side: `easy_ham` 0.9%, `easy_ham_2` 1.1%, `modern_ham` 6.3% (12 of 191 held-out 2024-2026 list messages), `hard_ham` 42.9%. The `modern_ham` slice is real modern mail, but it is mailing-list mail: no public, licence-clear corpus of modern *consumer* mail (receipts, shipping, account alerts, brand marketing) exists, so that slice cannot be measured yet. The `hard_ham` slice is the weak spot: 30 of 70 messages (42.9%) score above the malicious line. That is a **rule problem, not a threshold choice**: those messages are pre-TLS newsletters whose only risk evidence is link volume and plain `http://`, and the engine has no signal that says "bulk marketing". Raising the threshold would not separate them without also losing phishing recall. The planned fix is an era-aware link score plus a newsletter classifier, listed in the roadmap; it is not fixed here because every attempt so far traded recall for it.
 
 **Cross-corpus check** (`eval/results/cross_corpus.json`) — fit on one corpus, score another:
 
