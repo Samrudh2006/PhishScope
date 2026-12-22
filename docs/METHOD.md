@@ -103,6 +103,27 @@ F1 0.988 with a 27% modern false-positive rate, so there is real vocabulary
 signal in bodies that the rule set uses only through a small phrase list. That
 is a candidate for future work, not something to ship tonight.
 
+## The body-vocabulary lead, and why it was not shipped
+
+The ablation showed the body-only view reaching F1 0.988 within the corpus while
+flagging 27% of modern list mail, which looked like vocabulary signal the rule
+engine was leaving on the table. Two measurements say it is not:
+
+* **It does not transfer.** Fitted on phishing_pot and scored on Nazario, the
+  body-only view ranks at chance (ROC AUC 0.456, F1 0.021). Fitted the other way
+  it reaches AUC 0.956 but no message clears its 0.5 threshold (F1 0.000). The
+  within-corpus 0.988 is a property of one corpus, not of phishing language.
+* **What it learned is brand density and 2002-era markup.** Taking the strongest
+  body tokens and dropping every one that appears in more than 1% of the 581
+  modern messages leaves `paypal`, `ebay`, `chase`, `amazon`, `ebaystatic`,
+  `webscr`, `mshtml`, `nowrap`, `dtd` - brand names and the HTML boilerplate of a
+  particular generation of phishing kits.
+
+Adding those as features would import the era artifact the rest of this work is
+trying to avoid, so nothing was added. The negative result is recorded here and
+in `eval/results/baseline_ablation.json` (`cross_corpus` block) so the next
+person does not repeat the measurement.
+
 ## Bulk-mail anchor rule
 
 A message carrying `List-Unsubscribe` or `Precedence: bulk/list/junk` cannot reach the

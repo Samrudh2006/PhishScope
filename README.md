@@ -147,6 +147,8 @@ The same test rows, two detectors (`eval/results/baseline_tfidf.json`, `eval/res
 
 ![PhishScope vs baseline](docs/img/chart-comparison.png)
 
+**And the body-only lead does not survive the corpus change.** The body view scores F1 0.988 within this corpus, which looks like vocabulary the engine is ignoring. Fitted on phishing_pot and scored on Nazario it ranks at chance (ROC AUC 0.456, F1 0.021); fitted the other way, nothing clears its threshold (F1 0.000). Its strongest body tokens that survive a filter for words absent from the 581 modern messages are `paypal`, `ebay`, `chase`, `amazon`, `ebaystatic`, `webscr`, `mshtml`, `nowrap`, `dtd` - brand names and 2002-era HTML boilerplate. So it was measured and not shipped: `docs/METHOD.md` records why, and `eval/results/baseline_ablation.json` holds the numbers.
+
 **Why the baseline wins, measured** (`scripts/baseline_ablation.py`, `eval/results/baseline_ablation.json`). The same TF-IDF + logistic regression, refitted on three views of the message, then asked to classify 2024-2026 legitimate list mail it never saw:
 
 | View of the message | F1 on the 4,925 test rows | ROC AUC | `modern_ham` flagged as phishing |

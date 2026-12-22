@@ -109,7 +109,20 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--pack", default="data/pack")
     parser.add_argument("--out", default="eval/results/baseline_ablation.json")
+    parser.add_argument("--only", choices=("within", "cross", "both"), default="both")
+    parser.add_argument("--direction", choices=("pot_to_nazario", "nazario_to_pot"), default=None)
     args = parser.parse_args()
+
+    def save(payload: dict) -> None:
+        os.makedirs(os.path.dirname(args.out) or ".", exist_ok=True)
+        existing = {}
+        if os.path.exists(args.out):
+            with open(args.out, "r", encoding="utf-8") as fh:
+                existing = json.load(fh)
+        existing.update({k: v for k, v in payload.items() if v})
+        with open(args.out, "w", encoding="utf-8") as fh:
+            json.dump(existing, fh, indent=1, sort_keys=True)
+            fh.write("\n")
 
     from sklearn.feature_extraction.text import TfidfVectorizer
     from sklearn.linear_model import LogisticRegression
@@ -124,7 +137,7 @@ def main() -> int:
 
     result = {"train_rows": len(train), "test_rows": len(test), "modern_rows": len(modern),
               "views": {}, "modern_ham_false_positive_rate": {}}
-    for key in ("full", "head", "body"):
+    for key in (("full", "head", "body") if args.only != "cross" else ()):
         vectorizer = TfidfVectorizer(lowercase=True, ngram_range=(1, 2), min_df=3,
                                      sublinear_tf=True, max_features=200000)
         x_train = vectorizer.fit_transform([row[key] for row in train])
@@ -153,6 +166,9 @@ def main() -> int:
             "flagged": flagged, "n": len(modern), "rate": round(flagged / len(modern), 4)}
         print(key, result["views"][key], result["modern_ham_false_positive_rate"][key], flush=True)
 
+        save({"views": result["views"], "modern_ham_false_positive_rate": result["modern_ham_false_positive_rate"],
+              "train_rows": result["train_rows"], "test_rows": result["test_rows"],
+              "modern_rows": result["modern_rows"]})
         if key == "full":
             names = vectorizer.get_feature_names_out()
             coefficients = model.coef_[0]
@@ -160,10 +176,52 @@ def main() -> int:
             result["top_phishing_tokens"] = [str(names[i]) for i in order[::-1][:25]]
             result["top_ham_tokens"] = [str(names[i]) for i in order[:25]]
 
-    os.makedirs(os.path.dirname(args.out) or ".", exist_ok=True)
-    with open(args.out, "w", encoding="utf-8") as fh:
-        json.dump(result, fh, indent=1, sort_keys=True)
-        fh.write("\n")
+    # Cross-corpus: does the view that wins within the corpus also transfer?
+    from sklearn.feature_extraction.text import TfidfVectorizer
+    from sklearn.linear_model import LogisticRegression
+    from sklearn.metrics import roc_auc_score
+
+    def subset(pred, split):
+        return [row for row in rows if pred(row["source"]) and row["split"] == split]
+
+    is_pot = lambda name: name == "phishing_pot"
+    is_naz = lambda name: name.startswith("nazario")
+    is_neg = lambda name: name.startswith("spamassassin")
+    directions = {
+        "pot_to_nazario": (subset(is_pot, "dev") + subset(is_neg, "dev"),
+                           subset(is_naz, "test") + subset(is_neg, "test")),
+        "nazario_to_pot": (subset(is_naz, "dev") + subset(is_neg, "dev"),
+                           subset(is_pot, "test") + subset(is_neg, "test")),
+    }
+    result["cross_corpus"] = {}
+    for direction, (train_rows, test_rows) in directions.items():
+        if args.only == "within":
+            break
+        if args.direction and direction != args.direction:
+            continue
+        result["cross_corpus"][direction] = {}
+        for key in ("full", "head", "body"):
+            vectorizer = TfidfVectorizer(lowercase=True, ngram_range=(1, 2), min_df=3,
+                                         sublinear_tf=True, max_features=200000)
+            x_train = vectorizer.fit_transform([row[key] for row in train_rows])
+            model = LogisticRegression(max_iter=1000, C=1.0)
+            model.fit(x_train, [row["label"] for row in train_rows])
+            proba = model.predict_proba(vectorizer.transform([row[key] for row in test_rows]))[:, 1]
+            labels = [row["label"] for row in test_rows]
+            predicted = [1 if p >= 0.5 else 0 for p in proba]
+            tp = sum(1 for y, p in zip(labels, predicted) if y == 1 and p == 1)
+            fp = sum(1 for y, p in zip(labels, predicted) if y == 0 and p == 1)
+            fn = sum(1 for y, p in zip(labels, predicted) if y == 1 and p == 0)
+            precision = tp / (tp + fp) if tp + fp else 0.0
+            recall = tp / (tp + fn) if tp + fn else 0.0
+            f1 = 2 * precision * recall / (precision + recall) if precision + recall else 0.0
+            result["cross_corpus"][direction][key] = {
+                "precision": round(precision, 4), "recall": round(recall, 4),
+                "f1": round(f1, 4), "roc_auc": round(roc_auc_score(labels, proba), 4)}
+            print("cross", direction, key, result["cross_corpus"][direction][key], flush=True)
+            save({"cross_corpus": result["cross_corpus"]})
+
+    save(result)
     print("wrote", args.out)
     return 0
 
