@@ -105,7 +105,7 @@ Split: 11,280 dev / 4,925 test, grouped by (From domain, normalised subject) so 
 | Accuracy (`test_pooled.accuracy`) | 0.894 |
 | ROC AUC (`test_pooled.roc_auc`) | 0.963 |
 | Ham false-positive rate (`test_pooled.ham_false_positive_rate`) | 3.19% (41 of 1,284) |
-| Spam caught at the phishing threshold (`test_pooled.spam_detection_rate`) | 24.8% |
+| Spam caught at the phishing threshold (`test_pooled.spam_detection_rate`) | 24.3% |
 
 Spam detection is low by design: PhishScope triages phishing, and most of the 2003-era bulk spam in that corpus is advertising, not credential theft. It is reported rather than hidden.
 
@@ -223,6 +223,17 @@ pytest -q          # signal fixtures + precision gate
 2. **Precision gate** (`tests/test_precision_gate.py`): scores a committed held-out pack and fails if precision or the ham false-positive rate drops below the numbers committed in `tests/gate.json`.
 
 ---
+
+## Model choices, including the ones that lost
+
+Every decision below was measured on the dev split, then confirmed once on the held-out test split.
+
+| Choice | Measured effect on the test split | Shipped |
+| --- | --- | --- |
+| Score mapping `LOGIT_SPAN` = 6 / 8 / 11 | F1 0.901 / 0.901 / **0.913**; ham false positives 2.7% / 2.6% / 3.2%; `hard_ham` false positives 38.6% / 37.1% / 47.1% | 11 - recall matters more for triage than the last 0.6% of ham |
+| Global anchor rule (malicious needs an identity, auth, credential or attachment anchor) | precision 0.975, but recall fell 0.90 -> 0.62 | rejected |
+| Anchor rule limited to bulk mail (`List-Unsubscribe` / `Precedence`) | ham false positives 3.7% -> 3.2%, `hard_ham` 56% -> 47% | shipped |
+| Lexical density feature (phishing word list) | F1 0.913 -> 0.905, ham false positives up | built, excluded from the fitted weights |
 
 ## Roadmap
 
