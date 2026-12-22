@@ -11,7 +11,7 @@ from . import auth as auth_mod
 from . import content as content_mod
 from . import scoring
 from . import urls as urls_mod
-from .eml import parse_date, parse_email
+from .eml import list_domains, parse_date, parse_email
 from .htmlscan import scan_html
 
 __version__ = "1.0.0"
@@ -68,9 +68,15 @@ def analyze_bytes(raw: bytes, source: str = "<memory>", live_dns: bool = False) 
     # says more about the era than about the sender.
     sent = parse_date(parsed.date)
     legacy_http = bool(sent and sent.year < 2016)
-    own_domain = intel.registrable_domain(parsed.from_domain or "")
-    url_records = urls_mod.extract_urls(parsed, html, legacy_http=legacy_http, own_domain=own_domain)
-    content = content_mod.assess(parsed, html, url_records)
+    # Sender of record: the From domain plus any domain the mailing list itself
+    # owns. List mail is often posted from a personal address, so without this a
+    # list's own links look third-party.
+    own_domains = {intel.registrable_domain(parsed.from_domain or "")}
+    for host in list_domains(parsed):
+        own_domains.add(intel.registrable_domain(host))
+    own_domains.discard("")
+    url_records = urls_mod.extract_urls(parsed, html, legacy_http=legacy_http, own_domains=own_domains)
+    content = content_mod.assess(parsed, html, url_records, own_domains=own_domains)
 
     att_results = []
     for att in parsed.attachments:

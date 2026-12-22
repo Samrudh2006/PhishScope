@@ -331,6 +331,38 @@ def parse_date(value: str):
         return None
 
 
+_LIST_ID_HOST = re.compile(r"<([^>]+)>")
+
+
+def list_domains(parsed: "ParsedEmail") -> set[str]:
+    """Domains the mailing list itself owns, from List-Id and List-Post.
+
+    ``List-Id: <users.flink.apache.org>`` means the list is flink.apache.org and
+    ``List-Post: <mailto:users@flink.apache.org>`` names the same host. A message
+    posted *by* a gmail user *to* that list legitimately links to flink.apache.org,
+    so those domains are a sender of record for link scoring.
+    """
+    domains: set[str] = set()
+    for header in ("List-Id", "List-Post"):
+        for value in parsed.header_all(header):
+            match = _LIST_ID_HOST.search(value or "")
+            host = match.group(1) if match else (value or "")
+            host = host.strip().strip("<>").lower()
+            if host.startswith("mailto:"):
+                host = host.split("@")[-1]
+            host = host.split("/")[0].split("?")[0].split(":")[0]
+            if "@" in host:
+                host = host.split("@")[-1]
+            if not host:
+                continue
+            labels = host.split(".")
+            # List-Id puts the list name first: users.flink.apache.org
+            if len(labels) >= 3:
+                host = ".".join(labels[1:])
+            domains.add(host)
+    return {d for d in domains if "." in d}
+
+
 _URL_IN_TEXT = re.compile(r"https?://[^\s<>\"'\)\]\}]+", re.I)
 
 

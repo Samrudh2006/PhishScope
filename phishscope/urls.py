@@ -141,7 +141,7 @@ def looks_like_url(value: str) -> bool:
     return suffix in COMMON_SUFFIXES
 
 
-def analyze_url(record: URLRecord, legacy_http: bool = False, own_domain: str = "") -> URLRecord:
+def analyze_url(record: URLRecord, legacy_http: bool = False, own_domains: set[str] | None = None) -> URLRecord:
     raw = record.raw
     low = raw.lower()
     if low.startswith("data:"):
@@ -174,7 +174,8 @@ def analyze_url(record: URLRecord, legacy_http: bool = False, own_domain: str = 
     record.path = unquote(parts.path or "")
     record.query = parts.query or ""
 
-    if record.scheme == "http" and not legacy_http and record.registrable != (own_domain or ""):
+    own = own_domains or set()
+    if record.scheme == "http" and not legacy_http and record.registrable not in own:
         # A plain-http link back to the sender's own domain is how ordinary list
         # and documentation mail links to itself; it says nothing about intent.
         record.add("no_tls", "plain http:// link", 3)
@@ -288,7 +289,7 @@ def analyze_url(record: URLRecord, legacy_http: bool = False, own_domain: str = 
 
 
 def extract_urls(parsed: ParsedEmail, html: HTMLScanResult | None = None,
-                 legacy_http: bool = False, own_domain: str = "") -> list[URLRecord]:
+                 legacy_http: bool = False, own_domains: set[str] | None = None) -> list[URLRecord]:
     """Harvest every URL in the message, de-duplicated by raw value."""
     found: list[URLRecord] = []
     seen: set[str] = set()
@@ -331,7 +332,7 @@ def extract_urls(parsed: ParsedEmail, html: HTMLScanResult | None = None,
                 push(url, f"header:{header}")
 
     for record in found:
-        analyze_url(record, legacy_http=legacy_http, own_domain=own_domain)
+        analyze_url(record, legacy_http=legacy_http, own_domains=own_domains)
     return found
 
 

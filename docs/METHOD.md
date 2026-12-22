@@ -57,6 +57,23 @@ Measured effect on the held-out split: ham false positives 1.83% -> 1.76%,
 cross-corpus pot->nazario 0.626 -> 0.619 and nazario->pot 0.249 -> 0.242. The
 cross-corpus dip is reported rather than smoothed over.
 
+## Sender of record includes the mailing list
+
+A message posted by a gmail user to `users.flink.apache.org` is *from* gmail but
+its links legitimately point at flink.apache.org. Scoring those links as
+third-party cost two of the eleven modern_ham false positives. `eml.list_domains`
+now reads `List-Id` and `List-Post`, and the registrable domain of the list is
+added to the sender-of-record set that `urls.analyze_url` uses for the plain-http
+exemption and that `content.assess` uses for `links_off_sender_domain`.
+
+Measured: `modern_ham` 5.8% -> 4.7% (11 -> 9 of 191), pooled ham false positives
+1.76% -> 1.63%, `hard_ham` unchanged at 8.6%, pooled F1 flat (0.953). Cross-corpus
+moved the other way: phishing_pot -> Nazario 0.619 -> 0.594 (recall 0.454 -> 0.428),
+Nazario -> phishing_pot 0.242 -> 0.251. The change is kept because it helps the
+slice it was built for and the overall ham rate, and the cross-corpus cost is
+reported rather than hidden; a reader who values that direction more should treat
+it as a trade, not a free win.
+
 ## Bulk-mail anchor rule
 
 A message carrying `List-Unsubscribe` or `Precedence: bulk/list/junk` cannot reach the

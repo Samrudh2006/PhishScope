@@ -73,7 +73,8 @@ def _count_phrases(haystack: str, phrases: tuple[str, ...]) -> list[str]:
     return [p for p in phrases if p in low]
 
 
-def assess(parsed: ParsedEmail, html: HTMLScanResult | None, urls) -> ContentAssessment:
+def assess(parsed: ParsedEmail, html: HTMLScanResult | None, urls,
+           own_domains: set[str] | None = None) -> ContentAssessment:
     result = ContentAssessment()
     from_org = intel.registrable_domain(parsed.from_domain)
     body = (html.text if html is not None and html.text else parsed.text_body) or ""
@@ -233,7 +234,10 @@ def assess(parsed: ParsedEmail, html: HTMLScanResult | None, urls) -> ContentAss
 
         link_hosts = {u.registrable for u in urls if u.registrable}
         deceptive = bool(phrases["credential"] or phrases["urgency"] or (html is not None and html.has_password_field))
-        if from_org and link_hosts and from_org not in link_hosts and deceptive:
+        sender_domains = set(own_domains or ())
+        if from_org:
+            sender_domains.add(from_org)
+        if from_org and link_hosts and not (link_hosts & sender_domains) and deceptive:
             result.add(
                 "links_off_sender_domain",
                 f"none of the {len(link_hosts)} link domains match the sender domain {from_org}",

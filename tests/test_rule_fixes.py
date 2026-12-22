@@ -90,3 +90,41 @@ Content-Type: text/html; charset=utf-8""",
         """<html><body><p>Read the notes at
         <a href="http://flink.apache.org/news">flink.apache.org</a>.</p></body></html>""")
     assert "no_tls" not in _codes(raw)
+
+
+def test_list_id_domains_are_a_sender_of_record():
+    """A gmail user posting to an Apache list still legitimately links to it."""
+    from phishscope.eml import list_domains, parse_email
+
+    raw = _message("""From: Ana Ruiz <ana.ruiz@gmail.com>
+To: users@flink.apache.org
+List-Id: <users.flink.apache.org>
+List-Post: <mailto:users@flink.apache.org>
+Subject: Re: checkpointing
+Date: Tue, 07 May 2024 10:00:00 +0000
+Message-ID: <test-3@gmail.com>
+Content-Type: text/html; charset=utf-8""",
+        """<html><body><p>See <a href="http://flink.apache.org/docs">the docs</a>
+        and please verify your account password.</p></body></html>""")
+    parsed = parse_email(raw)
+    assert "flink.apache.org" in list_domains(parsed)
+    analysis = analyze_bytes(raw, source="test")
+    flags = {flag for url in analysis.urls for flag in url.flags}
+    assert "no_tls" not in flags, "the list's own http link is not a TLS problem"
+    assert "links_off_sender_domain" not in _codes(raw), "the list domain counts as the sender"
+
+
+def test_list_id_does_not_excuse_a_third_party_domain():
+    raw = _message("""From: Ana Ruiz <ana.ruiz@gmail.com>
+To: users@flink.apache.org
+List-Id: <users.flink.apache.org>
+Subject: verify
+Date: Tue, 07 May 2024 10:00:00 +0000
+Message-ID: <test-4@gmail.com>
+Content-Type: text/html; charset=utf-8""",
+        """<html><body><p>Please verify your account password at
+        <a href="http://flink-docs-secure.top/login">flink.apache.org</a>.</p></body></html>""")
+    analysis = analyze_bytes(raw, source="test")
+    flags = {flag for url in analysis.urls for flag in url.flags}
+    assert "no_tls" in flags, "a third-party http link still loses its TLS credit"
+    assert "links_off_sender_domain" in _codes(raw)
