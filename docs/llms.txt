@@ -24,6 +24,8 @@ Corpus: 16,786 de-duplicated real messages from the Apache SpamAssassin public c
 
 Cross-corpus (fit on one corpus, score another): phishing_pot -> Nazario F1 0.613, ROC AUC 0.927; Nazario -> phishing_pot F1 0.246, ROC AUC 0.652.
 
+External URL check (fetched 2026-12-23): 300 OpenPhish phishing URLs and 300 Tranco benign URLs, scored by the URL half of the engine alone: recall 54.33%, benign flag rate 1.00%, precision 0.982.
+
 ## Limits
 - Modern mailing-list mail: 4 of 191 held-out 2024-2026 messages flagged (2.09%). These are legitimate technical list posts whose only risk evidence is link volume and plain http.
 - hard_ham (deliberately spam-like newsletters from 2002-2003): 6 of 70 flagged (8.57%).

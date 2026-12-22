@@ -60,6 +60,16 @@
     </tbody>
   </table>
 
+  <table>
+    <caption>External URL check: a live feed, no headers and no body</caption>
+    <thead><tr><th>Source</th><th>URLs</th><th>Flagged malicious</th><th>Not flagged</th></tr></thead>
+    <tbody>
+      <tr><td>OpenPhish public feed</td><td>300</td><td>163</td><td>137</td></tr>
+      <tr><td>Tranco top-100k</td><td>300</td><td>3</td><td>297</td></tr>
+    </tbody>
+  </table>
+  <p class="note">Fetched 2026-12-23, URL-level only. Recall 54.33%, benign flag rate 1.00%. This is a shortlist rate on a live feed, not a block rate, and it is never averaged with the pooled figure above.</p>
+
   <h2>What it does not do</h2>
   <ul>
     <li><strong>Modern mailing-list mail still trips it.</strong> 4 of 191 held-out 2024-2026 messages are flagged (2.09%). They are legitimate technical posts whose only risk evidence is link volume and plain http; raising the cutoff would cost phishing recall.</li>

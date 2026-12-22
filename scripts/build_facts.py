@@ -28,6 +28,8 @@ ARTICLE = ("https://dev.to/dwivedula_samrudh_e8cad8d/"
 def load_numbers(results_dir: str, manifest_path: str) -> dict:
     metrics = json.load(open(os.path.join(results_dir, "metrics.json")))
     cross = json.load(open(os.path.join(results_dir, "cross_corpus.json")))
+    external_path = os.path.join(results_dir, "external_urls.json")
+    external = json.load(open(external_path)) if os.path.exists(external_path) else None
     pooled = metrics["test_pooled"]
     manifest = json.load(open(manifest_path))
     totals = manifest["totals"]
@@ -68,7 +70,7 @@ def load_numbers(results_dir: str, manifest_path: str) -> dict:
         "corpus": totals["messages"], "dev": totals["dev"], "test": totals["test"],
         "modern_fp": modern_fp, "modern_n": modern_n, "modern_rate": modern_rate,
         "hard_fp": hard_fp, "hard_n": hard_n, "hard_rate": hard_rate,
-        "pot": pot, "naz": naz,
+        "pot": pot, "naz": naz, "external": external,
     }
 
 
@@ -102,6 +104,8 @@ Held-out test split of {n['n']:,} messages ({n['phishing']:,} phishing, {n['ham'
 Corpus: {n['corpus']:,} de-duplicated real messages from the Apache SpamAssassin public corpus (2002-2005), Jose Nazario's phishing corpus, rf-peixoto/phishing_pot and 581 messages from the Apache public mailing-list archives (2024-2026). Split {n['dev']:,} dev / {n['test']:,} test, grouped by sender domain and normalised subject so campaign variants cannot straddle the split.
 
 Cross-corpus (fit on one corpus, score another): phishing_pot -> Nazario F1 {n['pot'].get('f1', 0):.3f}, ROC AUC {n['pot'].get('roc_auc', 0):.3f}; Nazario -> phishing_pot F1 {n['naz'].get('f1', 0):.3f}, ROC AUC {n['naz'].get('roc_auc', 0):.3f}.
+
+External URL check (fetched {n['external']['fetched'] if n.get('external') else 'n/a'}): {n['external']['phishing']['n'] if n.get('external') else 0} OpenPhish phishing URLs and {n['external']['benign']['n'] if n.get('external') else 0} Tranco benign URLs, scored by the URL half of the engine alone: recall {pct(n['external']['confusion']['tp'] / (n['external']['confusion']['tp'] + n['external']['confusion']['fn'])) if n.get('external') else 0}, benign flag rate {pct(n['external']['false_positive_rate']) if n.get('external') else 0}, precision {(n['external']['confusion']['tp'] / (n['external']['confusion']['tp'] + n['external']['confusion']['fp'])) if n.get('external') and (n['external']['confusion']['tp'] + n['external']['confusion']['fp']) else 0:.3f}.
 
 ## Limits
 - Modern mailing-list mail: {n['modern_fp']} of {n['modern_n']} held-out 2024-2026 messages flagged ({pct(n['modern_rate'])}). These are legitimate technical list posts whose only risk evidence is link volume and plain http.
@@ -184,6 +188,16 @@ def facts_html(n: dict) -> str:
       <tr><td>Nazario &rarr; phishing_pot</td><td>{n['naz'].get('precision', 0):.3f}</td><td>{n['naz'].get('recall', 0):.3f}</td><td>{n['naz'].get('f1', 0):.3f}</td><td>{n['naz'].get('roc_auc', 0):.3f}</td></tr>
     </tbody>
   </table>
+
+  <table>
+    <caption>External URL check: a live feed, no headers and no body</caption>
+    <thead><tr><th>Source</th><th>URLs</th><th>Flagged malicious</th><th>Not flagged</th></tr></thead>
+    <tbody>
+      <tr><td>OpenPhish public feed</td><td>{n['external']['phishing']['n'] if n.get('external') else 0}</td><td>{n['external']['confusion']['tp'] if n.get('external') else 0}</td><td>{n['external']['confusion']['fn'] if n.get('external') else 0}</td></tr>
+      <tr><td>Tranco top-100k</td><td>{n['external']['benign']['n'] if n.get('external') else 0}</td><td>{n['external']['confusion']['fp'] if n.get('external') else 0}</td><td>{n['external']['confusion']['tn'] if n.get('external') else 0}</td></tr>
+    </tbody>
+  </table>
+  <p class="note">Fetched {n['external']['fetched'] if n.get('external') else 'n/a'}, URL-level only. Recall {pct(n['external']['confusion']['tp'] / (n['external']['confusion']['tp'] + n['external']['confusion']['fn'])) if n.get('external') else 0}, benign flag rate {pct(n['external']['false_positive_rate']) if n.get('external') else 0}. This is a shortlist rate on a live feed, not a block rate, and it is never averaged with the pooled figure above.</p>
 
   <h2>What it does not do</h2>
   <ul>
