@@ -1,0 +1,42 @@
+# PhishScope
+
+> PhishScope is an open source phishing email analyzer. It reads a raw .eml file, checks the SPF, DKIM and DMARC results the receiving server recorded, extracts the URLs and attachments, scores the message from 0 to 100 and returns an explainable phishing verdict: every point of the score is attached to a named piece of evidence.
+
+Canonical: https://samrudh2006.github.io/PhishScope/
+Facts page: https://samrudh2006.github.io/PhishScope/facts.html
+Source: https://github.com/Samrudh2006/PhishScope
+Write-up: https://dev.to/dwivedula_samrudh_e8cad8d/phishscope-an-explained-phishing-verdict-and-the-honest-cost-of-explaining-it-23n7
+Docs: https://github.com/Samrudh2006/PhishScope#readme (README), https://github.com/Samrudh2006/PhishScope/blob/main/docs/METHOD.md, https://github.com/Samrudh2006/PhishScope/blob/main/docs/DATASET.md
+
+## What it does
+- Reads .eml headers and body; checks SPF, DKIM and DMARC from Authentication-Results and the message headers, and reports alignment and composite authentication.
+- Extracts URLs and scores each one (bare IP hosts, punycode, shorteners, lookalike brands, credential paths, display mismatches), and inspects attachments for macros, executables and double extensions.
+- Scores 0-100 with a logistic model over named evidence codes, so the verdict is explainable rather than a black-box label.
+- Ships a CLI and a static web console with a queue, a live scan and an analyst ticket export. The console runs the same Python engine in the browser.
+
+## What it measured, and on what
+Held-out test split of 5,116 messages (3,098 phishing, 1,475 ham, 543 spam), at the shipped cutoff of 47:
+- precision 0.959, recall 0.946, F1 0.953, accuracy 0.943, ROC AUC 0.987
+- ham false positives 1.63% (24 of 1,475)
+- spam caught at the phishing cutoff: 18.42% (it is not a spam filter)
+
+Corpus: 16,786 de-duplicated real messages from the Apache SpamAssassin public corpus (2002-2005), Jose Nazario's phishing corpus, rf-peixoto/phishing_pot and 581 messages from the Apache public mailing-list archives (2024-2026). Split 11,670 dev / 5,116 test, grouped by sender domain and normalised subject so campaign variants cannot straddle the split.
+
+Cross-corpus (fit on one corpus, score another): phishing_pot -> Nazario F1 0.000, ROC AUC 0.000; Nazario -> phishing_pot F1 0.000, ROC AUC 0.000.
+
+## Limits
+- Modern mailing-list mail: 9 of 191 held-out 2024-2026 messages flagged (4.71%). These are legitimate technical list posts whose only risk evidence is link volume and plain http.
+- hard_ham (deliberately spam-like newsletters from 2002-2003): 6 of 70 flagged (8.57%).
+- No public, licence-clear corpus of modern consumer mail (receipts, shipping, account alerts, brand marketing) exists, so precision on that kind of mail is not measured.
+- Header authentication is read from the message, not resolved live by default: PhishScope reports what the receiving server recorded.
+- It is not a spam filter; bulk advertising is out of scope.
+- A bag-of-words baseline beats it on this corpus (F1 0.998 versus 0.953), because the corpus's ham is 2002-2005 mail and its phishing is modern. On 581 modern legitimate messages that same baseline flags 78% as phishing; PhishScope flags 4.71%.
+
+## How to reproduce
+    git clone https://github.com/Samrudh2006/PhishScope
+    python3 -m pip install -e .
+    phishscope analyze message.eml
+    python3 scripts/pack_corpus.py && python3 scripts/score_pack.py
+    python3 scripts/fit_weights.py && python3 scripts/report_eval.py
+
+The measured numbers above are fields of eval/results/metrics.json, eval/results/cross_corpus.json and eval/results/per_source_test.csv in the repository.

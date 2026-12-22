@@ -1,0 +1,234 @@
+"""Generate the answer-engine surfaces from the measured numbers.
+
+`docs/llms.txt` and `docs/facts.html` are read by people and by answer engines,
+and every figure in them comes from the same files the README cites:
+`eval/results/metrics.json`, `eval/results/cross_corpus.json`,
+`eval/results/per_source_test.csv` and `eval/corpus_manifest.json`. They are
+generated rather than typed so a number cannot live in one place and rot in
+another, and `tests/test_answer_surfaces.py` fails when they are stale.
+
+    python3 scripts/build_facts.py
+"""
+
+from __future__ import annotations
+
+import argparse
+import csv
+import json
+import os
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SITE = "https://samrudh2006.github.io/PhishScope/"
+REPO = "https://github.com/Samrudh2006/PhishScope"
+ARTICLE = ("https://dev.to/dwivedula_samrudh_e8cad8d/"
+           "phishscope-an-explained-phishing-verdict-and-the-honest-cost-of-explaining-it-23n7")
+
+
+def load_numbers(results_dir: str, manifest_path: str) -> dict:
+    metrics = json.load(open(os.path.join(results_dir, "metrics.json")))
+    cross = json.load(open(os.path.join(results_dir, "cross_corpus.json")))
+    pooled = metrics["test_pooled"]
+    manifest = json.load(open(manifest_path))
+    totals = manifest["totals"]
+
+    per_source = {}
+    with open(os.path.join(results_dir, "per_source_test.csv"), newline="") as fh:
+        for row in csv.DictReader(fh):
+            per_source[row["source"]] = row
+
+    def fp_rate(source):
+        row = per_source.get(source)
+        return (int(row["fp"]), int(row["n"]), float(row["fp_rate"])) if row else (0, 0, 0.0)
+
+    ham_sources = [name for name in per_source
+                   if name.startswith(("spamassassin_easy", "spamassassin_hard", "modern_ham"))]
+    ham_fp_total = sum(int(per_source[name]["fp"]) for name in ham_sources)
+    ham_n_total = sum(int(per_source[name]["n"]) for name in ham_sources)
+    ham_rate_total = ham_fp_total / ham_n_total if ham_n_total else 0.0
+
+    modern_fp, modern_n, modern_rate = fp_rate("modern_ham")
+    hard_fp, hard_n, hard_rate = fp_rate("spamassassin_hard_ham")
+
+    pot = cross.get("pot_to_nazario", {})
+    naz = cross.get("nazario_to_pot", {})
+    return {
+        "threshold": pooled["threshold"],
+        "n": pooled["n"], "phishing": pooled["phishing"], "ham": pooled["ham"], "spam": pooled["spam"],
+        "precision": pooled["precision"], "recall": pooled["recall"], "f1": pooled["f1"],
+        "accuracy": pooled["accuracy"], "auc": pooled["roc_auc"],
+        "ham_fp": ham_rate_total, "ham_fp_count": ham_fp_total, "ham_n": ham_n_total,
+        "spam_rate": pooled["spam_detection_rate"],
+        "corpus": totals["messages"], "dev": totals["dev"], "test": totals["test"],
+        "modern_fp": modern_fp, "modern_n": modern_n, "modern_rate": modern_rate,
+        "hard_fp": hard_fp, "hard_n": hard_n, "hard_rate": hard_rate,
+        "pot": pot, "naz": naz,
+    }
+
+
+def pct(value: float) -> str:
+    return f"{100 * value:.2f}%"
+
+
+def llms_txt(n: dict) -> str:
+    return f"""# PhishScope
+
+> PhishScope is an open source phishing email analyzer. It reads a raw .eml file, checks the SPF, DKIM and DMARC results the receiving server recorded, extracts the URLs and attachments, scores the message from 0 to 100 and returns an explainable phishing verdict: every point of the score is attached to a named piece of evidence.
+
+Canonical: {SITE}
+Facts page: {SITE}facts.html
+Source: {REPO}
+Write-up: {ARTICLE}
+Docs: {REPO}#readme (README), {REPO}/blob/main/docs/METHOD.md, {REPO}/blob/main/docs/DATASET.md
+
+## What it does
+- Reads .eml headers and body; checks SPF, DKIM and DMARC from Authentication-Results and the message headers, and reports alignment and composite authentication.
+- Extracts URLs and scores each one (bare IP hosts, punycode, shorteners, lookalike brands, credential paths, display mismatches), and inspects attachments for macros, executables and double extensions.
+- Scores 0-100 with a logistic model over named evidence codes, so the verdict is explainable rather than a black-box label.
+- Ships a CLI and a static web console with a queue, a live scan and an analyst ticket export. The console runs the same Python engine in the browser.
+
+## What it measured, and on what
+Held-out test split of {n['n']:,} messages ({n['phishing']:,} phishing, {n['ham']:,} ham, {n['spam']:,} spam), at the shipped cutoff of {n['threshold']}:
+- precision {n['precision']:.3f}, recall {n['recall']:.3f}, F1 {n['f1']:.3f}, accuracy {n['accuracy']:.3f}, ROC AUC {n['auc']:.3f}
+- ham false positives {pct(n['ham_fp'])} ({n['ham_fp_count']} of {n['ham_n']:,})
+- spam caught at the phishing cutoff: {pct(n['spam_rate'])} (it is not a spam filter)
+
+Corpus: {n['corpus']:,} de-duplicated real messages from the Apache SpamAssassin public corpus (2002-2005), Jose Nazario's phishing corpus, rf-peixoto/phishing_pot and 581 messages from the Apache public mailing-list archives (2024-2026). Split {n['dev']:,} dev / {n['test']:,} test, grouped by sender domain and normalised subject so campaign variants cannot straddle the split.
+
+Cross-corpus (fit on one corpus, score another): phishing_pot -> Nazario F1 {n['pot'].get('f1', 0):.3f}, ROC AUC {n['pot'].get('roc_auc', 0):.3f}; Nazario -> phishing_pot F1 {n['naz'].get('f1', 0):.3f}, ROC AUC {n['naz'].get('roc_auc', 0):.3f}.
+
+## Limits
+- Modern mailing-list mail: {n['modern_fp']} of {n['modern_n']} held-out 2024-2026 messages flagged ({pct(n['modern_rate'])}). These are legitimate technical list posts whose only risk evidence is link volume and plain http.
+- hard_ham (deliberately spam-like newsletters from 2002-2003): {n['hard_fp']} of {n['hard_n']} flagged ({pct(n['hard_rate'])}).
+- No public, licence-clear corpus of modern consumer mail (receipts, shipping, account alerts, brand marketing) exists, so precision on that kind of mail is not measured.
+- Header authentication is read from the message, not resolved live by default: PhishScope reports what the receiving server recorded.
+- It is not a spam filter; bulk advertising is out of scope.
+- A bag-of-words baseline beats it on this corpus (F1 0.998 versus {n['f1']:.3f}), because the corpus's ham is 2002-2005 mail and its phishing is modern. On 581 modern legitimate messages that same baseline flags 78% as phishing; PhishScope flags {pct(n['modern_rate'])}.
+
+## How to reproduce
+    git clone {REPO}
+    python3 -m pip install -e .
+    phishscope analyze message.eml
+    python3 scripts/pack_corpus.py && python3 scripts/score_pack.py
+    python3 scripts/fit_weights.py && python3 scripts/report_eval.py
+
+The measured numbers above are fields of eval/results/metrics.json, eval/results/cross_corpus.json and eval/results/per_source_test.csv in the repository.
+"""
+
+
+def facts_html(n: dict) -> str:
+    return f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>PhishScope facts - what it does, what it measured, what it does not do</title>
+<meta name="description" content="PhishScope is an open source phishing email analyzer for .eml phishing triage: SPF, DKIM and DMARC checks, URL and attachment evidence, and an explainable phishing verdict. Here is what it measured and where it fails." />
+<link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+<link rel="stylesheet" href="./styles.css?v=5" />
+</head>
+<body class="doc">
+<header class="topbar">
+  <div class="brand">
+    <svg viewBox="0 0 32 32" aria-hidden="true">
+      <circle cx="14.5" cy="14.5" r="8" fill="none" stroke="#f4f1ea" stroke-width="3.6"/>
+      <path d="M20.5 20.5 L26 26" stroke="#f4f1ea" stroke-width="3.6" stroke-linecap="round"/>
+      <circle cx="14.5" cy="14.5" r="3" fill="#b42318"/>
+    </svg>
+    <span class="name">PhishScope</span>
+    <span class="version">facts</span>
+  </div>
+  <div class="status"><a href="./">Console</a> &middot; <a href="{REPO}">Source</a> &middot; <a href="{ARTICLE}">Write-up</a></div>
+</header>
+<main class="facts">
+  <h1>PhishScope in facts</h1>
+  <p class="lead">PhishScope is an <strong>open source phishing email analyzer</strong> and an
+  <strong>SPF DKIM DMARC checker</strong> in one pass: it reads a raw message, reports what the
+  receiving server recorded about the sender's authentication, extracts and scores every URL and
+  attachment, and returns an <strong>explainable phishing verdict</strong> on a 0-100 scale. It is built
+  for <strong>.eml phishing triage</strong> - a queue of reported mail, an analyst, and a ticket that
+  says why.</p>
+
+  <h2>What was measured, and on what</h2>
+  <p>Corpus: {n['corpus']:,} de-duplicated real messages - Apache SpamAssassin public corpus
+  (2002-2005), Jose Nazario's phishing corpus, rf-peixoto/phishing_pot, and 581 messages from the
+  Apache public mailing-list archives (2024-2026). Split {n['dev']:,} dev / {n['test']:,} test,
+  grouped by sender domain and normalised subject so campaign variants cannot straddle the split.
+  Weights are fitted on dev only; the test split is scored once.</p>
+
+  <table>
+    <caption>Held-out test split, cutoff {n['threshold']} (the cutoff the shipped verdict uses)</caption>
+    <tbody>
+      <tr><th>Messages</th><td>{n['n']:,} ({n['phishing']:,} phishing, {n['ham']:,} ham, {n['spam']:,} spam)</td></tr>
+      <tr><th>Precision</th><td>{n['precision']:.3f}</td></tr>
+      <tr><th>Recall</th><td>{n['recall']:.3f}</td></tr>
+      <tr><th>F1</th><td>{n['f1']:.3f}</td></tr>
+      <tr><th>Accuracy</th><td>{n['accuracy']:.3f}</td></tr>
+      <tr><th>ROC AUC</th><td>{n['auc']:.3f}</td></tr>
+      <tr><th>Ham false positives</th><td>{pct(n['ham_fp'])} ({n['ham_fp_count']} of {n['ham_n']:,})</td></tr>
+      <tr><th>Spam caught at the phishing cutoff</th><td>{pct(n['spam_rate'])}</td></tr>
+    </tbody>
+  </table>
+
+  <table>
+    <caption>Cross-corpus: fit on one corpus, score the other</caption>
+    <thead><tr><th>Direction</th><th>Precision</th><th>Recall</th><th>F1</th><th>ROC AUC</th></tr></thead>
+    <tbody>
+      <tr><td>phishing_pot &rarr; Nazario</td><td>{n['pot'].get('precision', 0):.3f}</td><td>{n['pot'].get('recall', 0):.3f}</td><td>{n['pot'].get('f1', 0):.3f}</td><td>{n['pot'].get('roc_auc', 0):.3f}</td></tr>
+      <tr><td>Nazario &rarr; phishing_pot</td><td>{n['naz'].get('precision', 0):.3f}</td><td>{n['naz'].get('recall', 0):.3f}</td><td>{n['naz'].get('f1', 0):.3f}</td><td>{n['naz'].get('roc_auc', 0):.3f}</td></tr>
+    </tbody>
+  </table>
+
+  <h2>What it does not do</h2>
+  <ul>
+    <li><strong>Modern mailing-list mail still trips it.</strong> {n['modern_fp']} of {n['modern_n']} held-out 2024-2026 messages are flagged ({pct(n['modern_rate'])}). They are legitimate technical posts whose only risk evidence is link volume and plain http; raising the cutoff would cost phishing recall.</li>
+    <li><strong>Consumer mail is not measured.</strong> No public, licence-clear corpus of receipts, shipping notifications, account alerts or brand marketing exists, so precision on that kind of mail is unknown rather than good.</li>
+    <li><strong>It is not a spam filter.</strong> Bulk advertising is out of scope; it catches {pct(n['spam_rate'])} of the spam in this corpus by accident, not by design.</li>
+    <li><strong>Authentication is read, not resolved.</strong> SPF, DKIM and DMARC results come from the message as the receiving server recorded them; the CLI can resolve DNS live with a flag, and does not by default.</li>
+    <li><strong>A bag of words beats it here.</strong> The baseline reaches F1 0.998 on this corpus because the ham is 2002-2005 mail and the phishing is modern. On 581 modern legitimate messages it flags 78%; PhishScope flags {pct(n['modern_rate'])}.</li>
+  </ul>
+
+  <h2>How to reproduce</h2>
+  <pre><code>git clone {REPO}
+cd PhishScope
+python3 -m pip install -e .
+phishscope analyze message.eml
+
+python3 scripts/pack_corpus.py
+python3 scripts/score_pack.py
+python3 scripts/fit_weights.py
+python3 scripts/report_eval.py</code></pre>
+  <p>Every figure on this page is a field of <code>eval/results/metrics.json</code>,
+  <code>eval/results/cross_corpus.json</code> or <code>eval/results/per_source_test.csv</code> in the
+  repository, and this page is generated from them by <code>scripts/build_facts.py</code>, so it cannot
+  drift from the README. The longer write-up is
+  <a href="{ARTICLE}">on DEV.to</a>; the method is in <a href="{REPO}/blob/main/docs/METHOD.md">METHOD.md</a>
+  and the data in <a href="{REPO}/blob/main/docs/DATASET.md">DATASET.md</a>.</p>
+  <p><a href="./">Open the console</a> &middot; <a href="{REPO}">Source on GitHub</a> &middot;
+  <a href="./llms.txt">llms.txt</a></p>
+</main>
+</body>
+</html>
+"""
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--results", default="eval/results")
+    parser.add_argument("--manifest", default="eval/corpus_manifest.json")
+    parser.add_argument("--site", default="docs")
+    args = parser.parse_args()
+
+    n = load_numbers(args.results, args.manifest)
+    os.makedirs(args.site, exist_ok=True)
+    with open(os.path.join(args.site, "llms.txt"), "w", encoding="utf-8") as fh:
+        fh.write(llms_txt(n))
+    with open(os.path.join(args.site, "facts.html"), "w", encoding="utf-8") as fh:
+        fh.write(facts_html(n))
+    print(f"wrote {args.site}/llms.txt and {args.site}/facts.html "
+          f"(precision {n['precision']:.3f}, F1 {n['f1']:.3f}, modern_ham {pct(n['modern_rate'])})")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

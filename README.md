@@ -83,6 +83,10 @@ Evidence
 
 Everything below comes from files in this repository. Nothing is estimated.
 
+**PhishScope** is an open source phishing email analyzer you can point at a reported message: it acts as an SPF, DKIM and DMARC checker against what the receiving server recorded, extracts and scores every link and attachment, and turns that into an explainable phishing verdict instead of a bare label. The workflow it is built for is .eml phishing triage - a queue of reported mail, an analyst, and a ticket that says why.
+
+**Facts page:** [samrudh2006.github.io/PhishScope/facts.html](https://samrudh2006.github.io/PhishScope/facts.html) - what it does, what was measured and on what, what it does not do, and how to reproduce. Machine-readable summary: [llms.txt](https://samrudh2006.github.io/PhishScope/llms.txt).
+
 **Corpus** (`eval/corpus_manifest.json`, `docs/DATASET.md`): 16,786 real messages after de-duplication.
 
 | Source | Messages | Label | Licence |
