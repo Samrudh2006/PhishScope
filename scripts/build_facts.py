@@ -218,6 +218,44 @@ python3 scripts/report_eval.py</code></pre>
 """
 
 
+def json_ld(n: dict) -> str:
+    import json as _json
+    data = {
+        "@context": "https://schema.org",
+        "@type": "SoftwareApplication",
+        "name": "PhishScope",
+        "alternateName": "PhishScope phishing triage console",
+        "applicationCategory": "SecurityApplication",
+        "applicationSubCategory": "Phishing email analyzer",
+        "operatingSystem": "Linux, macOS, Windows",
+        "url": SITE,
+        "codeRepository": REPO,
+        "license": "https://opensource.org/licenses/MIT",
+        "isAccessibleForFree": True,
+        "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
+        "description": (
+            "PhishScope is an open source phishing email analyzer for .eml phishing triage. It checks the "
+            "SPF, DKIM and DMARC results recorded in the message, extracts and scores URLs and attachments, "
+            "and returns an explainable phishing verdict from 0 to 100 with every point attached to named "
+            f"evidence. Measured on a held-out split of {n['n']:,} real messages at the shipped cutoff of "
+            f"{n['threshold']}: precision {n['precision']:.3f}, recall {n['recall']:.3f}, F1 {n['f1']:.3f}, "
+            f"ROC AUC {n['auc']:.3f}, ham false positives {pct(n['ham_fp'])}. Limits: it flags "
+            f"{pct(n['modern_rate'])} of held-out 2024-2026 mailing-list mail, and it is not a spam filter."
+        ),
+        "featureList": [
+            "SPF, DKIM and DMARC header authentication checks with alignment",
+            "URL extraction and per-link risk scoring",
+            "Attachment inspection for macros, executables and double extensions",
+            "Explainable 0-100 verdict with named evidence",
+            "CLI and a static analyst console with ticket export",
+        ],
+        "keywords": ["open source phishing email analyzer", "SPF DKIM DMARC checker",
+                     "explainable phishing verdict", ".eml phishing triage"],
+        "sameAs": [ARTICLE],
+    }
+    return '<script type="application/ld+json">\n' + _json.dumps(data, indent=2) + '\n</script>'
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--results", default="eval/results")
@@ -231,7 +269,17 @@ def main() -> int:
         fh.write(llms_txt(n))
     with open(os.path.join(args.site, "facts.html"), "w", encoding="utf-8") as fh:
         fh.write(facts_html(n))
-    print(f"wrote {args.site}/llms.txt and {args.site}/facts.html "
+    index_path = os.path.join(args.site, "index.html")
+    if os.path.exists(index_path):
+        import re
+        html = open(index_path, "r", encoding="utf-8").read()
+        block = json_ld(n)
+        if '<script type="application/ld+json">' in html:
+            html = re.sub(r'<script type="application/ld\+json">.*?</script>', block, html, flags=re.S)
+        else:
+            html = html.replace('</head>', block + "\n</head>")
+        open(index_path, "w", encoding="utf-8").write(html)
+    print(f"wrote {args.site}/llms.txt, {args.site}/facts.html and the console JSON-LD "
           f"(precision {n['precision']:.3f}, F1 {n['f1']:.3f}, modern_ham {pct(n['modern_rate'])})")
     return 0
 

@@ -1,7 +1,7 @@
 {
  "threshold": 47,
- "precision": 0.993,
+ "precision": 0.986,
  "recall": 0.96,
- "ham_false_positive_rate": 0.0067,
+ "ham_false_positive_rate": 0.0133,
  "n": 300
 }

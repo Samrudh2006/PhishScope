@@ -1,128 +1,176 @@
-Return-Path: <accounts@huntington.com>
-X-Original-To: username@login.domain.com
-Delivered-To: username@login.domain.com
-Received: from mail1.domain.com (mail1.domain.com [10.23.1.4])
-	by spanky.domain.com (Postfix) with ESMTP id 0A0E7536F15
-	for <username@login.domain.com>; Tue, 15 Feb 2005 14:31:51 -0500 (EST)
-Received: from lujan.uninet.edu (bio.hgy.es [193.146.180.21])
-	by mail1.domain.com (Postfix) with ESMTP id 6157E85AFA3
-	for <username@domain.com>; Tue, 15 Feb 2005 14:23:23 -0500 (EST)
-Received: by lujan.uninet.edu (Postfix)
-	id 089A41BB1E; Tue, 15 Feb 2005 20:31:53 +0100 (CET)
-Delivered-To: user@example.edu
-Received: from localhost (unknown [127.0.0.1])
-	by lujan.uninet.edu (Postfix) with ESMTP
-	id 4C3E81BB10; Tue, 15 Feb 2005 19:31:52 +0000 (UTC)
-Received: from lujan.uninet.edu ([193.146.180.21])
-	by localhost (lujan [193.146.180.21]) (amavisd-new, port 10024)
-	with ESMTP id 12299-07; Tue, 15 Feb 2005 20:31:38 +0100 (CET)
-Received: from compendium.ar.uninet.edu (unknown [200.69.230.3])
-	by lujan.uninet.edu (Postfix) with ESMTP
-	id 1ADA21BB0B; Tue, 15 Feb 2005 20:31:34 +0100 (CET)
-Received: from mafia (unknown [80.96.225.67])
-	by compendium.ar.uninet.edu (Postfix) with SMTP
-	id 9B63B196805; Tue, 15 Feb 2005 16:30:39 -0300 (ART)
-From: "Huntington Bank" <accounts@huntington.com>
-Subject: Huntington Bank - Security Update Notification.
-Date: Wed, 16 Feb 2005 09:30:39 +0200
+Return-Path: <phish@pot>
+Received: from webmail.phishing.com.br (LHLO webmail.phishing.com.br)
+ (172.21.29.9) by webmail.phishing.com.br with LMTP; Thu, 1 Dec 2022
+ 10:50:49 -0300 (BRT)
+Received: from localhost (localhost [127.0.0.1])
+	by webmail.phishing.com.br (Postfix) with ESMTP id 6E890643100A
+	for <phish@pot>; Thu,  1 Dec 2022 10:50:49 -0300 (-03)
+X-Virus-Scanned: amavisd-new at phishing.com.br
+X-Spam-Flag: NO
+X-Spam-Score: 3.342
+X-Spam-Level: ***
+X-Spam-Status: No, score=3.342 required=6.6 tests=[BAYES_00=-1.9,
+	BITCOIN_SPAM_07=1, DATE_IN_FUTURE_06_12=1.947, HTML_MESSAGE=0.001,
+	NO_FM_NAME_IP_HOSTN=0.001, PDS_BTC_ID=0.499, RDNS_NONE=0.793,
+	SPF_NONE=0.001, TO_EQ_FM_DIRECT_MX=1] autolearn=no autolearn_force=no
+Received: from webmail.phishing.com.br ([127.0.0.1])
+	by localhost (webmail.phishing.com.br [127.0.0.1]) (amavisd-new, port 10024)
+	with ESMTP id MxM2dTrj5967 for <phish@pot>;
+	Thu,  1 Dec 2022 10:50:49 -0300 (-03)
+Received: from [149.113.183.152] (unknown [149.113.183.152])
+	by webmail.phishing.com.br (Postfix) with ESMTP id 7644C6431008
+	for <phish@pot>; Thu,  1 Dec 2022 10:50:46 -0300 (-03)
+From: <phish@pot>
+To: <phish@pot>
+Date: 2 Dec 2022 02:39:34 +0600
 MIME-Version: 1.0
-Content-Type: text/html;
-	charset="Windows-1251"
-Content-Transfer-Encoding: 7bit
-X-Priority: 1
-X-MSMail-Priority: High
-X-Mailer: Microsoft Outlook Express 6.00.2800.1081
-X-MimeOLE: Produced By Microsoft MimeOLE V6.00.2800.1081
-Message-Id: <20050215193044.9B63B196805@compendium.ar.uninet.edu>
-To: undisclosed-recipients: ;
-X-Virus-Scanned: by amavisd-new-20030616-p10 (Debian) at uninet.edu
-X-Spam-Status: Yes, hits=8.0 tagged_above=4.0 required=6.5 tests=AWL,
-	BAYES_00, DATE_IN_FUTURE_06_12, FORGED_MUA_OUTLOOK,
-	FORGED_OUTLOOK_HTML, HTML_MESSAGE, HTML_TEXT_AFTER_BODY,
-	HTML_TEXT_AFTER_HTML, MIME_HTML_ONLY, NORMAL_HTTP_TO_IP,
-	RAZOR2_CF_RANGE_51_100, RAZOR2_CHECK, RCVD_IN_BL_SPAMCOP_NET,
-	UNDISC_RECIPS
-X-Spam-Level: *******
-X-Spam-Flag: YES
-Status: RO
-X-Status: 
-X-Keywords:                 
-X-UID: 136
+Subject: A aguardar o pagamento
+Message-ID: <6389139A.2797.146257@emailcilada.phishing.com.br>
+Priority: normal
+X-mailer: Pegasus Mail for Windows (4.52)
+Content-type: multipart/alternative; boundary="Alt-Boundary-37549.3643169"
 
-<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
-<html>
-<head>
-  <title>Untitled Document</title>
-  <meta http-equiv="Content-Type"
- content="text/html; charset=iso-8859-1">
+--Alt-Boundary-37549.3643169
+Content-type: text/plain; charset="iso-8859-3"
+Content-transfer-encoding: QUOTED-PRINTABLE
+Content-description: Mail message body
+X-WatchGuard-AntiVirus: part scanned. clean action=allow
+
+Ol&#225;!
+Reparou recentemente que lhe enviei um e-mail a partir da sua conta?
+Sim, isso simplesmente significa que tenho acesso total ao seu =
+dispositivo.
+
+Durante os &#250;ltimos meses tenho estado a observ&#225;-lo.
+Ainda a questionar-se como isso &#233; poss&#237;vel? Bem, foi infetado =
+com malware proveniente de um site para adultos que visitou. Pode =
+n&#227;o estar familiarizado com isto, mas vou tentar explicar-lhe.
+
+Com a ajuda do Trojan V&#237;rus, tenho acesso completo a um PC ou =
+qualquer outro dispositivo.
+Isto significa que posso observ&#225;-lo a qualquer momento que eu =
+desejar, ligando a sua c&#226;mara e microfone, sem que sequer o note.
+Adicionalmente, tenho tamb&#233;m acesso &#224; sua lista de contactos e =
+a toda a sua correspond&#234;ncia.
+
+Pode questionar-se: &#8220;Mas o meu PC tem um antiv&#237;rus ativo, =
+como &#233; que isso &#233; sequer poss&#237;vel? Porque &#233; que =
+n&#227;o recebi nenhuma notifica&#231;&#227;o?&#8221;.
+Bem, a resposta &#233; simples: o meu malware usa drivers, onde atualizo =
+as assinaturas a cada quatro horas, tornando-o indetet&#225;vel e, como =
+tal, mantendo o seu antiv&#237;rus silencioso.
+
+Tenho um v&#237;deo de voc&#234; a masturbar-se no ecr&#227; esquerdo e =
+no ecr&#227; direito &#8211; o v&#237;deo a que estava a assistir =
+enquanto se masturbava.
+Sabe qu&#227;o pior isto pode ficar? Com apenas um clique do meu rato, =
+este v&#237;deo pode ser enviado para todas as suas redes sociais e =
+contactos de e-mail.
+Tamb&#233;m posso partilhar acesso a toda a sua correspond&#234;ncia de =
+e-mail e aplica&#231;&#245;es de mensagens que utiliza.
+
+Tudo o que tem de fazer para prevenir que isto aconte&#231;a &#233; =
+&#8211; transferir bitcoins no valor de $750 USD para o meu =
+endere&#231;o Bitcoin=20
+(se n&#227;o tem ideia de como fazer isto pode abrir o seu browser e =
+simplesmente pesquisar: &#8220;Comprar Bitcoin&#8221;).
+
+O meu endere&#231;o Bitcoin (Carteira BTC) &#233;: =
+16uhEgNpYKdLGaHMFTHYMjWEMK1E1HRKU2
+
+Ap&#243;s receber a confirma&#231;&#227;o do seu pagamento, irei remover =
+imediatamente o v&#237;deo e &#233; isso, nunca mais ouvir&#225; falar =
+de mim.
+Tem 2 dias (48 horas) para completar esta transa&#231;&#227;o.
+Assim que abrir este e-mail, receberei uma notifica&#231;&#227;o e o meu =
+contador come&#231;ar&#225; a contar.
+
+Qualquer tentativa de realizar uma queixa n&#227;o ir&#225; resultar em =
+nada, dado que este e-mail n&#227;o pode ser rastreado, bem como a minha =
+identifica&#231;&#227;o bitcoin.
+J&#225; trabalho nisto h&#225; bastante tempo e n&#227;o dou margem para =
+erros.=20
+
+Se, de alguma forma, descobrir que partilhou esta mensagem com =
+algu&#233;m, irei transmitir o v&#237;deo conforme mencionado acima.
+--Alt-Boundary-37549.3643169
+Content-type: text/html; charset="ISO-8859-3"
+Content-transfer-encoding: QUOTED-PRINTABLE
+Content-description: Mail message body
+X-WatchGuard-AntiVirus: part scanned. clean action=allow
+
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
+          "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html  xmlns=3D"http://www.w3.org/1999/xhtml" xml:lang=3D"en" =
+lang=3D"en"><head>
+<title></title>
+<meta http-equiv=3D"content-type" =
+content=3D"text/html;charset=3Diso-8859-3""/>
+<meta http-equiv=3D"Content-Style-Type" content=3D"text/css"/>
 </head>
 <body>
-<p align="justify">
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-<a href="http://210.114.220.220/login.html">
-<img
- src="http://www.huntington.com/images/layout/huntington_logo.gif"
- style="border: 0px solid ; width: 184px; height: 39px"
- alt="huntington.com" title=""></a>&nbsp; </p>
-<p align="justify"><b>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Dear Huntington valued member,</b></p>
-<p align="justify"><b>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; </b>
-During our regular update verification of the Internet Banking Accounts, we 
-could not verify your current<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 
-information, either your information has been changed or incomplete, as a result 
-your access to use our service<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 
-has been limited. Please update your information.<br>
-</p>
-<p align="justify">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 
-					<img height="9" alt="" src="http://www.huntington.com/images/small-logo.gif" width="8" border="0"> Login to your Huntington Bank Internet Banking whit your user id and password.<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 
-					<img height="9" alt="" src="http://www.huntington.com/images/small-logo.gif" width="8" border="0"> Confirm your identity, as a customer of Huntington Bank.</p>
-<p align="justify">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="font-size: 11pt; font-weight:bold; font-family:arial,helvetica,sans-serif"><a
- href="http://210.114.220.220/login.html">https://onlinebanking.huntington.com/security/login.asp</a></span></p>
-<p align="justify">
-<span style="font-family: arial,helvetica,sans-serif; font-weight: 700; font-size: 11pt">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-</span>If you are not enrolled for Huntington Bank Internet Banking, Get started 
-today! Complete the steps below and<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 
-take advantage of our online services today!</p>
-<p align="justify">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 
-					<img height="9" alt="" src="http://www.huntington.com/images/small-logo.gif" width="8" border="0"> Go to <a href="http://grid.yonsei.ac.kr/onlinebanking.huntington.com/login.html">http://www.huntington.com</a> and 
-enroll for Huntington Internet Banking.<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 
-					<img height="9" alt="" src="http://www.huntington.com/images/small-logo.gif" width="8" border="0"> Select your account details: Username and Password (case sensitive).<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-					<img height="9" alt="" src="http://www.huntington.com/images/small-logo.gif" width="8" border="0"> 
-After your enrollment process is complete you will be able to access your 
-account in 24-48 hours.</p>
-<p align="left">
-<span style="font-size: 11pt; font-weight:bold; font-family:arial,helvetica,sans-serif">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; <a
- href="http://210.114.220.220/login.html">
-https://onlinebanking.huntington.com/enroll.asp</a></span></p>
-<p align="left">
-<span style="font-family: arial,helvetica,sans-serif; font-weight: 700; font-size: 11pt">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-</span>If you still need assistance, just click the &quot;Help&quot; button within 
-Internet Banking, or contact us. We're here to help<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 
-you 24 hours a day, 7 days a week.</p>
-<p align="left">
-&nbsp;</p>
-<table cellSpacing="0" cellPadding="0" width="100%" border="0">
-	<tr>
-		<td>
-		<table cellSpacing="0" cellPadding="0" width="100%" border="0">
-			<tr>
-				<td class="footer">
-				<div align="center">
-					Member
-					<a onclick="window.open('http://www.fdic.gov/deposit/deposits/index.html','a','width=800,height=500,scrollbars=yes,resizable=yes,status=yes'); return false" target="a" href="http://www.fdic.gov/deposit/deposits/index.html">
-					<span class="footer">FDIC</span></a> | Equal Housing Lender
-					<img height="13" src="http://www.huntington.com/images/EHL.gif" width="22"><br>
-					<img height="9" alt="" src="http://www.huntington.com/images/small-logo.gif" width="8" border="0">&nbsp;® 
-					and Huntington® are federally registered service marks of 
-					Huntington Bancshares Incorporated.<br>
-					© 2005 Huntington Bancshares Incorporated</div>
-				</td>
-			</tr>
-		</table>
-		</td>
-	</tr>
-</table>
+<div align=3D"left"><font face=3D"Arial" size=3D"4"><span style=3D" =
+font-size:14pt">Ol&#225;!<br>
+Reparou recentemente que lhe enviei um e-mail a partir da sua conta?<br>
+Sim, isso simplesmente significa que tenho acesso total ao seu =
+dispositivo.<br>
+<br>
+Durante os &#250;ltimos meses tenho estado a observ&#225;-lo.<br>
+Ainda a questionar-se como isso &#233; poss&#237;vel? Bem, foi infetado =
+com malware proveniente de um site para adultos que visitou. Pode =
+n&#227;o estar familiarizado com isto, mas vou tentar explicar-lhe.<br>
+<br>
+Com a ajuda do Trojan V&#237;rus, tenho acesso completo a um PC ou =
+qualquer outro dispositivo.<br>
+Isto significa que posso observ&#225;-lo a qualquer momento que eu =
+desejar, ligando a sua c&#226;mara e microfone, sem que sequer o =
+note.<br>
+Adicionalmente, tenho tamb&#233;m acesso &#224; sua lista de contactos e =
+a toda a sua correspond&#234;ncia.<br>
+<br>
+Pode questionar-se: &#8220;Mas o meu PC tem um antiv&#237;rus ativo, =
+como &#233; que isso &#233; sequer poss&#237;vel? Porque &#233; que =
+n&#227;o recebi nenhuma notifica&#231;&#227;o?&#8221;.<br>
+Bem, a resposta &#233; simples: o meu malware usa drivers, onde atualizo =
+as assinaturas a cada quatro horas, tornando-o indetet&#225;vel e, como =
+tal, mantendo o seu antiv&#237;rus silencioso.<br>
+<br>
+Tenho um v&#237;deo de voc&#234; a masturbar-se no ecr&#227; esquerdo e =
+no ecr&#227; direito &#8211; o v&#237;deo a que estava a assistir =
+enquanto se masturbava.<br>
+Sabe qu&#227;o pior isto pode ficar? Com apenas um clique do meu rato, =
+este v&#237;deo pode ser enviado para todas as suas redes sociais e =
+contactos de e-mail.<br>
+Tamb&#233;m posso partilhar acesso a toda a sua correspond&#234;ncia de =
+e-mail e aplica&#231;&#245;es de mensagens que utiliza.<br>
+<br>
+Tudo o que tem de fazer para prevenir que isto aconte&#231;a &#233; =
+&#8211; transferir bitcoins no valor de $750 USD para o meu =
+endere&#231;o Bitcoin <br>
+(se n&#227;o tem ideia de como fazer isto pode abrir o seu browser e =
+simplesmente pesquisar: &#8220;Comprar Bitcoin&#8221;).<br>
+<br>
+O meu endere&#231;o Bitcoin (Carteira BTC) &#233;: =
+16uhEgNpYKdLGaHMFTHYMjWEMK1E1HRKU2<br>
+<br>
+Ap&#243;s receber a confirma&#231;&#227;o do seu pagamento, irei remover =
+imediatamente o v&#237;deo e &#233; isso, nunca mais ouvir&#225; falar =
+de mim.<br>
+Tem 2 dias (48 horas) para completar esta transa&#231;&#227;o.<br>
+Assim que abrir este e-mail, receberei uma notifica&#231;&#227;o e o meu =
+contador come&#231;ar&#225; a contar.<br>
+<br>
+Qualquer tentativa de realizar uma queixa n&#227;o ir&#225; resultar em =
+nada, dado que este e-mail n&#227;o pode ser rastreado, bem como a minha =
+identifica&#231;&#227;o bitcoin.<br>
+J&#225; trabalho nisto h&#225; bastante tempo e n&#227;o dou margem para =
+erros. <br>
+<br>
+Se, de alguma forma, descobrir que partilhou esta mensagem com =
+algu&#233;m, irei transmitir o v&#237;deo conforme mencionado =
+acima.</span></font></div>
 </body>
 </html>
- 
-HLWNBIULDXEDCVYENRRHDOTNSUUERYUSTMLOHY
+--Alt-Boundary-37549.3643169--
 
+-- 

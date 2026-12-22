@@ -206,8 +206,8 @@
   "code": "no_auth_headers",
   "label": "phish",
   "path": "tests/fixtures/signals/phish-no_auth_headers.eml",
-  "score": 100,
-  "source": "nazario_0:phishing0.mbox#65"
+  "score": 41,
+  "source": "phishing_pot:sample-3330.eml"
  },
  "phish:null_return_path": {
   "code": "null_return_path",
@@ -262,8 +262,8 @@
   "code": "spf_absent",
   "label": "phish",
   "path": "tests/fixtures/signals/phish-spf_absent.eml",
-  "score": 100,
-  "source": "nazario_0:phishing0.mbox#126"
+  "score": 41,
+  "source": "phishing_pot:sample-3330.eml"
  },
  "phish:spf_fail": {
   "code": "spf_fail",

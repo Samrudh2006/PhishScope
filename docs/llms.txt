@@ -16,21 +16,21 @@ Docs: https://github.com/Samrudh2006/PhishScope#readme (README), https://github.
 
 ## What it measured, and on what
 Held-out test split of 5,116 messages (3,098 phishing, 1,475 ham, 543 spam), at the shipped cutoff of 47:
-- precision 0.959, recall 0.946, F1 0.953, accuracy 0.943, ROC AUC 0.987
-- ham false positives 1.63% (24 of 1,475)
-- spam caught at the phishing cutoff: 18.42% (it is not a spam filter)
+- precision 0.960, recall 0.944, F1 0.952, accuracy 0.942, ROC AUC 0.986
+- ham false positives 1.36% (20 of 1,475)
+- spam caught at the phishing cutoff: 18.97% (it is not a spam filter)
 
 Corpus: 16,786 de-duplicated real messages from the Apache SpamAssassin public corpus (2002-2005), Jose Nazario's phishing corpus, rf-peixoto/phishing_pot and 581 messages from the Apache public mailing-list archives (2024-2026). Split 11,670 dev / 5,116 test, grouped by sender domain and normalised subject so campaign variants cannot straddle the split.
 
 Cross-corpus (fit on one corpus, score another): phishing_pot -> Nazario F1 0.594, ROC AUC 0.926; Nazario -> phishing_pot F1 0.251, ROC AUC 0.623.
 
 ## Limits
-- Modern mailing-list mail: 9 of 191 held-out 2024-2026 messages flagged (4.71%). These are legitimate technical list posts whose only risk evidence is link volume and plain http.
+- Modern mailing-list mail: 4 of 191 held-out 2024-2026 messages flagged (2.09%). These are legitimate technical list posts whose only risk evidence is link volume and plain http.
 - hard_ham (deliberately spam-like newsletters from 2002-2003): 6 of 70 flagged (8.57%).
 - No public, licence-clear corpus of modern consumer mail (receipts, shipping, account alerts, brand marketing) exists, so precision on that kind of mail is not measured.
 - Header authentication is read from the message, not resolved live by default: PhishScope reports what the receiving server recorded.
 - It is not a spam filter; bulk advertising is out of scope.
-- A bag-of-words baseline beats it on this corpus (F1 0.998 versus 0.953), because the corpus's ham is 2002-2005 mail and its phishing is modern. On 581 modern legitimate messages that same baseline flags 78% as phishing; PhishScope flags 4.71%.
+- A bag-of-words baseline beats it on this corpus (F1 0.998 versus 0.952), because the corpus's ham is 2002-2005 mail and its phishing is modern. On 581 modern legitimate messages that same baseline flags 78% as phishing; PhishScope flags 2.09%.
 
 ## How to reproduce
     git clone https://github.com/Samrudh2006/PhishScope

@@ -235,6 +235,14 @@ def assess(parsed: ParsedEmail, raw: bytes | None = None, live_dns: bool = False
 
     from_dom = _org(parsed.from_domain)
 
+    # Authentication absence is only evidence in the era that deploys it. SPF,
+    # DKIM and DMARC became standard through the mid-2010s, so a 2002 message
+    # with none of them says nothing about the sender; treating it as risk made
+    # the score corpus-specific (old corpora scored high simply for being old).
+    sent = parse_date(parsed.date)
+    modern_era = bool(sent and sent.year >= 2016)
+    expect_auth = modern_era or bool(ar_values) or bool(result.received_spf)
+
     # ---- alignment -----------------------------------------------------
     spf_identity = ""
     if result.spf is not None and result.spf.domain:
@@ -284,7 +292,7 @@ def assess(parsed: ParsedEmail, raw: bytes | None = None, live_dns: bool = False
                 "SPF passes for a different domain than the From header",
                 6,
             )
-    elif result.received_spf == []:
+    elif result.received_spf == [] and expect_auth:
         result.add("spf_absent", "no SPF result in the headers", 2)
 
     if dkim_fail:
@@ -301,7 +309,7 @@ def assess(parsed: ParsedEmail, raw: bytes | None = None, live_dns: bool = False
     if result.compauth == "fail":
         result.add("compauth_fail", "Outlook composite authentication failed", 10)
 
-    if not result.ar_headers and not result.received_spf:
+    if not result.ar_headers and not result.received_spf and expect_auth:
         result.add("no_auth_headers", "no authentication results at all", 8)
 
     # ---- identity consistency -----------------------------------------
