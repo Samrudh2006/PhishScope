@@ -4,6 +4,12 @@ Reads ``data/pack/<source>.pack`` sequentially (one open per source) and
 appends one result row per message to the cache file, so an interrupted run
 resumes where it stopped.
 
+Resume is keyed by message id *and* engine fingerprint, never by row count: a
+count assumes the cache is a prefix of the current pack order, which stops being
+true the moment a source is re-packed, added, or run with ``--only``. Every row
+records the engine that produced it, so an engine change invalidates the old
+rows instead of mixing two scoring generations in one file.
+
 Usage:
     python3 scripts/score_pack.py --pack data/pack --cache eval/results/scores.jsonl
 """
@@ -20,6 +26,7 @@ import time
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from phishscope.analyzer import analyze_bytes
+from phishscope.evaluate import ENGINE, fresh_ids
 
 
 def iter_pack(pack_path: str, index: list[dict]):
@@ -38,7 +45,7 @@ def score_row(record: dict, raw: bytes) -> dict:
         analysis = analyze_bytes(raw, source=record["id"])
     except Exception as exc:  # a single bad message must not stop the run
         return {
-            "id": record["id"], "source": record["source"], "label": record["label"],
+            "id": record["id"], "engine": ENGINE, "source": record["source"], "label": record["label"],
             "split": record["split"], "score": 0, "verdict": "error",
             "from_domain": record.get("from_domain", ""), "subject": (record.get("subject") or "")[:140],
             "codes": ["engine_error"], "top": [f"engine error: {type(exc).__name__}"],
@@ -47,6 +54,7 @@ def score_row(record: dict, raw: bytes) -> dict:
         }
     return {
         "id": record["id"],
+        "engine": ENGINE,
         "source": record["source"],
         "label": record["label"],
         "split": record["split"],
@@ -68,18 +76,46 @@ def score_row(record: dict, raw: bytes) -> dict:
     }
 
 
+def compact(cache_path: str) -> tuple[int, int]:
+    """Rewrite the cache with one current-engine row per id.
+
+    Appending is what makes an interrupted run cheap, but the file then holds
+    rows from older engines and earlier passes. Readers dedupe, and this keeps
+    the file honest as well so a row count means something again.
+    """
+    if not os.path.exists(cache_path):
+        return 0, 0
+    rows: dict[str, dict] = {}
+    total = 0
+    with open(cache_path, "r", encoding="utf-8") as fh:
+        for line in fh:
+            line = line.strip()
+            if not line:
+                continue
+            total += 1
+            row = json.loads(line)
+            if row.get("engine") == ENGINE:
+                rows[row["id"]] = row
+    if total == len(rows):
+        return total, total
+    tmp = f"{cache_path}.tmp"
+    with open(tmp, "w", encoding="utf-8") as fh:
+        for row in rows.values():
+            fh.write(json.dumps(row) + "\n")
+    os.replace(tmp, cache_path)
+    return total, len(rows)
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--pack", default="data/pack")
     parser.add_argument("--cache", default="eval/results/scores.jsonl")
     parser.add_argument("--limit", type=int, default=None)
     parser.add_argument("--only", nargs="*")
+    parser.add_argument("--no-compact", action="store_true")
     args = parser.parse_args()
 
-    done = 0
-    if os.path.exists(args.cache):
-        with open(args.cache, "r", encoding="utf-8") as fh:
-            done = sum(1 for line in fh if line.strip())
+    done = fresh_ids(args.cache)
 
     summary_path = os.path.join(args.pack, "summary.json")
     with open(summary_path, "r", encoding="utf-8") as fh:
@@ -100,7 +136,7 @@ def main() -> int:
             with open(index_path, "r", encoding="utf-8") as fh:
                 index = json.load(fh)
             for record, raw in iter_pack(os.path.join(args.pack, f"{name}.pack"), index):
-                if seen < done:
+                if record["id"] in done:
                     seen += 1
                     continue
                 if args.limit is not None and written >= args.limit:
@@ -115,7 +151,12 @@ def main() -> int:
 
     elapsed = time.time() - started
     rate = written / elapsed if elapsed else 0
-    print(f"wrote {written} rows in {elapsed:.1f}s ({rate:.1f}/s); cache now {done + written}")
+    print(f"wrote {written} rows in {elapsed:.1f}s ({rate:.1f}/s); cache now {len(done) + written} "
+          f"rows for engine {ENGINE}")
+    if not args.no_compact:
+        before, after = compact(args.cache)
+        if before != after:
+            print(f"compacted cache: {before} lines -> {after} rows for engine {ENGINE}")
     return 0
 
 

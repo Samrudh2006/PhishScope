@@ -67,7 +67,7 @@ risky on link volume without being credential phish.
 
 ## Fitting
 
-- Rows: 11,280 dev messages (7,147 phishing, 4,133 ham/spam).
+- Rows: 11,670 dev messages (7,147 phishing, 4,523 ham/spam). The held-out split is 5,116 test rows; 191 of those are the `modern_ham` slice, so any figure measured before that slice landed describes 4,925 rows. Both row sets are labelled where they appear in the README.
 - Features: 33 evidence codes, L2 = 2.0.
 - Solver: Newton/IRLS in numpy (`scripts/fit_weights.py`).
 - Excluded from the model: era-proxy codes (`no_auth_headers`, `spf_absent`,

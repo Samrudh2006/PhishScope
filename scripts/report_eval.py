@@ -20,7 +20,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from phishscope.evaluate import (apply_model, confusion, flag_threshold, modern_slice, per_source, prf,
+from phishscope.evaluate import (apply_model, confusion, flag_threshold, load_cache, modern_slice, per_source, prf,
                                  roc_auc, sweep)
 
 
@@ -80,12 +80,7 @@ def main() -> int:
     parser.add_argument("--out-dir", default="eval/results")
     args = parser.parse_args()
 
-    rows = []
-    with open(args.scores, "r", encoding="utf-8") as fh:
-        for line in fh:
-            line = line.strip()
-            if line:
-                rows.append(json.loads(line))
+    rows = load_cache(args.scores)
 
     with open(args.model, "r", encoding="utf-8") as fh:
         model = json.load(fh)

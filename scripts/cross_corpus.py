@@ -23,15 +23,8 @@ from scripts.fit_weights import best_threshold, build_matrix, fit_logistic, metr
 
 
 def load(path: str) -> list[dict]:
-    rows = []
-    with open(path, "r", encoding="utf-8") as fh:
-        for line in fh:
-            line = line.strip()
-            if line:
-                row = json.loads(line)
-                if row.get("verdict") != "error":
-                    rows.append(row)
-    return rows
+    from phishscope.evaluate import load_cache
+    return [row for row in load_cache(path) if row.get("verdict") != "error"]
 
 
 def fit_and_eval(train: list[dict], test: list[dict], exclude: set[str], l2: float = 2.0) -> dict:

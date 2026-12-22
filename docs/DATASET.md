@@ -15,7 +15,7 @@ message with its label, source and split.
 | [Apache public list archives](https://lists.apache.org/) — `modern_ham` | 2024-2026 mailing-list mail from 13 public ASF lists: release notes, support threads, patches, JIRA and GitHub notifications. Sampled on a fixed list/month grid with a fixed seed; every message's source URL and SHA-256 is in `eval/modern_ham_manifest.json`. | 581 | ham | ASF Public Forum Archive Policy — posted mail is published without conditions and third parties may copy and share it; copyright stays with each sender |
 | SpamAssassin public corpus — `spam`, `spam_2` | Bulk spam from 2003-2005. Mostly advertising, not credential phishing. | 1,846 | spam | Apache-2.0 |
 
-Total after de-duplication: **16,205 messages**.
+Total after de-duplication: **16,786 messages**.
 
 ## Download
 
@@ -30,7 +30,7 @@ for f in 20030228_easy_ham 20030228_easy_ham_2 20030228_hard_ham 20030228_spam 2
 
 - **De-duplication.** A message is a duplicate when the hash of (From address, normalised subject, first 256 KB of body with whitespace collapsed) has been seen. Duplicates are dropped, never relabelled.
 - **Truncation.** Messages longer than 200 KB are truncated when packed; 2,120 phishing_pot messages hit that limit. Attachment hashes in the evaluation therefore describe the truncated payload.
-- **Split.** `phishscope/corpus.py` groups by (registrable From domain, first six words of the normalised subject) and assigns dev/test by hashing that group: groups whose hash falls in the first 70% are dev, the rest test. Near-identical campaign variants therefore cannot straddle the split. Result: 11,280 dev / 4,925 test.
+- **Split.** `phishscope/corpus.py` groups by (registrable From domain, first six words of the normalised subject) and assigns dev/test by hashing that group: groups whose hash falls in the first 70% are dev, the rest test. Near-identical campaign variants therefore cannot straddle the split. Result: 11,670 dev / 5,116 test (4,925 of the test rows predate the `modern_ham` slice).
 - **Labels.** Labels come from the corpus, not from this project. `phishing` is positive; `ham` and `spam` are negatives.
 
 ## Known biases

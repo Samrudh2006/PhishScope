@@ -5,7 +5,7 @@
 <p align="center">
   <a href="https://github.com/Samrudh2006/PhishScope/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/Samrudh2006/PhishScope/actions/workflows/ci.yml/badge.svg"></a>
   <img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-14243d">
-  <img alt="Python 3.9+" src="https://img.shields.io/badge/python-3.10%2B-14243d">
+  <img alt="Python 3.10+" src="https://img.shields.io/badge/python-3.10%2B-14243d">
   <a href="https://samrudh2006.github.io/PhishScope/"><img alt="Live console" src="https://img.shields.io/badge/live%20console-open-b42318"></a>
 </p>
 
@@ -83,7 +83,7 @@ Evidence
 
 Everything below comes from files in this repository. Nothing is estimated.
 
-**Corpus** (`eval/corpus_manifest.json`, `docs/DATASET.md`): 16,205 real messages after de-duplication.
+**Corpus** (`eval/corpus_manifest.json`, `docs/DATASET.md`): 16,786 real messages after de-duplication.
 
 | Source | Messages | Label | Licence |
 | --- | ---: | --- | --- |
@@ -93,7 +93,9 @@ Everything below comes from files in this repository. Nothing is estimated.
 | [Apache public list archives](https://www.apache.org/foundation/public-archives) — 2024-2026 mailing-list mail, `modern_ham` | 581 | ham | ASF Public Forum Archive Policy (published without conditions; copyright stays with senders) |
 | SpamAssassin public corpus — spam, spam_2 | 1,846 | spam | Apache-2.0 |
 
-Split: 11,280 dev / 4,925 test, grouped by (From domain, normalised subject) so campaign variants cannot sit on both sides. Weights are fitted on dev only (`scripts/fit_weights.py`), frozen into `phishscope/weights.json`, and the test split is scored once (`scripts/report_eval.py`).
+Split: **11,670 dev / 5,116 test**, grouped by (registrable From domain, first six words of the normalised subject) so campaign variants cannot sit on both sides. Weights are fitted on dev only (`scripts/fit_weights.py`), frozen into `phishscope/weights.json`, and the test split is scored once (`scripts/report_eval.py`).
+
+Two test row sets appear in this README and they are not the same set. **5,116** is the full held-out split today, including the 191 `modern_ham` rows. **4,925** is the same split without `modern_ham` - the row set the TF-IDF baseline in the comparison section was fitted and scored on. The comparison table therefore quotes PhishScope on the 4,925 rows too, so both columns describe the same messages; the measured-results table above uses all 5,116.
 
 **Held-out test split, threshold 47.** 47 is the cutoff the shipped verdict actually uses: scores are integers, the model threshold is 46.5, so a message flags from `ceil(46.5)` = 47 upward. Every value below is a field of `eval/results/metrics.json` under `test_pooled` (the cutoff is `test_pooled.threshold`), and `phishscope.evaluate.flag_threshold` is the single place that turns the model's float threshold into that integer, used by the evaluator, the charts and the console.
 
@@ -116,14 +118,14 @@ Spam detection is low by design: PhishScope triages phishing, and most of the 20
 
 ![Score distribution](docs/img/chart-scores.png)
 
-**Per-source recall** (`eval/results/per_source_test.csv`): phishing_pot 0.938, Nazario #0 0.802, #1 0.887, #2 0.818, #3 0.899, 2005 0.750. On the ham side: `easy_ham` 0.8%, `easy_ham_2` 0.65%, `modern_ham` 5.8% (11 of 191 held-out 2024-2026 list messages), `hard_ham` 8.6%. The `modern_ham` slice is real modern mail, but it is mailing-list mail: no public, licence-clear corpus of modern *consumer* mail (receipts, shipping, account alerts, brand marketing) exists, so that slice cannot be measured yet. The `hard_ham` slice is still the weakest: 6 of 70 messages (8.6%) score above the malicious line, down from 42.9% once the modern slice was in training. That is a **rule problem, not a threshold choice**: those messages are pre-TLS newsletters whose only risk evidence is link volume and plain `http://`, and the engine has no signal that says "bulk marketing". Raising the threshold would not separate them without also losing phishing recall. The planned fix is an era-aware link score plus a newsletter classifier, listed in the roadmap; it is not fixed here because every attempt so far traded recall for it.
+**Per-source recall** (`eval/results/per_source_test.csv`): phishing_pot 0.975, Nazario #0 0.857, #1 0.895, #2 0.871, #3 0.948, 2005 0.500. On the ham side: `easy_ham` 0.8%, `easy_ham_2` 0.65%, `modern_ham` 5.8% (11 of 191 held-out 2024-2026 list messages), `hard_ham` 8.6%. The `modern_ham` slice is real modern mail, but it is mailing-list mail: no public, licence-clear corpus of modern *consumer* mail (receipts, shipping, account alerts, brand marketing) exists, so that slice cannot be measured yet. The `hard_ham` slice is still the weakest: 6 of 70 messages (8.6%) score above the malicious line, down from 42.9% once the modern slice was in training. That is a **rule problem, not a threshold choice**: those messages are pre-TLS newsletters whose only risk evidence is link volume and plain `http://`, and the engine has no signal that says "bulk marketing". Raising the threshold would not separate them without also losing phishing recall. The planned fix is an era-aware link score plus a newsletter classifier, listed in the roadmap; it is not fixed here because every attempt so far traded recall for it.
 
 **Cross-corpus check** (`eval/results/cross_corpus.json`) — fit on one corpus, score another:
 
 | Direction | Precision | Recall | F1 | ROC AUC |
 | --- | ---: | ---: | ---: | ---: |
-| phishing_pot → Nazario | 0.964 | 0.464 | 0.626 | 0.927 |
-| Nazario → phishing_pot | 0.752 | 0.150 | 0.249 | 0.678 |
+| phishing_pot → Nazario | 0.972 | 0.454 | 0.619 | 0.929 |
+| Nazario → phishing_pot | 0.729 | 0.145 | 0.242 | 0.627 |
 
 This is the honest limit of the tool: it is tuned for modern mail with HTML bodies, links and authentication headers. On 2005-2015 plain-text phishing it keeps precision but loses most of its recall.
 
@@ -131,11 +133,11 @@ This is the honest limit of the tool: it is tuned for modern mail with HTML bodi
 
 ## Comparison
 
-The same split, the same test rows, two detectors (`eval/results/baseline_tfidf.json`, `eval/results/baseline_tfidf_cross.json`).
+The same test rows, two detectors (`eval/results/baseline_tfidf.json`, `eval/results/baseline_tfidf_cross.json`). Both columns are scored on the **4,925** rows that exclude `modern_ham`, because that is the set the baseline was fitted and scored on (`baseline_tfidf.json` records `test_rows: 4925`). The measured-results table above uses all 5,116 test rows, which is why the two PhishScope F1 figures differ (0.955 here on 4,925 rows, 0.953 above on 5,116).
 
 | Setting | PhishScope F1 | PhishScope AUC | TF-IDF + logistic regression F1 | TF-IDF AUC |
 | --- | ---: | ---: | ---: | ---: |
-| Pooled test split | 0.932 | 0.975 | **0.999** | **1.000** |
+| Pooled test rows (4,925, no `modern_ham`) | 0.955 | 0.987 | **0.999** | **1.000** |
 | phishing_pot → Nazario | 0.626 | 0.927 | 0.003 | **0.989** |
 | Nazario → phishing_pot | 0.249 | 0.678 | **0.652** | **0.999** |
 
@@ -236,7 +238,7 @@ Every decision below was measured on the dev split, then confirmed once on the h
 | Anchor rule limited to bulk mail (`List-Unsubscribe` / `Precedence`) | ham false positives 3.7% -> 3.2%, `hard_ham` 56% -> 47% | shipped |
 | Lexical density feature (phishing word list) | F1 0.913 -> 0.905, ham false positives up | built, excluded from the fitted weights |
 | Era-aware `http://` scoring (plain http is not risk before 2016) | F1 0.913 -> **0.932**; cross-corpus phishing_pot -> Nazario F1 0.437 -> **0.626**, AUC 0.719 -> **0.927**; `hard_ham` false positives 47.1% -> 42.9% | shipped - the largest single gain |
-| 2024-2026 ASF list mail added as negatives (`modern_ham`, 581 messages) | pooled F1 0.930 -> **0.952**; ham false positives 3.66% -> **1.83%**; `hard_ham` 42.9% -> **8.6%**; `modern_ham` itself 6.3% -> 6.8% (no gain); cross-corpus unchanged 0.626 / 0.249 | shipped - cuts `hard_ham` by four fifths but does not fix modern consumer-style mail || 2024-2026 ASF list mail added as negatives (`modern_ham`, 581 messages) | pooled F1 0.930 -> **0.952**; ham false positives 3.66% -> **1.83%**; `hard_ham` 42.9% -> **8.6%**; `modern_ham` itself 6.3% -> 6.8% (no gain); cross-corpus unchanged 0.626 / 0.249 | shipped - cuts `hard_ham` by four fifths but does not fix modern consumer-style mail |
+| 2024-2026 ASF list mail added as negatives (`modern_ham`, 581 messages) | pooled F1 0.930 -> **0.952**; ham false positives 3.66% -> **1.83%**; `hard_ham` 42.9% -> **8.6%**; `modern_ham` itself 6.3% -> 6.8% (no gain); cross-corpus unchanged 0.626 / 0.249 | shipped - cuts `hard_ham` by four fifths but does not fix modern consumer-style mail |
 | Four rule fixes for ordinary list mail (config-key hrefs are not links, filename anchor text is not a domain mismatch, concealed text needs substance to be a finding, provider image domains are not impostors, plain http to the sender's own domain is not risk) | pooled F1 0.952 -> **0.953**; ham false positives 1.83% -> **1.76%**; `modern_ham` 6.8% -> **5.8%** (13 -> 11 of 191); `hard_ham` unchanged 8.6%; cross-corpus pot->nazario 0.626 -> 0.619, nazario->pot 0.249 -> 0.242 | shipped - a small gain on modern mail, a small dip on cross-corpus, reported as measured |
 
 ## Roadmap

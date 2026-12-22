@@ -7,6 +7,8 @@ resumed and the numbers can be recomputed without re-parsing the corpus.
 from __future__ import annotations
 
 import csv
+import hashlib
+import importlib
 import json
 import os
 from collections import Counter, defaultdict
@@ -15,6 +17,50 @@ from .analyzer import analyze_bytes
 from .corpus import read_record
 
 POSITIVE = "phishing"
+
+# Modules whose source decides what a score means. If any of them changes, rows
+# already in a score cache were produced by a different engine and must be
+# rescored rather than reused: ids are stable across engine changes, so an
+# id-only cache happily mixes scores from two engines.
+ENGINE_MODULES = ("analyzer", "scoring", "urls", "content", "auth", "htmlscan",
+                  "attachments", "eml", "intel", "dnsq")
+
+
+def engine_fingerprint() -> str:
+    """Short hash of the analyser sources, stamped on every cached row."""
+    digest = hashlib.sha256()
+    for name in ENGINE_MODULES:
+        module = importlib.import_module(f".{name}", __package__)
+        path = getattr(module, "__file__", None)
+        if not path:
+            continue
+        with open(path, "rb") as fh:
+            digest.update(name.encode())
+            digest.update(fh.read())
+    return digest.hexdigest()[:12]
+
+
+ENGINE = engine_fingerprint()
+
+
+def fresh_ids(cache_path: str, engine: str | None = None) -> set[str]:
+    """Ids in the cache that were scored by this engine."""
+    wanted = engine or ENGINE
+    fresh: set[str] = set()
+    if not os.path.exists(cache_path):
+        return fresh
+    with open(cache_path, "r", encoding="utf-8") as fh:
+        for line in fh:
+            line = line.strip()
+            if not line:
+                continue
+            try:
+                row = json.loads(line)
+            except json.JSONDecodeError:
+                continue
+            if row.get("engine") == wanted:
+                fresh.add(row["id"])
+    return fresh
 
 
 def flag_threshold(thresholds: dict, key: str = "malicious") -> int:
@@ -74,6 +120,7 @@ def _score_one(record: dict) -> dict:
     analysis = analyze_bytes(raw, source=record["id"])
     return {
         "id": record["id"],
+        "engine": ENGINE,
         "source": record["source"],
         "label": record["label"],
         "split": record["split"],
@@ -95,17 +142,7 @@ def _score_one(record: dict) -> dict:
 
 def score_corpus(records: list[dict], cache_path: str, limit: int | None = None, workers: int | None = None) -> int:
     """Score records and append to the cache. Returns the number added."""
-    done: set[str] = set()
-    if os.path.exists(cache_path):
-        with open(cache_path, "r", encoding="utf-8") as fh:
-            for line in fh:
-                line = line.strip()
-                if not line:
-                    continue
-                try:
-                    done.add(json.loads(line)["id"])
-                except (json.JSONDecodeError, KeyError):
-                    continue
+    done = fresh_ids(cache_path)
 
     pending = [r for r in records if r["id"] not in done]
     if limit is not None:
@@ -135,13 +172,18 @@ def score_corpus(records: list[dict], cache_path: str, limit: int | None = None,
 
 
 def load_cache(cache_path: str) -> list[dict]:
-    rows = []
+    """Rows from the cache, last write wins per id and stale engines dropped."""
+    by_id: dict[str, dict] = {}
     with open(cache_path, "r", encoding="utf-8") as fh:
         for line in fh:
             line = line.strip()
-            if line:
-                rows.append(json.loads(line))
-    return rows
+            if not line:
+                continue
+            row = json.loads(line)
+            if row.get("engine") != ENGINE:
+                continue
+            by_id[row["id"]] = row
+    return list(by_id.values())
 
 
 # --------------------------------------------------------------------------

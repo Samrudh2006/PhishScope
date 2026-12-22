@@ -100,7 +100,11 @@ def chart_sweep():
 
 
 def chart_distribution():
-    rows = [json.loads(l) for l in open("eval/results/scores.jsonl") if l.strip()]
+    import os as _os
+    import sys as _sys
+    _sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
+    from phishscope.evaluate import load_cache
+    rows = load_cache("eval/results/scores.jsonl")
     model = json.load(open("phishscope/weights.json"))
     import sys
     sys.path.insert(0, ".")
