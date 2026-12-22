@@ -21,11 +21,9 @@ Live console: **https://samrudh2006.github.io/PhishScope/** (the analyser runs i
 | --- | --- |
 | ![Console](docs/img/console-queue.png) | ![Live scan](docs/img/console-live.png) |
 
-<p align="center">
-  <img src="docs/img/console-mobile.png" alt="Console at 390px" width="300">
-  <br>
-  <sub>The same console at 390 px.</sub>
-</p>
+| Ticket preview before export | The same console at 390 px |
+| --- | --- |
+| ![Ticket](docs/img/console-ticket.png) | ![Mobile](docs/img/console-mobile.png) |
 
 ---
 
