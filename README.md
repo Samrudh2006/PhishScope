@@ -87,7 +87,7 @@ Everything below comes from files in this repository. Nothing is estimated.
 
 **Facts page:** [samrudh2006.github.io/PhishScope/facts.html](https://samrudh2006.github.io/PhishScope/facts.html) - what it does, what was measured and on what, what it does not do, and how to reproduce. Machine-readable summary: [llms.txt](https://samrudh2006.github.io/PhishScope/llms.txt).
 
-**Corpus** (`eval/corpus_manifest.json`, `docs/DATASET.md`): 16,786 real messages after de-duplication.
+**Corpus** (`docs/DATASET.md`; the per-message manifest is generated into `eval/corpus_manifest.json` by `phishscope build-manifest` and is not committed): 16,786 real messages after de-duplication.
 
 | Source | Messages | Label | Licence |
 | --- | ---: | --- | --- |
