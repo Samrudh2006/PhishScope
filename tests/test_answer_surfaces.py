@@ -67,3 +67,15 @@ def test_facts_page_and_readme_agree_on_the_headline_numbers():
     assert f"{numbers['f1']:.3f}" in readme
     assert f"{100 * numbers['ham_fp']:.2f}%".replace(".00%", ".0%") in readme or \
            f"{100 * numbers['ham_fp']:.2f}%" in readme
+
+
+def test_cross_corpus_figures_are_not_zeros():
+    """A key mismatch once rendered every cross-corpus cell as 0.000."""
+    import json
+    cross = json.load(open(os.path.join(ROOT, "eval", "results", "cross_corpus.json")))
+    text = _read("facts.html")
+    for key in ("pot_to_nazario", "nazario_to_pot"):
+        f1 = cross[key]["test"]["f1"]
+        assert f"{f1:.3f}" in text, f"{key} F1 missing from the facts page"
+    section = text.split("Cross-corpus")[1].split("</table>")[0]
+    assert "0.000" not in section, "cross-corpus table rendered zeros"
