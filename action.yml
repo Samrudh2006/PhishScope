@@ -1,0 +1,112 @@
+name: PhishScope triage
+description: >-
+  Triage reported email for phishing: authentication, links, attachments, a scored
+  verdict and the analyst paragraph, posted to the job summary. No service, no
+  account, no network unless you ask for live DNS.
+author: Samrudh2006
+
+branding:
+  icon: mail
+  color: orange
+
+inputs:
+  paths:
+    description: >-
+      Message, directory or glob to triage, relative to the workspace. A directory
+      is searched for *.eml and *.msg.
+    required: true
+  fail-on:
+    description: >-
+      Fail the job when any message scores at or above this value (0-100). Empty
+      means never fail on findings.
+    required: false
+    default: ""
+  report:
+    description: Directory to write the markdown analyst report into.
+    required: false
+    default: phishscope-out
+
+outputs:
+  messages:
+    description: Number of messages triaged.
+    value: ${{ steps.scan.outputs.messages }}
+  malicious:
+    description: Number of messages that came out malicious.
+    value: ${{ steps.scan.outputs.malicious }}
+
+runs:
+  using: composite
+  steps:
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: "3.12"
+
+    - name: Install PhishScope
+      shell: bash
+      run: python -m pip install --disable-pip-version-check --no-input "$GITHUB_ACTION_PATH"
+
+    - name: Triage
+      id: scan
+      shell: bash
+      env:
+        PS_PATHS: ${{ inputs.paths }}
+        PS_FAIL_ON: ${{ inputs.fail-on }}
+        PS_REPORT: ${{ inputs.report }}
+      run: |
+        set -euo pipefail
+        shopt -s nullglob
+        files=()
+        for entry in $PS_PATHS; do
+          if [ -d "$entry" ]; then
+            while IFS= read -r found; do
+              files+=("$found")
+            done < <(find "$entry" -type f \( -name '*.eml' -o -name '*.msg' \) | sort)
+          else
+            files+=("$entry")
+          fi
+        done
+        if [ "${#files[@]}" -eq 0 ]; then
+          echo "::error::no messages matched '$PS_PATHS'"
+          exit 1
+        fi
+
+        mkdir -p "$PS_REPORT"
+        highest=0
+        malicious=0
+        summary="$PS_REPORT/summary.md"
+        : > "$summary"
+        echo "| Message | Score | Verdict | From |" >> "$summary"
+        echo "| --- | ---: | --- | --- |" >> "$summary"
+
+        for file in "${files[@]}"; do
+          # One JSON line per message, so the numbers in the summary are read off
+          # the analysis rather than parsed out of the human-readable text.
+          payload="$(phishscope scan "$file" --format json)"
+          score="$(python -c 'import json,sys; print(json.load(sys.stdin)["score"])' <<< "$payload")"
+          verdict="$(python -c 'import json,sys; print(json.load(sys.stdin)["verdict"])' <<< "$payload")"
+          sender="$(python -c 'import json,sys; d=json.load(sys.stdin)["email"]; print(d.get("from_address",""))' <<< "$payload")"
+          echo "| \`$(basename "$file")\` | $score | $verdict | $sender |" >> "$summary"
+          if [ "$verdict" = "malicious" ]; then malicious=$((malicious + 1)); fi
+          if python -c "import sys; sys.exit(0 if float('$score') > float('$highest') else 1)"; then
+            highest="$score"
+          fi
+        done
+
+        echo "messages=${#files[@]}" >> "$GITHUB_OUTPUT"
+        echo "malicious=$malicious" >> "$GITHUB_OUTPUT"
+
+        if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
+          {
+            echo "## PhishScope: $malicious malicious of ${#files[@]} message(s)"
+            echo
+            cat "$summary"
+          } >> "$GITHUB_STEP_SUMMARY"
+        fi
+
+        if [ -n "$PS_FAIL_ON" ]; then
+          if python -c "import sys; sys.exit(0 if float('$highest') >= float('$PS_FAIL_ON') else 1)"; then
+            echo "::error::a message scored $highest, at or above the $PS_FAIL_ON floor"
+            exit 1
+          fi
+        fi

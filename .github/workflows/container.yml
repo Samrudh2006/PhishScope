@@ -1,0 +1,74 @@
+name: container
+
+# The README says the tool runs as a container. This is the proof: build the image,
+# run it over the sample message and over a mounted directory, and assert what came
+# back. No registry, no push, no token.
+#
+# The assertions are the ones a person would make by hand: the image runs unprivileged,
+# the demo works with nothing mounted, the bundled weights are inside the image (a
+# missing weights.json would silently fall back to the hand-set weights and change
+# every score), and a report written into a mounted directory lands there.
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  image:
+    name: build and run the image
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build
+        run: docker build -t phishscope:ci .
+
+      - name: The image runs as a non-root user
+        run: |
+          set -euo pipefail
+          uid="$(docker run --rm --entrypoint id phishscope:ci -u)"
+          test "$uid" = "10001" || { echo "::error::image runs as uid $uid"; exit 1; }
+
+      - name: The fitted weights are inside the image
+        run: |
+          set -euo pipefail
+          docker run --rm --entrypoint python phishscope:ci -c \
+            'import os, phishscope; p=os.path.join(os.path.dirname(phishscope.__file__),"weights.json"); assert os.path.exists(p), p; print("weights:", p)'
+
+      - name: The demo works with nothing mounted
+        run: |
+          set -euo pipefail
+          docker run --rm phishscope:ci demo | tee demo.txt
+          grep -q "MALICIOUS" demo.txt
+          grep -q "What argued the other way" demo.txt
+
+      - name: Scan a mounted message into a mounted output directory
+        run: |
+          set -euo pipefail
+          mkdir -p out && chmod 777 out
+          docker run --rm \
+            -v "$PWD/docs/samples:/data:ro" \
+            -v "$PWD/out:/out" \
+            phishscope:ci scan huntington-bank-phish.eml --format json --report /out/report.md > out/scan.json
+          test -f out/report.md
+          python3 - <<'PY'
+          import json
+          payload = json.load(open("out/scan.json", encoding="utf-8"))
+          assert payload["verdict"] == "malicious", payload["verdict"]
+          assert payload["score"] == 100, payload["score"]
+          print("score", payload["score"], "verdict", payload["verdict"])
+          PY
+
+      - name: The exit code is the one the floor asks for
+        run: |
+          set -euo pipefail
+          if docker run --rm -v "$PWD/docs/samples:/data:ro" phishscope:ci \
+               scan huntington-bank-phish.eml --fail-on 90 > /dev/null; then
+            echo "::error::--fail-on 90 should have exited non-zero on a 100/100 message"; exit 1
+          fi
+          docker run --rm -v "$PWD/docs/samples:/data:ro" phishscope:ci \
+            scan huntington-bank-phish.eml --fail-on 100 > /dev/null

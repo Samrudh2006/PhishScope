@@ -1,0 +1,53 @@
+name: action self-test
+
+# The composite action is tested by running it, not by reading it: the outputs, the
+# summary, and the floor path that must actually fail.
+
+on:
+  push:
+    paths:
+      - "action.yml"
+      - ".github/workflows/action-selftest.yml"
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  triage:
+    name: the action triages the sample
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - id: ps
+        uses: ./
+        with:
+          paths: docs/samples
+          report: out
+      - name: The outputs match the run
+        run: |
+          set -euo pipefail
+          test "${{ steps.ps.outputs.malicious }}" = "1" || {
+            echo "::error::expected 1 malicious, got ${{ steps.ps.outputs.malicious }}"; exit 1; }
+          test -f out/summary.md
+          head -5 out/summary.md
+
+  fails-on-floor:
+    name: the floor actually fails
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - id: ps
+        continue-on-error: true
+        uses: ./
+        with:
+          paths: docs/samples
+          report: out
+          fail-on: "90"
+      - name: The step must have failed
+        run: |
+          set -euo pipefail
+          test "${{ steps.ps.outcome }}" = "failure" || {
+            echo "::error::fail-on 90 should have failed the step, outcome was ${{ steps.ps.outcome }}"
+            exit 1; }

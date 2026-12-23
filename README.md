@@ -458,6 +458,36 @@ Read that table honestly: **the text baseline wins on this corpus.** PhishScope 
 
 ---
 
+## As a container, or as a CI step
+
+```bash
+docker build -t phishscope .
+docker run --rm -v "$PWD/mail:/data:ro" phishscope scan message.eml
+docker run --rm -v "$PWD/mail:/data:ro" -v "$PWD/out:/out" \
+  phishscope scan message.eml --format json --report /out/report.md
+```
+
+The image is a Python base plus this package, runs as uid 10001, and carries the fitted
+weights inside it - so it scores exactly what the published package scores, with nothing
+to mount and nothing downloaded at run time. `--dns` is the only thing that reaches the
+network and it is off by default. `.github/workflows/container.yml` builds the image on
+every push, asserts the uid, asserts `weights.json` is inside it, runs the demo with
+nothing mounted, and checks the exit code `--fail-on` produces.
+
+For CI there is a composite action (`action.yml`):
+
+```yaml
+- uses: Samrudh2006/PhishScope@main
+  with:
+    paths: mail/
+    fail-on: "80"
+```
+
+It triages every `.eml` under the path, writes a per-message table into the job summary,
+exposes `messages` and `malicious` outputs, and fails the job when any message reaches
+the floor. `action-selftest.yml` runs it on the sample and asserts the floor path
+actually fails a step.
+
 ## Try it in one command
 
 ```bash

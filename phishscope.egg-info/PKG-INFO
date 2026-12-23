@@ -1,0 +1,648 @@
+Metadata-Version: 2.4
+Name: phishscope
+Version: 1.0.2
+Summary: Phishing email triage: header authentication, IOC extraction, risk scoring and analyst verdicts
+Author: Samrudh Dwivedula
+License: MIT
+Project-URL: Homepage, https://samrudh2006.github.io/PhishScope/
+Project-URL: Repository, https://github.com/Samrudh2006/PhishScope
+Project-URL: Issues, https://github.com/Samrudh2006/PhishScope/issues
+Project-URL: Changelog, https://github.com/Samrudh2006/PhishScope/releases
+Keywords: phishing,email-security,soc,spf,dkim,dmarc,triage,ioc
+Classifier: Programming Language :: Python :: 3
+Classifier: Programming Language :: Python :: 3 :: Only
+Classifier: Intended Audience :: Information Technology
+Classifier: License :: OSI Approved :: MIT License
+Classifier: Operating System :: OS Independent
+Classifier: Environment :: Console
+Classifier: Topic :: Security
+Classifier: Topic :: Communications :: Email
+Requires-Python: >=3.10
+Description-Content-Type: text/markdown
+License-File: LICENSE
+Dynamic: license-file
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/Samrudh2006/PhishScope/main/docs/img/header.svg" alt="PhishScope - phishing triage console" width="900">
+</p>
+
+<p align="center">
+  <a href="https://github.com/Samrudh2006/PhishScope/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/Samrudh2006/PhishScope/actions/workflows/ci.yml/badge.svg"></a>
+  <img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-14243d">
+  <a href="https://doi.org/10.5281/zenodo.25575362"><img alt="DOI" src="https://zenodo.org/badge/DOI/10.5281/zenodo.25575362.svg"></a>
+  <img alt="Python 3.10+" src="https://img.shields.io/badge/python-3.10%2B-14243d">
+  <a href="https://samrudh2006.github.io/PhishScope/"><img alt="Live console" src="https://img.shields.io/badge/live%20console-open-b42318"></a>
+</p>
+
+**PhishScope reads a raw `.eml` and returns an explained verdict**: what the mail server said about SPF, DKIM and DMARC, every link and attachment that carries risk, a 0-100 score built from named evidence, and the analyst action to take. It runs as a CLI, as JSON, and as a browser console that analyses your own message locally.
+
+**257 tests**, CI green - `python -m pytest` runs them on every push, and `scripts/check_test_count.py` fails when this line stops matching what the suite collects.
+
+Live console: **https://samrudh2006.github.io/PhishScope/** (the analyser runs in the tab via Pyodide; no message is uploaded)
+
+**Walkthrough film (1:48):** <https://samrudh2006.github.io/PhishScope/video/phishscope-walkthrough.mp4> - a message triaged end to end, with the measured numbers on screen.
+
+
+**Write-up:** [An explained phishing verdict, and the honest cost of explaining it](https://dev.to/dwivedula_samrudh_e8cad8d/phishscope-an-explained-phishing-verdict-and-the-honest-cost-of-explaining-it-23n7) - the measured results, the modern-mail false positives and the baseline that beats it on this corpus.
+**Decisions:** [`DECISIONS.md`](https://github.com/Samrudh2006/PhishScope/blob/main/DECISIONS.md) - 24 numbered entries, each with the alternatives, why this one won and what it cost, including the ones that were reversed.
+
+---
+
+## Screenshots
+
+| Incident queue with header inspector | Live scan, running the engine in the browser |
+| --- | --- |
+| ![Console](https://raw.githubusercontent.com/Samrudh2006/PhishScope/main/docs/img/console-queue.png) | ![Live scan of a real phishing message: score 100, MALICIOUS, SPF, DKIM and DMARC all none, with the evidence lines underneath](https://raw.githubusercontent.com/Samrudh2006/PhishScope/main/docs/img/console-live.png) |
+
+
+| Sensors: one queue, two feeds | Authoring: a detector run against a finding in the tab |
+| --- | --- |
+| ![Sensors view: gateway 46 messages, 43 flagged, 1 suppressed, 31 domains first seen; reports 5 messages](https://raw.githubusercontent.com/Samrudh2006/PhishScope/main/docs/img/console-sensors.png) | ![Authoring view: a rule form, a finding picked as the test sample, and the run result showing which evidence matched and which was missing](https://raw.githubusercontent.com/Samrudh2006/PhishScope/main/docs/img/console-author.png) |
+
+| Ticket preview before export | The same console at 390 px |
+| --- | --- |
+| ![Ticket](https://raw.githubusercontent.com/Samrudh2006/PhishScope/main/docs/img/console-ticket.png) | ![Mobile](https://raw.githubusercontent.com/Samrudh2006/PhishScope/main/docs/img/console-mobile.png) |
+
+---
+
+## What it does
+
+- **Header authentication.** Reads `Authentication-Results` and `Received-SPF`, recomputes each DKIM body hash locally, checks whether SPF and DKIM align with the `From` domain, and flags identity mismatches between `From`, `Return-Path` and `Reply-To`. Optional live DNS (`--dns`) adds SPF record, DMARC policy and MX lookups through a stdlib resolver.
+- **IOC extraction.** Every URL from HTML anchors, forms, images, plain text and headers, normalised and scored: IP literals, punycode, brand lookalikes (`paypal-secure.tld`), typosquats (`paypa1.com`), credential paths, high-abuse TLDs, shorteners, free hosting, open redirects, and link text that shows one domain while pointing at another. Attachments are sniffed by magic bytes, checked for double extensions, macros, nested archives, password-protected zips and HTML credential forms, with SHA-256 for each.
+- **Evidence, not a black box.** Roughly 40 named evidence codes. Each contributes to the score with a fitted weight, and every contribution is printed next to the reason, so an analyst can disagree with a specific finding instead of the whole verdict.
+- **Analyst workflow.** The console keeps an incident queue with filters, search and keyboard shortcuts; findings can be marked false positive with a reason, assigned, closed, and exported as a Markdown ticket. State persists locally.
+
+---
+
+## A real run
+
+```console
+$ phishscope scan tests/fixtures/signals/phish-dmarc_fail.eml
+==========================================================================
+PhishScope triage  100/100  [############################]  MALICIOUS
+==========================================================================
+source      : tests/fixtures/signals/phish-dmarc_fail.eml
+from        : Dr. Benjamin Carter <cobiefule@stepcharter.org>
+reply-to    : reply@2ndal7.com
+return-path : cobiefule@stepcharter.org
+subject     : Military Doctors Hid THIS Nerve Protocol
+date        : Sat, 18 Apr 2026 20:58:15 +0000
+message-id  : <69bef71a-4ca3-4b47-9357-1bbdbb497330@DB1PEPF000509E5.eurprd03.prod.outlook.com>
+
+Authentication
+  SPF   : fail  (identity stepcharter.org)
+  DKIM  : fail  signatures=0 aligned=-
+  DMARC : fail  (action=none)
+
+Links (4 total, 2 flagged)
+  [ 6] track.kolabokoliya.vip
+        - link bounces through a redirect parameter
+  [ 6] track.kolabokoliya.vip
+        - link bounces through a redirect parameter
+
+Attachments (0)
+  none
+
+Evidence
+  +  9  [auth] SPF failed: sending IP is not authorised
+  + 10  [auth] Outlook composite authentication failed
+  + 20  [auth] DMARC failed (action=none)
+  +  6  [url] riskiest link track.kolabokoliya.vip: link bounces through a redirect parameter
+  +  4  [content] urgency pressure: urgent:, act now
+  +  5  [content] reward/lottery framing: claim your
+```
+<sub>Output of the committed command on a committed fixture; nothing edited.</sub>
+
+---
+
+## The console: two feeds, and a detector you can write
+
+The console is the same static page it was, with two views added.
+
+**Sensors.** `phishscope stream --dir gateway=/spool/gateway --dir
+reports=/spool/reports --jsonl findings.jsonl` tags every finding with the feed
+it came from. Load that file in the console and the queue, the counts and the
+suppression marks carry the sensor through: the Sensors table is built from the
+rows in the file, not from a second calculation, so the page and the file cannot
+disagree. The committed sample (`docs/data/stream-sample.jsonl`) is real output:
+the stream command run over this repository's own fixture messages through two
+feeds, after one domain was marked benign, so one row carries a real suppression
+line. The screenshot above is that sample loaded.
+
+**Authoring.** Write a detector, run it against a finding in the tab, then take
+the file and commit it yourself. The console holds no write credential, has no
+commit button and never talks to GitHub: it validates the rule, runs it against
+the finding you picked and shows exactly which evidence matched and which was
+missing, then downloads `rules/<slug>.json` and prints the two commands to commit
+it. What runs afterwards is `phishscope detectors --dir rules --file message.eml`,
+the same validation in `phishscope/detectors.py` that the form applies, so a rule
+that passes in the browser cannot fail in the engine for a different reason.
+
+A detector is a routing rule, not a model: it names evidence codes the analyser
+already emits plus a score floor, and it decides whether that finding is one the
+team wants to see. It never re-scores a message, because a hand-written rule that
+silently changed a score would make every measured number in this README stop
+describing the engine.
+
+
+---
+
+## A live queue, not one message at a time
+
+`phishscope stream` runs the same engine over a queue instead of a file: one or
+more mail directories, a URL list, or both, with state that survives between
+messages and across restarts.
+
+- **Per-domain and per-sender history.** A From domain nobody has seen before
+  carries +6, a new sender address +2, and a domain with five or more earlier
+  messages and none of them flagged carries -8. The total adjustment is capped
+  at +-12, so history can nudge a verdict but never carry one: the weakest real
+  authentication signal is worth more than the whole bonus. These are stated
+  policy, not fitted weights, and DECISIONS PS-25 records why.
+- **An analyst's mark that keeps working.** `--mark-benign DOMAIN --reason ...`
+  suppresses that domain. Every later message from it comes back with
+  `suppressed: true`, its own score untouched, and the reason and analyst in the
+  action line. `--unmark` removes it. Suppressions are counted in `--stats`, so a
+  domain that keeps being suppressed is visible rather than silently quiet.
+- **More than one feed.** Every finding carries the sensor it came from, and the
+  counters are per sensor, so a gateway copy and a reported-mail mailbox land in
+  one queue without being confused for each other.
+- **Bounded state.** At most 50,000 domain profiles and 50,000 sender profiles,
+  least-recently-seen evicted first; the state file is written atomically, and
+  processed files are remembered by size and mtime so a restart does not
+  re-report them.
+
+```console
+$ phishscope stream --dir /var/spool/reports --sensor reports \
+    --dir /var/spool/gateway --sensor gateway \
+    --url-feed feeds/suspicious-urls.txt \
+    --state /var/lib/phishscope/state.json --jsonl findings.jsonl --follow
+$ phishscope stream --state /var/lib/phishscope/state.json \
+    --mark-benign partner-mailer.example --reason "known bulk sender" --analyst sam
+```
+
+**Measured on the committed gate pack** (300 real public messages: 150 phishing,
+150 ham) at the shipped threshold of 47, `python3 scripts/measure_stream.py`,
+23 Dec 2026:
+
+| configuration | precision | recall | F1 | FP | FN |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| static engine, no memory | 0.993 | 0.960 | 0.976 | 1 | 6 |
+| plus per-domain and per-sender history | 0.967 | 0.987 | 0.977 | 5 | 2 |
+| plus an analyst mark per domain | 0.967 | 0.987 | 0.977 | 5 | 2 |
+
+Read that honestly: history moved four phishing messages up into the malicious
+band and four ham messages down out of benign, so it bought recall with
+precision and left F1 where it was. On a 300-message pack almost every sender is
+new, which is exactly the case the novelty bonus is for and exactly the case it
+over-fires in; the third row is identical because the one flagged ham domain
+never wrote a second message, so there was nothing for a mark to suppress. The
+suppression path is covered by `tests/test_stream.py` and its cost (phishing
+suppressed by a wrong mark) is counted by the script on any stream where it
+fires.
+
+
+---
+
+## Taking a finding into the SOC's own tools
+
+A verdict that stays inside this tool is a verdict nobody acts on. `phishscope
+export` turns one finding into the two formats a SOC already runs:
+
+```console
+$ phishscope export report.eml --format sigma --out rule.yml
+$ phishscope export report.eml --format stix  --out bundle.json
+```
+
+- **Sigma.** One rule per finding, keyed on the evidence codes that actually
+  fired, with the level taken from the verdict (malicious high, suspicious
+  medium, benign low). Identifiers are derived from the message's own Message-ID
+  and score, so re-exporting the same mail produces the same rule.
+- **STIX 2.1.** A bundle with an indicator per observable that earned one - each
+  flagged link host, the sender domain when it failed authentication, each
+  scored attachment hash - plus a report that references them. Deterministic in
+  the same way.
+- **Validated against the finding, not just well formed.** `validate_sigma`
+  checks the rule lists exactly the codes the analysis emitted and that its level
+  matches the verdict; `validate_stix` checks required properties per object,
+  STIX id shape, pattern shape and that every reference resolves inside the
+  bundle. The CLI runs the validator and refuses to write an export that fails,
+  so a rule that would not fire on the message it came from never leaves the
+  tool. Both validators are tested against deliberately broken output as well as
+  good output (`tests/test_export.py`).
+
+
+---
+
+## Context on the domain behind the link
+
+A URL flag says a link looks wrong; it does not say who registered the domain,
+when, or whether it has ever had a certificate. `phishscope enrich` answers
+those questions from free, keyless sources and records where each answer came
+from and when:
+
+```console
+$ phishscope enrich report.eml --out context.json --cache ~/.cache/phishscope.json
+```
+
+- **RDAP** (`rdap.org`, which redirects to the registry's own server):
+  registration and expiry events, registrar, nameservers, status.
+- **Certificate transparency** (`crt.sh`): certificate count, earliest and latest
+  `not_before`, issuers, distinct names. Best effort - crt.sh is slow and
+  sometimes refuses, and a refusal is recorded as `unavailable` rather than
+  retried into a timeout.
+- **DNS**: A, NS, MX and TXT through the repository's own stdlib resolver.
+
+Every lookup is cached on disk with a 24-hour TTL, `--offline` serves the cache
+and says plainly when it has nothing, and enrichment never changes a verdict: it
+is context attached to a finding. The committed example
+([`docs/data/enrichment-samples.json`](https://github.com/Samrudh2006/PhishScope/blob/main/docs/data/enrichment-samples.json)) is a
+live run on the flagged domain in the fixture: registered 2025-01-01, registrar
+NameCheap, nameservers on `registrar-servers.com`, no A record, and
+`certificates: unavailable` because crt.sh did not answer that minute - which is
+what the file says rather than a number nobody measured.
+
+
+---
+
+## A second detection family: the page, not the string
+
+Every other signal here reads a string. Phishing kits are copied, so the same
+page comes back with a different host and an identical DOM. `phishscope/dom.py`
+fingerprints the HTML body instead: the tag path sequence with depth, the form
+shape (input types and names), and the visible text with digits and punctuation
+collapsed, so a changed date or reference number does not break a match. A
+message is compared with a bank of known-bad templates; the score blends
+structural Jaccard with text containment, and the threshold (0.55) is fixed in
+the module rather than tuned on the set it is measured against.
+
+**Measured on the committed gate pack** (`python3 scripts/measure_dom.py`): the
+bank is the first half of the pack's phishing messages (55 templates), the
+evaluation set is the other 75 phishing messages plus all 150 ham.
+
+| configuration | precision | recall | TP | FP | FN |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| template similarity alone | 0.950 | 0.253 | 19 | 1 | 56 |
+| the engine alone | 0.986 | 0.960 | 72 | 1 | 3 |
+| engine or template | 0.973 | 0.960 | 72 | 2 | 3 |
+
+The honest reading: the family is real and it is precise (0.950 on its own), but
+on this corpus it adds **nothing** - it caught no phishing message the engine
+missed and cost one extra false positive. The reason is in the numbers: template
+matching needs a copy of the same kit in the bank, and 55 templates cover a
+quarter of the remaining phishing. A production bank would be built from every
+message the queue has ever confirmed, which this measurement cannot simulate
+without leaking the evaluation set. The threshold sweep in
+`eval/results/dom_templates.json` shows what moving the cut does, so the single
+number above is not the whole story.
+
+
+---
+
+## Nightly regression gate
+
+`.github/workflows/nightly.yml` runs every night at 02:17 UTC and fails the build
+when the measured numbers drop. `scripts/nightly_regression.py` scores the
+committed gate pack, compares precision and recall with
+`eval/results/nightly_baseline.json`, and exits non-zero on any drop; the
+baseline records the engine fingerprint it was measured with, so re-baselining
+is a deliberate commit rather than something that happens when a rule quietly
+stops firing. `tests/test_nightly_regression.py` proves the gate fails: it
+raises the baseline and asserts a non-zero exit.
+
+**What the nightly covers, and what it does not.** It covers the 300-message
+gate pack that lives in this repository (150 phishing, 150 ham, real public
+mail). It does **not** cover the 5,116-message held-out split: that corpus is
+about 200 MB of third-party downloads and would make the job depend on three
+external servers every night. A green nightly means the numbers on this pack
+held, not that the headline numbers held, and the baseline file says so in its
+own `note` field.
+
+
+---
+
+## Streaming at corpus scale, and what the analyst mark costs
+
+`python3 scripts/measure_stream_corpus.py` streams every corpus source present
+under `data/raw` in the order the messages were sent, and runs the three
+configurations over it. Measured 23 Dec 2026 on **10,605 real messages**
+(Nazario phishing mailboxes, 4,644 phishing; SpamAssassin easy_ham, easy_ham_2,
+hard_ham, spam and spam_2, 5,961 ham and spam), after de-duplication:
+
+| configuration | precision | recall | F1 | suppressed | of those phishing | peak RSS | throughput |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| static engine, no memory | 0.907 | 0.913 | 0.910 | 0 | 0 | 111 MB | 427 msg/s |
+| plus per-domain and per-sender history | 0.839 | 0.935 | 0.885 | 0 | 0 | 113 MB | 423 msg/s |
+| plus an analyst mark per domain | 0.880 | 0.739 | 0.803 | 2,577 | 524 | 114 MB | 424 msg/s |
+
+What this is and is not. It is a scale measurement of the streaming path: ten
+thousand messages through one process, state bounded at 50,000 domain and 50,000
+sender profiles (1,747 domains and 4,527 senders were actually tracked), peak RSS
+flat at about 113 MB, and 425 messages a second. It is **not** a larger corpus
+than the 16,786-message benchmark: phishing_pot is missing from this run because
+its repository tarball is over 1.3 GB and did not finish downloading, so the
+positives here are the older Nazario set. The headline numbers above are not
+comparable with the 5,116-message held-out split and are not offered as such.
+
+Two results worth reading carefully.
+
+**History buys recall and costs precision.** At 10,605 messages the per-domain
+adjustment lifted recall by 2.3 points and dropped precision by 6.8: the novelty
+bonus fires hardest at the start of a stream, when every sender is new, and this
+corpus is nearly all first contact. F1 is worse than the static engine. That is
+the opposite of the 300-message gate-pack result, which is why both are published.
+
+**A per-domain benign mark is powerful and dangerous.** With an analyst marking a
+domain benign whenever its first flagged message turned out not to be phishing,
+the mark suppressed 2,577 later messages - and 524 of them were phishing. A
+domain can send ordinary mail and then be compromised, or carry a newsletter and
+a credential phish in the same week. The engine therefore withholds a
+suppression when the message carries its own evidence of a false identity: if the
+mark's domain is set, but the message fails SPF, DKIM or DMARC (or asks for
+credentials, or lands on a lookalike host) and scores in the malicious band, it
+stays visible as a suspicious alert with `suppression_withheld: true` and an
+action line that names the mark. On this corpus that kept 485 phishing messages
+visible that the mark would have silenced; recall at the malicious threshold is
+unchanged at 0.739 because those alerts land in the suspicious band rather than
+the malicious one, and that trade is stated rather than smoothed over.
+
+
+---
+
+## Measured results
+
+Everything below comes from files in this repository. Nothing is estimated.
+
+**PhishScope** is an open source phishing email analyzer you can point at a reported message: it acts as an SPF, DKIM and DMARC checker against what the receiving server recorded, extracts and scores every link and attachment, and turns that into an explainable phishing verdict instead of a bare label. The workflow it is built for is .eml phishing triage - a queue of reported mail, an analyst, and a ticket that says why.
+
+**Facts page:** [samrudh2006.github.io/PhishScope/facts.html](https://samrudh2006.github.io/PhishScope/facts.html) - what it does, what was measured and on what, what it does not do, and how to reproduce. Machine-readable summary: [llms.txt](https://samrudh2006.github.io/PhishScope/llms.txt).
+**False positives per flag:** [`docs/FALSE-POSITIVES.md`](https://github.com/Samrudh2006/PhishScope/blob/main/docs/FALSE-POSITIVES.md) - every URL flag with how often it fires on the 300 phishing URLs and the 300 top-100k domains, so the aggregate 54.3% at 1.0% can be read flag by flag.
+
+**Corpus** (`docs/DATASET.md`; the per-message manifest is generated into `eval/corpus_manifest.json` by `phishscope build-manifest` and is not committed): 16,786 real messages after de-duplication.
+
+| Source | Messages | Label | Licence |
+| --- | ---: | --- | --- |
+| [phishing_pot](https://github.com/rf-peixoto/phishing_pot) | 5,995 | phishing | see repo |
+| [Nazario phishing corpus](https://monkey.org/~jose/phishing/) | 4,250 | phishing | CC-BY-4.0 |
+| [SpamAssassin public corpus](https://spamassassin.apache.org/old/publiccorpus/) — easy_ham, easy_ham_2, hard_ham | 4,114 | ham | Apache-2.0 |
+| [Apache public list archives](https://www.apache.org/foundation/public-archives) — 2024-2026 mailing-list mail, `modern_ham` | 581 | ham | ASF Public Forum Archive Policy (published without conditions; copyright stays with senders) |
+| SpamAssassin public corpus — spam, spam_2 | 1,846 | spam | Apache-2.0 |
+
+Split: **11,670 dev / 5,116 test**, grouped by (registrable From domain, first six words of the normalised subject) so campaign variants cannot sit on both sides. Weights are fitted on dev only (`scripts/fit_weights.py`), frozen into `phishscope/weights.json`, and the test split is scored once (`scripts/report_eval.py`).
+
+Two test row sets appear in this README and they are not the same set. **5,116** is the full held-out split today, including the 191 `modern_ham` rows. **4,925** is the same split without `modern_ham` - the row set the TF-IDF baseline in the comparison section was fitted and scored on. The comparison table therefore quotes PhishScope on the 4,925 rows too, so both columns describe the same messages; the measured-results table above uses all 5,116.
+
+**Held-out test split, threshold 47.** 47 is the cutoff the shipped verdict actually uses: scores are integers, the model threshold is 46.5, so a message flags from `ceil(46.5)` = 47 upward. Every value below is a field of `eval/results/metrics.json` under `test_pooled` (the cutoff is `test_pooled.threshold`), and `phishscope.evaluate.flag_threshold` is the single place that turns the model's float threshold into that integer, used by the evaluator, the charts and the console.
+
+| Metric | Value |
+| --- | ---: |
+| Messages (`test_pooled.n`) | 5,116 (3,098 phishing, 1,475 ham, 543 spam) |
+| Precision (`test_pooled.precision`) | 0.961 |
+| Recall (`test_pooled.recall`) | 0.944 |
+| F1 (`test_pooled.f1`) | 0.952 |
+| Accuracy (`test_pooled.accuracy`) | 0.943 |
+| ROC AUC (`test_pooled.roc_auc`) | 0.985 |
+| Ham false-positive rate (`test_pooled.ham_false_positive_rate`) | 1.22% (18 of 1,475) |
+| Spam caught at the phishing threshold (`test_pooled.spam_detection_rate`) | 18.8% |
+
+Spam detection is low by design: PhishScope triages phishing, and most of the 2003-era bulk spam in that corpus is advertising, not credential theft. It is reported rather than hidden.
+
+**Why 47 and not a rounder number.** The cutoff is not chosen by taste; it is the model's own decision boundary. `phishscope/weights.json` sets the malicious threshold to 46.5, scores are integers, and `flag_threshold` takes the ceiling, so a message flags from 47 upward. The table below is the measured cost of moving it, on the same held-out test split. 45 and 50 are rows of `eval/results/sweep_test.csv`; the sweep steps by five, so 47 is measured exactly in `eval/results/metrics.json` rather than in the sweep.
+
+| Threshold | Precision | Recall | F1 | Source |
+| ---: | ---: | ---: | ---: | --- |
+| 45 | 0.941 | 0.966 | 0.953 | `sweep_test.csv` |
+| **47 (shipped)** | **0.961** | **0.944** | **0.952** | `metrics.json` `test_pooled` |
+| 50 | 0.972 | 0.927 | 0.949 | `sweep_test.csv` |
+
+Moving the cutoff up buys precision in small steps and costs recall in larger ones: 47 to 50 is +1.1 points of precision for -1.7 points of recall, which is the wrong trade for a triage queue where a missed phish costs more than a held message. An earlier version of the two charts in this repository labelled the shipped cutoff 52; no committed measurement supports 52, the product never applied it, and the charts now read the cutoff from the model instead of carrying a literal.
+
+![Recall and precision by source](https://raw.githubusercontent.com/Samrudh2006/PhishScope/main/docs/img/chart-per-source.png)
+
+![Threshold trade-off](https://raw.githubusercontent.com/Samrudh2006/PhishScope/main/docs/img/chart-sweep.png)
+
+![Score distribution](https://raw.githubusercontent.com/Samrudh2006/PhishScope/main/docs/img/chart-scores.png)
+
+**Per-source recall** (`eval/results/per_source_test.csv`): phishing_pot 0.972, Nazario #0 0.868, #1 0.887, #2 0.856, #3 0.958, 2005 0.500. On the ham side: `easy_ham` 0.8%, `easy_ham_2` 0.43%, `modern_ham` 2.1% (4 of 191 held-out 2024-2026 list messages), `hard_ham` 8.6%. The `modern_ham` slice is real modern mail, but it is mailing-list mail: no public, licence-clear corpus of modern *consumer* mail (receipts, shipping, account alerts, brand marketing) exists, so that slice cannot be measured yet. The `hard_ham` slice is still the weakest: 6 of 70 messages (8.6%) score above the malicious line, down from 42.9% once the modern slice was in training. That is a **rule problem, not a threshold choice**: those messages are pre-TLS newsletters whose only risk evidence is link volume and plain `http://`, and the engine has no signal that says "bulk marketing". Raising the threshold would not separate them without also losing phishing recall. The planned fix is an era-aware link score plus a newsletter classifier, listed in the roadmap; it is not fixed here because every attempt so far traded recall for it.
+
+**Cross-corpus check** (`eval/results/cross_corpus.json`) — fit on one corpus, score another:
+
+| Direction | Precision | Recall | F1 | ROC AUC |
+| --- | ---: | ---: | ---: | ---: |
+| phishing_pot → Nazario | 0.973 | 0.447 | 0.613 | 0.927 |
+| Nazario → phishing_pot | 0.741 | 0.147 | 0.246 | 0.652 |
+
+The two directions fail differently, and `scripts/calibration.py` measures which is which (`eval/results/calibration.json`). phishing_pot -> Nazario is an operating-point problem: ranking is strong (AUC 0.927, 48.4% of the Nazario phishing caught at 1% false positives), but its scores sit lower at the median so a cutoff fitted on phishing_pot lands too high. Nazario -> phishing_pot is a ranking problem: AUC 0.652, 6.3% recall at 1% false positives, and the best F1 any cutoff reaches (0.645) needs precision 0.481, which means flagging nearly everything. `docs/METHOD.md` has the operating-point table, including the batch-quantile fix that recovers pot -> Nazario to 0.816 F1 and why it is not the default.
+
+This is the honest limit of the tool: it is tuned for modern mail with HTML bodies, links and authentication headers. On 2005-2015 plain-text phishing it keeps precision but loses most of its recall.
+
+---
+
+## Comparison
+
+The same test rows, two detectors (`eval/results/baseline_tfidf.json`, `eval/results/baseline_tfidf_cross.json`). The pooled baseline is fitted and scored on all **5,116** test rows (`baseline_tfidf.json` records `test_rows: 5116`, `train_rows: 11670`); each cross-corpus row records its own `train_rows` / `test_rows`. PhishScope's column is the same engine, re-scored after the link fixes.
+
+| Setting | PhishScope F1 | PhishScope AUC | TF-IDF + logistic regression F1 | TF-IDF AUC |
+| --- | ---: | ---: | ---: | ---: |
+| Pooled test rows (5,116) | 0.952 | 0.985 | **0.999** | **1.000** |
+| phishing_pot → Nazario | 0.613 | 0.927 | 0.003 | **0.989** |
+| Nazario → phishing_pot | 0.246 | 0.652 | **0.652** | **0.999** |
+
+![PhishScope vs baseline](https://raw.githubusercontent.com/Samrudh2006/PhishScope/main/docs/img/chart-comparison.png)
+
+**And the body-only lead does not survive the corpus change.** The body view scores F1 0.988 within this corpus, which looks like vocabulary the engine is ignoring. Fitted on phishing_pot and scored on Nazario it ranks at chance (ROC AUC 0.456, F1 0.021); fitted the other way, nothing clears its threshold (F1 0.000). Its strongest body tokens that survive a filter for words absent from the 581 modern messages are `paypal`, `ebay`, `chase`, `amazon`, `ebaystatic`, `webscr`, `mshtml`, `nowrap`, `dtd` - brand names and 2002-era HTML boilerplate. So it was measured and not shipped: `docs/METHOD.md` records why, and `eval/results/baseline_ablation.json` holds the numbers.
+
+**Why the baseline wins, measured** (`scripts/baseline_ablation.py`, `eval/results/baseline_ablation.json`). The same TF-IDF + logistic regression, refitted on three views of the message, then asked to classify 2024-2026 legitimate list mail it never saw:
+
+| View of the message | F1 on the 4,925 test rows | ROC AUC | `modern_ham` flagged as phishing |
+| --- | ---: | ---: | ---: |
+| Headers only | **1.000** | **1.000** | **98.3%** (571 of 581) |
+| Headers and body | 0.998 | 1.000 | 78.1% (454 of 581) |
+| Body only | 0.988 | 0.998 | 27.2% (158 of 581) |
+| PhishScope (rules + fitted weights) | 0.954 | 0.987 | **4.1%** (24 of 581) |
+
+The perfect score comes from the headers, not from understanding the message, and the tokens it leans on say why: its strongest ham features are `2002`, `jul 2002`, `spamassassin`, `taint`, `dogma`, `netnoteinc` - the dates and provenance of the 2002-2005 corpus - and its strongest phishing features are `example com`, `login`, `2005`, `2006`, `ms exchange`. It learned which decade a message came from. Handed real modern mail, the same model calls 78% of it phishing (98% if you give it only headers), while PhishScope flags 4.1%. That is the difference the F1 column cannot show, and it is why the comparison is reported with this table rather than as a single number.
+
+Read that table honestly: **the text baseline wins on this corpus.** PhishScope is a triage tool, not a classifier: it exists to tell an analyst *why* a message is risky (which header check failed, which link is a lookalike, which attachment carries a macro) and to keep that explanation attached to a calibrated 0-100 verdict, which a bag-of-words model cannot do. On a corpus where the two classes come from different decades, memorising vocabulary is easier than explaining evidence, and the table says so. On the pooled split a bag of words separates the classes almost perfectly (0.999 F1), and across corpora it ranks far better than PhishScope even when its fixed 0.5 threshold does not transfer (0.989 AUC, 0.003 F1). That is a fact about this corpus as much as about the models: 2002-2005 ham and 2026 phishing differ in vocabulary, formatting and era, so a model that memorises words looks brilliant. PhishScope's advantage is not the score, it is that every point is explained, that its thresholds are calibrated on a fixed 0-100 scale, and that it does not need the message text to be similar to anything it has seen.
+
+**External check, kept separate.** The numbers above come from a corpus this project assembled. [docs/EXTERNAL.md](https://github.com/Samrudh2006/PhishScope/blob/main/docs/EXTERNAL.md) runs the link scorer against live public data: 300 URLs from the OpenPhish feed fetched 2026-12-23, against 300 domains from the Tranco top-100k. At the score-10 cutoff the product uses, it flags 54.3% of live phishing URLs and 1.0% of the top-100k sites (precision 0.982); at score 1 it reaches 86.3% recall at 6.3% false positives. The same change was priced on legitimate mail: over 2,432 ham messages with links, the share carrying at least one high-risk link went from 3.12% to 3.33%, and the pooled test-split ham false-positive rate fell from 1.36% to 1.22%. That is a URL-level result: it tests the link scorer, not headers or body, and it is never folded into the message-level figures. A message-level external check needs a raw .eml corpus with real headers, which the freely available published sets do not provide - EXTERNAL.md lists what was checked and what would be needed.
+
+**SpamAssassin and rspamd are not measured here.** Neither could be installed in the environment this was built in (no root, no pip package, SpamAssassin needs Perl CPAN modules). `tools/compare_external.py` runs a corpus through `spamc` or `rspamc` when they are present and emits the same table, so the comparison can be produced on a machine that has them. No numbers for those two tools appear anywhere in this README, because inventing them would be worse than leaving the row empty.
+
+---
+
+## What it does not do
+
+- **It carries no ATT&CK mapping.** The output is finding codes and a score, not techniques, and there is no technique-level signal in the code to map: inventing one would put a T-number on a claim nothing here measures. The finding codes are measured per family instead, in the results table above.
+- **It does not fetch links or sandbox attachments.** Nothing in a message is opened, resolved or detonated. URL judgement is static and offline unless you pass `--dns`, which only queries SPF/DMARC/MX records for the sender domain.
+- **It does not verify DKIM signatures cryptographically.** It recomputes the body hash and checks alignment and structure, but public-key verification needs a DNS lookup per signature; the receiver's own `Authentication-Results` is the authoritative verdict it reads.
+- **It is not a spam filter.** Bulk advertising is not its target; the spam columns above show it.
+- **It does not replace a gateway.** It is a triage layer for a human or for a queue.
+- **It has no modern ham corpus.** The negatives are 2002-2005 mail. That gap is why the cross-corpus rows are published next to the pooled ones.
+
+---
+
+## Try it in one command
+
+```bash
+pip install phishscope
+phishscope demo
+```
+
+`demo` triages a bundled bank phish (verdict malicious, 100/100, eight signals) and
+then prints the paragraph that explains it - what raised the score, what argued the
+other way, how much of the verdict rests on content alone, and what to do next. The
+message ships inside the wheel, so it works in a fresh virtualenv with nothing to
+fetch.
+
+## Start here if you are new: [`docs/WALKTHROUGH.md`](docs/WALKTHROUGH.md)
+
+One shift, one message, start to finish - the commands in the order you would run
+them, with real output, including the block that says what argued *against* the
+verdict and the two failure modes (a high score on content alone, and a low score
+on a message whose domain was never authenticated).
+
+## `explain`: the verdict, in a paragraph (24 December 2026)
+
+```text
+$ phishscope explain message.eml
+Verdict malicious, score 100: update your KYC on your profile from postmaster@mg.demo-salon.ru
+The engine's action: Quarantine and report to the security team.
+What raised the score (8 signal(s), strongest first):
+  - risky_url (url, 9 point(s), +4.20 to the score): riskiest link contentdelivery.mashreqbank.com:
+    path references 'facebook' on a non-facebook domain
+  - spf_none (auth, 2 point(s), +3.99 to the score): no SPF record result for the envelope sender
+  ...
+What argued the other way (2 signal(s)):
+  - return_path_mismatch (auth): Return-Path domain red-collar.ru differs from From domain
+    demo-salon.ru, -0.78 to the score
+The signals above sum to 15.29 raw points on the fitted model, which the engine turns into the
+0-100 score above.
+What would make this benign: the SPF, DKIM, DMARC result(s) would be explained by a forwarding
+list or a mailing list that rewrites the envelope, and by a domain that publishes no policy...
+What to do next: Quarantine the message, then check whether anyone in the mailbox opened it...
+```
+
+Every number is read off the analysis - each signal's points and its own
+contribution to the score, the raw point total, the model, the verdict and the
+action - and the signals that argued *against* the verdict are shown in their own
+block, because a tool that only lists what convicted the message is not
+explaining anything. A test asserts the paragraph changes when the analysis does.
+
+## Install
+
+```bash
+pip install phishscope
+```
+
+Standard library only, so the wheel has no dependencies to resolve. The console script is `phishscope`; the repository is at <https://github.com/Samrudh2006/PhishScope>.
+
+`sbom.cdx.json` is a CycloneDX 1.5 document for the published package: the
+component, its Python floor, its MIT licence, and an empty dependency list - the
+claim a supply-chain review wants checked rather than taken on trust. It is
+generated by [`scripts/build_sbom.py`](scripts/build_sbom.py), validated as it is
+written by the official CycloneDX schema validator (`cyclonedx-python-lib`,
+strict JSON, 1.5), and carries no timestamp, so the same source produces the same
+bytes and `--check` can prove the committed file is not stale. CI runs the check;
+the publish workflow regenerates the file and attaches it to the release.
+
+## Quickstart
+
+```bash
+git clone https://github.com/Samrudh2006/PhishScope && cd PhishScope && pip install -e .
+```
+```bash
+phishscope scan suspicious.eml                       # text triage report
+phishscope scan suspicious.eml --format json          # machine-readable
+phishscope scan suspicious.eml --format markdown --report ticket.md
+phishscope scan suspicious.eml --dns                  # add live SPF/DMARC/MX checks
+cat suspicious.eml | phishscope scan - --fail-on 70    # exit 1 when malicious (CI gate)
+phishscope scan-dir corpus/ --out triage.csv           # batch
+```
+
+Reproduce the evaluation (needs the corpora downloaded, see `docs/DATASET.md`):
+
+```bash
+python3 scripts/pack_corpus.py --data-dir data/raw --out data/pack
+```
+```bash
+python3 scripts/score_pack.py --pack data/pack --cache eval/results/scores.jsonl
+python3 scripts/fit_weights.py --scores eval/results/scores.jsonl --out phishscope/weights.json
+python3 scripts/report_eval.py && python3 scripts/cross_corpus.py
+python3 scripts/baseline_tfidf.py && python3 scripts/baseline_tfidf.py --mode cross
+python3 scripts/make_figures.py
+```
+
+Serve the console locally:
+
+```bash
+make site && make serve   # http://localhost:8000
+```
+
+---
+
+## Architecture
+
+![Pipeline](https://raw.githubusercontent.com/Samrudh2006/PhishScope/main/docs/img/architecture.svg)
+
+| Module | Responsibility |
+| --- | --- |
+| `phishscope/eml.py` | Raw header block parsing (unfolding, duplicates, RFC 2047), MIME walk, attachment inventory |
+| `phishscope/auth.py` | SPF/DKIM/DMARC results, body-hash recomputation, alignment and identity consistency |
+| `phishscope/urls.py` | URL harvesting from HTML, text and headers, plus per-URL reputation checks |
+| `phishscope/attachments.py` | Magic-byte sniffing, double extensions, macros, archive inspection, hashes |
+| `phishscope/content.py` | Display-name spoofing, phrase families, HTML tricks, link hygiene |
+| `phishscope/scoring.py` | Evidence aggregation, fitted weights, verdict bands, contributions |
+| `phishscope/report.py` | Text, Markdown and JSON rendering |
+| `phishscope/cli.py` | `scan`, `scan-dir`, `eval`, `build-manifest`, `serve` |
+| `docs/` | The static console (queue, live scan via Pyodide, replay, ticket export) |
+
+The console is deliberately serverless: `docs/engine/` holds a copy of the Python package, Pyodide loads it in the browser, and the same `analyze_bytes()` entry point runs there.
+
+---
+
+## Tests and CI
+
+```bash
+pytest -q          # signal fixtures + precision gate
+```
+
+`.github/workflows/ci.yml` runs the suite on every push. Two kinds of test:
+
+1. **Signal tests** (`tests/test_signals.py`): each evidence code has a real phishing fixture that must fire it and a real ham fixture that must not.
+2. **Precision gate** (`tests/test_precision_gate.py`): scores a committed held-out pack and fails if precision or the ham false-positive rate drops below the numbers committed in `tests/gate.json`.
+
+---
+
+## Model choices, including the ones that lost
+
+Every decision below was measured on the dev split, then confirmed once on the held-out test split.
+
+| Choice | Measured effect on the test split | Shipped |
+| --- | --- | --- |
+| Score mapping `LOGIT_SPAN` = 6 / 8 / 11 | F1 0.901 / 0.901 / **0.913**; ham false positives 2.7% / 2.6% / 3.2%; `hard_ham` false positives 38.6% / 37.1% / 47.1% | 11 - recall matters more for triage than the last 0.6% of ham |
+| Global anchor rule (malicious needs an identity, auth, credential or attachment anchor) | precision 0.975, but recall fell 0.90 -> 0.62 | rejected |
+| Anchor rule limited to bulk mail (`List-Unsubscribe` / `Precedence`) | ham false positives 3.7% -> 3.2%, `hard_ham` 56% -> 47% | shipped |
+| Lexical density feature (phishing word list) | F1 0.913 -> 0.905, ham false positives up | built, excluded from the fitted weights |
+| Era-aware `http://` scoring (plain http is not risk before 2016) | F1 0.913 -> **0.932**; cross-corpus phishing_pot -> Nazario F1 0.437 -> **0.626**, AUC 0.719 -> **0.927**; `hard_ham` false positives 47.1% -> 42.9% | shipped - the largest single gain |
+| 2024-2026 ASF list mail added as negatives (`modern_ham`, 581 messages) | pooled F1 0.930 -> **0.952**; ham false positives 3.66% -> **1.83%**; `hard_ham` 42.9% -> **8.6%**; `modern_ham` itself 6.3% -> 6.8% (no gain); cross-corpus unchanged 0.626 / 0.249 | shipped - cuts `hard_ham` by four fifths but does not fix modern consumer-style mail |
+| Four rule fixes for ordinary list mail (config-key hrefs are not links, filename anchor text is not a domain mismatch, concealed text needs substance to be a finding, provider image domains are not impostors, plain http to the sender's own domain is not risk) | pooled F1 0.952 -> **0.953**; ham false positives 1.83% -> **1.76%**; `modern_ham` 6.8% -> **5.8%** (13 -> 11 of 191); `hard_ham` unchanged 8.6%; cross-corpus pot->nazario 0.626 -> 0.619, nazario->pot 0.249 -> 0.242 | shipped - a small gain on modern mail, a small dip on cross-corpus, reported as measured |
+| List-Id-aware sender of record (the list's own domain counts as the sender for link scoring) | `modern_ham` 5.8% -> **4.7%** (11 -> 9 of 191); ham false positives 1.76% -> **1.63%**; `hard_ham` unchanged 8.6%; pooled F1 0.953 -> 0.953 (flat); cross-corpus pot->nazario 0.619 -> 0.594, nazario->pot 0.242 -> 0.251 | shipped - helps the target slice, costs a little cross-corpus recall, both reported |
+| Era-gated authentication absence (no SPF/DKIM/DMARC headers only counts as evidence in mail from 2016 on) | `modern_ham` 4.7% -> **2.1%** (9 -> 4 of 191); ham false positives 1.63% -> **1.36%**; recall 0.946 -> 0.944, F1 0.953 -> 0.952; cross-corpus unchanged 0.594 / 0.251 | shipped - a correctness fix for an era artefact, not a tuning win |
+
+| Link-scorer fixes for free-hosting and kit URLs (free-host match by host suffix, brand-in-path no longer suppressed by a brand token in the host, credential wording in a subdomain label) | external URL check: recall 6.3% -> **54.3%** at an unchanged 1.0% benign false-positive rate (precision 0.864 -> **0.982**); ham messages carrying a high-risk link 3.12% -> 3.33%; pooled test F1 0.952 -> **0.952**, ham false positives 1.36% -> **1.22%**; cross-corpus pot->nazario F1 0.594 -> **0.613**, nazario->pot 0.251 -> 0.246 | shipped - the suffix match was a real bug: platform tenants were never tested against the free-hosting list |
+## Roadmap
+
+- **Modern ham.** Find or build a licensed modern legitimate-mail corpus; it is the single biggest measurement gap.
+- **DKIM public-key verification** with a resolver cache, so signatures are verified rather than only structurally checked.
+- **Redirect-chain expansion** behind an opt-in network flag, with the same evidence model so scores stay comparable.
+- **Campaign clustering** across a mailbox, so one phishing wave becomes one incident instead of forty.
+- **A lexical model as an additional evidence code**, measured the same way; the baseline results above show it would earn its place.
+
+---
+
+## Data and licences
+
+Corpora are downloaded, never vendored: phishing_pot (see its repo), Nazario (CC-BY-4.0, attribution in `docs/DATASET.md`), SpamAssassin public corpus (Apache-2.0). The repository ships only a 92-message capture for the replay tab and small fixtures for tests.
+
+Code: MIT, see `LICENSE`.
