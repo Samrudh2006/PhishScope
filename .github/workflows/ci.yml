@@ -25,6 +25,8 @@ jobs:
         run: pytest -q
       - name: the README's test count is the collected count
         run: python scripts/check_test_count.py
+      - name: the per-flag false-positive page matches the committed rows
+        run: python scripts/build_flag_fps.py --check
   console:
     runs-on: ubuntu-latest
     steps:
