@@ -17,8 +17,11 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from phishscope.analyzer import analyze_bytes
 from phishscope.eml import parse_date
 
+# `explain` is vendored with the rest because the hub console offers the same
+# paragraph the CLI prints: a page that shows a verdict and no explanation would
+# be the console-shaped version of the bug explain.py exists to prevent.
 MODULES = ["__init__", "analyzer", "auth", "content", "eml", "htmlscan",
-           "intel", "urls", "attachments", "scoring", "report", "dnsq"]
+           "intel", "urls", "attachments", "scoring", "report", "dnsq", "explain"]
 
 TARGETS = {"phishing": 56, "ham": 24, "spam": 12}
 MAX_BYTES = 120_000
