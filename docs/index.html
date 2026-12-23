@@ -200,6 +200,14 @@
       <div class="scan">
         <h1>Live scan</h1>
         <p class="lede">Drop an <code>.eml</code> file or paste raw headers and body. The analyser runs in this browser tab on your own machine: nothing is uploaded, and no server is involved.</p>
+        <div class="urlcheck">
+          <label for="urlInput"><b>Or check one URL</b> - the same link scorer the message scan uses, run here in the tab</label>
+          <div class="urlrow">
+            <input id="urlInput" type="url" inputmode="url" spellcheck="false" placeholder="https://example.com/login?next=...">
+            <button id="urlBtn" class="btn primary" type="button">Check URL</button>
+          </div>
+          <div class="urlout" id="urlOut" role="status" aria-live="polite"></div>
+        </div>
         <div class="drop" id="dropZone">
           <strong>Drop a .eml here</strong> or click to choose a file
           <input type="file" id="fileInput" accept=".eml,.msg,message/rfc822,text/plain" hidden />

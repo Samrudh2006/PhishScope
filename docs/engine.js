@@ -67,6 +67,12 @@ def _phishscope_analyze(text):
 
 def _phishscope_version():
     return engine_version
+
+from phishscope.urls import URLRecord, analyze_url
+
+def _phishscope_url(text):
+    """Score one URL the same way the message scanner scores a link in a message."""
+    return json.dumps(analyze_url(URLRecord(raw=text.strip(), source="manual")).to_dict(), default=str)
 `);
       engine.pyodide = pyodide;
       engine.ready = true;
@@ -81,6 +87,14 @@ def _phishscope_version():
     });
 
     return engine.loading;
+  }
+
+  async function scoreUrl(text) {
+    const pyodide = await init();
+    const fn = pyodide.globals.get("_phishscope_url");
+    const payload = fn(text);
+    fn.destroy();
+    return JSON.parse(payload);
   }
 
   async function analyze(text) {
@@ -197,6 +211,36 @@ def _phishscope_version():
       runAnalysis(text, file.name);
     });
     document.getElementById("btnAnalyze").addEventListener("click", () => runAnalysis(rawInput.value, "pasted message"));
+    const urlInput = document.getElementById("urlInput");
+    const urlOut = document.getElementById("urlOut");
+    async function checkUrl() {
+      const value = (urlInput.value || "").trim();
+      if (!value) { urlOut.className = "urlout"; urlOut.textContent = "Paste a URL first."; return; }
+      urlOut.className = "urlout";
+      urlOut.textContent = "scoring...";
+      try {
+        const started = performance.now();
+        const result = await scoreUrl(value);
+        const elapsed = Math.round(performance.now() - started);
+        const flags = (result.flags || []).map((f) => `<code>${f}</code>`).join(" ");
+        const flagged = result.score >= 10;
+        urlOut.className = "urlout " + (flagged ? "bad" : "ok");
+        urlOut.innerHTML = `<b>${result.score}</b> points - ${flagged
+            ? "at or above the score-10 cutoff the product flags a link at"
+            : "below the score-10 cutoff, so this link would not be flagged on its own"}
+          &middot; host <code>${result.host || "-"}</code>
+          &middot; ${flags || "no flags"}
+          <span class="muted">(${elapsed} ms, in this tab)</span>`;
+      } catch (err) {
+        urlOut.className = "urlout bad";
+        urlOut.textContent = "could not score that URL: " + err.message;
+      }
+    }
+    const urlBtn = document.getElementById("urlBtn");
+    if (urlBtn) {
+      urlBtn.addEventListener("click", checkUrl);
+      urlInput.addEventListener("keydown", (event) => { if (event.key === "Enter") checkUrl(); });
+    }
     document.getElementById("btnClear").addEventListener("click", () => {
       rawInput.value = "";
       resultEl.hidden = true;
@@ -211,5 +255,6 @@ def _phishscope_version():
   window.PhishScope = window.PhishScope || {};
   window.PhishScope.engine = engine;
   window.PhishScope.analyze = analyze;
+  window.PhishScope.scoreUrl = scoreUrl;
   document.addEventListener("DOMContentLoaded", bind);
 })();

@@ -323,3 +323,13 @@ body.doc main { display: block; overflow: visible; }
 /* ---------- suite band: one mark, one name, three tools, one hub ----------
    Identical on all three consoles. The console keeps its own bar underneath,
    its own accent and its own engine status; this band only carries what the
+
+.urlcheck{margin:14px 0 16px;padding:12px 14px;border:1px solid #d8dde4;border-radius:10px;background:#f7f9fb}
+.urlcheck label{display:block;font-size:12.5px;color:#4a5666;margin-bottom:8px}
+.urlrow{display:flex;gap:8px}
+.urlrow input{flex:1;min-width:0;padding:8px 10px;border:1px solid #c9d1db;border-radius:8px;font:13px ui-monospace,SFMono-Regular,Menlo,monospace}
+.urlout{margin-top:10px;font-size:13px;line-height:1.6}
+.urlout code{background:#eef2f6;border-radius:4px;padding:1px 5px;font-size:12px}
+.urlout.ok{color:#1f6b45}
+.urlout.bad{color:#8a2f2f}
+.urlout .muted{color:#6b7787}
