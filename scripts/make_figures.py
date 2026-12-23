@@ -11,11 +11,17 @@ from __future__ import annotations
 import csv
 import json
 import os
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.ticker import PercentFormatter
+
+from phishscope.evaluate import flag_threshold
+from phishscope.scoring import load_model
 
 PAPER = "#fbfaf7"
 INK = "#101b2d"
@@ -40,6 +46,12 @@ plt.rcParams.update({
 })
 
 OUT = "docs/img"
+
+# The cutoff the shipped verdict applies, read from the model rather than typed.
+# The chart labels said 52 for months, which is not a threshold this product
+# uses and is not a point any committed measurement supports: the model's
+# malicious cutoff is 46.5 and scores are integers, so the shipped cutoff is 47.
+SHIPPED_THRESHOLD = flag_threshold((load_model() or {}).get("thresholds", {}))
 
 
 def _clean(ax, grid_axis="y"):
@@ -70,7 +82,8 @@ def chart_per_source():
     ax.set_yticklabels(labels, fontsize=9)
     ax.xaxis.set_major_formatter(PercentFormatter(1.0, decimals=0))
     ax.set_xlim(0, 1.02)
-    ax.set_title("Recall and precision by phishing source (held-out test split, threshold 52)", loc="left", fontsize=10.5, color=INK, pad=18)
+    ax.set_title("Recall and precision by phishing source (held-out test split, threshold %d)" % SHIPPED_THRESHOLD,
+                 loc="left", fontsize=10.5, color=INK, pad=18)
     ax.legend(frameon=False, loc="lower left", bbox_to_anchor=(0.0, 1.0), ncol=2, fontsize=8.5)
     _clean(ax, "x")
     fig.tight_layout()
@@ -85,8 +98,9 @@ def chart_sweep():
     ax.plot(thresholds, [float(r["precision"]) for r in rows], color=NAVY, linewidth=2, label="precision")
     ax.plot(thresholds, [float(r["recall"]) for r in rows], color=AMBER, linewidth=2, label="recall")
     ax.plot(thresholds, [float(r["f1"]) for r in rows], color=GREEN, linewidth=1.6, linestyle="--", label="F1")
-    ax.axvline(52, color=RED, linewidth=1, linestyle=":")
-    ax.annotate("shipped threshold 52", xy=(52, 0.06), xytext=(56, 0.12), fontsize=8.5, color=RED,
+    ax.axvline(SHIPPED_THRESHOLD, color=RED, linewidth=1, linestyle=":")
+    ax.annotate("shipped threshold %d" % SHIPPED_THRESHOLD, xy=(SHIPPED_THRESHOLD, 0.06),
+                xytext=(SHIPPED_THRESHOLD + 4, 0.12), fontsize=8.5, color=RED,
                 arrowprops=dict(arrowstyle="-", color=RED, linewidth=0.8))
     ax.yaxis.set_major_formatter(PercentFormatter(1.0, decimals=0))
     ax.set_xlabel("score threshold")

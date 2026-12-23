@@ -119,6 +119,16 @@ Two test row sets appear in this README and they are not the same set. **5,116**
 
 Spam detection is low by design: PhishScope triages phishing, and most of the 2003-era bulk spam in that corpus is advertising, not credential theft. It is reported rather than hidden.
 
+**Why 47 and not a rounder number.** The cutoff is not chosen by taste; it is the model's own decision boundary. `phishscope/weights.json` sets the malicious threshold to 46.5, scores are integers, and `flag_threshold` takes the ceiling, so a message flags from 47 upward. The table below is the measured cost of moving it, on the same held-out test split. 45 and 50 are rows of `eval/results/sweep_test.csv`; the sweep steps by five, so 47 is measured exactly in `eval/results/metrics.json` rather than in the sweep.
+
+| Threshold | Precision | Recall | F1 | Source |
+| ---: | ---: | ---: | ---: | --- |
+| 45 | 0.941 | 0.966 | 0.953 | `sweep_test.csv` |
+| **47 (shipped)** | **0.961** | **0.944** | **0.952** | `metrics.json` `test_pooled` |
+| 50 | 0.972 | 0.927 | 0.949 | `sweep_test.csv` |
+
+Moving the cutoff up buys precision in small steps and costs recall in larger ones: 47 to 50 is +1.1 points of precision for -1.7 points of recall, which is the wrong trade for a triage queue where a missed phish costs more than a held message. An earlier version of the two charts in this repository labelled the shipped cutoff 52; no committed measurement supports 52, the product never applied it, and the charts now read the cutoff from the model instead of carrying a literal.
+
 ![Recall and precision by source](docs/img/chart-per-source.png)
 
 ![Threshold trade-off](docs/img/chart-sweep.png)
