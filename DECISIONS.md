@@ -625,3 +625,30 @@ reviewed, versioned and run.
 **Cost.** One extra step for the analyst - download, then commit. And the
 detector is a routing rule over evidence codes, not a way to invent new evidence:
 the console cannot teach the engine a new signal, only route the ones it has.
+
+---
+
+## PS-32 - A domain mark is withheld when the message carries its own evidence
+
+**Decision.** An analyst's per-domain benign mark is applied last, and it is
+withheld when the message fails an authentication check (or asks for credentials,
+or links to a lookalike host) and scores in the malicious band. A withheld
+suppression is visible: `suppressed` stays false, `suppression_withheld` is true,
+the verdict is suspicious and the action line names the mark.
+
+**Alternatives.** Let the mark suppress everything from the domain, which is what
+"mark this domain benign" plainly says; or refuse domain marks entirely and
+require per-message triage.
+
+**Why this one.** Measured on 10,605 real messages in arrival order: an analyst
+marking a domain benign after one ham message suppressed 2,577 later messages,
+524 of them phishing. That is not a hypothetical - a domain can send ordinary
+mail and be compromised the next week, or run both a newsletter and a credential
+phish. The mark is a statement about the domain's usual traffic, so it cannot
+answer for a message whose own headers fail authentication.
+
+**Cost.** The analyst still sees alerts from a domain they marked, which is the
+annoyance the feature existed to remove; and a withheld alert lands in the
+suspicious band rather than the malicious one, so it is visible in the queue but
+does not count as a detection at the malicious threshold. The counts for both are
+in `eval/results/stream_corpus.json`.

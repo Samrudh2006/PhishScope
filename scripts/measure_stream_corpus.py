@@ -178,7 +178,7 @@ def run(rows: list[dict], config: str) -> dict:
     triage = Triage(state=state)
     verdicts: list[str] = []
     suppressed_rows = []
-    adjusted = changed = 0
+    adjusted = changed = withheld = 0
     started = time.time()
     for row in rows:
         if config == "static":
@@ -193,6 +193,8 @@ def run(rows: list[dict], config: str) -> dict:
             changed += 1
         if verdict.suppressed:
             suppressed_rows.append(row)
+        if getattr(verdict, "suppression_withheld", False):
+            withheld += 1
         if config == "suppressed" and not verdict.suppressed \
                 and verdict.verdict == "malicious" and row["record"]["label"] != "phishing" \
                 and verdict.baseline.from_domain:
@@ -214,6 +216,7 @@ def run(rows: list[dict], config: str) -> dict:
         "suppressions": len(state.suppressions),
         "messages_suppressed": len(suppressed_rows),
         "suppressed_phishing": sum(1 for r in suppressed_rows if r["record"]["label"] == "phishing"),
+        "suppression_withheld": withheld,
         "suppressed_ham": sum(1 for r in suppressed_rows if r["record"]["label"] == "ham"),
         "suppressed_spam": sum(1 for r in suppressed_rows if r["record"]["label"] == "spam"),
         "peak_rss_mb": round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024, 1),

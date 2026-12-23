@@ -1,5 +1,5 @@
 {
-  "measured_at": "2026-12-23T15:24:19Z",
+  "measured_at": "2026-12-23T15:27:26Z",
   "sources": [
     "nazario (phishing)",
     "spamassassin (ham, spam)"
@@ -134,28 +134,29 @@
         "f1": 0.8473
       },
       "messages": 10605,
-      "adjusted_scores": 3409,
-      "verdicts_changed": 3303,
+      "adjusted_scores": 3497,
+      "verdicts_changed": 3296,
       "suppressions": 467,
-      "messages_suppressed": 3062,
-      "suppressed_phishing": 961,
-      "suppressed_ham": 1141,
-      "suppressed_spam": 960,
-      "peak_rss_mb": 113.4,
-      "elapsed_s": 24.9,
-      "messages_per_second": 425.7,
+      "messages_suppressed": 2577,
+      "suppressed_phishing": 524,
+      "suppression_withheld": 485,
+      "suppressed_ham": 1132,
+      "suppressed_spam": 921,
+      "peak_rss_mb": 113.5,
+      "elapsed_s": 25.0,
+      "messages_per_second": 424.0,
       "state": {
         "messages": 10605,
-        "flagged": 5146,
-        "suppressed": 3062,
+        "flagged": 5631,
+        "suppressed": 2577,
         "domains_tracked": 1747,
         "senders_tracked": 4527,
         "suppressions": 467,
         "sensors": {
           "corpus": {
             "messages": 10605,
-            "flagged": 5146,
-            "suppressed": 3062
+            "flagged": 5631,
+            "suppressed": 2577
           }
         },
         "bounds": {
@@ -163,7 +164,7 @@
           "max_senders": 50000
         }
       },
-      "measured_at": "2026-12-23T15:24:17Z"
+      "measured_at": "2026-12-23T15:27:26Z"
     }
   ]
 }

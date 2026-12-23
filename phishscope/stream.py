@@ -56,6 +56,18 @@ MAX_ADJUSTMENT = 12
 URL_BAND_MALICIOUS = 20
 URL_BAND_SUSPICIOUS = 8
 
+# A domain-level benign mark must not hide a message that carries its own
+# evidence of a false identity. Measured on 10,605 real messages: marking a
+# domain benign after one of its messages turned out to be ham suppressed 3,062
+# later messages, 961 of them phishing, because a domain can send ordinary mail
+# and then be compromised, or carry both a newsletter and a credential phish.
+# These codes are the ones that survive a domain mark.
+SUPPRESSION_FLOOR_CODES = {
+    "spf_fail", "spf_softfail", "dkim_fail", "dmarc_fail", "compauth_fail",
+    "credential_request", "password_form", "brand_lookalike_host", "typosquat",
+    "display_name_brand_spoof", "reply_to_mismatch", "return_path_mismatch",
+}
+
 DEFAULT_MAX_DOMAINS = 50_000
 DEFAULT_MAX_SENDERS = 50_000
 
@@ -170,6 +182,7 @@ class StreamVerdict:
     baseline: Baseline
     sensor: str
     first_seen: bool = False
+    suppression_withheld: bool = False
 
     def to_dict(self) -> dict:
         return {
@@ -179,6 +192,7 @@ class StreamVerdict:
             "action": self.action,
             "adjustment": self.adjustment,
             "suppressed": self.suppressed,
+            "suppression_withheld": self.suppression_withheld,
             "first_seen": self.first_seen,
             "sensor": self.sensor,
             "baseline": self.baseline.to_dict(),
@@ -371,21 +385,36 @@ def apply_baseline(analysis: Analysis, baseline: Baseline,
     static = int(analysis.score)
     score = max(0, min(100, static + baseline.adjustment))
     verdict, action = scoring.verdict_for(score, model)
+    withheld = False
     if baseline.suppressed:
         mark = baseline.suppression
-        verdict = "benign"
-        action = (
-            "Suppressed by analyst mark on "
-            f"{mark.get('domain', baseline.from_domain)} ({mark.get('reason', '')})"
-        )
-        score = min(score, static)
+        codes = {finding.code for finding in analysis.findings}
+        anchor = codes & SUPPRESSION_FLOOR_CODES
+        malicious_floor = int((model or {}).get("thresholds", {}).get("malicious", 47))
+        if anchor and static >= malicious_floor:
+            # The mark covers the domain, not this message's own evidence.
+            withheld = True
+            verdict = "suspicious"
+            action = (
+                "Suppression withheld: the mark on "
+                f"{mark.get('domain', baseline.from_domain)} does not cover "
+                f"{', '.join(sorted(anchor))} at score {static}"
+            )
+        else:
+            verdict = "benign"
+            action = (
+                "Suppressed by analyst mark on "
+                f"{mark.get('domain', baseline.from_domain)} ({mark.get('reason', '')})"
+            )
+            score = min(score, static)
     return StreamVerdict(
         static_score=static,
         score=score,
         verdict=verdict,
         action=action,
         adjustment=baseline.adjustment,
-        suppressed=baseline.suppressed,
+        suppressed=baseline.suppressed and not withheld,
+        suppression_withheld=withheld,
         baseline=baseline,
         sensor="",
     )

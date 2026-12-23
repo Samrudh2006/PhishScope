@@ -88,22 +88,41 @@ def test_history_adjustment_is_bounded():
     assert -MAX_ADJUSTMENT <= base.adjustment <= MAX_ADJUSTMENT
 
 
-def test_analyst_mark_suppresses_the_domain_and_keeps_the_earned_score():
+def test_analyst_mark_suppresses_a_message_without_its_own_evidence():
     state = State()
     triage = Triage(state=state)
-    raw = _raw("phish-dmarc_fail.eml")
+    raw = _raw("ham-risky_attachment.eml")
     analysis, first = triage.message(raw, sensor="mail")
-    assert first.verdict in ("malicious", "suspicious")
-
     domain = first.baseline.from_domain
     state.mark_benign(domain, "known partner campaign", analyst="analyst-1")
-    analysis2, second = triage.message(raw, sensor="mail")
+    _, second = triage.message(raw, sensor="mail")
 
     assert second.suppressed is True
     assert second.verdict == "benign"
     assert second.score <= second.static_score
     assert domain in second.action
     assert "known partner campaign" in second.action
+
+
+def test_a_domain_mark_does_not_hide_authentication_failure():
+    """Measured cost on 10,605 real messages: a domain mark suppressed 961 phish.
+
+    The mark covers the domain, so a message that fails DMARC and scores in the
+    malicious band keeps an alert of its own.
+    """
+    state = State()
+    triage = Triage(state=state)
+    raw = _raw("phish-dmarc_fail.eml")
+    _, first = triage.message(raw, sensor="mail")
+    domain = first.baseline.from_domain
+    state.mark_benign(domain, "domain also sends newsletters", analyst="analyst-1")
+    _, second = triage.message(raw, sensor="mail")
+
+    assert second.suppression_withheld is True
+    assert second.suppressed is False
+    assert second.verdict == "suspicious"
+    assert "Suppression withheld" in second.action
+    assert domain in second.action
 
 
 def test_suppression_needs_a_reason_and_a_domain():
@@ -117,7 +136,7 @@ def test_suppression_needs_a_reason_and_a_domain():
 def test_unmark_restores_alerts():
     state = State()
     triage = Triage(state=state)
-    raw = _raw("phish-dmarc_fail.eml")
+    raw = _raw("ham-risky_attachment.eml")
     _, first = triage.message(raw, sensor="mail")
     domain = first.baseline.from_domain
     state.mark_benign(domain, "checked by hand")

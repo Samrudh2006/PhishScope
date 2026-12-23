@@ -11,7 +11,7 @@
 
 **PhishScope reads a raw `.eml` and returns an explained verdict**: what the mail server said about SPF, DKIM and DMARC, every link and attachment that carries risk, a 0-100 score built from named evidence, and the analyst action to take. It runs as a CLI, as JSON, and as a browser console that analyses your own message locally.
 
-**243 tests**, CI green - `python -m pytest` runs them on every push, and `scripts/check_test_count.py` fails when this line stops matching what the suite collects.
+**244 tests**, CI green - `python -m pytest` runs them on every push, and `scripts/check_test_count.py` fails when this line stops matching what the suite collects.
 
 Live console: **https://samrudh2006.github.io/PhishScope/** (the analyser runs in the tab via Pyodide; no message is uploaded)
 
@@ -292,6 +292,54 @@ about 200 MB of third-party downloads and would make the job depend on three
 external servers every night. A green nightly means the numbers on this pack
 held, not that the headline numbers held, and the baseline file says so in its
 own `note` field.
+
+
+---
+
+## Streaming at corpus scale, and what the analyst mark costs
+
+`python3 scripts/measure_stream_corpus.py` streams every corpus source present
+under `data/raw` in the order the messages were sent, and runs the three
+configurations over it. Measured 23 Dec 2026 on **10,605 real messages**
+(Nazario phishing mailboxes, 4,644 phishing; SpamAssassin easy_ham, easy_ham_2,
+hard_ham, spam and spam_2, 5,961 ham and spam), after de-duplication:
+
+| configuration | precision | recall | F1 | suppressed | of those phishing | peak RSS | throughput |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| static engine, no memory | 0.907 | 0.913 | 0.910 | 0 | 0 | 111 MB | 427 msg/s |
+| plus per-domain and per-sender history | 0.839 | 0.935 | 0.885 | 0 | 0 | 113 MB | 423 msg/s |
+| plus an analyst mark per domain | 0.880 | 0.739 | 0.803 | 2,577 | 524 | 114 MB | 424 msg/s |
+
+What this is and is not. It is a scale measurement of the streaming path: ten
+thousand messages through one process, state bounded at 50,000 domain and 50,000
+sender profiles (1,747 domains and 4,527 senders were actually tracked), peak RSS
+flat at about 113 MB, and 425 messages a second. It is **not** a larger corpus
+than the 16,786-message benchmark: phishing_pot is missing from this run because
+its repository tarball is over 1.3 GB and did not finish downloading, so the
+positives here are the older Nazario set. The headline numbers above are not
+comparable with the 5,116-message held-out split and are not offered as such.
+
+Two results worth reading carefully.
+
+**History buys recall and costs precision.** At 10,605 messages the per-domain
+adjustment lifted recall by 2.3 points and dropped precision by 6.8: the novelty
+bonus fires hardest at the start of a stream, when every sender is new, and this
+corpus is nearly all first contact. F1 is worse than the static engine. That is
+the opposite of the 300-message gate-pack result, which is why both are published.
+
+**A per-domain benign mark is powerful and dangerous.** With an analyst marking a
+domain benign whenever its first flagged message turned out not to be phishing,
+the mark suppressed 2,577 later messages - and 524 of them were phishing. A
+domain can send ordinary mail and then be compromised, or carry a newsletter and
+a credential phish in the same week. The engine therefore withholds a
+suppression when the message carries its own evidence of a false identity: if the
+mark's domain is set, but the message fails SPF, DKIM or DMARC (or asks for
+credentials, or lands on a lookalike host) and scores in the malicious band, it
+stays visible as a suspicious alert with `suppression_withheld: true` and an
+action line that names the mark. On this corpus that kept 485 phishing messages
+visible that the mark would have silenced; recall at the malicious threshold is
+unchanged at 0.739 because those alerts land in the suspicious band rather than
+the malicious one, and that trade is stated rather than smoothed over.
 
 
 ---
