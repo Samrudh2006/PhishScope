@@ -188,6 +188,7 @@ Read that table honestly: **the text baseline wins on this corpus.** PhishScope 
 
 ## What it does not do
 
+- **It carries no ATT&CK mapping.** The output is finding codes and a score, not techniques, and there is no technique-level signal in the code to map: inventing one would put a T-number on a claim nothing here measures. The finding codes are measured per family instead, in the results table above.
 - **It does not fetch links or sandbox attachments.** Nothing in a message is opened, resolved or detonated. URL judgement is static and offline unless you pass `--dns`, which only queries SPF/DMARC/MX records for the sender domain.
 - **It does not verify DKIM signatures cryptographically.** It recomputes the body hash and checks alignment and structure, but public-key verification needs a DNS lookup per signature; the receiver's own `Authentication-Results` is the authoritative verdict it reads.
 - **It is not a spam filter.** Bulk advertising is not its target; the spam columns above show it.
