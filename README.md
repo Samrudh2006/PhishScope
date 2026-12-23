@@ -12,7 +12,7 @@
 
 **PhishScope reads a raw `.eml` and returns an explained verdict**: what the mail server said about SPF, DKIM and DMARC, every link and attachment that carries risk, a 0-100 score built from named evidence, and the analyst action to take. It runs as a CLI, as JSON, and as a browser console that analyses your own message locally.
 
-**257 tests**, CI green - `python -m pytest` runs them on every push, and `scripts/check_test_count.py` fails when this line stops matching what the suite collects.
+**262 tests**, CI green - `python -m pytest` runs them on every push, and `scripts/check_test_count.py` fails when this line stops matching what the suite collects.
 
 Live console: **https://samrudh2006.github.io/PhishScope/** (the analyser runs in the tab via Pyodide; no message is uploaded)
 
@@ -500,6 +500,21 @@ then prints the paragraph that explains it - what raised the score, what argued 
 other way, how much of the verdict rests on content alone, and what to do next. The
 message ships inside the wheel, so it works in a fresh virtualenv with nothing to
 fetch.
+
+## ATT&CK coverage, including what it does not cover
+
+[`docs/ATTACK-MATRIX.md`](docs/ATTACK-MATRIX.md) is generated from a signal-to-technique
+mapping (`docs/attack-mapping.json`), the held-out metrics and the URL corpus. Each
+covered row names the function that produces the signal, and the generator fails when a
+cited function no longer exists.
+
+It draws the table on the boundary a message tool actually has: 2 covered rows
+(the verdict; link analysis), 2 partial (attachments are inspected but never detonated;
+impersonation is compared by name, not identity), and **6 techniques it does not cover** -
+phishing for information, user execution by link or by file, domain acquisition,
+spearphishing via a third-party service, and valid accounts - each with what it would
+take. The measured column is filled from committed results only; a row with no committed
+measurement prints `-` rather than an estimate.
 
 ## Start here if you are new: [`docs/WALKTHROUGH.md`](docs/WALKTHROUGH.md)
 

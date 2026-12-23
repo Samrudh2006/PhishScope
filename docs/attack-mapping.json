@@ -1,0 +1,89 @@
+{
+  "about": "Signal -> ATT&CK mapping for PhishScope. A phishing triage tool reads one message: it can say what the message does and what it pretends to be, and it cannot say what happened after someone clicked. Rows marked 'none' are techniques that statement excludes, with what it would take. Each covered row cites the function in this repository that produces the signal; scripts/build_attack_matrix.py fails when a cited function no longer exists, so this page cannot outlive the code it describes.",
+  "rows": [
+    {
+      "technique": "T1566",
+      "name": "Phishing",
+      "claim": "covered",
+      "signal": "verdict",
+      "evidence": "scoring.finalize_score",
+      "detail": "The verdict and the 0-100 score, over authentication, link, attachment and content signals.",
+      "measured": "corpus"
+    },
+    {
+      "technique": "T1566.002",
+      "name": "Spearphishing Link",
+      "claim": "covered",
+      "signal": "links",
+      "evidence": "urls.analyze_url",
+      "detail": "Every URL scored on host shape, TLS, path wording, brand mismatch between link text and destination, and redirect parameters.",
+      "measured": "urls"
+    },
+    {
+      "technique": "T1566.001",
+      "name": "Spearphishing Attachment",
+      "claim": "partial",
+      "signal": "attachments",
+      "evidence": "attachments.inspect_attachment",
+      "detail": "Attachment type is sniffed from bytes rather than trusted from the filename, double extensions and macros are flagged, and archives are walked one level. Nothing is detonated, so a clean-looking document carrying an exploit is invisible here.",
+      "measured": "none"
+    },
+    {
+      "technique": "T1656",
+      "name": "Impersonation",
+      "claim": "partial",
+      "signal": "brand",
+      "evidence": "urls._brand_hit",
+      "detail": "A brand name in the link text or the body against a sender domain that is not that brand's, plus lookalike hosts. It compares names, not identity: a lookalike domain it has never seen is a name it does not know.",
+      "measured": "brand"
+    },
+    {
+      "technique": "T1598",
+      "name": "Phishing for Information",
+      "claim": "none",
+      "signal": null,
+      "evidence": null,
+      "detail": "A credential request is scored as a signal, but the engine cannot tell a hostile form from a legitimate one, so it does not claim the technique. Separating them needs the sender's relationship with the recipient, which this tool does not have."
+    },
+    {
+      "technique": "T1204.001",
+      "name": "User Execution: Malicious Link",
+      "claim": "none",
+      "signal": null,
+      "evidence": null,
+      "detail": "Clicking happens after delivery and leaves no trace in the message. This is a proxy or endpoint question, and the tool's job ends at 'this link is the one that would be clicked'."
+    },
+    {
+      "technique": "T1204.002",
+      "name": "User Execution: Malicious File",
+      "claim": "none",
+      "signal": null,
+      "evidence": null,
+      "detail": "Same boundary: whether the attachment was opened, and what it did, is not in the message. Nothing here detonates an attachment."
+    },
+    {
+      "technique": "T1583.001",
+      "name": "Acquire Infrastructure: Domains",
+      "claim": "none",
+      "signal": null,
+      "evidence": null,
+      "detail": "Domain age and registrar would speak to this, and the engine does no WHOIS or registration lookups. A lookalike registered last week and one registered in 2009 score the same on the signals it has."
+    },
+    {
+      "technique": "T1566.003",
+      "name": "Spearphishing via Service",
+      "claim": "none",
+      "signal": null,
+      "evidence": null,
+      "detail": "A message sent through a third-party service carries that service's authentication and reputation. This tool reads the message it is given and has no visibility into the service behind it."
+    },
+    {
+      "technique": "T1078",
+      "name": "Valid Accounts",
+      "claim": "none",
+      "signal": null,
+      "evidence": null,
+      "detail": "A compromised mailbox sends authenticated mail. Every authentication signal here passes, which is why a message from a known colleague asking for a payment is the case this tool is worst at."
+    }
+  ]
+}
