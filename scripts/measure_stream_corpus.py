@@ -52,7 +52,71 @@ def message_date(raw: bytes) -> float:
     return parsed.timestamp()
 
 
-def load_stream(manifest_path: str, parts_dir: str) -> list[dict]:
+SOURCE_FILES = [
+    ("nazario_0", "mbox", "phishing", "phishing0.mbox"),
+    ("nazario_1", "mbox", "phishing", "phishing1.mbox"),
+    ("nazario_2", "mbox", "phishing", "phishing2.mbox"),
+    ("nazario_3", "mbox", "phishing", "phishing3.mbox"),
+    ("nazario_2005", "mbox", "phishing", "20051114.mbox"),
+    ("spamassassin_easy_ham", "dir", "ham", "easy_ham"),
+    ("spamassassin_easy_ham_2", "dir", "ham", "easy_ham_2"),
+    ("spamassassin_hard_ham", "dir", "ham", "hard_ham"),
+    ("spamassassin_spam", "dir", "spam", "spam"),
+    ("spamassassin_spam_2", "dir", "spam", "spam_2"),
+]
+
+
+def build_cache(cache_path: str, data_dir: str = "data/raw") -> int:
+    """Read every source once, de-duplicate, order by Date, write the cache.
+
+    ``read_record`` re-reads a whole mailbox per message, which makes building
+    the ordered stream quadratic and is why a first attempt at this measurement
+    never finished inside a shell limit. Iterating each mailbox once is linear.
+    """
+    from phishscope.corpus import _dedupe_key, _iter_dir, _iter_mbox, read_prefix
+
+    seen: set[str] = set()
+    rows: list[dict] = []
+    for name, kind, label, rel in SOURCE_FILES:
+        path = os.path.join(data_dir, rel)
+        if not os.path.exists(path):
+            continue
+        iterator = _iter_mbox(path) if kind == "mbox" else _iter_dir(path)
+        for item_id, item in iterator:
+            raw = read_prefix(item) if isinstance(item, str) else item
+            if not raw:
+                continue
+            key = _dedupe_key(raw)
+            if key in seen:
+                continue
+            seen.add(key)
+            rows.append({
+                "record": {"id": f"{name}:{item_id}", "source": name, "label": label},
+                "when": message_date(raw),
+                "raw": raw.decode("latin-1"),
+            })
+    rows.sort(key=lambda r: (r["when"], r["record"]["id"]))
+    with open(cache_path, "w", encoding="utf-8") as fh:
+        for row in rows:
+            fh.write(json.dumps(row) + "\n")
+    return len(rows)
+
+
+def load_stream(manifest_path: str, parts_dir: str, cache_path: str | None = None) -> list[dict]:
+    """Ordered stream, cached to JSONL once.
+
+    Reading an mbox record re-reads the whole mailbox, so building the ordered
+    stream is quadratic in the mailbox size and dominates a measurement run.
+    The cache turns every later configuration into a straight read.
+    """
+    if cache_path and os.path.exists(cache_path):
+        rows = []
+        with open(cache_path, "r", encoding="utf-8") as fh:
+            for line in fh:
+                row = json.loads(line)
+                row["raw"] = row["raw"].encode("latin-1")
+                rows.append(row)
+        return rows
     if not os.path.exists(manifest_path):
         manifest = build_manifest("data/raw", manifest_path, parts_dir=parts_dir)
         print(f"built manifest: {manifest['total']} records", file=sys.stderr)
@@ -66,6 +130,11 @@ def load_stream(manifest_path: str, parts_dir: str) -> list[dict]:
             continue
         rows.append({"record": record, "raw": raw, "when": message_date(raw)})
     rows.sort(key=lambda r: (r["when"], r["record"]["id"]))
+    if cache_path:
+        with open(cache_path, "w", encoding="utf-8") as fh:
+            for row in rows:
+                fh.write(json.dumps({"record": row["record"], "when": row["when"],
+                                     "raw": row["raw"].decode("latin-1")}) + "\n")
     return rows
 
 
@@ -152,6 +221,10 @@ def main() -> int:
     parser.add_argument("--parts", default="/tmp/stream_parts")
     parser.add_argument("--out", default="eval/results/stream_corpus.json")
     parser.add_argument("--limit", type=int)
+    parser.add_argument("--cache", default="/tmp/stream_cache.jsonl",
+                        help="ordered stream cache, built on first use")
+    parser.add_argument("--build-cache", action="store_true",
+                        help="build the ordered stream cache and exit")
     args = parser.parse_args()
 
     if args.combine:
@@ -184,7 +257,12 @@ def main() -> int:
         print(f"wrote {args.out}")
         return 0
 
-    rows = load_stream(args.manifest, args.parts)
+    if args.build_cache:
+        count = build_cache(args.cache)
+        print(f"cached {count} messages in Date order at {args.cache}")
+        return 0
+
+    rows = load_stream(args.manifest, args.parts, args.cache)
     if args.limit:
         rows = rows[: args.limit]
     result = run(rows, args.config)
