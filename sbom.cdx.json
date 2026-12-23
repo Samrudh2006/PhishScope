@@ -1,0 +1,63 @@
+{
+  "bomFormat": "CycloneDX",
+  "components": [],
+  "dependencies": [
+    {
+      "dependsOn": [],
+      "ref": "pkg:pypi/phishscope@1.0.0"
+    }
+  ],
+  "metadata": {
+    "component": {
+      "bom-ref": "pkg:pypi/phishscope@1.0.0",
+      "description": "Phishing email triage: header authentication, IOC extraction, risk scoring and analyst verdicts",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/Samrudh2006/PhishScope"
+        },
+        {
+          "type": "website",
+          "url": "https://samrudh2006.github.io/PhishScope/"
+        },
+        {
+          "type": "distribution",
+          "url": "https://pypi.org/project/phishscope/"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "name": "phishscope",
+      "properties": [
+        {
+          "name": "python:requires",
+          "value": ">=3.10"
+        },
+        {
+          "name": "dependencies:third-party",
+          "value": "none"
+        }
+      ],
+      "purl": "pkg:pypi/phishscope@1.0.0",
+      "type": "application",
+      "version": "1.0.0"
+    },
+    "tools": {
+      "components": [
+        {
+          "description": "Generated from pyproject.toml and the package version",
+          "name": "build_sbom.py",
+          "type": "application",
+          "version": "1"
+        }
+      ]
+    }
+  },
+  "specVersion": "1.5",
+  "version": 1
+}
