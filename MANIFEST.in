@@ -2,3 +2,4 @@ include README.md
 include LICENSE
 include DECISIONS.md
 include phishscope/weights.json
+recursive-include phishscope/demo *.eml

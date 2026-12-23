@@ -26,6 +26,42 @@ def _cmd_explain(args) -> int:
     return 0
 
 
+DEMO_NOTE = (
+    "This is the demo: one bundled phishing message, the real engine, and nothing to "
+    "fetch. Point `phishscope scan` at your own .eml when you have one."
+)
+
+
+def demo_sample() -> str:
+    """The bundled message, whether this is a wheel, an sdist or a checkout."""
+    try:
+        from importlib.resources import files
+        return str(files("phishscope").joinpath("demo", "phish-demo.eml"))
+    except (ImportError, FileNotFoundError):  # pragma: no cover - very old Python
+        return os.path.join(os.path.dirname(os.path.abspath(__file__)), "demo",
+                            "phish-demo.eml")
+
+
+def _cmd_demo(args: argparse.Namespace) -> int:
+    """Triage the bundled message, then explain the verdict it produced."""
+    sample = demo_sample()
+    if not os.path.exists(sample):
+        print(f"error: the demo message is missing from this installation ({sample})",
+              file=sys.stderr)
+        return 2
+    print(DEMO_NOTE)
+    print(f"message: {sample}\n")
+    scan_args = argparse.Namespace(file=sample, stdin=False, format=args.format,
+                                   dns=False, report=None, fail_on=None)
+    code = _cmd_scan(scan_args)
+    if code != 0:
+        return code
+    payload = analyze_file(sample).to_dict()
+    print()
+    print(explain.explain_analysis(payload))
+    return 0
+
+
 def _cmd_scan(args: argparse.Namespace) -> int:
     if args.stdin or args.file == "-":
         raw = sys.stdin.buffer.read()
@@ -334,6 +370,10 @@ def build_parser() -> argparse.ArgumentParser:
     expl = sub.add_parser("explain", help="say what a verdict means, in plain language")
     expl.add_argument("file", nargs="?", default="-", help="path to .eml (default: stdin)")
     expl.set_defaults(func=_cmd_explain)
+
+    demo = sub.add_parser("demo", help="triage the bundled message, no arguments needed")
+    demo.add_argument("--format", choices=["text", "json", "markdown"], default="text")
+    demo.set_defaults(func=_cmd_demo)
 
     scan_dir = sub.add_parser("scan-dir", help="triage every .eml in a directory")
     scan_dir.add_argument("directory")

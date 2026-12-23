@@ -12,7 +12,7 @@
 
 **PhishScope reads a raw `.eml` and returns an explained verdict**: what the mail server said about SPF, DKIM and DMARC, every link and attachment that carries risk, a 0-100 score built from named evidence, and the analyst action to take. It runs as a CLI, as JSON, and as a browser console that analyses your own message locally.
 
-**254 tests**, CI green - `python -m pytest` runs them on every push, and `scripts/check_test_count.py` fails when this line stops matching what the suite collects.
+**257 tests**, CI green - `python -m pytest` runs them on every push, and `scripts/check_test_count.py` fails when this line stops matching what the suite collects.
 
 Live console: **https://samrudh2006.github.io/PhishScope/** (the analyser runs in the tab via Pyodide; no message is uploaded)
 
@@ -457,6 +457,19 @@ Read that table honestly: **the text baseline wins on this corpus.** PhishScope 
 - **It has no modern ham corpus.** The negatives are 2002-2005 mail. That gap is why the cross-corpus rows are published next to the pooled ones.
 
 ---
+
+## Try it in one command
+
+```bash
+pip install phishscope
+phishscope demo
+```
+
+`demo` triages a bundled bank phish (verdict malicious, 100/100, eight signals) and
+then prints the paragraph that explains it - what raised the score, what argued the
+other way, how much of the verdict rests on content alone, and what to do next. The
+message ships inside the wheel, so it works in a fresh virtualenv with nothing to
+fetch.
 
 ## Start here if you are new: [`docs/WALKTHROUGH.md`](docs/WALKTHROUGH.md)
 

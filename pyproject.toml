@@ -39,4 +39,4 @@ packages = ["phishscope"]
 version = { attr = "phishscope.__version__" }
 
 [tool.setuptools.package-data]
-phishscope = ["weights.json"]
+phishscope = ["weights.json", "demo/*.eml"]
