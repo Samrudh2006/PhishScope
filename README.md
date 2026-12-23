@@ -501,6 +501,25 @@ other way, how much of the verdict rests on content alone, and what to do next. 
 message ships inside the wheel, so it works in a fresh virtualenv with nothing to
 fetch.
 
+## On a learned model instead of the fitted weights: evaluated, not shipped
+
+The engine scores with fitted weights in `weights.json` - a logistic model on the signal
+set, fitted by `scripts/fit_weights.py` and measured on 5,116 held-out messages. AutoGluon
+was evaluated as an alternative (`phishscope[ml]` was the proposed extra) and is not here.
+
+The measurement that decided it was on the only labelled tabular task whose corpus is in
+a repository: LogHawk's HDFS blocks, where AutoGluon Tabular reaches exactly the template
+baseline's F1 0.6602 with the same 34 true positives and 35 misses, with or without the
+baseline's own signals. That is one task, not this one, and it is not proof about
+messages - which is the honest reason the integration was not shipped rather than a
+number saying it is worse.
+
+This repository's own corpus is not vendored (`data/pack` is fetched), so an
+apples-to-apples AutoGluon run on the 5,116-message split would have to rebuild the pack
+first. Until someone does that and reports a better F1 than 0.952 with a lower
+false-positive rate than 1.22%, the fitted weights stay. `docs/METHOD.md` records how the
+current model was fitted and what it was measured against.
+
 ## ATT&CK coverage, including what it does not cover
 
 [`docs/ATTACK-MATRIX.md`](docs/ATTACK-MATRIX.md) is generated from a signal-to-technique
