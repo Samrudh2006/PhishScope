@@ -7,7 +7,12 @@ threshold, so these assert on the finding, not on the score.
 
 from __future__ import annotations
 
+import json
+import unittest
+
 from phishscope.analyzer import analyze_bytes
+from phishscope.scoring import VERDICT_MALICIOUS as MALICIOUS_THRESHOLD
+from phishscope.scoring import VERDICT_SUSPICIOUS as SUSPICIOUS_THRESHOLD
 from phishscope.urls import looks_like_url
 
 
@@ -128,3 +133,92 @@ Content-Type: text/html; charset=utf-8""",
     flags = {flag for url in analysis.urls for flag in url.flags}
     assert "no_tls" in flags, "a third-party http link still loses its TLS credit"
     assert "links_off_sender_domain" in _codes(raw)
+
+
+class EvidenceRuleTests(unittest.TestCase):
+    """A verdict has to rest on evidence an analyst can check.
+
+    The fitted logit's intercept alone scored 37, so a message with no findings
+    at all read as "suspicious", and a message whose only finding was an empty
+    body scored 54 and read as "malicious". Both are messages nobody can
+    quarantine on: a calendar reply, a delivery bounce, a notification whose
+    text was stripped.
+    """
+
+    def _verdict(self, raw: str):
+        analysis = analyze_bytes(raw.encode("utf-8"), source="test")
+        return analysis.score, analysis.verdict, [f.code for f in analysis.findings]
+
+    def test_an_empty_message_is_never_malicious(self):
+        score, verdict, codes = self._verdict("")
+        self.assertNotEqual(verdict, "malicious")
+        self.assertLess(score, MALICIOUS_THRESHOLD)
+        self.assertIn("empty_body", codes)
+
+    def test_header_only_mail_is_never_malicious(self):
+        raw = "From: a@example.com\nTo: b@example.com\nSubject: hi\n\n"
+        score, verdict, _ = self._verdict(raw)
+        self.assertNotEqual(verdict, "malicious")
+        self.assertLess(score, MALICIOUS_THRESHOLD)
+
+    def test_a_body_less_bounce_is_never_malicious(self):
+        raw = ("From: MAILER-DAEMON@example.com\nTo: a@example.com\n"
+               "Subject: Undelivered Mail Returned to Sender\n"
+               "Auto-Submitted: auto-replied\n\n")
+        score, verdict, _ = self._verdict(raw)
+        self.assertNotEqual(verdict, "malicious")
+        self.assertLess(score, MALICIOUS_THRESHOLD)
+
+    def test_a_message_with_no_findings_is_benign(self):
+        score, verdict, codes = self._verdict("this is prose, not a message\n")
+        self.assertEqual(codes, [])
+        self.assertEqual(verdict, "benign")
+        self.assertLess(score, SUSPICIOUS_THRESHOLD)
+
+    def test_a_real_phish_still_reaches_malicious(self):
+        # The rule must not blunt the tool: a message with actual evidence
+        # (failed authentication, a credential form, an off-domain link) still
+        # scores where it scored before.
+        raw = (
+            "From: PayPal Security <security@paypal-verify.example>\n"
+            "To: a@example.com\nSubject: Your account is limited\n"
+            "Authentication-Results: mx.example; spf=fail smtp.mailfrom=paypal-verify.example; "
+            "dkim=none; dmarc=fail header.from=paypal.example\n"
+            "Content-Type: text/html\n\n"
+            "<html><body><p>Confirm your password immediately or your account is closed.</p>"
+            '<form action="http://paypal-verify.example/login" method="post">'
+            '<input name="password" type="password"></form></body></html>\n'
+        )
+        score, verdict, _ = self._verdict(raw)
+        self.assertEqual(verdict, "malicious")
+        self.assertGreaterEqual(score, MALICIOUS_THRESHOLD)
+
+
+class ReportClipTests(unittest.TestCase):
+    """A long link must not print itself into the human report."""
+
+    RAW = ("From: a@example.com\nTo: b@example.com\nSubject: click\n\n"
+           "http://" + "a" * 100000 + ".example/path\n").encode()
+
+    def test_text_report_stays_readable(self):
+        from phishscope import report
+
+        analysis = analyze_bytes(self.RAW, source="test")
+        text = report.render_text(analysis)
+        self.assertLess(len(text), 2000)
+        self.assertIn("characters)", text)
+
+    def test_markdown_report_stays_readable(self):
+        from phishscope import report
+
+        analysis = analyze_bytes(self.RAW, source="test")
+        markdown = report.render_markdown(analysis)
+        self.assertLess(len(markdown), 2000)
+
+    def test_json_keeps_the_full_value(self):
+        from phishscope import report
+
+        analysis = analyze_bytes(self.RAW, source="test")
+        payload = json.loads(report.render_json(analysis))
+        longest = max(len(finding["note"]) for finding in payload["findings"])
+        self.assertGreater(longest, 100000)

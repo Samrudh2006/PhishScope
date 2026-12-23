@@ -19,6 +19,22 @@ def _fmt(value: Any) -> str:
     return str(value)
 
 
+EVIDENCE_PREVIEW_CHARS = 200
+
+
+def _clip(text: str, limit: int = EVIDENCE_PREVIEW_CHARS) -> str:
+    """One line of evidence, short enough to read.
+
+    A finding can quote something enormous - a tracking URL or a data: URI runs
+    to hundreds of kilobytes - and the human report used to print all of it.
+    The JSON output keeps the full value; this is only the rendering.
+    """
+    text = " ".join(str(text).split())
+    if len(text) <= limit:
+        return text
+    return text[:limit] + " ... (%d characters)" % len(text)
+
+
 def render_text(analysis) -> str:
     email = analysis.parsed
     auth = analysis.auth
@@ -55,9 +71,9 @@ def render_text(analysis) -> str:
     flagged = [u for u in analysis.urls if u.flags]
     lines.append(f"Links ({len(analysis.urls)} total, {len(flagged)} flagged)")
     for record in sorted(flagged, key=lambda r: -r.score)[:10]:
-        lines.append(f"  [{record.score:>2}] {record.host or record.raw[:60]}")
+        lines.append(f"  [{record.score:>2}] {_clip(record.host or record.raw, 80)}")
         for note in record.notes[:3]:
-            lines.append(f"        - {note}")
+            lines.append(f"        - {_clip(note)}")
     if not flagged:
         lines.append("  no link findings")
     lines.append("")
@@ -67,7 +83,7 @@ def render_text(analysis) -> str:
         marker = "!" if att["flags"] else " "
         lines.append(f" {marker} {att['filename'] or '(unnamed)'}  {att['content_type']}  {att['size']}B")
         for note in att["notes"][:3]:
-            lines.append(f"        - {note}")
+            lines.append(f"        - {_clip(note)}")
     if not analysis.attachments:
         lines.append("  none")
     lines.append("")
@@ -75,7 +91,7 @@ def render_text(analysis) -> str:
     lines.append("Evidence")
     for finding in analysis.findings[:12]:
         sign = "+" if finding.points >= 0 else ""
-        lines.append(f"  {sign}{finding.points:>3}  [{finding.category}] {finding.note}")
+        lines.append(f"  {sign}{finding.points:>3}  [{finding.category}] {_clip(finding.note)}")
     if not analysis.findings:
         lines.append("  no positive findings")
     lines.append("")
@@ -130,7 +146,7 @@ def render_markdown(analysis) -> str:
         lines.append("| --- | --- | --- |")
         for record in sorted(analysis.urls, key=lambda r: -r.score)[:15]:
             flags = ", ".join(record.flags) or "-"
-            lines.append(f"| {record.score} | {record.host or record.raw[:40]} | {flags} |")
+            lines.append(f"| {record.score} | {_clip(record.host or record.raw, 60)} | {flags} |")
     else:
         lines.append("No links found.")
     lines.append("")
@@ -152,7 +168,7 @@ def render_markdown(analysis) -> str:
     lines.append("## Findings")
     lines.append("")
     for finding in analysis.findings:
-        lines.append(f"- **{finding.points:+d}** `{finding.category}` {finding.note}")
+        lines.append(f"- **{finding.points:+d}** `{finding.category}` {_clip(finding.note)}")
     if not analysis.findings:
         lines.append("No findings.")
     lines.append("")

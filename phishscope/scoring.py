@@ -121,6 +121,36 @@ def load_model(path: str = WEIGHTS_PATH) -> dict | None:
     return None
 
 
+# Codes that record the absence of content rather than anything wrong with it.
+# A message can be empty for innocent reasons: a calendar reply, a delivery
+# bounce, a notification whose text lives in an attachment the sender stripped.
+NO_EVIDENCE_CODES = {"empty_body"}
+
+
+def evidence_ceiling(findings, model: dict | None = None) -> int | None:
+    """The highest score the findings can support, or None when they support any.
+
+    The score is a fitted logit whose intercept is already high enough that a
+    message with no findings at all scored 37 and read as "suspicious", and a
+    message whose only finding was an empty body scored 54 and read as
+    "malicious". Both verdicts rest on nothing an analyst could check. A
+    verdict has to come from evidence, so:
+
+    * no findings at all - nothing to quarantine on, so stay below suspicious;
+    * only the absence of a body - the one thing found is that nothing was
+      found, so the message may be held for review but never quarantined.
+    """
+    malicious, suspicious = VERDICT_MALICIOUS, VERDICT_SUSPICIOUS
+    if model and "thresholds" in model:
+        malicious = int(model["thresholds"].get("malicious", VERDICT_MALICIOUS))
+        suspicious = int(model["thresholds"].get("suspicious", VERDICT_SUSPICIOUS))
+    if not findings:
+        return max(suspicious - 1, 0)
+    if all(finding.code in NO_EVIDENCE_CODES for finding in findings):
+        return max(malicious - 1, 0)
+    return None
+
+
 def verdict_for(score: float, model: dict | None = None) -> tuple[str, str]:
     if model and "thresholds" in model:
         malicious = model["thresholds"].get("malicious", VERDICT_MALICIOUS)
@@ -195,6 +225,9 @@ def combine(auth, content, urls, attachment_findings, model: dict | None = None)
             contributions[code] = weight * points
             z += weight * points
         score = finalize_score({f.code for f in findings}, z, model)
+        ceiling = evidence_ceiling(findings, model)
+        if ceiling is not None:
+            score = min(score, ceiling)
         for finding in findings:
             finding.contribution = contributions.get(finding.code, 0.0)
         findings.sort(key=lambda f: abs(f.contribution), reverse=True)
@@ -210,6 +243,9 @@ def combine(auth, content, urls, attachment_findings, model: dict | None = None)
     raw = sum(capped.values())
     score = int(round(100 * (1 - math.exp(-max(raw, 0.0) / SCALE))))
     score = max(0, min(100, score))
+    ceiling = evidence_ceiling(findings, None)
+    if ceiling is not None:
+        score = min(score, ceiling)
     verdict, action = verdict_for(score, None)
     findings.sort(key=lambda f: (abs(f.points), f.code), reverse=True)
     return Score(score=score, verdict=verdict, action=action, raw=raw,
