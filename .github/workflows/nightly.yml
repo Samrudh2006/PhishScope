@@ -1,0 +1,40 @@
+name: Nightly corpus regression
+
+# The gate this job enforces: the measured numbers on the committed gate pack
+# may not drop. It is a nightly job rather than a per-push job because the point
+# is to catch drift that a code change does not announce - a dependency that
+# changes HTML parsing, a weights file edited by hand, a rule that starts firing
+# on ham.
+#
+# What it does NOT cover: the 5,116-message held-out split. That corpus is about
+# 200 MB of third-party downloads, so the nightly runs the 300-message pack that
+# is in the repository and says so in the README. A green nightly means the
+# numbers on this pack held, not that the headline numbers held.
+
+on:
+  schedule:
+    - cron: "17 2 * * *"
+  workflow_dispatch:
+
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e . pytest pyyaml
+      - name: Unit tests
+        run: pytest -q
+      - name: Gate-pack precision and recall must not drop
+        run: python scripts/nightly_regression.py
+      - name: Upload the measurement
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: nightly-baseline
+          path: eval/results/nightly_baseline.json

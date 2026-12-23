@@ -11,7 +11,7 @@
 
 **PhishScope reads a raw `.eml` and returns an explained verdict**: what the mail server said about SPF, DKIM and DMARC, every link and attachment that carries risk, a 0-100 score built from named evidence, and the analyst action to take. It runs as a CLI, as JSON, and as a browser console that analyses your own message locally.
 
-**225 tests**, CI green - `python -m pytest` runs them on every push, and `scripts/check_test_count.py` fails when this line stops matching what the suite collects.
+**229 tests**, CI green - `python -m pytest` runs them on every push, and `scripts/check_test_count.py` fails when this line stops matching what the suite collects.
 
 Live console: **https://samrudh2006.github.io/PhishScope/** (the analyser runs in the tab via Pyodide; no message is uploaded)
 
@@ -233,6 +233,28 @@ message the queue has ever confirmed, which this measurement cannot simulate
 without leaking the evaluation set. The threshold sweep in
 `eval/results/dom_templates.json` shows what moving the cut does, so the single
 number above is not the whole story.
+
+
+---
+
+## Nightly regression gate
+
+`.github/workflows/nightly.yml` runs every night at 02:17 UTC and fails the build
+when the measured numbers drop. `scripts/nightly_regression.py` scores the
+committed gate pack, compares precision and recall with
+`eval/results/nightly_baseline.json`, and exits non-zero on any drop; the
+baseline records the engine fingerprint it was measured with, so re-baselining
+is a deliberate commit rather than something that happens when a rule quietly
+stops firing. `tests/test_nightly_regression.py` proves the gate fails: it
+raises the baseline and asserts a non-zero exit.
+
+**What the nightly covers, and what it does not.** It covers the 300-message
+gate pack that lives in this repository (150 phishing, 150 ham, real public
+mail). It does **not** cover the 5,116-message held-out split: that corpus is
+about 200 MB of third-party downloads and would make the job depend on three
+external servers every night. A green nightly means the numbers on this pack
+held, not that the headline numbers held, and the baseline file says so in its
+own `note` field.
 
 
 ---

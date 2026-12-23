@@ -1,0 +1,15 @@
+{
+  "pack": "tests/fixtures/gate_pack.jsonl.gz",
+  "messages": 300,
+  "threshold": 47,
+  "engine": "09d664ee41cd",
+  "tp": 144,
+  "fp": 1,
+  "fn": 6,
+  "tn": 149,
+  "precision": 0.9931,
+  "recall": 0.96,
+  "f1": 0.9763,
+  "recorded_at": "2026-12-23T14:36:04Z",
+  "note": "Committed 300-message gate pack, not the 5,116-message held-out split. Re-baselining is a deliberate commit."
+}

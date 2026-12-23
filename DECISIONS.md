@@ -580,3 +580,25 @@ evaluation set measures the choice, not the family.
 for this corpus, and they would be right - it is off by default in the engine
 and reachable only through the module and the measurement script until a bank
 built from a live queue's confirmed messages shows it earns its place.
+
+---
+
+## PS-30 - The nightly gate protects a subset, and says which one
+
+**Decision.** The nightly job scores the committed 300-message gate pack, not the
+5,116-message held-out split, and fails on any drop in precision or recall
+against a baseline file that records the engine fingerprint. The workflow file,
+the baseline's `note`, and the README all state the subset.
+
+**Alternatives.** Download the full corpus nightly and score it; run only the
+unit tests nightly; let a drop notify rather than fail.
+
+**Why this one.** A nightly job that depends on 200 MB from three external
+servers fails for reasons that have nothing to do with the engine, and a job
+that fails for the wrong reason gets muted. The gate pack is in the repository,
+scores in seconds, and catches the drift this job exists for: a dependency that
+changes HTML parsing, a hand-edited weights file, a rule that starts firing on
+ham. Failing rather than notifying is the difference between a gate and a diary.
+
+**Cost.** The headline numbers are not protected by this job, and the README says
+so rather than letting a green badge imply more than it proves.
