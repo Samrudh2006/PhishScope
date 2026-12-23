@@ -1,0 +1,80 @@
+{
+  "measured_at": "2026-12-23T14:26:03Z",
+  "pack": "tests/fixtures/gate_pack.jsonl.gz",
+  "pack_messages": 300,
+  "pack_labels": {
+    "phishing": 150,
+    "ham": 150
+  },
+  "note": "Committed gate pack of real public messages, not the 5,116-message held-out split; the headline README numbers are unchanged by this run. The suppression configuration uses labels to stand in for the analyst, so its precision is a ceiling; the phishing messages it suppressed are reported as the cost.",
+  "configs": [
+    {
+      "config": "static (batch engine, no memory)",
+      "threshold": 46,
+      "n": 300,
+      "tp": 144,
+      "fp": 1,
+      "fn": 6,
+      "tn": 149,
+      "precision": 0.9931,
+      "recall": 0.96,
+      "f1": 0.9763,
+      "flagged": 145
+    },
+    {
+      "config": "baseline (per-domain and per-sender history)",
+      "threshold": 46,
+      "n": 300,
+      "tp": 148,
+      "fp": 5,
+      "fn": 2,
+      "tn": 145,
+      "precision": 0.9673,
+      "recall": 0.9867,
+      "f1": 0.9769,
+      "flagged": 153
+    },
+    {
+      "config": "baseline + analyst mark per domain",
+      "threshold": 46,
+      "n": 300,
+      "tp": 148,
+      "fp": 5,
+      "fn": 2,
+      "tn": 145,
+      "precision": 0.9673,
+      "recall": 0.9867,
+      "f1": 0.9769,
+      "flagged": 153
+    }
+  ],
+  "effect": {
+    "messages_adjusted": 190,
+    "verdicts_changed": 57,
+    "suppressions_recorded": 5,
+    "messages_suppressed": 0,
+    "suppressed_ham": 0,
+    "suppressed_phishing": 0
+  },
+  "state": {
+    "messages": 300,
+    "flagged": 224,
+    "suppressed": 0,
+    "domains_tracked": 192,
+    "senders_tracked": 234,
+    "suppressions": 5,
+    "sensors": {
+      "gate-pack": {
+        "messages": 300,
+        "flagged": 224,
+        "suppressed": 0
+      }
+    },
+    "bounds": {
+      "max_domains": 50000,
+      "max_senders": 50000
+    }
+  },
+  "peak_rss_mb": 58.6,
+  "elapsed_s": 1.7
+}

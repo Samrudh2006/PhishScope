@@ -1,0 +1,201 @@
+"""Stream the local corpus in arrival order and measure what state does to it.
+
+The gate-pack measurement in ``scripts/measure_stream.py`` is 300 messages: enough
+to show the mechanism, too small for the per-domain history to mean anything,
+because almost every sender appears once. This script runs the same three
+configurations over every corpus source present under ``data/raw`` (Nazario
+phishing mailboxes and the SpamAssassin ham/spam sets), de-duplicated the way
+``phishscope.corpus`` does it, and ordered by the message's own Date header -
+a queue arrives in time order, not in corpus order.
+
+Run one configuration per invocation so a long run stays inside a shell's
+timeout, then combine:
+
+    python3 scripts/measure_stream_corpus.py --config static
+    python3 scripts/measure_stream_corpus.py --config baseline
+    python3 scripts/measure_stream_corpus.py --config suppressed
+    python3 scripts/measure_stream_corpus.py --combine
+"""
+
+from __future__ import annotations
+
+import argparse
+import email.utils
+import json
+import os
+import resource
+import re
+import sys
+import time
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+from phishscope import scoring                          # noqa: E402
+from phishscope.analyzer import analyze_bytes            # noqa: E402
+from phishscope.corpus import build_manifest, read_record  # noqa: E402
+from phishscope.stream import State, Triage              # noqa: E402
+
+SOURCES = ("nazario", "spamassassin")
+DATE_RE = re.compile(rb"(?im)^date:\s*(.+)$")
+
+
+def message_date(raw: bytes) -> float:
+    match = DATE_RE.search(raw[:8192])
+    if not match:
+        return 0.0
+    try:
+        parsed = email.utils.parsedate_to_datetime(match.group(1).decode("latin-1").strip())
+    except (TypeError, ValueError):
+        return 0.0
+    if parsed is None:
+        return 0.0
+    return parsed.timestamp()
+
+
+def load_stream(manifest_path: str, parts_dir: str) -> list[dict]:
+    if not os.path.exists(manifest_path):
+        manifest = build_manifest("data/raw", manifest_path, parts_dir=parts_dir)
+        print(f"built manifest: {manifest['total']} records", file=sys.stderr)
+    with open(manifest_path, "r", encoding="utf-8") as fh:
+        records = json.load(fh)["records"]
+    records = [r for r in records if r["source"].split("_")[0] in SOURCES]
+    rows = []
+    for record in records:
+        raw = read_record(record)
+        if not raw:
+            continue
+        rows.append({"record": record, "raw": raw, "when": message_date(raw)})
+    rows.sort(key=lambda r: (r["when"], r["record"]["id"]))
+    return rows
+
+
+def metrics(rows: list[dict], verdicts: list[str]) -> dict:
+    tp = fp = fn = tn = 0
+    for row, verdict in zip(rows, verdicts):
+        truth = row["record"]["label"] == "phishing"
+        called = verdict == "malicious"
+        if truth and called:
+            tp += 1
+        elif truth:
+            fn += 1
+        elif called:
+            fp += 1
+        else:
+            tn += 1
+    precision = tp / (tp + fp) if tp + fp else 0.0
+    recall = tp / (tp + fn) if tp + fn else 0.0
+    return {
+        "n": len(rows), "tp": tp, "fp": fp, "fn": fn, "tn": tn,
+        "precision": round(precision, 4), "recall": round(recall, 4),
+        "f1": round(2 * precision * recall / (precision + recall), 4) if precision + recall else 0.0,
+    }
+
+
+def run(rows: list[dict], config: str) -> dict:
+    model = scoring.load_model()
+    threshold = int(model["thresholds"]["malicious"]) if model else 47
+    state = State()
+    triage = Triage(state=state)
+    verdicts: list[str] = []
+    suppressed_rows = []
+    adjusted = changed = 0
+    started = time.time()
+    for row in rows:
+        if config == "static":
+            analysis = analyze_bytes(row["raw"])
+            verdicts.append(analysis.verdict)
+            continue
+        analysis, verdict = triage.message(row["raw"], sensor="corpus")
+        verdicts.append(verdict.verdict)
+        if verdict.score != verdict.static_score:
+            adjusted += 1
+        if verdict.verdict != analysis.verdict:
+            changed += 1
+        if verdict.suppressed:
+            suppressed_rows.append(row)
+        if config == "suppressed" and not verdict.suppressed \
+                and verdict.verdict == "malicious" and row["record"]["label"] != "phishing" \
+                and verdict.baseline.from_domain:
+            state.mark_benign(verdict.baseline.from_domain,
+                              "first flagged message from this domain was not phishing",
+                              analyst="measure_stream_corpus")
+    elapsed = time.time() - started
+    overall = metrics(rows, verdicts)
+    half = len(rows) // 2
+    second_half = metrics(rows[half:], verdicts[half:])
+    return {
+        "config": config,
+        "threshold": threshold,
+        "overall": overall,
+        "second_half": second_half,
+        "messages": len(rows),
+        "adjusted_scores": adjusted,
+        "verdicts_changed": changed,
+        "suppressions": len(state.suppressions),
+        "messages_suppressed": len(suppressed_rows),
+        "suppressed_phishing": sum(1 for r in suppressed_rows if r["record"]["label"] == "phishing"),
+        "suppressed_ham": sum(1 for r in suppressed_rows if r["record"]["label"] == "ham"),
+        "suppressed_spam": sum(1 for r in suppressed_rows if r["record"]["label"] == "spam"),
+        "peak_rss_mb": round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024, 1),
+        "elapsed_s": round(elapsed, 1),
+        "messages_per_second": round(len(rows) / elapsed, 1) if elapsed else 0.0,
+        "state": state.stats(),
+        "measured_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+    }
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--config", choices=["static", "baseline", "suppressed"])
+    parser.add_argument("--combine", action="store_true")
+    parser.add_argument("--manifest", default="eval/results/stream_corpus_manifest.json")
+    parser.add_argument("--parts", default="/tmp/stream_parts")
+    parser.add_argument("--out", default="eval/results/stream_corpus.json")
+    parser.add_argument("--limit", type=int)
+    args = parser.parse_args()
+
+    if args.combine:
+        payload = {"measured_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+                   "sources": ["nazario (phishing)", "spamassassin (ham, spam)"],
+                   "note": ("Local corpus streamed in Date-header order. The phishing_pot "
+                            "source is absent from this run: its repository tarball is over "
+                            "1.3 GB and did not finish downloading inside the workspace's "
+                            "per-command limit, so these rows are Nazario phishing plus "
+                            "SpamAssassin ham and spam, not the 16,786-message benchmark "
+                            "corpus."),
+                   "configs": []}
+        for config in ("static", "baseline", "suppressed"):
+            path = f"/tmp/stream_{config}.json"
+            if os.path.exists(path):
+                with open(path, "r", encoding="utf-8") as fh:
+                    payload["configs"].append(json.load(fh))
+        os.makedirs(os.path.dirname(args.out), exist_ok=True)
+        with open(args.out, "w", encoding="utf-8") as fh:
+            json.dump(payload, fh, indent=2)
+            fh.write("\n")
+        print(f"{'config':<12} {'prec':>6} {'rec':>6} {'f1':>6} {'fp':>5} {'fn':>5} {'rss MB':>7} {'msg/s':>7}")
+        for row in payload["configs"]:
+            o = row["overall"]
+            print(f"{row['config']:<12} {o['precision']:>6.3f} {o['recall']:>6.3f} {o['f1']:>6.3f} "
+                  f"{o['fp']:>5} {o['fn']:>5} {row['peak_rss_mb']:>7.1f} {row['messages_per_second']:>7.1f}")
+            h = row["second_half"]
+            print(f"{'  second half':<12} {h['precision']:>6.3f} {h['recall']:>6.3f} {h['f1']:>6.3f} "
+                  f"{h['fp']:>5} {h['fn']:>5}")
+        print(f"wrote {args.out}")
+        return 0
+
+    rows = load_stream(args.manifest, args.parts)
+    if args.limit:
+        rows = rows[: args.limit]
+    result = run(rows, args.config)
+    with open(f"/tmp/stream_{args.config}.json", "w", encoding="utf-8") as fh:
+        json.dump(result, fh, indent=2)
+    print(json.dumps({k: result[k] for k in ("config", "messages", "overall", "second_half",
+                                             "verdicts_changed", "messages_suppressed",
+                                             "suppressed_phishing", "peak_rss_mb",
+                                             "messages_per_second")}, indent=2))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

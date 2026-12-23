@@ -11,7 +11,7 @@
 
 **PhishScope reads a raw `.eml` and returns an explained verdict**: what the mail server said about SPF, DKIM and DMARC, every link and attachment that carries risk, a 0-100 score built from named evidence, and the analyst action to take. It runs as a CLI, as JSON, and as a browser console that analyses your own message locally.
 
-**185 tests**, CI green - `python -m pytest` runs them on every push, and `scripts/check_test_count.py` fails when this line stops matching what the suite collects.
+**197 tests**, CI green - `python -m pytest` runs them on every push, and `scripts/check_test_count.py` fails when this line stops matching what the suite collects.
 
 Live console: **https://samrudh2006.github.io/PhishScope/** (the analyser runs in the tab via Pyodide; no message is uploaded)
 
@@ -82,6 +82,63 @@ Evidence
   +  5  [content] reward/lottery framing: claim your
 ```
 <sub>Output of the committed command on a committed fixture; nothing edited.</sub>
+
+---
+
+## A live queue, not one message at a time
+
+`phishscope stream` runs the same engine over a queue instead of a file: one or
+more mail directories, a URL list, or both, with state that survives between
+messages and across restarts.
+
+- **Per-domain and per-sender history.** A From domain nobody has seen before
+  carries +6, a new sender address +2, and a domain with five or more earlier
+  messages and none of them flagged carries -8. The total adjustment is capped
+  at +-12, so history can nudge a verdict but never carry one: the weakest real
+  authentication signal is worth more than the whole bonus. These are stated
+  policy, not fitted weights, and DECISIONS PS-25 records why.
+- **An analyst's mark that keeps working.** `--mark-benign DOMAIN --reason ...`
+  suppresses that domain. Every later message from it comes back with
+  `suppressed: true`, its own score untouched, and the reason and analyst in the
+  action line. `--unmark` removes it. Suppressions are counted in `--stats`, so a
+  domain that keeps being suppressed is visible rather than silently quiet.
+- **More than one feed.** Every finding carries the sensor it came from, and the
+  counters are per sensor, so a gateway copy and a reported-mail mailbox land in
+  one queue without being confused for each other.
+- **Bounded state.** At most 50,000 domain profiles and 50,000 sender profiles,
+  least-recently-seen evicted first; the state file is written atomically, and
+  processed files are remembered by size and mtime so a restart does not
+  re-report them.
+
+```console
+$ phishscope stream --dir /var/spool/reports --sensor reports \
+    --dir /var/spool/gateway --sensor gateway \
+    --url-feed feeds/suspicious-urls.txt \
+    --state /var/lib/phishscope/state.json --jsonl findings.jsonl --follow
+$ phishscope stream --state /var/lib/phishscope/state.json \
+    --mark-benign partner-mailer.example --reason "known bulk sender" --analyst sam
+```
+
+**Measured on the committed gate pack** (300 real public messages: 150 phishing,
+150 ham) at the shipped threshold of 47, `python3 scripts/measure_stream.py`,
+23 Dec 2026:
+
+| configuration | precision | recall | F1 | FP | FN |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| static engine, no memory | 0.993 | 0.960 | 0.976 | 1 | 6 |
+| plus per-domain and per-sender history | 0.967 | 0.987 | 0.977 | 5 | 2 |
+| plus an analyst mark per domain | 0.967 | 0.987 | 0.977 | 5 | 2 |
+
+Read that honestly: history moved four phishing messages up into the malicious
+band and four ham messages down out of benign, so it bought recall with
+precision and left F1 where it was. On a 300-message pack almost every sender is
+new, which is exactly the case the novelty bonus is for and exactly the case it
+over-fires in; the third row is identical because the one flagged ham domain
+never wrote a second message, so there was nothing for a mark to suppress. The
+suppression path is covered by `tests/test_stream.py` and its cost (phishing
+suppressed by a wrong mark) is counted by the script on any stream where it
+fires.
+
 
 ---
 

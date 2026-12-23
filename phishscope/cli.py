@@ -7,6 +7,7 @@ import csv
 import json
 import os
 import sys
+import time
 
 from . import __version__
 from .analyzer import analyze_bytes, analyze_file
@@ -80,6 +81,105 @@ def _cmd_scan_dir(args: argparse.Namespace) -> int:
     return 0
 
 
+def _stream_row(analysis, verdict, source: str, sensor: str) -> dict:
+    email = analysis.parsed
+    return {
+        "ts": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+        "sensor": sensor,
+        "source": source,
+        "score": verdict.score,
+        "static_score": verdict.static_score,
+        "verdict": verdict.verdict,
+        "action": verdict.action,
+        "adjustment": verdict.adjustment,
+        "suppressed": verdict.suppressed,
+        "first_seen": verdict.first_seen,
+        "from": email.from_address,
+        "from_domain": email.from_domain,
+        "subject": email.subject,
+        "message_id": email.message_id,
+        "top_findings": [
+            {"code": f.code, "note": f.note, "points": f.points}
+            for f in analysis.findings[:3]
+        ],
+        "baseline": verdict.baseline.to_dict(),
+    }
+
+
+def _cmd_stream(args: argparse.Namespace) -> int:
+    from .stream import State, Triage
+
+    state = State.load(args.state, max_domains=args.max_domains, max_senders=args.max_senders) \
+        if args.state else State(max_domains=args.max_domains, max_senders=args.max_senders)
+
+    if args.mark_benign:
+        record = state.mark_benign(args.mark_benign, args.reason or "", analyst=args.analyst or "")
+        if args.state:
+            state.save(args.state)
+        print(f"suppressing {record['domain']}: {record['reason']}")
+        return 0
+    if args.unmark:
+        removed = state.unmark(args.unmark)
+        if args.state:
+            state.save(args.state)
+        print(("removed suppression for " if removed else "no suppression for ") + args.unmark)
+        return 0
+    if args.stats:
+        print(json.dumps(state.stats(), indent=2))
+        return 0
+
+    triage = Triage(state=state, live_dns=args.dns)
+    out = open(args.jsonl, "a", encoding="utf-8") if args.jsonl else sys.stdout
+    try:
+        while True:
+            emitted = 0
+            for source in args.dir or []:
+                sensor = args.sensor or os.path.basename(os.path.abspath(source)) or "mail"
+                for path in _iter_eml(source):
+                    try:
+                        stat = os.stat(path)
+                    except OSError:
+                        continue
+                    if state.already_processed(path, stat.st_size, stat.st_mtime):
+                        continue
+                    with open(path, "rb") as fh:
+                        raw = fh.read()
+                    analysis, verdict = triage.message(raw, sensor=sensor, source=path)
+                    row = _stream_row(analysis, verdict, path, sensor)
+                    out.write(json.dumps(row) + "\n")
+                    emitted += 1
+                    state.mark_processed(path, stat.st_size, stat.st_mtime)
+            for feed in args.url_feed or []:
+                sensor = f"url-feed:{os.path.basename(feed)}"
+                with open(feed, "r", encoding="utf-8") as fh:
+                    for line in fh:
+                        url = line.strip()
+                        if not url or url.startswith("#"):
+                            continue
+                        key = f"{feed}:{url}"
+                        if state.already_processed(key, 0, 0.0):
+                            continue
+                        out.write(json.dumps(triage.url(url, sensor=sensor)) + "\n")
+                        emitted += 1
+                        state.mark_processed(key, 0, 0.0)
+            out.flush()
+            if args.state:
+                state.save(args.state)
+            if not args.follow:
+                break
+            time.sleep(max(args.poll, 0.2))
+            if emitted == 0:
+                continue
+    except KeyboardInterrupt:
+        pass
+    finally:
+        if args.jsonl:
+            out.close()
+    if args.stats_after:
+        print(json.dumps(state.stats(), indent=2), file=sys.stderr)
+    return 0
+
+
 def _cmd_eval(args: argparse.Namespace) -> int:
     from .corpus import build_manifest, load_manifest
     from .evaluate import evaluate
@@ -149,6 +249,26 @@ def build_parser() -> argparse.ArgumentParser:
     build.add_argument("data_dir", help="directory holding the downloaded corpora")
     build.add_argument("--out", default="eval/corpus_manifest.json")
     build.set_defaults(func=_cmd_build_manifest)
+
+
+    st = sub.add_parser("stream", help="triage a live feed: mail directories and URL lists, with rolling per-domain state")
+    st.add_argument("--dir", action="append", help="directory to watch for .eml files (repeatable)")
+    st.add_argument("--url-feed", action="append", help="file of URLs, one per line (repeatable)")
+    st.add_argument("--sensor", help="sensor name for the mail directories (default: directory name)")
+    st.add_argument("--state", help="state file: loaded at start, saved after every pass")
+    st.add_argument("--jsonl", help="append findings as JSON lines here (default: stdout)")
+    st.add_argument("--follow", action="store_true", help="keep polling instead of running once")
+    st.add_argument("--poll", type=float, default=2.0, help="seconds between polls with --follow")
+    st.add_argument("--max-domains", type=int, default=50_000, help="bound on per-domain profiles")
+    st.add_argument("--max-senders", type=int, default=50_000, help="bound on per-sender profiles")
+    st.add_argument("--dns", action="store_true", help="add live SPF/DMARC/MX lookups")
+    st.add_argument("--mark-benign", metavar="DOMAIN", help="suppress this domain and exit")
+    st.add_argument("--unmark", metavar="DOMAIN", help="remove a suppression and exit")
+    st.add_argument("--reason", help="why the domain is benign (required with --mark-benign)")
+    st.add_argument("--analyst", help="who made the call (recorded in the suppression)")
+    st.add_argument("--stats", action="store_true", help="print state counters and exit")
+    st.add_argument("--stats-after", action="store_true", help="print state counters to stderr when the run ends")
+    st.set_defaults(func=_cmd_stream)
 
     serve = sub.add_parser("serve", help="run the web demo")
     serve.add_argument("--host", default="127.0.0.1")

@@ -454,3 +454,54 @@ fix 70 messages.
 **Cost.** The weakest slice is visible in the headline table, and the roadmap
 carries the real fix (an era-aware link score plus a newsletter classifier) as
 unfinished work rather than as a solved problem.
+
+---
+
+## PS-25 - Streaming history is stated policy, and it is bounded
+
+**Decision.** `phishscope stream` adjusts the batch score by at most +-12: +6 for
+a From domain never seen in this stream, +2 for a new sender address, -8 for a
+domain with five or more earlier messages and none flagged. Suppression by an
+analyst mark is applied after scoring, caps the verdict at benign, keeps the
+score the message itself earned and names the mark in the action line.
+
+**Alternatives.** Fit the adjustments on the corpus like the evidence weights;
+leave history out of the score entirely and show it as context only; let an
+analyst mark drop the message silently.
+
+**Why this one.** A fitted adjustment would be fitted on the same corpus that
+already decides the weights, and the measurement that matters for a queue - what
+history does to precision and recall as it fills up - cannot be made on the
+batch corpus at all. So the numbers are set from the structure of the problem
+(novelty can never outweigh the weakest authentication signal, relief only after
+five clean messages) and then measured, once, in `scripts/measure_stream.py`.
+That measurement is published whether or not it flatters the feature: it bought
+recall and cost precision on the 300-message gate pack. Silent suppression is
+what makes an analyst distrust a queue, so a suppressed message says so.
+
+**Cost.** The bonus over-fires on a stream where most senders are new, which the
+gate-pack measurement shows. The bound of +-12 is a ceiling on what the feature
+can ever contribute, so a message whose only problem is a novel sender can never
+be called malicious on that basis.
+
+---
+
+## PS-26 - A URL feed gets bands, because a URL has no headers
+
+**Decision.** `phishscope stream --url-feed` scores each URL with the URL rules
+alone and reports a band: malicious from 20 points, suspicious from 8.
+
+**Alternatives.** Reuse the message threshold of 47, which no single URL flag can
+reach; or report the raw points with no band at all.
+
+**Why this one.** A URL's points are not a message score: there is no SPF, no
+DKIM, no DMARC and no content behind them, so the fitted boundary does not mean
+what it means on a message. Twenty points is above every single weak flag
+(shortener 5, plain http 3, redirect 6) and inside the range of the flags that
+are findings on their own (IP literal 12, userinfo 12, brand lookalike), so one
+weak signal cannot band a URL as malicious by itself. The boundaries are policy
+and are labelled as such in the code, not fitted.
+
+**Cost.** The URL feed's bands are not comparable with the message verdicts, and
+the JSON says `points` next to `band` so nobody has to guess which scale they
+are reading.
