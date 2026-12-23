@@ -4,12 +4,12 @@
   "dependencies": [
     {
       "dependsOn": [],
-      "ref": "pkg:pypi/phishscope@1.0.1"
+      "ref": "pkg:pypi/phishscope@1.0.2"
     }
   ],
   "metadata": {
     "component": {
-      "bom-ref": "pkg:pypi/phishscope@1.0.1",
+      "bom-ref": "pkg:pypi/phishscope@1.0.2",
       "description": "Phishing email triage: header authentication, IOC extraction, risk scoring and analyst verdicts",
       "externalReferences": [
         {
@@ -43,9 +43,9 @@
           "value": "none"
         }
       ],
-      "purl": "pkg:pypi/phishscope@1.0.1",
+      "purl": "pkg:pypi/phishscope@1.0.2",
       "type": "application",
-      "version": "1.0.1"
+      "version": "1.0.2"
     },
     "tools": {
       "components": [
