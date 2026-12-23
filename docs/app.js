@@ -542,7 +542,7 @@
       "",
       `- Ticket: ${incident.id}`,
       `- Generated: ${new Date().toISOString()}`,
-      `- Engine: PhishScope ${a.tool ? a.tool.version : "1.0.0"} (${a.score_detail ? a.score_detail.model : "fitted"} model)`,
+      `- Engine: PhishScope ${a.tool ? a.tool.version : "1.0.1"} (${a.score_detail ? a.score_detail.model : "fitted"} model)`,
       `- Status: ${status.status}${status.assignee ? ` / ${status.assignee}` : ""}`,
       status.reason ? `- False-positive reason: ${status.reason}` : "",
       "",
