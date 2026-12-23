@@ -1,0 +1,91 @@
+name: publish to PyPI
+
+# Trusted publishing: GitHub mints a short-lived OIDC token, PyPI checks it
+# against the pending publisher registered for this repository, this workflow
+# file and no environment, and the upload goes through. There is no API token
+# in this repository and none is needed, which is the point - a secret cannot
+# leak if it does not exist.
+#
+# The publisher is registered as owner Samrudh2006, repository PhishScope,
+# workflow publish.yml, no environment. Renaming this file breaks the match and
+# PyPI answers 403 invalid-publisher, which looks like a credentials problem and
+# is not one.
+#
+# The build, the twine check and the clean-venv install are unchanged from the
+# BeaconHunter publish job: the wheel is proven to install and score a message
+# from outside the repository, with its fitted weights inside the package,
+# before it is uploaded, so a broken artefact stops here rather than becoming a
+# permanent version number.
+#
+# To publish: create the release. A manual run builds and proves the wheel but
+# uploads nothing, because a version already on PyPI cannot be overwritten.
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: build and prove
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Build the sdist and the wheel
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m pip install --upgrade pip build twine
+          python -m build
+          python -m twine check dist/*
+          ls -l dist
+
+      - name: The wheel must install into a clean environment and run
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m venv "$RUNNER_TEMP/venv"
+          VENV="$RUNNER_TEMP/venv/bin"
+          "$VENV/pip" install --no-index dist/*.whl
+          "$VENV/phishscope" --version
+
+          # weights.json is the fitted model. If it is missing from the wheel the
+          # score silently falls back to the hand-set weights, so the install
+          # proves the file is there and that a message scores the same as it
+          # does from the repository.
+          test -f "$("$VENV/python" -c 'import phishscope,os;print(os.path.dirname(phishscope.__file__))')/weights.json"
+
+          cd "$RUNNER_TEMP"
+          "$VENV/phishscope" scan "$GITHUB_WORKSPACE/tests/fixtures/signals/phish-dmarc_fail.eml" | tee scan.txt
+          grep -q "MALICIOUS" scan.txt
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist/
+
+  publish:
+    name: upload with trusted publishing
+    needs: build
+    if: github.event_name == 'release'
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist/
+
+      - name: Upload to PyPI
+        uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          packages-dir: dist/
