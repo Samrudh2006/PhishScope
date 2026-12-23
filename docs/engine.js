@@ -155,7 +155,24 @@ def _phishscope_version():
     return `<span class="pill ${cls}">${window.PhishScope.esc(value)}</span>`;
   }
 
+  async function loadSample() {
+    const path = "./samples/huntington-bank-phish.eml";
+    statusEl.textContent = "loading the sample message";
+    try {
+      const res = await fetch(path, { cache: "no-cache" });
+      if (!res.ok) throw new Error(path + " -> " + res.status);
+      const text = await res.text();
+      rawInput.value = text;
+      window.PhishScope.showView("live");
+      await runAnalysis(text, "huntington-bank-phish.eml (sample)");
+    } catch (err) {
+      statusEl.textContent = "sample message not available: " + err.message;
+    }
+  }
+
   function bind() {
+    const btnSample = document.getElementById("btnSample");
+    if (btnSample) btnSample.addEventListener("click", loadSample);
     drop.addEventListener("click", () => fileInput.click());
     fileInput.addEventListener("change", async () => {
       const file = fileInput.files && fileInput.files[0];
@@ -187,6 +204,8 @@ def _phishscope_version():
     });
     // warm the runtime in the background so the first scan feels quick
     setTimeout(() => { init().catch(() => {}); }, 1200);
+    // ?sample=1 opens straight onto the sample message, for the suite hub's Try it link
+    if (new URLSearchParams(location.search).has("sample")) setTimeout(loadSample, 400);
   }
 
   window.PhishScope = window.PhishScope || {};
