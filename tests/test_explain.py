@@ -1,7 +1,12 @@
 """The explanation is built from the analysis, not from a template."""
 import unittest
 
+from pathlib import Path
+
 from phishscope import explain
+from phishscope.analyzer import analyze_file
+
+FIXTURES = Path(__file__).parent / "fixtures" / "signals"
 
 
 def payload(**overrides):
@@ -61,6 +66,28 @@ class ExplainTests(unittest.TestCase):
         self.assertIn("Quarantine the message", explain.explain_analysis(payload()))
         held = payload(verdict="suspicious", score=60)
         self.assertIn("Hold it for a person", explain.explain_analysis(held))
+
+    def test_auth_result_reads_the_shape_the_analysis_actually_stores(self):
+        # The analysis nests each mechanism and keeps DKIM as a list of signatures.
+        # Reading the raw value as a string made every mechanism look absent, and the
+        # paragraph then announced "authentication passed" over a message whose SPF
+        # and DMARC both said none.
+        nested = {"authentication": {
+            "spf": {"mechanism": "spf", "result": "none", "domain": "mail.red-collar.ru"},
+            "dkim": [{"mechanism": "dkim", "result": "fail", "domain": "mail.red-collar.ru"}],
+            "dmarc": {"mechanism": "dmarc", "result": "pass"},
+        }}
+        self.assertEqual(explain.auth_result(nested, "spf"), "none")
+        self.assertEqual(explain.auth_result(nested, "dkim"), "fail")
+        self.assertEqual(explain.auth_result(nested, "dmarc"), "pass")
+        self.assertEqual(explain.auth_result(nested, "arc"), "")
+
+    def test_a_real_failed_message_never_says_authentication_passed(self):
+        payload = analyze_file(str(FIXTURES / "phish-spf_none.eml")).to_dict()
+        text = explain.explain_analysis(payload)
+        self.assertNotIn("authentication passed", text)
+        self.assertIn("SPF, DKIM, DMARC", text)
+
 
 
 if __name__ == "__main__":

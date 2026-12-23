@@ -33,6 +33,30 @@ def _direction(contribution: float) -> str:
     return "raised" if contribution >= 0 else "lowered"
 
 
+FAILING_AUTH = ("fail", "none", "softfail", "permerror", "temperror")
+
+
+def auth_result(payload, mechanism: str) -> str:
+    """The normalized result for one mechanism, whatever shape the analysis stored.
+
+    The analysis nests each mechanism ({"result": "none", ...}) and stores DKIM as a
+    list of signatures. Reading the raw value as a string is how an earlier version
+    announced "authentication passed" over a message whose SPF and DMARC both said
+    none - so this reads the result field and lowercases it, and returns "" when the
+    mechanism is absent.
+    """
+    value = (payload.get("authentication") or {}).get(mechanism)
+    if value is None:
+        return ""
+    if isinstance(value, list):
+        results = [auth_result({"authentication": {mechanism: item}}, mechanism) for item in value]
+        results = [item for item in results if item]
+        return results[0] if results else ""
+    if isinstance(value, dict):
+        value = value.get("result", "")
+    return str(value).strip().lower()
+
+
 def explain_analysis(payload: dict) -> str:
     detail = payload.get("score_detail") or {}
     findings = payload.get("findings") or []
@@ -68,9 +92,8 @@ def explain_analysis(payload: dict) -> str:
                      "engine turns into the 0-100 score above."
                      % (float(detail["raw_points"]), detail.get("model", "fitted")))
 
-    auth = payload.get("authentication") or {}
     failed = [name for name in ("spf", "dkim", "dmarc")
-              if str(auth.get(name, "")).lower() in ("fail", "none", "softfail", "permerror")]
+              if auth_result(payload, name) in FAILING_AUTH]
     if failed:
         lines.append("What would make this benign: the %s result(s) would be explained by a "
                      "forwarding list or a mailing list that rewrites the envelope, and by a "
