@@ -11,7 +11,7 @@
 
 **PhishScope reads a raw `.eml` and returns an explained verdict**: what the mail server said about SPF, DKIM and DMARC, every link and attachment that carries risk, a 0-100 score built from named evidence, and the analyst action to take. It runs as a CLI, as JSON, and as a browser console that analyses your own message locally.
 
-**217 tests**, CI green - `python -m pytest` runs them on every push, and `scripts/check_test_count.py` fails when this line stops matching what the suite collects.
+**225 tests**, CI green - `python -m pytest` runs them on every push, and `scripts/check_test_count.py` fails when this line stops matching what the suite collects.
 
 Live console: **https://samrudh2006.github.io/PhishScope/** (the analyser runs in the tab via Pyodide; no message is uploaded)
 
@@ -199,6 +199,40 @@ live run on the flagged domain in the fixture: registered 2025-01-01, registrar
 NameCheap, nameservers on `registrar-servers.com`, no A record, and
 `certificates: unavailable` because crt.sh did not answer that minute - which is
 what the file says rather than a number nobody measured.
+
+
+---
+
+## A second detection family: the page, not the string
+
+Every other signal here reads a string. Phishing kits are copied, so the same
+page comes back with a different host and an identical DOM. `phishscope/dom.py`
+fingerprints the HTML body instead: the tag path sequence with depth, the form
+shape (input types and names), and the visible text with digits and punctuation
+collapsed, so a changed date or reference number does not break a match. A
+message is compared with a bank of known-bad templates; the score blends
+structural Jaccard with text containment, and the threshold (0.55) is fixed in
+the module rather than tuned on the set it is measured against.
+
+**Measured on the committed gate pack** (`python3 scripts/measure_dom.py`): the
+bank is the first half of the pack's phishing messages (55 templates), the
+evaluation set is the other 75 phishing messages plus all 150 ham.
+
+| configuration | precision | recall | TP | FP | FN |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| template similarity alone | 0.950 | 0.253 | 19 | 1 | 56 |
+| the engine alone | 0.986 | 0.960 | 72 | 1 | 3 |
+| engine or template | 0.973 | 0.960 | 72 | 2 | 3 |
+
+The honest reading: the family is real and it is precise (0.950 on its own), but
+on this corpus it adds **nothing** - it caught no phishing message the engine
+missed and cost one extra false positive. The reason is in the numbers: template
+matching needs a copy of the same kit in the bank, and 55 templates cover a
+quarter of the remaining phishing. A production bank would be built from every
+message the queue has ever confirmed, which this measurement cannot simulate
+without leaking the evaluation set. The threshold sweep in
+`eval/results/dom_templates.json` shows what moving the cut does, so the single
+number above is not the whole story.
 
 
 ---

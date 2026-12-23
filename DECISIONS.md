@@ -555,3 +555,28 @@ queue.
 **Cost.** A stale cache entry up to 24 hours old can be shown as current unless
 the reader checks `fetched_at`; the TTL is a policy, not a guarantee, and the
 timestamp is in the file so it can be checked.
+
+---
+
+## PS-29 - The second detection family is published with the result that it adds nothing
+
+**Decision.** `phishscope/dom.py` implements template similarity as a separate,
+measurable family, and the README publishes what it did on the gate pack: 0.950
+precision at 0.253 recall on its own, and no phishing message caught that the
+engine missed, at the cost of one extra false positive.
+
+**Alternatives.** Leave the family out because it does not help yet; ship it
+with only its own precision/recall and let the reader assume it adds coverage;
+build the bank from all phishing messages, which would have made the number look
+good and meant nothing.
+
+**Why this one.** The claim the user asked about is "a second family, measured".
+A family that is measured and honestly reported as adding nothing today is worth
+more than one reported at a flattering number measured against its own bank. The
+threshold is fixed in advance for the same reason: a cut chosen on the
+evaluation set measures the choice, not the family.
+
+**Cost.** A reader can reasonably conclude the feature should not be switched on
+for this corpus, and they would be right - it is off by default in the engine
+and reachable only through the module and the measurement script until a bank
+built from a live queue's confirmed messages shows it earns its place.

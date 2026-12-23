@@ -1,0 +1,92 @@
+{
+  "pack": "tests/fixtures/gate_pack.jsonl.gz",
+  "bank_messages": 75,
+  "bank_templates": 55,
+  "evaluated": 225,
+  "threshold": 0.55,
+  "template_only": {
+    "tp": 19,
+    "fp": 1,
+    "fn": 56,
+    "tn": 149,
+    "precision": 0.95,
+    "recall": 0.2533
+  },
+  "engine_only": {
+    "tp": 72,
+    "fp": 1,
+    "fn": 3,
+    "tn": 149,
+    "precision": 0.9863,
+    "recall": 0.96
+  },
+  "engine_or_template": {
+    "tp": 72,
+    "fp": 2,
+    "fn": 3,
+    "tn": 148,
+    "precision": 0.973,
+    "recall": 0.96
+  },
+  "incremental": {
+    "phishing_caught_that_engine_missed": 0,
+    "extra_false_positives": 1
+  },
+  "sweep": [
+    {
+      "tp": 30,
+      "fp": 1,
+      "fn": 45,
+      "tn": 149,
+      "precision": 0.9677,
+      "recall": 0.4,
+      "threshold": 0.35
+    },
+    {
+      "tp": 25,
+      "fp": 1,
+      "fn": 50,
+      "tn": 149,
+      "precision": 0.9615,
+      "recall": 0.3333,
+      "threshold": 0.45
+    },
+    {
+      "tp": 19,
+      "fp": 1,
+      "fn": 56,
+      "tn": 149,
+      "precision": 0.95,
+      "recall": 0.2533,
+      "threshold": 0.55
+    },
+    {
+      "tp": 2,
+      "fp": 0,
+      "fn": 73,
+      "tn": 150,
+      "precision": 1.0,
+      "recall": 0.0267,
+      "threshold": 0.65
+    },
+    {
+      "tp": 1,
+      "fp": 0,
+      "fn": 74,
+      "tn": 150,
+      "precision": 1.0,
+      "recall": 0.0133,
+      "threshold": 0.75
+    },
+    {
+      "tp": 1,
+      "fp": 0,
+      "fn": 74,
+      "tn": 150,
+      "precision": 1.0,
+      "recall": 0.0133,
+      "threshold": 0.85
+    }
+  ],
+  "note": "Bank is the first half of the pack's phishing messages; the evaluation set is the second half plus every ham message. The 300-message gate pack, not the 5,116-message held-out split."
+}
