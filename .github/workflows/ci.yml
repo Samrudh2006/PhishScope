@@ -23,6 +23,8 @@ jobs:
           pip install -e . pytest
       - name: Signal tests and precision gate
         run: pytest -q
+      - name: the README's test count is the collected count
+        run: python scripts/check_test_count.py
   console:
     runs-on: ubuntu-latest
     steps:
