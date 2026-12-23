@@ -323,3 +323,134 @@ trade recall for precision and nothing would say so.
 
 **Cost.** The gate runs on a 300-row pack, so it catches regressions larger than
 the sampling noise of that pack and nothing smaller.
+
+---
+
+## PS-18 — An empty message may be held, but it cannot be quarantined
+
+**Decision.** Scoring applies an evidence ceiling: a message with no findings at
+all stays below the suspicious band, and a message whose only finding is the
+absence of a body may be held for review but cannot reach MALICIOUS (`401fded`).
+
+**Alternatives.** Raise the threshold, which was the obvious fix.
+
+**Why this one.** The defect was not the threshold. The fitted intercept is
+-2.79 and the `empty_body` weight is 1.199, so an empty message reached a score
+of 54 against a cutoff of 46.5 and was quarantined on one content finding, with
+no authentication evidence, no links and no attachments. A header-only message
+and a delivery bounce did the same. Raising the cutoff would have moved every
+message, including the ones carrying real evidence.
+
+**Cost.** Some messages that scored above the line now come back below it, and
+the measured numbers moved when this shipped. `NO_EVIDENCE_CODES` is a list that
+has to be maintained as evidence codes are added.
+
+---
+
+## PS-19 — A 100 KB link is truncated in the report, and the finding stays
+
+**Decision.** The report truncates what it quotes from a URL; the finding and
+its score are unchanged (`401fded`).
+
+**Alternatives.** Print the URL in full, which is what happened: a one-line
+message produced a 100,912-byte text report. Or drop the finding.
+
+**Why this one.** The report is read by a person and pasted into a ticket. A
+single long URL can push everything else off the screen and make the ticket
+unusable. Truncating the quote keeps the evidence readable; dropping the finding
+would remove the reason for the verdict.
+
+**Cost.** The analyst sometimes has to open the message to see the full URL,
+which is one extra step on exactly the messages that are most suspicious.
+
+---
+
+## PS-20 — Every evidence code needs two fixtures: one that fires it, one that must not
+
+**Decision.** `tests/test_signals.py` holds a real phishing fixture that must
+fire each evidence code and a real ham fixture that must not.
+
+**Alternatives.** One fixture per code, which proves it fires; or a coverage
+target on the scoring module.
+
+**Why this one.** A code that fires on everything passes a "does it fire" test
+and destroys precision. The ham half is the half that catches the rule being too
+broad, and every one of the rule fixes in PS-10 through PS-14 started as a ham
+fixture that fired when it should not have.
+
+**Cost.** Two fixtures per code, roughly 40 codes, and each fixture is a real
+message that has to be small enough to commit and rich enough to exercise the
+code.
+
+---
+
+## PS-21 — The console analyses the message in the tab, and never uploads it
+
+**Decision.** `docs/engine/` carries a copy of the Python package, Pyodide loads
+it in the browser, and the same `analyze_bytes()` entry point runs there.
+
+**Alternatives.** A server endpoint that accepts a posted `.eml`.
+
+**Why this one.** The message a user brings to a phishing triage tool is the
+evidence of an attack against them: it contains their address, their
+correspondents and often a live credential-harvesting link. Uploading it to a
+demo server is the wrong default for a security tool, and a static page also
+means no server to keep alive.
+
+**Cost.** The engine copy has to be rebuilt when the package changes, the page
+is slow to start, and there is no server-side telemetry to learn from.
+
+---
+
+## PS-22 — Per-source recall is published, not just the pooled number
+
+**Decision.** Recall is reported per source (phishing_pot 0.972, Nazario #0
+0.868, #1 0.887, #2 0.856, #3 0.958, 2005 0.500) and the ham rate per slice
+(`easy_ham` 0.8%, `easy_ham_2` 0.43%, `modern_ham` 2.1%, `hard_ham` 8.6%).
+
+**Alternatives.** One pooled figure, which is the number a reader asks for and
+the only one a summary needs.
+
+**Why this one.** The pooled 0.944 hides a 0.500 on the 2005 Nazario set, which
+is the most useful single fact about this model: it is tuned for modern mail and
+degrades on older plain-text phishing. A pooled number would have made that
+invisible.
+
+**Cost.** A table that invites the reader to ask why one slice is at 0.500, and
+an answer that is a limitation rather than a fix.
+
+---
+
+## PS-23 — Spam is measured and published although it is out of scope
+
+**Decision.** The README reports that 18.8% of the corpus's spam is caught at
+the phishing cutoff, and says explicitly that this is not the target.
+
+**Alternatives.** Omit the column, since PhishScope is not a spam filter.
+
+**Why this one.** The corpus contains 1,846 spam messages and a reader will
+notice them in the counts. Reporting the rate with "low by design" attached is
+more credible than leaving a gap someone else will fill with a guess.
+
+**Cost.** A number that looks like a weakness in a table of strengths, and an
+explanation that has to travel with it.
+
+---
+
+## PS-24 — The hard-ham slice is kept, named as the weakest, and not tuned away
+
+**Decision.** `hard_ham` (6 of 70 flagged, 8.6%) stays in the corpus and in the
+results table, and the README says the fix is deferred.
+
+**Alternatives.** Drop the slice, which would raise the pooled false-positive
+rate's appearance; or tune until it moves.
+
+**Why this one.** Those messages are pre-TLS newsletters whose only risk
+evidence is link volume and plain `http://`, and the engine has no signal that
+says "bulk marketing". Every attempt to separate them so far traded phishing
+recall for it, and a tuned threshold would have moved the whole distribution to
+fix 70 messages.
+
+**Cost.** The weakest slice is visible in the headline table, and the roadmap
+carries the real fix (an era-aware link score plus a newsletter classifier) as
+unfinished work rather than as a solved problem.
