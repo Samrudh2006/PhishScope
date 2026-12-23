@@ -70,5 +70,7 @@ jobs:
                scan huntington-bank-phish.eml --fail-on 90 > /dev/null; then
             echo "::error::--fail-on 90 should have exited non-zero on a 100/100 message"; exit 1
           fi
+          # --fail-on exits 1 when the score *reaches* the value, so a 100/100 message
+          # fails at 100 as well. The passing case has to be a floor above it.
           docker run --rm -v "$PWD/docs/samples:/data:ro" phishscope:ci \
-            scan huntington-bank-phish.eml --fail-on 100 > /dev/null
+            scan huntington-bank-phish.eml --fail-on 101 > /dev/null
