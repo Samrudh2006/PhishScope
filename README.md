@@ -27,7 +27,7 @@ Live console: **https://samrudh2006.github.io/PhishScope/** (the analyser runs i
 
 | Incident queue with header inspector | Live scan, running the engine in the browser |
 | --- | --- |
-| ![Console](docs/img/console-queue.png) | ![Live scan](docs/img/console-live.png) |
+| ![Console](docs/img/console-queue.png) | ![Live scan of a real phishing message: score 100, MALICIOUS, SPF, DKIM and DMARC all none, with the evidence lines underneath](docs/img/console-live.png) |
 
 | Ticket preview before export | The same console at 390 px |
 | --- | --- |
