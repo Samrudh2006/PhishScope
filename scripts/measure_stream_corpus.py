@@ -66,7 +66,18 @@ SOURCE_FILES = [
 ]
 
 
-def build_cache(cache_path: str, data_dir: str = "data/raw") -> int:
+def build_cache(cache_path: str, data_dir: str = "data/raw", only: str | None = None) -> int:
+    """Build the cache for one source (``only``) or for every source."""
+    if only:
+        targets = [row for row in SOURCE_FILES if row[0] == only]
+        if not targets:
+            raise SystemExit(f"unknown source {only!r}; known: {[r[0] for r in SOURCE_FILES]}")
+    else:
+        targets = SOURCE_FILES
+    return _build_cache(cache_path, data_dir, targets)
+
+
+def _build_cache(cache_path: str, data_dir: str, targets: list) -> int:
     """Read every source once, de-duplicate, order by Date, write the cache.
 
     ``read_record`` re-reads a whole mailbox per message, which makes building
@@ -77,7 +88,7 @@ def build_cache(cache_path: str, data_dir: str = "data/raw") -> int:
 
     seen: set[str] = set()
     rows: list[dict] = []
-    for name, kind, label, rel in SOURCE_FILES:
+    for name, kind, label, rel in targets:
         path = os.path.join(data_dir, rel)
         if not os.path.exists(path):
             continue
@@ -225,6 +236,8 @@ def main() -> int:
                         help="ordered stream cache, built on first use")
     parser.add_argument("--build-cache", action="store_true",
                         help="build the ordered stream cache and exit")
+    parser.add_argument("--only", help="with --build-cache, one source name")
+    parser.add_argument("--merge", nargs="*", help="merge per-source cache files into --cache")
     args = parser.parse_args()
 
     if args.combine:
@@ -258,8 +271,25 @@ def main() -> int:
         return 0
 
     if args.build_cache:
-        count = build_cache(args.cache)
-        print(f"cached {count} messages in Date order at {args.cache}")
+        count = build_cache(args.cache, only=args.only)
+        print(f"cached {count} messages from {args.only or 'every source'} at {args.cache}")
+        return 0
+    if args.merge:
+        rows = []
+        seen: set[str] = set()
+        for path in args.merge:
+            with open(path, "r", encoding="utf-8") as fh:
+                for line in fh:
+                    row = json.loads(line)
+                    if row["record"]["id"] in seen:
+                        continue
+                    seen.add(row["record"]["id"])
+                    rows.append(row)
+        rows.sort(key=lambda r: (r["when"], r["record"]["id"]))
+        with open(args.cache, "w", encoding="utf-8") as fh:
+            for row in rows:
+                fh.write(json.dumps(row) + "\n")
+        print(f"merged {len(rows)} messages into {args.cache}")
         return 0
 
     rows = load_stream(args.manifest, args.parts, args.cache)

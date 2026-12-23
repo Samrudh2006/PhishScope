@@ -1,0 +1,169 @@
+{
+  "measured_at": "2026-12-23T15:24:19Z",
+  "sources": [
+    "nazario (phishing)",
+    "spamassassin (ham, spam)"
+  ],
+  "note": "Local corpus streamed in Date-header order. The phishing_pot source is absent from this run: its repository tarball is over 1.3 GB and did not finish downloading inside the workspace's per-command limit, so these rows are Nazario phishing plus SpamAssassin ham and spam, not the 16,786-message benchmark corpus.",
+  "configs": [
+    {
+      "config": "static",
+      "threshold": 46,
+      "overall": {
+        "n": 10605,
+        "tp": 4238,
+        "fp": 434,
+        "fn": 406,
+        "tn": 5527,
+        "precision": 0.9071,
+        "recall": 0.9126,
+        "f1": 0.9098
+      },
+      "second_half": {
+        "n": 5303,
+        "tp": 4219,
+        "fp": 18,
+        "fn": 405,
+        "tn": 661,
+        "precision": 0.9958,
+        "recall": 0.9124,
+        "f1": 0.9523
+      },
+      "messages": 10605,
+      "adjusted_scores": 0,
+      "verdicts_changed": 0,
+      "suppressions": 0,
+      "messages_suppressed": 0,
+      "suppressed_phishing": 0,
+      "suppressed_ham": 0,
+      "suppressed_spam": 0,
+      "peak_rss_mb": 111.3,
+      "elapsed_s": 24.9,
+      "messages_per_second": 426.7,
+      "state": {
+        "messages": 0,
+        "flagged": 0,
+        "suppressed": 0,
+        "domains_tracked": 0,
+        "senders_tracked": 0,
+        "suppressions": 0,
+        "sensors": {},
+        "bounds": {
+          "max_domains": 50000,
+          "max_senders": 50000
+        }
+      },
+      "measured_at": "2026-12-23T15:23:24Z"
+    },
+    {
+      "config": "baseline",
+      "threshold": 46,
+      "overall": {
+        "n": 10605,
+        "tp": 4344,
+        "fp": 832,
+        "fn": 300,
+        "tn": 5129,
+        "precision": 0.8393,
+        "recall": 0.9354,
+        "f1": 0.8847
+      },
+      "second_half": {
+        "n": 5303,
+        "tp": 4324,
+        "fp": 28,
+        "fn": 300,
+        "tn": 651,
+        "precision": 0.9936,
+        "recall": 0.9351,
+        "f1": 0.9635
+      },
+      "messages": 10605,
+      "adjusted_scores": 4606,
+      "verdicts_changed": 1278,
+      "suppressions": 0,
+      "messages_suppressed": 0,
+      "suppressed_phishing": 0,
+      "suppressed_ham": 0,
+      "suppressed_spam": 0,
+      "peak_rss_mb": 113.2,
+      "elapsed_s": 25.0,
+      "messages_per_second": 423.4,
+      "state": {
+        "messages": 10605,
+        "flagged": 7464,
+        "suppressed": 0,
+        "domains_tracked": 1747,
+        "senders_tracked": 4527,
+        "suppressions": 0,
+        "sensors": {
+          "corpus": {
+            "messages": 10605,
+            "flagged": 7464,
+            "suppressed": 0
+          }
+        },
+        "bounds": {
+          "max_domains": 50000,
+          "max_senders": 50000
+        }
+      },
+      "measured_at": "2026-12-23T15:23:52Z"
+    },
+    {
+      "config": "suppressed",
+      "threshold": 46,
+      "overall": {
+        "n": 10605,
+        "tp": 3431,
+        "fp": 467,
+        "fn": 1213,
+        "tn": 5494,
+        "precision": 0.8802,
+        "recall": 0.7388,
+        "f1": 0.8033
+      },
+      "second_half": {
+        "n": 5303,
+        "tp": 3411,
+        "fp": 16,
+        "fn": 1213,
+        "tn": 663,
+        "precision": 0.9953,
+        "recall": 0.7377,
+        "f1": 0.8473
+      },
+      "messages": 10605,
+      "adjusted_scores": 3409,
+      "verdicts_changed": 3303,
+      "suppressions": 467,
+      "messages_suppressed": 3062,
+      "suppressed_phishing": 961,
+      "suppressed_ham": 1141,
+      "suppressed_spam": 960,
+      "peak_rss_mb": 113.4,
+      "elapsed_s": 24.9,
+      "messages_per_second": 425.7,
+      "state": {
+        "messages": 10605,
+        "flagged": 5146,
+        "suppressed": 3062,
+        "domains_tracked": 1747,
+        "senders_tracked": 4527,
+        "suppressions": 467,
+        "sensors": {
+          "corpus": {
+            "messages": 10605,
+            "flagged": 5146,
+            "suppressed": 3062
+          }
+        },
+        "bounds": {
+          "max_domains": 50000,
+          "max_senders": 50000
+        }
+      },
+      "measured_at": "2026-12-23T15:24:17Z"
+    }
+  ]
+}

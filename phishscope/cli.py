@@ -114,6 +114,34 @@ def _cmd_export(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_detectors(args: argparse.Namespace) -> int:
+    from .detectors import load_dir, run, validate
+
+    good, bad = load_dir(args.dir)
+    for path, problems in bad:
+        for problem in problems:
+            print(f"invalid detector {path}: {problem}", file=sys.stderr)
+    if bad:
+        return 1
+    if args.validate_only:
+        print(f"{len(good)} detector(s) valid in {args.dir}")
+        return 0
+    if not os.path.exists(args.file):
+        print(f"error: no such file: {args.file}", file=sys.stderr)
+        return 2
+    analysis = analyze_file(args.file)
+    matches = run(good, analysis)
+    if args.json:
+        print(json.dumps({"score": analysis.score, "verdict": analysis.verdict,
+                          "matches": matches}, indent=2))
+    else:
+        print(f"{args.file}: score {analysis.score} ({analysis.verdict}), "
+              f"{len(matches)} of {len(good)} detectors matched")
+        for match in matches:
+            print(f"  + {match['name']} [{match['slug']}] codes={','.join(match['codes_matched'])}")
+    return 0
+
+
 def _cmd_enrich(args: argparse.Namespace) -> int:
     from .enrich import Cache, enrich_analysis
 
@@ -188,7 +216,13 @@ def _cmd_stream(args: argparse.Namespace) -> int:
         while True:
             emitted = 0
             for source in args.dir or []:
-                sensor = args.sensor or os.path.basename(os.path.abspath(source)) or "mail"
+                # --dir accepts "sensor=path" so one process can read several
+                # feeds and keep them apart in the counters and the JSONL.
+                if "=" in source and not os.path.exists(source):
+                    label, _, source = source.partition("=")
+                    sensor = label or args.sensor or "mail"
+                else:
+                    sensor = args.sensor or os.path.basename(os.path.abspath(source)) or "mail"
                 for path in _iter_eml(source):
                     try:
                         stat = os.stat(path)
@@ -306,7 +340,8 @@ def build_parser() -> argparse.ArgumentParser:
 
 
     st = sub.add_parser("stream", help="triage a live feed: mail directories and URL lists, with rolling per-domain state")
-    st.add_argument("--dir", action="append", help="directory to watch for .eml files (repeatable)")
+    st.add_argument("--dir", action="append",
+                    help="directory to watch for .eml files (repeatable); SENSOR=PATH names the feed")
     st.add_argument("--url-feed", action="append", help="file of URLs, one per line (repeatable)")
     st.add_argument("--sensor", help="sensor name for the mail directories (default: directory name)")
     st.add_argument("--state", help="state file: loaded at start, saved after every pass")
@@ -339,6 +374,14 @@ def build_parser() -> argparse.ArgumentParser:
     en.add_argument("--offline", action="store_true", help="use the cache only, never the network")
     en.add_argument("--limit", type=int, default=5, help="how many flagged domains to look up")
     en.set_defaults(func=_cmd_enrich)
+
+
+    de = sub.add_parser("detectors", help="run analyst-authored detectors from a directory")
+    de.add_argument("--dir", default="rules", help="directory of detector JSON files")
+    de.add_argument("--file", help="message to test them against")
+    de.add_argument("--validate-only", action="store_true", help="check the directory and exit")
+    de.add_argument("--json", action="store_true")
+    de.set_defaults(func=_cmd_detectors)
 
     serve = sub.add_parser("serve", help="run the web demo")
     serve.add_argument("--host", default="127.0.0.1")

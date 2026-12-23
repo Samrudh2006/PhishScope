@@ -11,7 +11,7 @@
 
 **PhishScope reads a raw `.eml` and returns an explained verdict**: what the mail server said about SPF, DKIM and DMARC, every link and attachment that carries risk, a 0-100 score built from named evidence, and the analyst action to take. It runs as a CLI, as JSON, and as a browser console that analyses your own message locally.
 
-**229 tests**, CI green - `python -m pytest` runs them on every push, and `scripts/check_test_count.py` fails when this line stops matching what the suite collects.
+**243 tests**, CI green - `python -m pytest` runs them on every push, and `scripts/check_test_count.py` fails when this line stops matching what the suite collects.
 
 Live console: **https://samrudh2006.github.io/PhishScope/** (the analyser runs in the tab via Pyodide; no message is uploaded)
 
@@ -28,6 +28,11 @@ Live console: **https://samrudh2006.github.io/PhishScope/** (the analyser runs i
 | Incident queue with header inspector | Live scan, running the engine in the browser |
 | --- | --- |
 | ![Console](docs/img/console-queue.png) | ![Live scan of a real phishing message: score 100, MALICIOUS, SPF, DKIM and DMARC all none, with the evidence lines underneath](docs/img/console-live.png) |
+
+
+| Sensors: one queue, two feeds | Authoring: a detector run against a finding in the tab |
+| --- | --- |
+| ![Sensors view: gateway 46 messages, 43 flagged, 1 suppressed, 31 domains first seen; reports 5 messages](docs/img/console-sensors.png) | ![Authoring view: a rule form, a finding picked as the test sample, and the run result showing which evidence matched and which was missing](docs/img/console-author.png) |
 
 | Ticket preview before export | The same console at 390 px |
 | --- | --- |
@@ -82,6 +87,38 @@ Evidence
   +  5  [content] reward/lottery framing: claim your
 ```
 <sub>Output of the committed command on a committed fixture; nothing edited.</sub>
+
+---
+
+## The console: two feeds, and a detector you can write
+
+The console is the same static page it was, with two views added.
+
+**Sensors.** `phishscope stream --dir gateway=/spool/gateway --dir
+reports=/spool/reports --jsonl findings.jsonl` tags every finding with the feed
+it came from. Load that file in the console and the queue, the counts and the
+suppression marks carry the sensor through: the Sensors table is built from the
+rows in the file, not from a second calculation, so the page and the file cannot
+disagree. The committed sample (`docs/data/stream-sample.jsonl`) is real output:
+the stream command run over this repository's own fixture messages through two
+feeds, after one domain was marked benign, so one row carries a real suppression
+line. The screenshot above is that sample loaded.
+
+**Authoring.** Write a detector, run it against a finding in the tab, then take
+the file and commit it yourself. The console holds no write credential, has no
+commit button and never talks to GitHub: it validates the rule, runs it against
+the finding you picked and shows exactly which evidence matched and which was
+missing, then downloads `rules/<slug>.json` and prints the two commands to commit
+it. What runs afterwards is `phishscope detectors --dir rules --file message.eml`,
+the same validation in `phishscope/detectors.py` that the form applies, so a rule
+that passes in the browser cannot fail in the engine for a different reason.
+
+A detector is a routing rule, not a model: it names evidence codes the analyser
+already emits plus a score floor, and it decides whether that finding is one the
+team wants to see. It never re-scores a message, because a hand-written rule that
+silently changed a score would make every measured number in this README stop
+describing the engine.
+
 
 ---
 

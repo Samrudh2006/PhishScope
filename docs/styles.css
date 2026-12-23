@@ -333,3 +333,17 @@ body.doc main { display: block; overflow: visible; }
 .urlout.ok{color:#1f6b45}
 .urlout.bad{color:#8a2f2f}
 .urlout .muted{color:#6b7787}
+
+/* Authoring view: the form writes a file, it does not write to the repository. */
+.author { display: grid; gap: 10px; max-width: 780px; margin-top: 6px; }
+.author label { display: grid; gap: 4px; font-size: 12px; color: #5b6a80; }
+.author label.inline { display: flex; align-items: center; gap: 8px; }
+.author input[type="text"], .author input[type="number"] {
+  padding: 8px 10px; border: 1px solid #d8d3c7; border-radius: 6px;
+  font: inherit; color: #14243d; background: #fff; width: 100%;
+}
+.rulefile {
+  background: #14243d; color: #f4f1ea; padding: 12px 14px; border-radius: 8px;
+  overflow: auto; font-size: 12px; line-height: 1.5; margin: 0;
+}
+#sensorBody tr.sel td { background: #f1ece1; }

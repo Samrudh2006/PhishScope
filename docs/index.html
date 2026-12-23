@@ -21,7 +21,7 @@
 <link rel="icon" href="./suite-favicon-32.png" sizes="32x32" type="image/png" />
 <link rel="apple-touch-icon" href="./suite-favicon-180.png" />
 <link rel="preconnect" href="https://cdn.jsdelivr.net" />
-<link rel="stylesheet" href="./styles.css?v=6" />
+<link rel="stylesheet" href="./styles.css?v=7" />
 <link rel="alternate" type="text/plain" href="./llms.txt" title="PhishScope facts for language models" />
 <script type="application/ld+json">
 {
@@ -92,6 +92,8 @@
     <button class="navbtn active" data-view="queue">Queue <span class="count" id="countOpen">0</span></button>
     <button class="navbtn" data-view="live">Live scan</button>
     <button class="navbtn" data-view="replay">Replay <span class="count" id="countReplay">0</span></button>
+    <button class="navbtn" data-view="sensors">Sensors <span class="count" id="countSensors">0</span></button>
+    <button class="navbtn" data-view="author">Authoring</button>
     <h2>Filters</h2>
     <button class="navbtn" data-filter="malicious">Malicious <span class="count" id="countMalicious">0</span></button>
     <button class="navbtn" data-filter="suspicious">Suspicious <span class="count" id="countSuspicious">0</span></button>
@@ -229,6 +231,52 @@
       </div>
     </section>
 
+
+    <!-- SENSORS -->
+    <section class="view" id="view-sensors">
+      <div class="scan">
+        <h1>Sensors</h1>
+        <p class="lede">One queue, more than one feed. <code>phishscope stream --dir gateway=/spool/gateway --dir reports=/spool/reports --jsonl findings.jsonl</code> tags every finding with the feed it came from. Load that file here and the queue, the counts and the suppression marks carry the sensor through.</p>
+        <div class="scanrow">
+          <label class="btn primary" for="streamInput">Load findings.jsonl</label>
+          <input type="file" id="streamInput" accept=".jsonl,.json,.txt" hidden />
+          <button class="btn" id="btnLoadStreamSample">Load the committed sample</button>
+          <button class="btn" id="btnClearStream">Clear stream findings</button>
+          <span class="meta" id="streamStatus">no stream findings loaded</span>
+        </div>
+        <table class="mini">
+          <thead><tr><th>Sensor</th><th>Messages</th><th>Flagged</th><th>Suppressed</th><th>Domains first seen</th></tr></thead>
+          <tbody id="sensorBody"></tbody>
+        </table>
+        <div class="note">These counts are taken from the findings file itself - the console counts the rows it was given, it does not recompute the engine's verdicts. Filter the queue by a sensor from the table; the queue keeps the precomputed replay rows alongside.</div>
+        <div class="note">The committed sample is real output: <code>phishscope stream</code> run over the repository's own fixture messages through two feeds, with one domain marked benign by an analyst first, so one row carries a real suppression line.</div>
+      </div>
+    </section>
+
+    <!-- AUTHORING -->
+    <section class="view" id="view-author">
+      <div class="scan">
+        <h1>Authoring a detector</h1>
+        <p class="lede">Write a detector, run it against a finding in this tab, then take the file and commit it yourself. The console holds no write credential and there is no commit button: after you commit the file, <code>phishscope detectors --dir rules --file message.eml</code> runs it, in CI and on the next message.</p>
+        <div class="author">
+          <label>Name <input id="ruleName" type="text" placeholder="Authentication failure with a risky link" /></label>
+          <label>Evidence codes (comma separated) <input id="ruleCodes" type="text" placeholder="dmarc_fail, risky_url" /></label>
+          <label class="inline"><input id="ruleAll" type="checkbox" /> require every code (otherwise any one of them)</label>
+          <label>Score floor <input id="ruleFloor" type="number" min="0" max="100" value="40" /></label>
+          <label>Why this combination matters <input id="ruleNote" type="text" placeholder="one line an analyst can read in a year" /></label>
+          <div class="scanrow">
+            <label class="meta">Test against
+              <select id="ruleSample" class="chip"></select>
+            </label>
+            <button class="btn primary" id="btnRunRule">Run against this finding</button>
+            <button class="btn" id="btnExportRule">Export the rule file</button>
+          </div>
+          <div class="urlout" id="ruleResult" role="status" aria-live="polite"></div>
+          <pre class="rulefile" id="ruleFile" hidden></pre>
+        </div>
+      </div>
+    </section>
+
     <!-- REPLAY -->
     <section class="view" id="view-replay">
       <div class="replay">
@@ -275,7 +323,7 @@
 
 <div class="toast" id="toast"></div>
 
-<script src="./app.js?v=5"></script>
+<script src="./app.js?v=6"></script>
 <script src="./engine.js?v=5"></script>
 <script src="./replay.js?v=5"></script>
 </body>

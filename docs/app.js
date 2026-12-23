@@ -11,6 +11,8 @@
     band: "all",
     status: "open",
     query: "",
+    sensorFilter: "all",      // "all" or one sensor name from a loaded findings file
+    streamRows: [],           // findings from `phishscope stream --jsonl`
   };
 
   const $ = (sel) => document.querySelector(sel);
@@ -88,12 +90,216 @@
     return incident;
   }
 
+
+  // ---------------------------------------------------------------- stream
+  // `phishscope stream --jsonl` writes one finding per line. The console takes
+  // those rows as they are: it counts what the file says and never recomputes a
+  // verdict, so a screenshot of this view and the file on disk cannot disagree.
+  function streamRowToIncident(row, index) {
+    const email = {
+      from_address: row.from || "",
+      from_domain: row.from_domain || "",
+      subject: row.subject || "(no subject)",
+    };
+    return {
+      id: `stream-${index}-${row.ts || ""}`,
+      analysis: {
+        tool: { name: "phishscope", version: "stream" },
+        source: row.source || "",
+        score: row.score,
+        verdict: row.verdict,
+        action: row.action || "",
+        email,
+        authentication: { findings: [] },
+        content: { findings: [] },
+        urls: [],
+        attachments: [],
+        findings: (row.top_findings || []).map((f) => ({ ...f, contribution: 0 })),
+        score_detail: { raw_points: row.static_score, model: "fitted", categories: {} },
+      },
+      received: row.ts || null,
+      origin: "stream",
+      label: "",
+      sensor: row.sensor || "unknown",
+      suppressed: !!row.suppressed,
+      staticScore: row.static_score,
+      adjustment: row.adjustment,
+    };
+  }
+
+  function loadStreamRows(rows, label) {
+    const incidents = rows
+      .filter((row) => row && typeof row === "object" && "score" in row)
+      .map((row, index) => streamRowToIncident(row, index));
+    const keep = state.incidents.filter((incident) => incident.origin !== "stream");
+    state.incidents = keep.concat(incidents).sort((a, b) => b.analysis.score - a.analysis.score);
+    state.streamRows = rows;
+    state.sensorFilter = "all";
+    $("#streamStatus").textContent = `${incidents.length} findings from ${label}`;
+    renderAll();
+    renderSensors();
+    renderRuleSamples();
+  }
+
+  function renderSensors() {
+    const bySensor = new Map();
+    for (const incident of state.incidents) {
+      if (incident.origin !== "stream") continue;
+      const key = incident.sensor || "unknown";
+      const row = bySensor.get(key) || { messages: 0, flagged: 0, suppressed: 0, domains: new Set() };
+      row.messages += 1;
+      if (incident.analysis.verdict === "malicious" || incident.analysis.verdict === "suspicious") row.flagged += 1;
+      if (incident.suppressed) row.suppressed += 1;
+      if (incident.analysis.email && incident.analysis.email.from_domain) row.domains.add(incident.analysis.email.from_domain);
+      bySensor.set(key, row);
+    }
+    const body = $("#sensorBody");
+    if (!bySensor.size) {
+      body.innerHTML = '<tr><td colspan="5" class="meta">No stream findings loaded. Load a findings.jsonl, or the committed sample.</td></tr>';
+      $("#countSensors").textContent = "0";
+      return;
+    }
+    body.innerHTML = Array.from(bySensor.entries()).map(([sensor, row]) => `
+      <tr data-sensor="${esc(sensor)}" class="${state.sensorFilter === sensor ? "sel" : ""}" style="cursor:pointer">
+        <td><b>${esc(sensor)}</b></td>
+        <td>${row.messages}</td>
+        <td>${row.flagged}</td>
+        <td>${row.suppressed}</td>
+        <td>${row.domains.size}</td>
+      </tr>`).join("");
+    $$("#sensorBody tr").forEach((tr) => tr.addEventListener("click", () => {
+      const sensor = tr.dataset.sensor;
+      state.sensorFilter = state.sensorFilter === sensor ? "all" : sensor;
+      renderSensors();
+      showView("queue");
+      renderQueue();
+    }));
+    $("#countSensors").textContent = String(bySensor.size);
+  }
+
+  async function loadCommittedSample() {
+    try {
+      const res = await fetch("./data/stream-sample.jsonl", { cache: "no-store" });
+      if (!res.ok) throw new Error(`stream-sample.jsonl ${res.status}`);
+      const text = await res.text();
+      const rows = text.split("\n").filter((line) => line.trim()).map((line) => JSON.parse(line));
+      loadStreamRows(rows, "the committed sample");
+    } catch (err) {
+      $("#streamStatus").textContent = `could not load the sample: ${err.message}`;
+    }
+  }
+
+  // ---------------------------------------------------------------- authoring
+  // The rule the console writes is the file phishscope/detectors.py reads, with
+  // the same validation. There is no commit button and no credential here: the
+  // analyst takes the file and commits it, and the command to do that is shown.
+  const CODE_RE = /^[a-z][a-z0-9_]{2,40}$/;
+
+  function ruleFromForm() {
+    const codes = ($("#ruleCodes").value || "")
+      .split(",").map((code) => code.trim().toLowerCase()).filter(Boolean);
+    return {
+      version: 1,
+      name: ($("#ruleName").value || "").trim(),
+      codes,
+      require_all: $("#ruleAll").checked,
+      min_score: Number($("#ruleFloor").value || 0),
+      note: ($("#ruleNote").value || "").trim(),
+      author: "Samrudh2006",
+    };
+  }
+
+  function validateRule(rule) {
+    const problems = [];
+    if (!rule.name) problems.push("name is required");
+    else if (rule.name.length < 3) problems.push("name must be at least 3 characters");
+    if (!rule.codes.length) problems.push("at least one evidence code is required");
+    for (const code of rule.codes) {
+      if (!CODE_RE.test(code)) problems.push(`not an evidence code: ${code}`);
+    }
+    if (!Number.isInteger(rule.min_score) || rule.min_score < 0 || rule.min_score > 100) {
+      problems.push("score floor must be a whole number from 0 to 100");
+    }
+    if (rule.note.length > 400) problems.push("the note is longer than 400 characters");
+    return problems;
+  }
+
+  function ruleSlug(name) {
+    return (name || "detector").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60) || "detector";
+  }
+
+  function renderRuleSamples() {
+    const select = $("#ruleSample");
+    if (!select) return;
+    const options = state.incidents.slice(0, 60).map((incident) => {
+      const email = incident.analysis.email || {};
+      const label = `${incident.analysis.score} ${esc((email.subject || "(no subject)").slice(0, 44))} - ${esc(email.from_address || "-")}`;
+      return `<option value="${incident.id}">${label}</option>`;
+    });
+    select.innerHTML = options.join("") || '<option value="">no findings loaded</option>';
+  }
+
+  function runRule() {
+    const rule = ruleFromForm();
+    const problems = validateRule(rule);
+    const out = $("#ruleResult");
+    if (problems.length) {
+      out.innerHTML = `<b>The rule is not valid yet:</b><ul>${problems.map((p) => `<li>${esc(p)}</li>`).join("")}</ul>`;
+      return null;
+    }
+    const id = $("#ruleSample").value;
+    const incident = state.incidents.find((row) => row.id === id) || state.incidents[0];
+    if (!incident) {
+      out.innerHTML = "Load a finding first (Live scan, Replay or a stream file), then run the rule against it.";
+      return null;
+    }
+    const present = (incident.analysis.findings || []).map((finding) => finding.code);
+    const matched = rule.codes.filter((code) => present.includes(code));
+    const missing = rule.codes.filter((code) => !present.includes(code));
+    const codeGate = rule.require_all ? missing.length === 0 : matched.length > 0;
+    const scoreGate = Number(incident.analysis.score) >= rule.min_score;
+    const hit = codeGate && scoreGate;
+    const reasons = [];
+    if (!codeGate) reasons.push(rule.require_all ? `missing evidence: ${missing.join(", ")}` : "none of the named evidence fired");
+    if (!scoreGate) reasons.push(`score ${incident.analysis.score} is below the floor of ${rule.min_score}`);
+    out.innerHTML = `
+      <div><span class="stamp ${hit ? "malicious" : "benign"}">${hit ? "matches" : "does not match"}</span>
+      score ${incident.analysis.score}, ${esc(incident.analysis.email ? incident.analysis.email.from_address : "")}</div>
+      <div class="meta">evidence present: ${matched.length ? esc(matched.join(", ")) : "none of the rule's codes"}${missing.length ? ` &middot; missing: ${esc(missing.join(", "))}` : ""}</div>
+      ${reasons.length ? `<div class="meta">${esc(reasons.join("; "))}</div>` : ""}`;
+    return { rule, hit, matched, missing, incident };
+  }
+
+  function exportRule() {
+    const result = runRule();
+    if (!result) return;
+    const slug = ruleSlug(result.rule.name);
+    const payload = JSON.stringify(result.rule, null, 2) + "\n";
+    const blob = new Blob([payload], { type: "application/json" });
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(blob);
+    link.download = `${slug}.json`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(link.href), 2000);
+    const file = $("#ruleFile");
+    file.hidden = false;
+    file.textContent = `rules/${slug}.json\n\n${payload}\nThen commit it yourself:\n`
+      + `  git add rules/${slug}.json\n`
+      + `  git commit -m "feat(rules): add the ${slug} detector"\n\n`
+      + `And it runs everywhere the engine runs:\n`
+      + `  phishscope detectors --dir rules --file message.eml`;
+    toast(`downloaded ${slug}.json`);
+  }
+
   // ---------------------------------------------------------------- filtering
   function visibleIncidents() {
     const q = state.query.trim().toLowerCase();
     return state.incidents.filter((incident) => {
       const a = incident.analysis;
       const status = statusOf(incident.id).status;
+      if (state.sensorFilter !== "all" && incident.sensor !== state.sensorFilter) return false;
       if (state.band !== "all" && a.verdict !== state.band) return false;
       if (state.status === "open" && status !== "open") return false;
       if (state.status === "closed" && status !== "closed") return false;
@@ -146,13 +352,15 @@
       const a = incident.analysis;
       const email = a.email || {};
       const selected = incident.id === state.selectedId ? " sel" : "";
-      const origin = incident.origin === "live" ? '<span class="tag">live</span>' : "";
+      const origin = incident.origin === "live" ? '<span class="tag">live</span>'
+        : (incident.origin === "stream" ? `<span class="tag">${esc(incident.sensor || "stream")}</span>` : "");
+      const suppressed = incident.suppressed ? '<span class="tag">suppressed</span>' : "";
       return `<tr data-id="${incident.id}" class="${selected.trim()}">
         <td><span class="score">${a.score}</span></td>
         <td><span class="stamp ${a.verdict}">${a.verdict}</span></td>
         <td>
           <div class="subj">${esc(email.subject || "(no subject)")}</div>
-          <div class="meta">${esc(email.from_address || "-")} ${origin}</div>
+          <div class="meta">${esc(email.from_address || "-")} ${origin} ${suppressed}</div>
         </td>
         <td>${statusTag(incident.id)}</td>
       </tr>`;
@@ -240,6 +448,7 @@
     renderCounts();
     renderQueue();
     renderDetail();
+    renderSensors();
   }
 
   function selectIncident(id) {
@@ -411,7 +620,28 @@
     $$(".view").forEach((v) => v.classList.remove("active"));
     $(`#view-${name}`).classList.add("active");
     $$(".navbtn[data-view]").forEach((b) => b.classList.toggle("active", b.dataset.view === name));
+    if (location.hash !== `#${name}`) history.replaceState(null, "", `#${name}`);
     if (name === "queue") renderAll();
+    if (name === "sensors") {
+      // Open the view with the committed sample already loaded, so the table
+      // shows real stream output instead of an empty state nobody can read.
+      renderSensors();
+      if (!state.streamRows.length) loadCommittedSample();
+    }
+    if (name === "author") {
+      renderRuleSamples();
+      prefillRule();
+    }
+  }
+
+  function prefillRule() {
+    if ($("#ruleName").value) return;
+    $("#ruleName").value = "Authentication failure with a risky link";
+    $("#ruleCodes").value = "dmarc_fail, risky_url";
+    $("#ruleAll").checked = true;
+    $("#ruleFloor").value = "40";
+    $("#ruleNote").value = "DMARC failed and a link carried risk flags; both together are what this team wants in the queue.";
+    if (state.incidents.length) runRule();
   }
 
   function bind() {
@@ -446,6 +676,25 @@
       state.selectedId = null;
       renderAll();
     });
+    $("#streamInput").addEventListener("change", async (event) => {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const text = await file.text();
+      const rows = text.split("\n").filter((line) => line.trim()).map((line) => {
+        try { return JSON.parse(line); } catch (err) { return null; }
+      }).filter(Boolean);
+      loadStreamRows(rows, file.name);
+    });
+    $("#btnLoadStreamSample").addEventListener("click", loadCommittedSample);
+    $("#btnClearStream").addEventListener("click", () => {
+      state.incidents = state.incidents.filter((incident) => incident.origin !== "stream");
+      state.streamRows = [];
+      state.sensorFilter = "all";
+      $("#streamStatus").textContent = "no stream findings loaded";
+      renderAll();
+    });
+    $("#btnRunRule").addEventListener("click", runRule);
+    $("#btnExportRule").addEventListener("click", exportRule);
     $("#modalCancel").addEventListener("click", () => modal.close());
     $("#modal").addEventListener("click", (event) => { if (event.target.id === "modal") modal.close(); });
 
@@ -473,6 +722,11 @@
   window.PhishScope.toast = toast;
   window.PhishScope.renderAll = renderAll;
   window.PhishScope.esc = esc;
+  window.PhishScope.loadStreamRows = loadStreamRows;
+  window.PhishScope.renderSensors = renderSensors;
+  window.PhishScope.ruleFromForm = ruleFromForm;
+  window.PhishScope.validateRule = validateRule;
+  window.PhishScope.ruleSlug = ruleSlug;
 
   async function boot() {
     loadStore();
@@ -480,6 +734,9 @@
     await loadReplay();
     renderAll();
     if (state.incidents.length) selectIncident(state.incidents[0].id);
+    // A deep link (#sensors, #author, #replay) opens that view directly.
+    const wanted = (location.hash || "").replace("#", "");
+    if (wanted && document.getElementById(`view-${wanted}`)) showView(wanted);
     document.dispatchEvent(new CustomEvent("phishscope:ready"));
   }
 

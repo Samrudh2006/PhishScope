@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "name": "Authentication failure with a risky link",
+  "codes": ["dmarc_fail", "risky_url"],
+  "require_all": true,
+  "min_score": 40,
+  "note": "DMARC failed and at least one link carried risk flags. Both together are the combination this team wants in the queue even when the score sits in the suspicious band.",
+  "author": "Samrudh2006"
+}

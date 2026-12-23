@@ -602,3 +602,26 @@ ham. Failing rather than notifying is the difference between a gate and a diary.
 
 **Cost.** The headline numbers are not protected by this job, and the README says
 so rather than letting a green badge imply more than it proves.
+
+---
+
+## PS-31 - The authoring view hands over a file, never a commit
+
+**Decision.** The console validates a detector, runs it against a finding in the
+tab, and downloads the JSON plus the `git add` / `git commit` lines. It holds no
+token, calls no API, and has no button that writes to the repository. The file it
+writes is read by `phishscope/detectors.py`, which applies the same validation.
+
+**Alternatives.** A commit button with a pasted personal access token, which is
+the obvious way to make "save" feel finished; or keeping detectors inside the
+console's local storage only.
+
+**Why this one.** A static page on a public URL that asks for a token is a page
+whose whole job becomes stealing one, and a rule that lives only in one browser's
+local storage is not a rule the team shares or CI runs. Handing over a file keeps
+the credential out of the page and puts the rule in the repository where it is
+reviewed, versioned and run.
+
+**Cost.** One extra step for the analyst - download, then commit. And the
+detector is a routing rule over evidence codes, not a way to invent new evidence:
+the console cannot teach the engine a new signal, only route the ones it has.
