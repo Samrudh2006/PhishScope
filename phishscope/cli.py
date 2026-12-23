@@ -114,6 +114,27 @@ def _cmd_export(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_enrich(args: argparse.Namespace) -> int:
+    from .enrich import Cache, enrich_analysis
+
+    if not os.path.exists(args.file):
+        print(f"error: no such file: {args.file}", file=sys.stderr)
+        return 2
+    analysis = analyze_file(args.file)
+    cache = Cache(args.cache) if args.cache else Cache()
+    result = enrich_analysis(analysis, cache=cache, offline=args.offline, limit=args.limit)
+    if args.cache:
+        cache.save()
+    payload = json.dumps(result, indent=2)
+    if args.out:
+        with open(args.out, "w", encoding="utf-8") as fh:
+            fh.write(payload + "\n")
+        print(f"wrote enrichment for {result['counts']['domains']} domain(s) to {args.out}")
+    else:
+        print(payload)
+    return 0
+
+
 def _stream_row(analysis, verdict, source: str, sensor: str) -> dict:
     email = analysis.parsed
     return {
@@ -309,6 +330,15 @@ def build_parser() -> argparse.ArgumentParser:
     ex.add_argument("--format", choices=["sigma", "stix"], default="sigma")
     ex.add_argument("--out", help="write here instead of stdout")
     ex.set_defaults(func=_cmd_export)
+
+
+    en = sub.add_parser("enrich", help="registration, certificate and DNS context for the flagged links")
+    en.add_argument("file", help="path to the .eml")
+    en.add_argument("--out", help="write JSON here instead of stdout")
+    en.add_argument("--cache", help="cache file for lookups (24h TTL)")
+    en.add_argument("--offline", action="store_true", help="use the cache only, never the network")
+    en.add_argument("--limit", type=int, default=5, help="how many flagged domains to look up")
+    en.set_defaults(func=_cmd_enrich)
 
     serve = sub.add_parser("serve", help="run the web demo")
     serve.add_argument("--host", default="127.0.0.1")

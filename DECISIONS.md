@@ -531,3 +531,27 @@ are derived from the message, so an export is reproducible and de-duplicable.
 **Cost.** The validators encode this project's own expectations, so they are not
 a STIX conformance suite. The bundle is checked for the properties a consumer
 needs, not every optional property in the specification.
+
+---
+
+## PS-28 - Enrichment records its sources, including the ones that did not answer
+
+**Decision.** `phishscope enrich` writes, for every domain, a `sources` block with
+the URL it asked, the time it asked, and either the parsed answer or
+`unavailable: <error type>`. A source that fails is recorded once and not
+retried; `--offline` serves the cache and marks what is missing.
+
+**Alternatives.** Drop a failed lookup silently and show only what arrived;
+retry with a longer timeout until something answers; put a paid feed behind the
+gap.
+
+**Why this one.** The reader's next question is always "how old is this?" and a
+field that is simply absent cannot be told apart from a field that is genuinely
+empty - "no certificate ever issued" and "we could not ask" look identical. The
+committed example shows both at once: RDAP and DNS answered, crt.sh did not, and
+the file says so. Retrying into a timeout turns a slow third party into a slow
+queue.
+
+**Cost.** A stale cache entry up to 24 hours old can be shown as current unless
+the reader checks `fetched_at`; the TTL is a policy, not a guarantee, and the
+timestamp is in the file so it can be checked.

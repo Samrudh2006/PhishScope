@@ -1,0 +1,60 @@
+{
+  "fetched_at": "2026-12-23T14:35:04Z",
+  "offline": false,
+  "domains": [
+    {
+      "domain": "kolabokoliya.vip",
+      "fetched_at": "2026-12-23T14:35:03Z",
+      "sources": {
+        "rdap": {
+          "url": "https://rdap.org/domain/kolabokoliya.vip",
+          "status": "ok",
+          "object": "kolabokoliya.vip",
+          "registrar": "NameCheap, Inc.",
+          "registered": "2025-01-01T17:57:13Z",
+          "expires": "2027-01-01T17:57:13Z",
+          "last_changed": "2026-09-10T14:40:07Z",
+          "age_days": 721,
+          "statuses": [
+            "client transfer prohibited"
+          ],
+          "nameservers": [
+            "dns1.registrar-servers.com",
+            "dns2.registrar-servers.com"
+          ]
+        },
+        "certificates": {
+          "url": "https://crt.sh/?q=%25.kolabokoliya.vip&output=json",
+          "status": "unavailable: HTTPError"
+        },
+        "dns": {
+          "status": "ok",
+          "a": [],
+          "ns": [],
+          "mx": [],
+          "txt": []
+        }
+      },
+      "summary": {
+        "flags": [],
+        "registered": "2025-01-01T17:57:13Z",
+        "age_days": 721,
+        "registrar": "NameCheap, Inc.",
+        "certificates": null,
+        "sources_ok": [
+          "rdap",
+          "dns"
+        ],
+        "sources_unavailable": [
+          "certificates"
+        ]
+      },
+      "cached": false
+    }
+  ],
+  "counts": {
+    "domains": 1,
+    "with_registration_age": 1,
+    "sources_unavailable": 1
+  }
+}

@@ -11,7 +11,7 @@
 
 **PhishScope reads a raw `.eml` and returns an explained verdict**: what the mail server said about SPF, DKIM and DMARC, every link and attachment that carries risk, a 0-100 score built from named evidence, and the analyst action to take. It runs as a CLI, as JSON, and as a browser console that analyses your own message locally.
 
-**209 tests**, CI green - `python -m pytest` runs them on every push, and `scripts/check_test_count.py` fails when this line stops matching what the suite collects.
+**217 tests**, CI green - `python -m pytest` runs them on every push, and `scripts/check_test_count.py` fails when this line stops matching what the suite collects.
 
 Live console: **https://samrudh2006.github.io/PhishScope/** (the analyser runs in the tab via Pyodide; no message is uploaded)
 
@@ -168,6 +168,37 @@ $ phishscope export report.eml --format stix  --out bundle.json
   so a rule that would not fire on the message it came from never leaves the
   tool. Both validators are tested against deliberately broken output as well as
   good output (`tests/test_export.py`).
+
+
+---
+
+## Context on the domain behind the link
+
+A URL flag says a link looks wrong; it does not say who registered the domain,
+when, or whether it has ever had a certificate. `phishscope enrich` answers
+those questions from free, keyless sources and records where each answer came
+from and when:
+
+```console
+$ phishscope enrich report.eml --out context.json --cache ~/.cache/phishscope.json
+```
+
+- **RDAP** (`rdap.org`, which redirects to the registry's own server):
+  registration and expiry events, registrar, nameservers, status.
+- **Certificate transparency** (`crt.sh`): certificate count, earliest and latest
+  `not_before`, issuers, distinct names. Best effort - crt.sh is slow and
+  sometimes refuses, and a refusal is recorded as `unavailable` rather than
+  retried into a timeout.
+- **DNS**: A, NS, MX and TXT through the repository's own stdlib resolver.
+
+Every lookup is cached on disk with a 24-hour TTL, `--offline` serves the cache
+and says plainly when it has nothing, and enrichment never changes a verdict: it
+is context attached to a finding. The committed example
+([`docs/data/enrichment-samples.json`](docs/data/enrichment-samples.json)) is a
+live run on the flagged domain in the fixture: registered 2025-01-01, registrar
+NameCheap, nameservers on `registrar-servers.com`, no A record, and
+`certificates: unavailable` because crt.sh did not answer that minute - which is
+what the file says rather than a number nobody measured.
 
 
 ---
