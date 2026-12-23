@@ -136,6 +136,7 @@ def facts_html(n: dict) -> str:
 <meta name="description" content="PhishScope is an open source phishing email analyzer for .eml phishing triage: SPF, DKIM and DMARC checks, URL and attachment evidence, and an explainable phishing verdict. Here is what it measured and where it fails." />
 <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
 <link rel="stylesheet" href="./styles.css?v=5" />
+{json_ld(n)}
 </head>
 <body class="doc">
 <header class="topbar">

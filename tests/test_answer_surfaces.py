@@ -65,6 +65,17 @@ def test_console_head_has_software_application_json_ld():
     assert data.get("isBasedOn"), "JSON-LD lost its isBasedOn link"
 
 
+def test_facts_page_has_software_application_json_ld():
+    import json
+    html = _read("facts.html")
+    match = re.search(r'<script type="application/ld\+json">(.*?)</script>', html, re.S)
+    assert match, "facts page head has no JSON-LD block"
+    data = json.loads(match.group(1))
+    assert data["@type"] == "SoftwareApplication"
+    assert data["name"] == "PhishScope"
+    assert data["url"].startswith("https://samrudh2006.github.io/PhishScope")
+
+
 def test_facts_page_and_readme_agree_on_the_headline_numbers():
     numbers = _numbers()
     readme = open(os.path.join(ROOT, "README.md"), "r", encoding="utf-8").read()

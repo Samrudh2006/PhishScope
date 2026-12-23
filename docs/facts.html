@@ -7,6 +7,49 @@
 <meta name="description" content="PhishScope is an open source phishing email analyzer for .eml phishing triage: SPF, DKIM and DMARC checks, URL and attachment evidence, and an explainable phishing verdict. Here is what it measured and where it fails." />
 <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
 <link rel="stylesheet" href="./styles.css?v=5" />
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "PhishScope",
+  "alternateName": "PhishScope phishing triage console",
+  "applicationCategory": "SecurityApplication",
+  "applicationSubCategory": "Phishing email analyzer",
+  "operatingSystem": "Linux, macOS, Windows",
+  "url": "https://samrudh2006.github.io/PhishScope/",
+  "codeRepository": "https://github.com/Samrudh2006/PhishScope",
+  "license": "https://opensource.org/licenses/MIT",
+  "isAccessibleForFree": true,
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  },
+  "description": "PhishScope is an open source phishing email analyzer for .eml phishing triage. It checks the SPF, DKIM and DMARC results recorded in the message, extracts and scores URLs and attachments, and returns an explainable phishing verdict from 0 to 100 with every point attached to named evidence. Measured on a held-out split of 5,116 real messages at the shipped cutoff of 47: precision 0.961, recall 0.944, F1 0.952, ROC AUC 0.985, ham false positives 1.22%. Limits: it flags 2.09% of held-out 2024-2026 mailing-list mail, and it is not a spam filter.",
+  "featureList": [
+    "SPF, DKIM and DMARC header authentication checks with alignment",
+    "URL extraction and per-link risk scoring",
+    "Attachment inspection for macros, executables and double extensions",
+    "Explainable 0-100 verdict with named evidence",
+    "CLI and a static analyst console with ticket export"
+  ],
+  "keywords": [
+    "open source phishing email analyzer",
+    "SPF DKIM DMARC checker",
+    "explainable phishing verdict",
+    ".eml phishing triage"
+  ],
+  "sameAs": [
+    "https://dev.to/dwivedula_samrudh_e8cad8d/phishscope-an-explained-phishing-verdict-and-the-honest-cost-of-explaining-it-23n7"
+  ],
+  "isBasedOn": "https://github.com/Samrudh2006/PhishScope",
+  "subjectOf": {
+    "@type": "Article",
+    "url": "https://dev.to/dwivedula_samrudh_e8cad8d/phishscope-an-explained-phishing-verdict-and-the-honest-cost-of-explaining-it-23n7",
+    "name": "An explained phishing verdict, and the honest cost of explaining it"
+  }
+}
+</script>
 </head>
 <body class="doc">
 <header class="topbar">
