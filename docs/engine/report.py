@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import html
 import json
 from typing import Any
 
@@ -20,6 +21,17 @@ def _fmt(value: Any) -> str:
 
 
 EVIDENCE_PREVIEW_CHARS = 200
+
+
+def _md(value: Any) -> str:
+    """Escape a value for a Markdown document that may be rendered as HTML.
+
+    The subject, the display name and every link and attachment name come from
+    the message, which is written by whoever sent it. A report pasted into
+    GitHub, Confluence or a wiki renders inline HTML, so a subject containing
+    <script> has to arrive as text.
+    """
+    return html.escape(str(value), quote=False)
 
 
 def _clip(text: str, limit: int = EVIDENCE_PREVIEW_CHARS) -> str:
@@ -110,12 +122,12 @@ def render_markdown(analysis) -> str:
         "",
         "| Field | Value |",
         "| --- | --- |",
-        f"| From | {email.from_display} `<{email.from_address}>` |",
-        f"| Reply-To | {', '.join(email.reply_to) or '-'} |",
-        f"| Return-Path | {email.return_path or '-'} |",
-        f"| Subject | {email.subject or '-'} |",
+        f"| From | {_md(email.from_display)} `{_md(email.from_address)}` |",
+        f"| Reply-To | {_md(', '.join(email.reply_to)) or '-'} |",
+        f"| Return-Path | {_md(email.return_path) or '-'} |",
+        f"| Subject | {_md(email.subject) or '-'} |",
         f"| Date | {email.date or '-'} |",
-        f"| Message-ID | {email.message_id or '-'} |",
+        f"| Message-ID | {_md(email.message_id) or '-'} |",
         f"| Source | {analysis.source} |",
         "",
         "## Authentication",
@@ -146,7 +158,7 @@ def render_markdown(analysis) -> str:
         lines.append("| --- | --- | --- |")
         for record in sorted(analysis.urls, key=lambda r: -r.score)[:15]:
             flags = ", ".join(record.flags) or "-"
-            lines.append(f"| {record.score} | {_clip(record.host or record.raw, 60)} | {flags} |")
+            lines.append(f"| {record.score} | {_md(_clip(record.host or record.raw, 60))} | {_md(flags)} |")
     else:
         lines.append("No links found.")
     lines.append("")
@@ -158,7 +170,7 @@ def render_markdown(analysis) -> str:
         lines.append("| --- | --- | --- | --- | --- |")
         for att in analysis.attachments:
             lines.append(
-                f"| {att['filename'] or '(unnamed)'} | {att['content_type']} | {att['size']} | "
+                f"| {_md(att['filename'] or '(unnamed)')} | {_md(att['content_type'])} | {att['size']} | "
                 f"`{att['sha256'][:16]}...` | {', '.join(att['flags']) or '-'} |"
             )
     else:
@@ -168,7 +180,7 @@ def render_markdown(analysis) -> str:
     lines.append("## Findings")
     lines.append("")
     for finding in analysis.findings:
-        lines.append(f"- **{finding.points:+d}** `{finding.category}` {_clip(finding.note)}")
+        lines.append(f"- **{finding.points:+d}** `{_md(finding.category)}` {_md(_clip(finding.note))}")
     if not analysis.findings:
         lines.append("No findings.")
     lines.append("")
