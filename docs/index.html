@@ -225,11 +225,15 @@
         <textarea class="raw" id="rawInput" placeholder="...or paste the full message source here (headers first)"></textarea>
         <div class="scanrow">
           <button class="btn primary" id="btnAnalyze">Analyze message</button>
+          <button class="btn" id="btnSample">Load sample message</button>
           <button class="btn" id="btnClear">Clear</button>
           <span class="meta" id="scanStatus"></span>
         </div>
         <div class="note">
           First analysis loads the Python runtime (about 8-12 s on a normal connection, cached after that). The engine is the same code that produced the measured numbers in the repository README.
+        </div>
+        <div class="note">
+          <strong>Load sample message</strong> runs a real phishing message from the Jose Nazario corpus (CC BY 4.0) through the engine here in the tab. It is the same message the Replay view shows, at the same score, so the live path and the stored one can be compared. <a href="./samples/README.md" style="color:inherit">Provenance</a>
         </div>
         <div class="result-card" id="scanResult" hidden></div>
       </div>
