@@ -4,20 +4,39 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "phishscope"
-version = "1.0.0"
-description = "Phishing email triage: header authentication, IOC extraction, risk scoring and analyst verdicts."
+dynamic = ["version"]
+description = "Phishing email triage: header authentication, IOC extraction, risk scoring and analyst verdicts"
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "MIT" }
 authors = [{ name = "Samrudh Dwivedula" }]
-keywords = ["phishing", "email-security", "soc", "spf", "dkim", "dmarc", "triage"]
+keywords = ["phishing", "email-security", "soc", "spf", "dkim", "dmarc", "triage", "ioc"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3 :: Only",
+  "Intended Audience :: Information Technology",
+  "License :: OSI Approved :: MIT License",
+  "Operating System :: OS Independent",
+  "Environment :: Console",
+  "Topic :: Security",
+  "Topic :: Communications :: Email",
+]
 dependencies = []
+
+[project.urls]
+Homepage = "https://samrudh2006.github.io/PhishScope/"
+Repository = "https://github.com/Samrudh2006/PhishScope"
+Issues = "https://github.com/Samrudh2006/PhishScope/issues"
+Changelog = "https://github.com/Samrudh2006/PhishScope/releases"
 
 [project.scripts]
 phishscope = "phishscope.cli:main"
 
 [tool.setuptools]
 packages = ["phishscope"]
+
+[tool.setuptools.dynamic]
+version = { attr = "phishscope.__version__" }
 
 [tool.setuptools.package-data]
 phishscope = ["weights.json"]
