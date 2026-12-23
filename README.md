@@ -458,6 +458,13 @@ Read that table honestly: **the text baseline wins on this corpus.** PhishScope 
 
 ---
 
+## Start here if you are new: [`docs/WALKTHROUGH.md`](docs/WALKTHROUGH.md)
+
+One shift, one message, start to finish - the commands in the order you would run
+them, with real output, including the block that says what argued *against* the
+verdict and the two failure modes (a high score on content alone, and a low score
+on a message whose domain was never authenticated).
+
 ## `explain`: the verdict, in a paragraph (24 December 2026)
 
 ```text
