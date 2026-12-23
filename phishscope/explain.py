@@ -57,6 +57,32 @@ def auth_result(payload, mechanism: str) -> str:
     return str(value).strip().lower()
 
 
+def doubt_paragraph(payload, verdict: str) -> str:
+    """The sentence that tells a reader how far to trust the verdict.
+
+    Three states, not two: authentication that failed, authentication that passed,
+    and a message that carries no authentication results at all. Collapsing the
+    third into the second is how a message with no SPF, DKIM or DMARC headers got
+    called "authentication passed" - nothing had been checked.
+    """
+    lead = ("What would make this benign" if verdict != "benign"
+            else "What would change this verdict")
+    failed = [name for name in ("spf", "dkim", "dmarc")
+              if auth_result(payload, name) in FAILING_AUTH]
+    if failed:
+        return ("%s: the %s result(s) would be explained by a forwarding list or a mailing "
+                "list that rewrites the envelope, and by a domain that publishes no policy. "
+                "Check the sender's own DNS before believing the failure."
+                % (lead, ", ".join(name.upper() for name in failed)))
+    if any(auth_result(payload, name) for name in ("spf", "dkim", "dmarc")):
+        return ("%s: authentication passed, so the remaining signals are about content - a "
+                "legitimate bulk sender with marketing language and many links looks like this."
+                % lead)
+    return ("%s: this message carries no SPF, DKIM or DMARC result, so nothing about the "
+            "sender's domain was checked. The score rests on content alone, and a content-only "
+            "score is the easiest kind to be wrong about." % lead)
+
+
 def explain_analysis(payload: dict) -> str:
     detail = payload.get("score_detail") or {}
     findings = payload.get("findings") or []
@@ -92,16 +118,6 @@ def explain_analysis(payload: dict) -> str:
                      "engine turns into the 0-100 score above."
                      % (float(detail["raw_points"]), detail.get("model", "fitted")))
 
-    failed = [name for name in ("spf", "dkim", "dmarc")
-              if auth_result(payload, name) in FAILING_AUTH]
-    if failed:
-        lines.append("What would make this benign: the %s result(s) would be explained by a "
-                     "forwarding list or a mailing list that rewrites the envelope, and by a "
-                     "domain that publishes no policy. Check the sender's own DNS before "
-                     "believing the failure." % ", ".join(name.upper() for name in failed))
-    else:
-        lines.append("What would make this benign: authentication passed, so the remaining "
-                     "signals are about content - a legitimate bulk sender with marketing "
-                     "language and many links looks like this.")
+    lines.append(doubt_paragraph(payload, verdict))
     lines.append("What to do next: " + NEXT_STEPS.get(verdict, NEXT_STEPS["suspicious"]))
     return "\n".join(lines)

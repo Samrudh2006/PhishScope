@@ -89,6 +89,21 @@ class ExplainTests(unittest.TestCase):
         self.assertIn("SPF, DKIM, DMARC", text)
 
 
+    def test_a_message_with_no_authentication_results_says_so(self):
+        # Absent is not passing. This fixture carries no SPF, DKIM or DMARC headers at
+        # all, and the paragraph used to claim authentication had passed.
+        payload = analyze_file(str(FIXTURES / "ham-credential_request.eml")).to_dict()
+        text = explain.explain_analysis(payload)
+        self.assertNotIn("authentication passed", text)
+        self.assertIn("nothing about the sender's domain was checked", text)
+
+    def test_a_benign_verdict_asks_what_would_change_it(self):
+        benign = payload(verdict="benign", score=12, action="Deliver with normal filtering.",
+                         findings=[])
+        self.assertIn("What would change this verdict", explain.explain_analysis(benign))
+        self.assertIn("What would make this benign", explain.explain_analysis(payload()))
+
+
 
 if __name__ == "__main__":
     unittest.main()
