@@ -10,7 +10,11 @@ authors:
 repository-code: "https://github.com/Samrudh2006/PhishScope"
 url: "https://samrudh2006.github.io/PhishScope/"
 license: MIT
-version: "1.0.0"
+identifiers:
+  - type: doi
+    value: 10.5281/zenodo.25574358
+    description: "Zenodo DOI for this version"
+version: "1.0.1"
 date-released: "2026-12-23"
 abstract: >-
   A phishing triage tool that returns a verdict an analyst can check line by line, with per-signal evidence, per-flag false-positive measurements and its cross-corpus transfer published as a negative.

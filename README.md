@@ -5,6 +5,7 @@
 <p align="center">
   <a href="https://github.com/Samrudh2006/PhishScope/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/Samrudh2006/PhishScope/actions/workflows/ci.yml/badge.svg"></a>
   <img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-14243d">
+  <a href="https://doi.org/10.5281/zenodo.25574358"><img alt="DOI" src="https://zenodo.org/badge/DOI/10.5281/zenodo.25574358.svg"></a>
   <img alt="Python 3.10+" src="https://img.shields.io/badge/python-3.10%2B-14243d">
   <a href="https://samrudh2006.github.io/PhishScope/"><img alt="Live console" src="https://img.shields.io/badge/live%20console-open-b42318"></a>
 </p>
