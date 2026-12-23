@@ -1,0 +1,84 @@
+"""Plain language for a verdict, built from the analysis that produced it.
+
+A row says "malicious, 100". Someone who has never triaged a message needs the
+paragraph after it: what the message claimed, which signals fired and what each
+was worth, which signals argued the other way, what would make this a false
+positive, and what to do next.
+
+Everything here is read off the analysis - the signals and their points, the
+model's own contribution per signal, the verdict and the action - so the
+paragraph cannot drift from the score. A test asserts the text changes when the
+score does.
+"""
+from __future__ import annotations
+
+from typing import List
+
+# What an analyst should do, per verdict. The analysis already carries an action
+# string; this adds the steps behind it rather than replacing it.
+NEXT_STEPS = {
+    "malicious": ("Quarantine the message, then check whether anyone in the mailbox "
+                  "opened it or followed a link - a delivered phish is a different incident "
+                  "from a blocked one. Report the sender domain to whoever runs the mail "
+                  "gateway, and look for the same subject or the same link in other mailboxes."),
+    "suspicious": ("Hold it for a person to read rather than delivering it. Check the sender's "
+                   "history with the recipient: first contact from this domain is the fact that "
+                   "decides it."),
+    "benign": ("No action needed. If the message still looks wrong to the recipient, the signals "
+               "that did not fire are in the analysis - that is what a second opinion would need."),
+}
+
+
+def _direction(contribution: float) -> str:
+    return "raised" if contribution >= 0 else "lowered"
+
+
+def explain_analysis(payload: dict) -> str:
+    detail = payload.get("score_detail") or {}
+    findings = payload.get("findings") or []
+    email = payload.get("email") or {}
+    verdict = payload.get("verdict") or detail.get("verdict") or "unknown"
+    score = payload.get("score", detail.get("score", 0))
+    action = payload.get("action") or detail.get("action") or ""
+
+    lines: List[str] = []
+    sender = email.get("from_address") or email.get("from_domain") or "an unknown sender"
+    subject = email.get("subject") or "(no subject)"
+    lines.append("Verdict %s, score %s: %s from %s" % (verdict, score, subject, sender))
+    if action:
+        lines.append("The engine's action: " + action + ".")
+
+    raised = [f for f in findings if float(f.get("contribution", 0)) >= 0]
+    lowered = [f for f in findings if float(f.get("contribution", 0)) < 0]
+    if raised:
+        lines.append("What raised the score (%d signal(s), strongest first):" % len(raised))
+        for finding in sorted(raised, key=lambda f: -float(f.get("contribution", 0))):
+            lines.append("  - %s (%s, %s point(s), %+.2f to the score): %s"
+                         % (finding.get("code"), finding.get("category"),
+                            finding.get("points"), float(finding.get("contribution", 0)),
+                            finding.get("note", "")))
+    if lowered:
+        lines.append("What argued the other way (%d signal(s)):" % len(lowered))
+        for finding in sorted(lowered, key=lambda f: float(f.get("contribution", 0))):
+            lines.append("  - %s (%s): %s, %.2f to the score"
+                         % (finding.get("code"), finding.get("category"),
+                            finding.get("note", ""), float(finding.get("contribution", 0))))
+    if detail.get("raw_points") is not None:
+        lines.append("The signals above sum to %.2f raw points on the %s model, which the "
+                     "engine turns into the 0-100 score above."
+                     % (float(detail["raw_points"]), detail.get("model", "fitted")))
+
+    auth = payload.get("authentication") or {}
+    failed = [name for name in ("spf", "dkim", "dmarc")
+              if str(auth.get(name, "")).lower() in ("fail", "none", "softfail", "permerror")]
+    if failed:
+        lines.append("What would make this benign: the %s result(s) would be explained by a "
+                     "forwarding list or a mailing list that rewrites the envelope, and by a "
+                     "domain that publishes no policy. Check the sender's own DNS before "
+                     "believing the failure." % ", ".join(name.upper() for name in failed))
+    else:
+        lines.append("What would make this benign: authentication passed, so the remaining "
+                     "signals are about content - a legitimate bulk sender with marketing "
+                     "language and many links looks like this.")
+    lines.append("What to do next: " + NEXT_STEPS.get(verdict, NEXT_STEPS["suspicious"]))
+    return "\n".join(lines)

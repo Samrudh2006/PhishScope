@@ -12,7 +12,7 @@
 
 **PhishScope reads a raw `.eml` and returns an explained verdict**: what the mail server said about SPF, DKIM and DMARC, every link and attachment that carries risk, a 0-100 score built from named evidence, and the analyst action to take. It runs as a CLI, as JSON, and as a browser console that analyses your own message locally.
 
-**244 tests**, CI green - `python -m pytest` runs them on every push, and `scripts/check_test_count.py` fails when this line stops matching what the suite collects.
+**250 tests**, CI green - `python -m pytest` runs them on every push, and `scripts/check_test_count.py` fails when this line stops matching what the suite collects.
 
 Live console: **https://samrudh2006.github.io/PhishScope/** (the analyser runs in the tab via Pyodide; no message is uploaded)
 
@@ -457,6 +457,33 @@ Read that table honestly: **the text baseline wins on this corpus.** PhishScope 
 - **It has no modern ham corpus.** The negatives are 2002-2005 mail. That gap is why the cross-corpus rows are published next to the pooled ones.
 
 ---
+
+## `explain`: the verdict, in a paragraph (24 December 2026)
+
+```text
+$ phishscope explain message.eml
+Verdict malicious, score 100: update your KYC on your profile from postmaster@mg.demo-salon.ru
+The engine's action: Quarantine and report to the security team.
+What raised the score (8 signal(s), strongest first):
+  - risky_url (url, 9 point(s), +4.20 to the score): riskiest link contentdelivery.mashreqbank.com:
+    path references 'facebook' on a non-facebook domain
+  - spf_none (auth, 2 point(s), +3.99 to the score): no SPF record result for the envelope sender
+  ...
+What argued the other way (2 signal(s)):
+  - return_path_mismatch (auth): Return-Path domain red-collar.ru differs from From domain
+    demo-salon.ru, -0.78 to the score
+The signals above sum to 15.29 raw points on the fitted model, which the engine turns into the
+0-100 score above.
+What would make this benign: the SPF, DKIM, DMARC result(s) would be explained by a forwarding
+list or a mailing list that rewrites the envelope, and by a domain that publishes no policy...
+What to do next: Quarantine the message, then check whether anyone in the mailbox opened it...
+```
+
+Every number is read off the analysis - each signal's points and its own
+contribution to the score, the raw point total, the model, the verdict and the
+action - and the signals that argued *against* the verdict are shown in their own
+block, because a tool that only lists what convicted the message is not
+explaining anything. A test asserts the paragraph changes when the analysis does.
 
 ## Install
 

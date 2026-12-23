@@ -9,9 +9,21 @@ import os
 import sys
 import time
 
-from . import __version__
+from . import __version__, explain
 from .analyzer import analyze_bytes, analyze_file
 from .report import render_brief, render_json, render_markdown, render_text
+
+
+def _cmd_explain(args) -> int:
+    """Explain one message's verdict, from the analysis that produced it."""
+    if args.file == "-":
+        data = sys.stdin.buffer.read()
+    else:
+        with open(args.file, "rb") as handle:
+            data = handle.read()
+    payload = analyze_bytes(data).to_dict()
+    print(explain.explain_analysis(payload))
+    return 0
 
 
 def _cmd_scan(args: argparse.Namespace) -> int:
@@ -318,6 +330,10 @@ def build_parser() -> argparse.ArgumentParser:
     scan.add_argument("--report", help="also write a markdown analyst report here")
     scan.add_argument("--fail-on", type=int, metavar="SCORE", help="exit 1 when the score reaches this value")
     scan.set_defaults(func=_cmd_scan)
+
+    expl = sub.add_parser("explain", help="say what a verdict means, in plain language")
+    expl.add_argument("file", nargs="?", default="-", help="path to .eml (default: stdin)")
+    expl.set_defaults(func=_cmd_explain)
 
     scan_dir = sub.add_parser("scan-dir", help="triage every .eml in a directory")
     scan_dir.add_argument("directory")
