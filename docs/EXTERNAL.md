@@ -110,7 +110,88 @@ feed, so a URL string with no path, no brand and no encoding carries nothing to
 score. Closing it needs domain age or a reputation feed, which is listed in the
 roadmap rather than guessed at here.
 
-## What a message-level external check would need
+## A message-level check on messages this project did not build
+
+The URL feed tests one component. This section tests the whole message path on
+corpora that are not in `data/raw/` and were not used to fit a weight or choose
+a rule.
+
+| Set | What it is | Messages | Label in that corpus |
+| --- | --- | ---: | --- |
+| CEAS 2008, label 0 | Ham from the CEAS 2008 spam-challenge server (real 2008 mail, including mailing lists and newsletters) | 17,312 | ham |
+| CEAS 2008, label 1 | Bulk spam submitted to the same challenge | 21,842 | spam |
+| Nigerian Fraud | The 419 / advance-fee corpus (2002), 3,332 messages | 3,332 | fraud |
+
+Source: `github.com/rokibulroni/Phishing-Email-Dataset`, files `CEAS_08.csv`
+(sha256 `22375e7d5f5a8229...`) and `Nigerian_Fraud.csv` (sha256
+`f5d6930763cae6fe...`), fetched 2026-12-24. This is a **mirror**: the CEAS 2008
+distribution originally required a signed agreement, so what is verified here is
+the mirror's internal consistency (row counts, label distribution, message
+format), not the chain back to the challenge organisers. The Nigerian Fraud
+corpus is a different genre from credential phishing and is reported as its own
+row, never pooled.
+
+Each row carries sender, receiver, date, subject, body and label. It carries no
+MIME parts, no `Received` chain, no `Authentication-Results`, no DKIM signature
+and no attachments, so the message is rebuilt as a single-part `text/plain`
+message with those four headers. The consequence is precise and worth stating:
+**every header-authentication finding scores zero, and a passing authentication
+result also scores zero** (the engine has no negative points), so the ham rate
+below is close to what real ham gets while the fraud rate is a **floor** - a real
+419 mail with a spoofed From and no SPF record would score higher than the
+rebuilt one.
+
+| Metric | CEAS ham (17,312) | CEAS spam (21,842) | Nigerian fraud (3,332) |
+| --- | ---: | ---: | ---: |
+| Scored malicious (>=70) | 0.03% (5) | 0.0% (0) | 0.12% (4) |
+| Scored suspicious or worse (>=40) | 14.9% | 18.9% | **64.6%** |
+| Median score | 32 | 36 | 41 |
+| Highest score seen | 78 | 68 | 76 |
+
+Run: `python3 scripts/external_messages.py --ceas ... --nigerian ...`. Output:
+`eval/results/external_messages.json`. No engine change was made in response to
+any of these numbers.
+
+### What it says
+
+**The 419 corpus never reaches a malicious verdict.** 64.6% of it lands in the
+suspicious band - an analyst queue at 40 would hold two thirds of these
+messages - but only 4 of 3,332 cross the line at 70. The reason is visible in
+the findings: the top codes are `suspicious_vocabulary` (2,673),
+`reward_language` (1,852), `subject_caps` (1,470) and `urgency_language`
+(1,214). Advance-fee fraud is all language. It has no lookalike domain, usually
+no link, no attachment and no authentication failure, and the score is built
+from evidence categories that are mostly absent. That is a scope boundary, not a
+bug to patch by raising the language weights: the same weights decide phishing
+recall on the corpora this project is measured on, and a 419 message is a
+different crime from a credential-phishing page.
+
+**The tool does not mistake bulk spam for phishing.** Zero of 21,842 spam
+messages reach 70, and its highest score is 68. The spam that scores high is the
+"your payment failed, update your details" shape, which is genuinely adjacent to
+phishing; the rest stays under the suspicious line. A spam filter and this tool
+would not agree, and they are not supposed to.
+
+**The ham false-positive rate at the malicious line is 0.03%** - 5 of 17,312,
+against a message-level corpus false-positive rate of 1.22% on the project's own
+held-out ham. The five are 2008 IT-webcast and newsletter mail: the highest,
+score 78, is `First Glance Webcasts: Solving the Top Five IT Security Audit
+Issues`, flagged on `risky_url` (16), `credential_request` (7), `high_risk_link`
+(4) and `suspicious_vocabulary` (7). Security-audit marketing reads like a
+phishing lure because it uses the same words, and nothing in a headerless rebuild
+tells them apart.
+
+**The suspicious band is where the cost shows.** 14.9% of ordinary 2008 ham sits
+at or above 40, and the single largest contributor is `fake_reply`, which fires
+on 9,561 of the 17,312 - 55%. Most of that is an artefact of this measurement,
+not of the engine: the rebuild has no `In-Reply-To` or `References` header, so a
+genuine reply is indistinguishable from a forged one. Subtracting exactly the
+`fake_reply` points (`without_fake_reply` in the JSON) moves the ham suspicious
+rate from 14.9% to 14.3%, so the artefact is worth 0.6pp here - the band is
+still wide. Anyone triaging with 40 as a queue cutoff on era-old list mail
+should expect to clear about one message in seven.
+
+## What a message-level external check would still need
 
 A raw `.eml` corpus with real headers and both classes, which is not freely
 available. Candidates checked while writing this:
@@ -124,9 +205,13 @@ available. Candidates checked while writing this:
 - **MeAJOR v2.0** (Zenodo 18471483, Data in Brief 2026): full message bodies, but
   anonymised with tokens, so header authentication cannot be evaluated.
 
-What would work: a raw-message corpus with headers, e.g. CEAS 2008 or a TREC
-spam-track release obtained under its agreement, or a donation of real reported
-mail under a written licence.
+CEAS 2008 was obtained (see above) but through a mirror and without the header
+chain, so the authentication path - the part of the engine that reads
+`Authentication-Results`, `Received` and DKIM - is still untested against outside
+data. What would close it: a raw-message corpus with those headers, such as a
+TREC spam-track release obtained under its agreement, phishing_pot-style mail
+from a second independent collector, or a donation of real reported mail under a
+written licence.
 
 ## Reproduce
 

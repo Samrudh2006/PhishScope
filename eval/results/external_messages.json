@@ -1,0 +1,271 @@
+{
+ "ceas_source": {
+  "rows": 39154,
+  "sha256": "22375e7d5f5a8229dbe987914ee9b3705656c590038662a7df6054629b376074"
+ },
+ "cutoffs": {
+  "malicious": 70,
+  "suspicious": 40
+ },
+ "generated_by": "scripts/external_messages.py",
+ "nigerian_source": {
+  "rows": 3332,
+  "sha256": "f5d6930763cae6feeae6484131c79655a7440abbb97d6f51eab757aea4e6ab4b"
+ },
+ "note": "Messages are rebuilt from corpus columns as single-part text/plain, so no authentication header exists and every auth finding scores zero. This is a floor on the score, not the score a real message would get.",
+ "seed": 20261224,
+ "sets": {
+  "ceas_ham": {
+   "corpus": "CEAS 2008, label 0",
+   "errors": 0,
+   "highest_scoring": [
+    {
+     "codes": [
+      "risky_url(16)",
+      "credential_request(7)",
+      "high_risk_link(4)",
+      "suspicious_vocabulary(7)"
+     ],
+     "score": 78,
+     "subject": "First Glance Webcasts: Solving the Top Five IT Security Audit Issues and more"
+    },
+    {
+     "codes": [
+      "credential_request(7)",
+      "risky_url(7)",
+      "urgency_language(4)",
+      "many_link_domains(3)"
+     ],
+     "score": 75,
+     "subject": "[RISKS] Risks Digest 25.06"
+    },
+    {
+     "codes": [
+      "risky_url(16)",
+      "credential_request(7)",
+      "high_risk_link(4)",
+      "brand_in_body_offdomain(8)"
+     ],
+     "score": 72,
+     "subject": "Expert Webcast: Combining log and threat management for PCI compliance"
+    }
+   ],
+   "label": "ceas_ham",
+   "max_score": 78,
+   "mean_score": 34.34,
+   "median_score": 32.0,
+   "messages": 17312,
+   "rate_malicious": 0.0003,
+   "rate_suspicious": 0.1494,
+   "scored_malicious": 6,
+   "scored_suspicious_or_worse": 2587,
+   "top_positive_findings": [
+    [
+     "fake_reply",
+     9561
+    ],
+    [
+     "threat_language",
+     2350
+    ],
+    [
+     "suspicious_vocabulary",
+     2327
+    ],
+    [
+     "risky_url",
+     2244
+    ],
+    [
+     "many_link_domains",
+     583
+    ],
+    [
+     "urgency_language",
+     493
+    ],
+    [
+     "high_risk_link",
+     486
+    ],
+    [
+     "reward_language",
+     377
+    ]
+   ],
+   "without_fake_reply": {
+    "median_score": 29.0,
+    "note": "score minus the fake_reply points, which the headerless rebuild provokes on any Re: subject",
+    "rate_malicious": 0.0003,
+    "rate_suspicious": 0.143
+   }
+  },
+  "ceas_spam": {
+   "corpus": "CEAS 2008, label 1",
+   "errors": 0,
+   "highest_scoring": [
+    {
+     "codes": [
+      "credential_request(7)",
+      "suspicious_vocabulary(10)",
+      "urgency_language(4)"
+     ],
+     "score": 68,
+     "subject": "Update your payment information."
+    },
+    {
+     "codes": [
+      "credential_request(7)",
+      "suspicious_vocabulary(10)",
+      "urgency_language(4)"
+     ],
+     "score": 68,
+     "subject": "You have one or more alerts."
+    },
+    {
+     "codes": [
+      "credential_request(7)",
+      "suspicious_vocabulary(10)",
+      "urgency_language(4)"
+     ],
+     "score": 68,
+     "subject": "Your ads have been suspended."
+    }
+   ],
+   "label": "ceas_spam",
+   "max_score": 68,
+   "mean_score": 37.64,
+   "median_score": 36.0,
+   "messages": 21842,
+   "rate_malicious": 0.0,
+   "rate_suspicious": 0.1887,
+   "scored_malicious": 0,
+   "scored_suspicious_or_worse": 4122,
+   "top_positive_findings": [
+    [
+     "link_only_body",
+     6448
+    ],
+    [
+     "suspicious_vocabulary",
+     3780
+    ],
+    [
+     "threat_language",
+     2199
+    ],
+    [
+     "risky_url",
+     1135
+    ],
+    [
+     "fake_reply",
+     835
+    ],
+    [
+     "urgency_language",
+     445
+    ],
+    [
+     "credential_request",
+     208
+    ],
+    [
+     "links_off_sender_domain",
+     182
+    ]
+   ],
+   "without_fake_reply": {
+    "median_score": 36.0,
+    "note": "score minus the fake_reply points, which the headerless rebuild provokes on any Re: subject",
+    "rate_malicious": 0.0,
+    "rate_suspicious": 0.1887
+   }
+  },
+  "nigerian_fraud": {
+   "corpus": "Nigerian Fraud / 419 corpus",
+   "errors": 0,
+   "highest_scoring": [
+    {
+     "codes": [
+      "credential_request(7)",
+      "display_name_email_mismatch(12)",
+      "urgency_language(4)",
+      "suspicious_vocabulary(7)"
+     ],
+     "score": 76,
+     "subject": "GOOD DAY"
+    },
+    {
+     "codes": [
+      "risky_url(19)",
+      "high_risk_link(4)",
+      "generic_greeting(3)",
+      "urgency_language(4)"
+     ],
+     "score": 75,
+     "subject": "From Mr.Ctibor Pilna/Reply. "
+    },
+    {
+     "codes": [
+      "credential_request(7)",
+      "risky_url(5)",
+      "suspicious_vocabulary(10)",
+      "threat_language(3)"
+     ],
+     "score": 73,
+     "subject": "U.S. BankX Fraud Verification Process"
+    }
+   ],
+   "label": "nigerian_fraud",
+   "max_score": 76,
+   "mean_score": 41.58,
+   "median_score": 41.0,
+   "messages": 3332,
+   "rate_malicious": 0.0012,
+   "rate_suspicious": 0.6459,
+   "scored_malicious": 4,
+   "scored_suspicious_or_worse": 2152,
+   "top_positive_findings": [
+    [
+     "suspicious_vocabulary",
+     2673
+    ],
+    [
+     "reward_language",
+     1852
+    ],
+    [
+     "subject_caps",
+     1470
+    ],
+    [
+     "urgency_language",
+     1214
+    ],
+    [
+     "threat_language",
+     413
+    ],
+    [
+     "links_off_sender_domain",
+     337
+    ],
+    [
+     "generic_greeting",
+     311
+    ],
+    [
+     "brand_in_body_offdomain",
+     265
+    ]
+   ],
+   "without_fake_reply": {
+    "median_score": 41.0,
+    "note": "score minus the fake_reply points, which the headerless rebuild provokes on any Re: subject",
+    "rate_malicious": 0.0012,
+    "rate_suspicious": 0.6429
+   }
+  }
+ }
+}
