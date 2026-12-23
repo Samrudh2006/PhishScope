@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "If you use this software, cite it as below."
+title: "PhishScope: explainable phishing triage for email bodies and URLs"
+type: software
+authors:
+  - family-names: Dwivedula
+    given-names: Samrudh
+    # Zenodo fills an ORCID in here once the account is linked; leave it out
+    # rather than inventing one.
+repository-code: "https://github.com/Samrudh2006/PhishScope"
+url: "https://samrudh2006.github.io/PhishScope/"
+license: MIT
+version: "1.0.0"
+date-released: "2026-12-23"
+abstract: >-
+  A phishing triage tool that returns a verdict an analyst can check line by line, with per-signal evidence, per-flag false-positive measurements and its cross-corpus transfer published as a negative.
+keywords:
+  - phishing detection
+  - email security
+  - explainable detection
+  - triage
+  - security operations
