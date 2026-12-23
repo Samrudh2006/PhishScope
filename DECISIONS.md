@@ -505,3 +505,29 @@ and are labelled as such in the code, not fitted.
 **Cost.** The URL feed's bands are not comparable with the message verdicts, and
 the JSON says `points` next to `band` so nobody has to guess which scale they
 are reading.
+
+---
+
+## PS-27 - An export is validated against the finding that produced it
+
+**Decision.** `phishscope export` runs its own validator before writing
+anything, and refuses to emit a Sigma rule or STIX bundle that fails. The Sigma
+validator compares the rule's evidence list with the analysis's findings in both
+directions and checks the level against the verdict; the STIX validator checks
+required properties, id and pattern shape, and that every `object_refs` and
+`created_by_ref` resolves inside the bundle.
+
+**Alternatives.** Emit and let the consumer validate; ship a JSON schema and
+skip runtime checks.
+
+**Why this one.** The failure that matters is not malformed YAML - a consumer
+rejects that loudly. It is an export that is perfectly valid and says something
+the analysis did not: a rule keyed on codes the finding never had, a report
+pointing at an indicator that was dropped, an id that changes every run so the
+same mail creates a new rule each time. Those pass every generic validator and
+fail at the only moment they matter, which is when an analyst trusts them. Ids
+are derived from the message, so an export is reproducible and de-duplicable.
+
+**Cost.** The validators encode this project's own expectations, so they are not
+a STIX conformance suite. The bundle is checked for the properties a consumer
+needs, not every optional property in the specification.

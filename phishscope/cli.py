@@ -81,6 +81,39 @@ def _cmd_scan_dir(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_export(args: argparse.Namespace) -> int:
+    """Export one finding as a Sigma rule or a STIX 2.1 bundle.
+
+    The export is validated against the analysis that produced it before
+    anything is written: a rule that is well formed but names evidence the
+    finding does not have is a rule that will not fire on the thing it came
+    from, so it is refused rather than shipped.
+    """
+    from .export import to_sigma, to_stix, validate_sigma, validate_stix
+
+    if not os.path.exists(args.file):
+        print(f"error: no such file: {args.file}", file=sys.stderr)
+        return 2
+    analysis = analyze_file(args.file)
+    if args.format == "sigma":
+        payload = to_sigma(analysis)
+        problems = validate_sigma(payload, analysis)
+    else:
+        payload = json.dumps(to_stix(analysis), indent=2)
+        problems = validate_stix(json.loads(payload))
+    if problems:
+        for problem in problems:
+            print(f"invalid export: {problem}", file=sys.stderr)
+        return 1
+    if args.out:
+        with open(args.out, "w", encoding="utf-8") as fh:
+            fh.write(payload if payload.endswith("\n") else payload + "\n")
+        print(f"wrote {args.format} export to {args.out}")
+    else:
+        print(payload)
+    return 0
+
+
 def _stream_row(analysis, verdict, source: str, sensor: str) -> dict:
     email = analysis.parsed
     return {
@@ -269,6 +302,13 @@ def build_parser() -> argparse.ArgumentParser:
     st.add_argument("--stats", action="store_true", help="print state counters and exit")
     st.add_argument("--stats-after", action="store_true", help="print state counters to stderr when the run ends")
     st.set_defaults(func=_cmd_stream)
+
+
+    ex = sub.add_parser("export", help="export a finding as a Sigma rule or a STIX 2.1 bundle")
+    ex.add_argument("file", help="path to the .eml that produced the finding")
+    ex.add_argument("--format", choices=["sigma", "stix"], default="sigma")
+    ex.add_argument("--out", help="write here instead of stdout")
+    ex.set_defaults(func=_cmd_export)
 
     serve = sub.add_parser("serve", help="run the web demo")
     serve.add_argument("--host", default="127.0.0.1")

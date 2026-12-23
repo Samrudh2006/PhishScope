@@ -11,7 +11,7 @@
 
 **PhishScope reads a raw `.eml` and returns an explained verdict**: what the mail server said about SPF, DKIM and DMARC, every link and attachment that carries risk, a 0-100 score built from named evidence, and the analyst action to take. It runs as a CLI, as JSON, and as a browser console that analyses your own message locally.
 
-**197 tests**, CI green - `python -m pytest` runs them on every push, and `scripts/check_test_count.py` fails when this line stops matching what the suite collects.
+**209 tests**, CI green - `python -m pytest` runs them on every push, and `scripts/check_test_count.py` fails when this line stops matching what the suite collects.
 
 Live console: **https://samrudh2006.github.io/PhishScope/** (the analyser runs in the tab via Pyodide; no message is uploaded)
 
@@ -138,6 +138,36 @@ never wrote a second message, so there was nothing for a mark to suppress. The
 suppression path is covered by `tests/test_stream.py` and its cost (phishing
 suppressed by a wrong mark) is counted by the script on any stream where it
 fires.
+
+
+---
+
+## Taking a finding into the SOC's own tools
+
+A verdict that stays inside this tool is a verdict nobody acts on. `phishscope
+export` turns one finding into the two formats a SOC already runs:
+
+```console
+$ phishscope export report.eml --format sigma --out rule.yml
+$ phishscope export report.eml --format stix  --out bundle.json
+```
+
+- **Sigma.** One rule per finding, keyed on the evidence codes that actually
+  fired, with the level taken from the verdict (malicious high, suspicious
+  medium, benign low). Identifiers are derived from the message's own Message-ID
+  and score, so re-exporting the same mail produces the same rule.
+- **STIX 2.1.** A bundle with an indicator per observable that earned one - each
+  flagged link host, the sender domain when it failed authentication, each
+  scored attachment hash - plus a report that references them. Deterministic in
+  the same way.
+- **Validated against the finding, not just well formed.** `validate_sigma`
+  checks the rule lists exactly the codes the analysis emitted and that its level
+  matches the verdict; `validate_stix` checks required properties per object,
+  STIX id shape, pattern shape and that every reference resolves inside the
+  bundle. The CLI runs the validator and refuses to write an export that fails,
+  so a rule that would not fire on the message it came from never leaves the
+  tool. Both validators are tested against deliberately broken output as well as
+  good output (`tests/test_export.py`).
 
 
 ---
