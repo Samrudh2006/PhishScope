@@ -23,7 +23,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PAGE = os.path.join(ROOT, "docs", "index.html")
 METRICS = os.path.join(ROOT, "eval", "results", "metrics.json")
 
-UNGUARDED = ["270 tests, count checked in CI"]
+UNGUARDED = ["270 tests, count checked in CI",
+             "48.4% recall at 1% false positives (not found in cross_corpus.json or calibration.json)"]
 
 
 def cells(line: str) -> list[str]:
@@ -50,7 +51,7 @@ def main() -> int:
             split = row[0]
             data = metrics.get(split)
             if not isinstance(data, dict):
-                others.append(split)
+                others.append(split)  # rows whose numbers come from other files
                 continue
             rows += 1
             # Rows are phrased differently on purpose, so each figure is checked as
@@ -79,6 +80,43 @@ def main() -> int:
         checks += 1
         if text not in page:
             failures.append(f"page is missing {text!r} ({why})")
+
+    # The per-source and ham-slice rows come from per_source_test.csv, and the
+    # cross-corpus row from cross_corpus.json. Each figure on those rows is checked
+    # against the field it came from.
+    import csv
+    per_source = {r["source"]: r for r in
+                  csv.DictReader(open(os.path.join(ROOT, "eval", "results", "per_source_test.csv"),
+                                      encoding="utf-8"))}
+    for source in ("phishing_pot", "nazario_0", "nazario_1", "nazario_2", "nazario_3",
+                   "nazario_2005"):
+        checks += 1
+        value = f"{float(per_source[source]['recall']):.3f}"
+        if value not in page:
+            failures.append(f"page does not carry the recall {value} of {source}")
+    for source, label in (("spamassassin_easy_ham", "easy_ham"),
+                          ("spamassassin_easy_ham_2", "easy_ham_2"),
+                          ("modern_ham", "modern_ham"),
+                          ("spamassassin_hard_ham", "hard_ham")):
+        row = per_source[source]
+        value = 100 * float(row["fp_rate"])
+        options = [f"{label} {value:.1f}%", f"{label} {value:.2f}%",
+                   f"{label} {f'{value:.2f}'.rstrip('0').rstrip('.')}%"]
+        checks += 1
+        if not any(o in page for o in options):
+            failures.append(f"page does not carry {label} at {value:.2f}%")
+        if label in ("modern_ham", "hard_ham"):  # the two the page states counts for
+            checks += 1
+            if f"({row['fp']} of {row['n']})" not in page:
+                failures.append(f"page does not carry {row['fp']} of {row['n']} for {label}")
+
+    cross = json.load(open(os.path.join(ROOT, "eval", "results", "cross_corpus.json"),
+                           encoding="utf-8"))
+    for key in ("pot_to_nazario", "nazario_to_pot"):
+        checks += 1
+        value = f"{cross[key]['test_auc']:.3f}"
+        if value not in page:
+            failures.append(f"page does not carry the {key} AUC {value}")
 
     if others:
         UNGUARDED.append("rows pointing at other files: " + ", ".join(sorted(set(others))))
