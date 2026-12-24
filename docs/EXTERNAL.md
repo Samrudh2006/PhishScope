@@ -191,6 +191,39 @@ rate from 14.9% to 14.3%, so the artefact is worth 0.6pp here - the band is
 still wide. Anyone triaging with 40 as a queue cutoff on era-old list mail
 should expect to clear about one message in seven.
 
+## Is advance-fee fraud separable, or out of reach?
+
+The section above reports that 419 / advance-fee fraud almost never reaches the
+malicious line: 0.12% of 3,332 messages, with 64.6% in the suspicious band. The
+open question was whether that is the tool's boundary or a gap. It is a gap.
+
+The engine already computes the four language codes that describe 419 mail -
+`reward_language`, `urgency_language`, `generic_greeting`, `subject_caps` - and
+simply does not let them add up to a verdict. `scripts/measure_fraud_separation.py`
+asks how many of the four a message needs, fitting on one half of each set,
+testing on the other half, then testing on 250 real 2024-2026 Apache list
+messages that took no part in choosing anything.
+
+| Need | Fit: fraud | Fit: ham | Fit precision | Test: fraud | Test: ham | Test precision | Modern ham |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 of 4 | 83.7% | 6.22% | 0.722 | 81.4% | 6.38% | 0.711 | 3.2% |
+| 2 of 4 | 46.9% | 0.37% | 0.961 | 45.0% | 0.35% | 0.961 | 0 of 251 |
+| 3 of 4 | 17.0% | 0.02% | 0.993 | 14.6% | 0.00% | 1.000 | 0 of 251 |
+
+Two of four holds up: 45% of the 419 corpus at 0.35% of 2008 ham, the same on the
+half the rule was not fitted on, and nothing on modern mail. Three of four is
+tighter still and costs nothing on either negative set.
+
+So the honest answer is that a link-free, auth-free, language-only message can be
+separated from legitimate mail by evidence this tool already collects. What the
+engine does not do yet is say so: it leaves a 419 message at 41, "suspicious",
+which is the same thing it says about a security newsletter. The planned change
+is two-tier - name the pattern at two of four as advance-fee fraud, and let three
+of four escalate - and it is not in the engine yet, because the scoring change
+has to be measured against the project's own held-out corpus first and that corpus
+is not on this machine. `eval/results/fraud_separation.json` is the measurement
+it will be judged against.
+
 ## What a message-level external check would still need
 
 A raw `.eml` corpus with real headers and both classes, which is not freely

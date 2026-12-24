@@ -1,0 +1,89 @@
+{
+ "codes": [
+  "generic_greeting",
+  "reward_language",
+  "subject_caps",
+  "urgency_language"
+ ],
+ "current_verdicts": {
+  "fraud_malicious": 4,
+  "fraud_suspicious": 2152,
+  "ham_malicious": 6,
+  "modern_malicious": 1
+ },
+ "generated_by": "scripts/measure_fraud_separation.py",
+ "messages": {
+  "fraud": 3332,
+  "ham": 17312,
+  "modern": 251
+ },
+ "rule": [
+  {
+   "fit": {
+    "fraud_hits": 1394,
+    "fraud_rate": 0.8367,
+    "ham_hits": 538,
+    "ham_rate": 0.0622,
+    "precision": 0.722
+   },
+   "modern": {
+    "hits": 8,
+    "messages": 251,
+    "rate": 0.0319
+   },
+   "need_of_4": 1,
+   "test": {
+    "fraud_hits": 1356,
+    "fraud_rate": 0.8139,
+    "ham_hits": 552,
+    "ham_rate": 0.0638,
+    "precision": 0.711
+   }
+  },
+  {
+   "fit": {
+    "fraud_hits": 781,
+    "fraud_rate": 0.4688,
+    "ham_hits": 32,
+    "ham_rate": 0.0037,
+    "precision": 0.961
+   },
+   "modern": {
+    "hits": 0,
+    "messages": 251,
+    "rate": 0.0
+   },
+   "need_of_4": 2,
+   "test": {
+    "fraud_hits": 749,
+    "fraud_rate": 0.4496,
+    "ham_hits": 30,
+    "ham_rate": 0.0035,
+    "precision": 0.961
+   }
+  },
+  {
+   "fit": {
+    "fraud_hits": 284,
+    "fraud_rate": 0.1705,
+    "ham_hits": 2,
+    "ham_rate": 0.0002,
+    "precision": 0.993
+   },
+   "modern": {
+    "hits": 0,
+    "messages": 251,
+    "rate": 0.0
+   },
+   "need_of_4": 3,
+   "test": {
+    "fraud_hits": 244,
+    "fraud_rate": 0.1465,
+    "ham_hits": 0,
+    "ham_rate": 0.0,
+    "precision": 1.0
+   }
+  }
+ ],
+ "seed": 20261224
+}
