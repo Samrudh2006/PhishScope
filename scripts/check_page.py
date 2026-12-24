@@ -143,12 +143,15 @@ def main() -> int:
     # recall_at_fpr_1pct, not a figure from cross_corpus.json.
     cal = json.load(open(os.path.join(ROOT, "eval", "results", "calibration.json"),
                          encoding="utf-8"))
-    # Only the pot -> Nazario direction is stated on the page; the reverse direction
-    # lives in README and METHOD, so it is not required here.
-    checks += 1
-    value = f"{100 * cal['pot_to_nazario']['recall_at_fpr_1pct']:.1f}%"
-    if value not in page:
-        failures.append(f"page does not carry pot_to_nazario recall at 1% FP as {value}")
+    # Both directions are stated, each beside its own label: a transfer that works one
+    # way and not the other is the finding, so a reader must not see half of it.
+    for key, label in (("pot_to_nazario", "phishing_pot &rarr; Nazario"),
+                       ("nazario_to_pot", "Nazario &rarr; phishing_pot")):
+        checks += 1
+        value = f"{100 * cal[key]['recall_at_fpr_1pct']:.1f}%"
+        segment = page.split(label, 1)[1][:160] if label in page else ""
+        if value not in segment:
+            failures.append(f"{label} does not state its own recall at 1% FP as {value}")
 
     cross = json.load(open(os.path.join(ROOT, "eval", "results", "cross_corpus.json"),
                            encoding="utf-8"))
