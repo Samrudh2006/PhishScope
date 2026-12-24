@@ -218,6 +218,7 @@ def facts_html(n: dict) -> str:
   </table>
   <p class="note">This is validation against MISP's own library and type matrix, not an import into a live MISP instance: MISP needs a server and none can run in this environment. The command is <code>python scripts/check_misp_export.py --require</code>, it fails rather than passing when PyMISP is absent, and CI runs it. The same script writes <code>eval/results/misp_export.json</code>, which this page is generated from, so the counts here and in the README cannot drift from the measurement.</p>
   <p>Sigma rules and STIX 2.1 bundles are validated by the CLI against the finding they came from before either is written, so an export that would not fire on its own message never leaves the tool.</p>
+  <p><strong>Status.</strong> MISP export: measured, enforced in CI on a committed message set. Sigma and STIX: validated by the CLI before an export is written. Not done: an import into a live MISP instance, because MISP needs a server and none runs in this environment.</p>
 
   <h2>What it does not do</h2>
   <ul>
