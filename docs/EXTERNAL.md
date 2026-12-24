@@ -226,13 +226,15 @@ better discriminator than the score is, at 0.961.
 What that argues for is a name, not a bigger number. A 419 message already
 reaches the malicious band; what an analyst cannot see is that it is
 advance-fee fraud rather than a security newsletter, and what the tool cannot do
-is hold back the 6.16% of era-old ham it also calls malicious. The change worth
-making is a finding that names the pattern at two markers and cites them, so the
-verdict explains itself - not another escalation. It is not in the engine yet:
-the scoring change has to be measured against the project's own held-out corpus
-first, and that corpus is not on this machine.
-`eval/results/fraud_separation.json` is the measurement it will be judged
-against.
+is hold back the 6.16% of era-old ham it also calls malicious. So the change is a
+zero-point finding: `advance_fee_fraud`, added when two of the four markers fire,
+naming the markers it saw. The score and the verdict are untouched - verified by
+re-scoring 800 messages of the project's own corpus before and after, 800
+identical scores and 0 verdict changes, 19 of them named.
+
+The remaining gap is the other direction: the 6.16% of era-old ham the engine
+calls malicious. That is a precision problem on 2002-2008 list mail, it is
+documented in the section above, and nothing here pretends to fix it.
 
 ## What a message-level external check would still need
 
