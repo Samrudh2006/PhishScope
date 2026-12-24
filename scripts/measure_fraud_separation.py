@@ -36,7 +36,13 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from phishscope.analyzer import analyze_bytes
+from phishscope.scoring import load_model
 from scripts.external_messages import build_message, read_rows
+
+# The engine's own thresholds, not the module constants: weights.json ships 46.5
+# and 36.5, and a verdict measured at 70 is not one the tool ever gives.
+_MODEL = load_model()
+MALICIOUS = float((_MODEL or {}).get("thresholds", {}).get("malicious", 70))
 
 csv.field_size_limit(1 << 30)
 
@@ -134,10 +140,14 @@ def main() -> int:
         "codes": sorted(CODES),
         "messages": {"fraud": len(fraud), "ham": len(ham), "modern": len(modern)},
         "current_verdicts": {
-            "fraud_malicious": sum(1 for r in fraud if r["score"] >= 70),
-            "fraud_suspicious": sum(1 for r in fraud if r["score"] >= 40),
-            "ham_malicious": sum(1 for r in ham if r["score"] >= 70),
-            "modern_malicious": sum(1 for r in modern if r["score"] >= 70),
+            "threshold": MALICIOUS,
+            "fraud_malicious": sum(1 for r in fraud if r["score"] >= MALICIOUS),
+            "ham_malicious": sum(1 for r in ham if r["score"] >= MALICIOUS),
+            "modern_malicious": sum(1 for r in modern if r["score"] >= MALICIOUS),
+            "precision": round(
+                sum(1 for r in fraud if r["score"] >= MALICIOUS) /
+                max(1, sum(1 for r in fraud if r["score"] >= MALICIOUS)
+                    + sum(1 for r in ham if r["score"] >= MALICIOUS)), 3),
         },
         "rule": table,
     }

@@ -41,7 +41,16 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from phishscope.analyzer import analyze_bytes
-from phishscope.scoring import VERDICT_MALICIOUS, VERDICT_SUSPICIOUS
+from phishscope.scoring import VERDICT_MALICIOUS, VERDICT_SUSPICIOUS, load_model
+
+# The engine ships a fitted model whose thresholds are not the module constants:
+# weights.json sets 46.5 for malicious and 36.5 for suspicious, and 70/40 apply
+# only when no model loads. Measuring at the constants reported a rate the tool
+# never actually produces, so the model's thresholds win when there is one.
+_MODEL = load_model()
+THRESHOLDS = dict(_MODEL.get("thresholds", {})) if _MODEL else {}
+MALICIOUS = float(THRESHOLDS.get("malicious", VERDICT_MALICIOUS))
+SUSPICIOUS = float(THRESHOLDS.get("suspicious", VERDICT_SUSPICIOUS))
 
 csv.field_size_limit(1 << 30)
 
@@ -113,10 +122,10 @@ def measure(rows: list[dict], limit: int, label: str, seed: int) -> dict:
         examples.append((analysis.score, (row.get("subject") or "")[:90], codes[:4]))
     if not scores:
         return {"label": label, "messages": 0, "errors": errors}
-    malicious = sum(1 for s in scores if s >= VERDICT_MALICIOUS)
-    suspicious = sum(1 for s in scores if s >= VERDICT_SUSPICIOUS)
-    malicious_c = sum(1 for s in corrected if s >= VERDICT_MALICIOUS)
-    suspicious_c = sum(1 for s in corrected if s >= VERDICT_SUSPICIOUS)
+    malicious = sum(1 for s in scores if s >= MALICIOUS)
+    suspicious = sum(1 for s in scores if s >= SUSPICIOUS)
+    malicious_c = sum(1 for s in corrected if s >= MALICIOUS)
+    suspicious_c = sum(1 for s in corrected if s >= SUSPICIOUS)
     top = sorted(reasons.items(), key=lambda kv: (-kv[1], kv[0]))[:8]
     highest = sorted(examples, key=lambda e: -e[0])[:3]
     return {
@@ -155,7 +164,9 @@ def main() -> int:
     result: dict = {
         "generated_by": "scripts/external_messages.py",
         "seed": args.seed,
-        "cutoffs": {"malicious": VERDICT_MALICIOUS, "suspicious": VERDICT_SUSPICIOUS},
+        "cutoffs": {"malicious": MALICIOUS, "suspicious": SUSPICIOUS,
+                    "source": "phishscope/weights.json" if _MODEL else "module constants"},
+        "cutoffs_at_constants": {"malicious": VERDICT_MALICIOUS, "suspicious": VERDICT_SUSPICIOUS},
         "note": (
             "Messages are rebuilt from corpus columns as single-part text/plain, so no "
             "authentication header exists and every auth finding scores zero. This is a "

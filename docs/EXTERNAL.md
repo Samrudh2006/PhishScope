@@ -143,10 +143,18 @@ rebuilt one.
 
 | Metric | CEAS ham (17,312) | CEAS spam (21,842) | Nigerian fraud (3,332) |
 | --- | ---: | ---: | ---: |
-| Scored malicious (>=70) | 0.03% (5) | 0.0% (0) | 0.12% (4) |
-| Scored suspicious or worse (>=40) | 14.9% | 18.9% | **64.6%** |
+| Malicious at the engine's own line (score >= 46.5) | 6.16% (1,067) | 5.81% (1,269) | **14.4% (480)** |
+| Suspicious or worse (score >= 36.5) | 20.2% | 47.9% | **87.4%** |
+| Malicious at the 70 constant (no model loaded) | 0.03% (5) | 0.00% (0) | 0.12% (4) |
 | Median score | 32 | 36 | 41 |
 | Highest score seen | 78 | 68 | 76 |
+
+**Read the line, not the score.** The engine ships a fitted model
+(`phishscope/weights.json`) whose thresholds are 46.5 for malicious and 36.5 for
+suspicious; 70 and 40 are the constants used only when no model is loaded. An
+earlier version of this page reported the 70 line alone and drew the wrong
+conclusion from it - that advance-fee fraud never escalates. At the threshold the
+tool actually ships, 14.4% of the 419 corpus is called malicious.
 
 Run: `python3 scripts/external_messages.py --ceas ... --nigerian ...`. Output:
 `eval/results/external_messages.json`. No engine change was made in response to
@@ -154,55 +162,55 @@ any of these numbers.
 
 ### What it says
 
-**The 419 corpus never reaches a malicious verdict.** 64.6% of it lands in the
-suspicious band - an analyst queue at 40 would hold two thirds of these
-messages - but only 4 of 3,332 cross the line at 70. The reason is visible in
-the findings: the top codes are `suspicious_vocabulary` (2,673),
-`reward_language` (1,852), `subject_caps` (1,470) and `urgency_language`
-(1,214). Advance-fee fraud is all language. It has no lookalike domain, usually
-no link, no attachment and no authentication failure, and the score is built
-from evidence categories that are mostly absent. That is a scope boundary, not a
-bug to patch by raising the language weights: the same weights decide phishing
-recall on the corpora this project is measured on, and a 419 message is a
-different crime from a credential-phishing page.
+**Advance-fee fraud is escalated, and so is too much ordinary mail.** At the
+engine's own line 480 of 3,332 (14.4%) reach a malicious verdict - the tool does
+escalate a message whose only evidence is language - but 1,067 of the 17,312
+CEAS ham messages (6.16%) reach it too, so on these two sets the malicious
+verdict has a precision of 0.31. The gap is not reach, it is discrimination. The
+findings say why the fraud side works at all: `suspicious_vocabulary` (2,673),
+`reward_language` (1,852), `subject_caps` (1,470) and `urgency_language` (1,214)
+are language, and language is what a 419 mail has.
 
-**The tool does not mistake bulk spam for phishing.** Zero of 21,842 spam
-messages reach 70, and its highest score is 68. The spam that scores high is the
+**Bulk spam lands in the same band as ham, not above it.** 5.81% of 21,842 spam
+messages reach the engine's malicious line against 6.16% of ham - a spam filter
+and this tool disagree, and they are supposed to. The spam that does score is the
 "your payment failed, update your details" shape, which is genuinely adjacent to
-phishing; the rest stays under the suspicious line. A spam filter and this tool
-would not agree, and they are not supposed to.
+phishing.
 
-**The ham false-positive rate at the malicious line is 0.03%** - 5 of 17,312,
+**The ham false-positive rate at the engine's line is 6.16%** - 1,067 of 17,312,
 against a message-level corpus false-positive rate of 1.22% on the project's own
-held-out ham. The five are 2008 IT-webcast and newsletter mail: the highest,
+held-out ham. CEAS ham is 2008 list mail rebuilt without its header chain, which
+is the era the project already names as its weakest case, and this is what that
+weakness looks like on mail it was not built for. At the 70 constant only 5
+messages (0.03%) cross. The five are 2008 IT-webcast and newsletter mail: the highest,
 score 78, is `First Glance Webcasts: Solving the Top Five IT Security Audit
 Issues`, flagged on `risky_url` (16), `credential_request` (7), `high_risk_link`
 (4) and `suspicious_vocabulary` (7). Security-audit marketing reads like a
 phishing lure because it uses the same words, and nothing in a headerless rebuild
 tells them apart.
 
-**The suspicious band is where the cost shows.** 14.9% of ordinary 2008 ham sits
-at or above 40, and the single largest contributor is `fake_reply`, which fires
-on 9,561 of the 17,312 - 55%. Most of that is an artefact of this measurement,
-not of the engine: the rebuild has no `In-Reply-To` or `References` header, so a
-genuine reply is indistinguishable from a forged one. Subtracting exactly the
-`fake_reply` points (`without_fake_reply` in the JSON) moves the ham suspicious
-rate from 14.9% to 14.3%, so the artefact is worth 0.6pp here - the band is
-still wide. Anyone triaging with 40 as a queue cutoff on era-old list mail
-should expect to clear about one message in seven.
+**The suspicious band is where the cost shows.** 20.2% of ordinary 2008 ham sits
+at or above the engine's suspicious line, and the single largest contributor is
+`fake_reply`, which fires on 9,561 of the 17,312 - 55%. Most of that is an
+artefact of this measurement, not of the engine: the rebuild has no `In-Reply-To`
+or `References` header, so a genuine reply is indistinguishable from a forged
+one. Subtracting exactly the `fake_reply` points (`without_fake_reply` in the
+JSON) moves the ham suspicious rate from 20.2% to 19.4%. Anyone triaging era-old
+list mail should expect to clear about one message in five.
 
 ## Is advance-fee fraud separable, or out of reach?
 
-The section above reports that 419 / advance-fee fraud almost never reaches the
-malicious line: 0.12% of 3,332 messages, with 64.6% in the suspicious band. The
-open question was whether that is the tool's boundary or a gap. It is a gap.
+The section above now says the tool does escalate 419 mail at its own line, and
+escalates too much ordinary mail with it. So the question is not reach, it is
+whether the language evidence can separate the two better than the score does.
+It can.
 
-The engine already computes the four language codes that describe 419 mail -
+The engine computes four language markers that describe 419 mail -
 `reward_language`, `urgency_language`, `generic_greeting`, `subject_caps` - and
-simply does not let them add up to a verdict. `scripts/measure_fraud_separation.py`
-asks how many of the four a message needs, fitting on one half of each set,
-testing on the other half, then testing on 250 real 2024-2026 Apache list
-messages that took no part in choosing anything.
+no single one is strong evidence. `scripts/measure_fraud_separation.py` asks how
+many a message needs, fitting on one half of each set, testing on the other half,
+then testing on 250 real 2024-2026 Apache list messages that took no part in
+choosing anything.
 
 | Need | Fit: fraud | Fit: ham | Fit precision | Test: fraud | Test: ham | Test precision | Modern ham |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -210,19 +218,21 @@ messages that took no part in choosing anything.
 | 2 of 4 | 46.9% | 0.37% | 0.961 | 45.0% | 0.35% | 0.961 | 0 of 251 |
 | 3 of 4 | 17.0% | 0.02% | 0.993 | 14.6% | 0.00% | 1.000 | 0 of 251 |
 
-Two of four holds up: 45% of the 419 corpus at 0.35% of 2008 ham, the same on the
-half the rule was not fitted on, and nothing on modern mail. Three of four is
-tighter still and costs nothing on either negative set.
+Two of four holds on the half the rule was not fitted on and fires on nothing
+modern. Compare that with the engine's own verdict on the same two sets: 14.4%
+of the fraud corpus and 6.16% of the ham, a precision of 0.31. The markers are a
+better discriminator than the score is, at 0.961.
 
-So the honest answer is that a link-free, auth-free, language-only message can be
-separated from legitimate mail by evidence this tool already collects. What the
-engine does not do yet is say so: it leaves a 419 message at 41, "suspicious",
-which is the same thing it says about a security newsletter. The planned change
-is two-tier - name the pattern at two of four as advance-fee fraud, and let three
-of four escalate - and it is not in the engine yet, because the scoring change
-has to be measured against the project's own held-out corpus first and that corpus
-is not on this machine. `eval/results/fraud_separation.json` is the measurement
-it will be judged against.
+What that argues for is a name, not a bigger number. A 419 message already
+reaches the malicious band; what an analyst cannot see is that it is
+advance-fee fraud rather than a security newsletter, and what the tool cannot do
+is hold back the 6.16% of era-old ham it also calls malicious. The change worth
+making is a finding that names the pattern at two markers and cites them, so the
+verdict explains itself - not another escalation. It is not in the engine yet:
+the scoring change has to be measured against the project's own held-out corpus
+first, and that corpus is not on this machine.
+`eval/results/fraud_separation.json` is the measurement it will be judged
+against.
 
 ## What a message-level external check would still need
 

@@ -4,6 +4,11 @@
   "sha256": "22375e7d5f5a8229dbe987914ee9b3705656c590038662a7df6054629b376074"
  },
  "cutoffs": {
+  "malicious": 46.5,
+  "source": "phishscope/weights.json",
+  "suspicious": 36.5
+ },
+ "cutoffs_at_constants": {
   "malicious": 70,
   "suspicious": 40
  },
@@ -55,10 +60,10 @@
    "mean_score": 34.34,
    "median_score": 32.0,
    "messages": 17312,
-   "rate_malicious": 0.0003,
-   "rate_suspicious": 0.1494,
-   "scored_malicious": 6,
-   "scored_suspicious_or_worse": 2587,
+   "rate_malicious": 0.0616,
+   "rate_suspicious": 0.2022,
+   "scored_malicious": 1067,
+   "scored_suspicious_or_worse": 3501,
    "top_positive_findings": [
     [
      "fake_reply",
@@ -96,8 +101,8 @@
    "without_fake_reply": {
     "median_score": 29.0,
     "note": "score minus the fake_reply points, which the headerless rebuild provokes on any Re: subject",
-    "rate_malicious": 0.0003,
-    "rate_suspicious": 0.143
+    "rate_malicious": 0.0594,
+    "rate_suspicious": 0.194
    }
   },
   "ceas_spam": {
@@ -137,10 +142,10 @@
    "mean_score": 37.64,
    "median_score": 36.0,
    "messages": 21842,
-   "rate_malicious": 0.0,
-   "rate_suspicious": 0.1887,
-   "scored_malicious": 0,
-   "scored_suspicious_or_worse": 4122,
+   "rate_malicious": 0.0581,
+   "rate_suspicious": 0.4788,
+   "scored_malicious": 1268,
+   "scored_suspicious_or_worse": 10458,
    "top_positive_findings": [
     [
      "link_only_body",
@@ -178,8 +183,8 @@
    "without_fake_reply": {
     "median_score": 36.0,
     "note": "score minus the fake_reply points, which the headerless rebuild provokes on any Re: subject",
-    "rate_malicious": 0.0,
-    "rate_suspicious": 0.1887
+    "rate_malicious": 0.0581,
+    "rate_suspicious": 0.4788
    }
   },
   "nigerian_fraud": {
@@ -222,10 +227,10 @@
    "mean_score": 41.58,
    "median_score": 41.0,
    "messages": 3332,
-   "rate_malicious": 0.0012,
-   "rate_suspicious": 0.6459,
-   "scored_malicious": 4,
-   "scored_suspicious_or_worse": 2152,
+   "rate_malicious": 0.1441,
+   "rate_suspicious": 0.8739,
+   "scored_malicious": 480,
+   "scored_suspicious_or_worse": 2912,
    "top_positive_findings": [
     [
      "suspicious_vocabulary",
@@ -263,8 +268,8 @@
    "without_fake_reply": {
     "median_score": 41.0,
     "note": "score minus the fake_reply points, which the headerless rebuild provokes on any Re: subject",
-    "rate_malicious": 0.0012,
-    "rate_suspicious": 0.6429
+    "rate_malicious": 0.1438,
+    "rate_suspicious": 0.87
    }
   }
  }
