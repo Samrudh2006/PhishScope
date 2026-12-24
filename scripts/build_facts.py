@@ -298,9 +298,22 @@ def main() -> int:
     parser.add_argument("--results", default="eval/results")
     parser.add_argument("--manifest", default="eval/corpus_manifest.json")
     parser.add_argument("--site", default="docs")
+    parser.add_argument("--check", action="store_true",
+                        help="fail when a committed page is not what this script writes")
     args = parser.parse_args()
 
     n = load_numbers(args.results, args.manifest)
+    if args.check:
+        stale = []
+        for name, rendered in (("llms.txt", llms_txt(n)), ("facts.html", facts_html(n))):
+            path = os.path.join(args.site, name)
+            if not os.path.exists(path) or open(path, encoding="utf-8").read() != rendered:
+                stale.append(path)
+        for path in stale:
+            print("%s is not what scripts/build_facts.py writes; run it without --check" % path)
+        if not stale:
+            print("facts.html and llms.txt match the committed results")
+        return 1 if stale else 0
     os.makedirs(args.site, exist_ok=True)
     with open(os.path.join(args.site, "llms.txt"), "w", encoding="utf-8") as fh:
         fh.write(llms_txt(n))
