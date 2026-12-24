@@ -14,7 +14,9 @@
 
 **270 tests**, CI green - `python -m pytest` runs them on every push, and `scripts/check_test_count.py` fails when this line stops matching what the suite collects.
 
-Live console: **https://samrudh2006.github.io/PhishScope/** (the analyser runs in the tab via Pyodide; no message is uploaded)
+Site: **https://samrudh2006.github.io/PhishScope/** - the measured splits, the honest limits, and one button to the console.
+
+Live console: **https://samrudh2006.github.io/PhishScope/console.html** (the analyser runs in the tab via Pyodide; no message is uploaded)
 
 **Walkthrough film (1:48):** <https://samrudh2006.github.io/PhishScope/video/phishscope-walkthrough.mp4> - a message triaged end to end, with the measured numbers on screen.
 
