@@ -12,7 +12,7 @@
 
 **PhishScope reads a raw `.eml` and returns an explained verdict**: what the mail server said about SPF, DKIM and DMARC, every link and attachment that carries risk, a 0-100 score built from named evidence, and the analyst action to take. It runs as a CLI, as JSON, and as a browser console that analyses your own message locally.
 
-**264 tests**, CI green - `python -m pytest` runs them on every push, and `scripts/check_test_count.py` fails when this line stops matching what the suite collects.
+**270 tests**, CI green - `python -m pytest` runs them on every push, and `scripts/check_test_count.py` fails when this line stops matching what the suite collects.
 
 Live console: **https://samrudh2006.github.io/PhishScope/** (the analyser runs in the tab via Pyodide; no message is uploaded)
 
@@ -206,6 +206,36 @@ $ phishscope export report.eml --format stix  --out bundle.json
   so a rule that would not fire on the message it came from never leaves the
   tool. Both validators are tested against deliberately broken output as well as
   good output (`tests/test_export.py`).
+- **MISP event.** `phishscope/misp.py` builds one MISP event per finding: an
+  attribute per observable (flagged host, risky URL, attachment hash, sender when
+  nothing else survived), the verdict as `threat_level_id`, and one tag per
+  evidence code that fired, so the event carries the indicators and the reason
+  for them. Every (type, category) pair is drawn from MISP's own vocabulary, and
+  `scripts/check_misp_export.py` checks that against the matrix PyMISP ships.
+
+**Interoperability, measured.** Over 50 real phishing messages from the committed
+corpus: **50 events, every one parsed by PyMISP, 62 attributes round-tripped with
+their type and category intact, and every pair accepted by MISP's own
+`describeTypes.json` matrix** - `python scripts/check_misp_export.py --require`,
+which CI runs and which fails if PyMISP is absent rather than passing unmeasured.
+
+What that is not: an import into a live MISP instance. MISP needs a server and
+none can run in this environment, so this is validation against MISP's own
+library and type matrix, not an import. The README says so here and the CI step
+says so in its name; when an instance is available, the import is the next step
+and this paragraph changes with it.
+
+## Where this sits beside the incumbents
+
+Proofpoint, Mimecast and Microsoft Defender for Office already filter mail, and
+this does not replace any of them. PhishScope is the triage layer an analyst
+uses on a message that already arrived: it parses the `.eml` itself, recomputes
+the body hash, checks SPF, DKIM and DMARC from the headers it can see, extracts
+and scores every link, and gives one verdict with the evidence codes behind it.
+What it publishes that a mail gateway does not: precision 0.9606 and recall
+0.9438 on 5,116 held-out messages with a 1.22% ham false-positive rate, the same
+numbers on 581 modern legitimate messages it never saw, the cross-corpus cost
+reported in both directions, and a MISP event per finding that PyMISP parses.
 
 
 ---

@@ -29,6 +29,8 @@ def load_numbers(results_dir: str, manifest_path: str) -> dict:
     metrics = json.load(open(os.path.join(results_dir, "metrics.json")))
     cross = json.load(open(os.path.join(results_dir, "cross_corpus.json")))
     external_path = os.path.join(results_dir, "external_urls.json")
+    misp_path = os.path.join(results_dir, "misp_export.json")
+    misp = json.load(open(misp_path)) if os.path.exists(misp_path) else None
     external = json.load(open(external_path)) if os.path.exists(external_path) else None
     pooled = metrics["test_pooled"]
     manifest = json.load(open(manifest_path))
@@ -70,7 +72,7 @@ def load_numbers(results_dir: str, manifest_path: str) -> dict:
         "corpus": totals["messages"], "dev": totals["dev"], "test": totals["test"],
         "modern_fp": modern_fp, "modern_n": modern_n, "modern_rate": modern_rate,
         "hard_fp": hard_fp, "hard_n": hard_n, "hard_rate": hard_rate,
-        "pot": pot, "naz": naz, "external": external,
+        "pot": pot, "naz": naz, "external": external, "misp": misp,
     }
 
 
@@ -106,6 +108,11 @@ Corpus: {n['corpus']:,} de-duplicated real messages from the Apache SpamAssassin
 Cross-corpus (fit on one corpus, score another): phishing_pot -> Nazario F1 {n['pot'].get('f1', 0):.3f}, ROC AUC {n['pot'].get('roc_auc', 0):.3f}; Nazario -> phishing_pot F1 {n['naz'].get('f1', 0):.3f}, ROC AUC {n['naz'].get('roc_auc', 0):.3f}.
 
 External URL check (fetched {n['external']['fetched'] if n.get('external') else 'n/a'}): {n['external']['phishing']['n'] if n.get('external') else 0} OpenPhish phishing URLs and {n['external']['benign']['n'] if n.get('external') else 0} Tranco benign URLs, scored by the URL half of the engine alone: recall {pct(n['external']['confusion']['tp'] / (n['external']['confusion']['tp'] + n['external']['confusion']['fn'])) if n.get('external') else 0}, benign flag rate {pct(n['external']['false_positive_rate']) if n.get('external') else 0}, precision {(n['external']['confusion']['tp'] / (n['external']['confusion']['tp'] + n['external']['confusion']['fp'])) if n.get('external') and (n['external']['confusion']['tp'] + n['external']['confusion']['fp']) else 0:.3f}.
+
+## Interoperability, measured
+- MISP: one event per finding, an attribute per observable and a tag per evidence code. Over {n['misp']['messages'] if n.get('misp') else 0} real phishing messages: {n['misp']['events'] if n.get('misp') else 0} events, every one parsed by PyMISP, {n['misp']['attributes'] if n.get('misp') else 0} attributes round-tripped with type and category intact, every (type, category) pair accepted by MISP's own describeTypes.json matrix (scripts/check_misp_export.py --require, enforced in CI).
+- This is validation against MISP's library and type matrix, not an import into a live MISP instance: no server can run in this environment. The README and the facts page say so beside the number.
+- Sigma: one rule per finding, checked against the evidence codes that fired. STIX 2.1: a bundle with an indicator per observable that earned one. Both validated by the CLI before an export is written.
 
 ## Limits
 - Modern mailing-list mail: {n['modern_fp']} of {n['modern_n']} held-out 2024-2026 messages flagged ({pct(n['modern_rate'])}). These are legitimate technical list posts whose only risk evidence is link volume and plain http.
@@ -199,6 +206,18 @@ def facts_html(n: dict) -> str:
     </tbody>
   </table>
   <p class="note">Fetched {n['external']['fetched'] if n.get('external') else 'n/a'}, URL-level only. Recall {pct(n['external']['confusion']['tp'] / (n['external']['confusion']['tp'] + n['external']['confusion']['fn'])) if n.get('external') else 0}, benign flag rate {pct(n['external']['false_positive_rate']) if n.get('external') else 0}. This is a shortlist rate on a live feed, not a block rate, and it is never averaged with the pooled figure above.</p>
+
+  <h2>Interoperability, measured</h2>
+  <table>
+    <tbody>
+      <tr><th>Messages exported to MISP</th><td>{n['misp']['messages'] if n.get('misp') else 0} real phishing messages from the committed corpus</td></tr>
+      <tr><th>Events PyMISP parsed</th><td>{n['misp']['events'] if n.get('misp') else 0} of {n['misp']['messages'] if n.get('misp') else 0}</td></tr>
+      <tr><th>Attributes round-tripped, type and category intact</th><td>{n['misp']['attributes'] if n.get('misp') else 0}</td></tr>
+      <tr><th>(type, category) pairs accepted by MISP's own matrix</th><td>all, against <code>describeTypes.json</code> as PyMISP ships it</td></tr>
+    </tbody>
+  </table>
+  <p class="note">This is validation against MISP's own library and type matrix, not an import into a live MISP instance: MISP needs a server and none can run in this environment. The command is <code>python scripts/check_misp_export.py --require</code>, it fails rather than passing when PyMISP is absent, and CI runs it. The same script writes <code>eval/results/misp_export.json</code>, which this page is generated from, so the counts here and in the README cannot drift from the measurement.</p>
+  <p>Sigma rules and STIX 2.1 bundles are validated by the CLI against the finding they came from before either is written, so an export that would not fire on its own message never leaves the tool.</p>
 
   <h2>What it does not do</h2>
   <ul>

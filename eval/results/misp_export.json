@@ -1,0 +1,7 @@
+{
+  "attributes": 62,
+  "events": 50,
+  "limit": 50,
+  "messages": 50,
+  "validated_against": "pymisp data/describeTypes.json category_type_mappings"
+}

@@ -113,6 +113,18 @@
   </table>
   <p class="note">Fetched 2026-12-23, URL-level only. Recall 54.33%, benign flag rate 1.00%. This is a shortlist rate on a live feed, not a block rate, and it is never averaged with the pooled figure above.</p>
 
+  <h2>Interoperability, measured</h2>
+  <table>
+    <tbody>
+      <tr><th>Messages exported to MISP</th><td>50 real phishing messages from the committed corpus</td></tr>
+      <tr><th>Events PyMISP parsed</th><td>50 of 50</td></tr>
+      <tr><th>Attributes round-tripped, type and category intact</th><td>62</td></tr>
+      <tr><th>(type, category) pairs accepted by MISP's own matrix</th><td>all, against <code>describeTypes.json</code> as PyMISP ships it</td></tr>
+    </tbody>
+  </table>
+  <p class="note">This is validation against MISP's own library and type matrix, not an import into a live MISP instance: MISP needs a server and none can run in this environment. The command is <code>python scripts/check_misp_export.py --require</code>, it fails rather than passing when PyMISP is absent, and CI runs it. The same script writes <code>eval/results/misp_export.json</code>, which this page is generated from, so the counts here and in the README cannot drift from the measurement.</p>
+  <p>Sigma rules and STIX 2.1 bundles are validated by the CLI against the finding they came from before either is written, so an export that would not fire on its own message never leaves the tool.</p>
+
   <h2>What it does not do</h2>
   <ul>
     <li><strong>Modern mailing-list mail still trips it.</strong> 4 of 191 held-out 2024-2026 messages are flagged (2.09%). They are legitimate technical posts whose only risk evidence is link volume and plain http; raising the cutoff would cost phishing recall.</li>
