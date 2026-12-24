@@ -282,6 +282,22 @@ available. Candidates checked while writing this:
   only, and three of those sources are already in the internal corpus.
 - **MeAJOR v2.0** (Zenodo 18471483, Data in Brief 2026): full message bodies, but
   anonymised with tokens, so header authentication cannot be evaluated.
+- **Email Classification Data** (Kaggle, Apache-2.0, 100,000 rows, described as
+  "modern emails (2024)"): the dataset card says no real user mail is included
+  and that the messages appear generated. Synthetic ham cannot stand in for
+  real consumer mail, so this is not a negative set.
+- **"emails spam"** (IEEE DataPort 10.21227/9yzb-hp37, CC-BY, 2025, 39,595 ham):
+  the record has no abstract and does not say where the messages came from, and
+  the download needs an IEEE account. Unverifiable provenance is worse than no
+  corpus, because a number measured on it would look like evidence.
+- **Enron and SpamAssassin re-uploads** (Kaggle, CC0, several): the same 2001 to
+  2005 messages already in the internal corpus, re-dated by upload. Not modern.
+
+Rechecked on 24 Dec 2026: there is still no modern consumer-mail negative set
+with verifiable real provenance and a licence that allows redistribution. The
+external ham measurement therefore stays where it is, on CEAS 2008 plus the
+582-message modern ham set built here, and this is the last time it will be
+looked for until one is published.
 
 CEAS 2008 was obtained (see above) but through a mirror and without the header
 chain, so the authentication path - the part of the engine that reads
