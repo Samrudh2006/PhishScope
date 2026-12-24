@@ -198,6 +198,39 @@ one. Subtracting exactly the `fake_reply` points (`without_fake_reply` in the
 JSON) moves the ham suspicious rate from 20.2% to 19.4%. Anyone triaging era-old
 list mail should expect to clear about one message in five.
 
+## Why the escalated ham is escalated, and why no threshold fixes it
+
+The two populations the malicious verdict catches look nothing alike. Among the
+1,067 CEAS ham messages the engine calls malicious at its own line, 95.1% carry
+`risky_url` and 97.0% carry a link at all, while only 7.5% carry `reward_language`.
+Among the 480 escalated 419 messages it is the other way round: 95.4% carry
+`suspicious_vocabulary`, 91.0% `reward_language`, 67.5% `urgency_language`, and
+60.8% carry no link at all. Ham escalates on link evidence; advance-fee fraud
+escalates on language evidence.
+
+That suggests an obvious rule - hold back a message whose only evidence is
+URL-side - so it was measured against the corpus this project is scored on, on the
+held-out split, using the committed scores and features:
+
+| Population (test split, malicious line 46.5) | flagged | URL-only evidence |
+| --- | ---: | ---: |
+| ham | 18 | 2 (11.1% of flagged) |
+| phishing | 2,518 | 297 (11.8% of flagged) |
+| spam | 102 | 11 (10.8% of flagged) |
+
+Holding back URL-only messages would remove 2 of the 18 ham false positives and
+297 of 2,518 phishing true positives. Gating it to mail dated before 2016 - which
+the engine already knows, because it scores plain `http://` low for that era -
+does not rescue it: of those 297, 212 come from the Nazario corpus (2005-2015) and
+85 from phishing_pot (2024-2026), so the era gate still trades 212 true positives
+for 2 false positives.
+
+**So the rule is not shipped.** The escalated 2008 ham is an era problem, not a
+threshold problem: 2008 list mail is full of redirect and tracking links that the
+link scorer is right to call risky in 2026, and the only thing that separates it
+from a phishing message is the date. Any fix that uses the date would be tuning on
+the very gap this project documents as its weakest measurement.
+
 ## Is advance-fee fraud separable, or out of reach?
 
 The section above now says the tool does escalate 419 mail at its own line, and
