@@ -309,6 +309,18 @@ def main() -> int:
             path = os.path.join(args.site, name)
             if not os.path.exists(path) or open(path, encoding="utf-8").read() != rendered:
                 stale.append(path)
+        # The console page carries the same figures in its JSON-LD, and a page
+        # rewritten by hand or by another lane loses the block silently: that is
+        # exactly what happened once, and CI only noticed through a test that
+        # asserts the block exists.
+        index_path = os.path.join(args.site, "index.html")
+        if os.path.exists(index_path):
+            import re as _re
+            html = open(index_path, encoding="utf-8").read()
+            if '<script type="application/ld+json">' not in html:
+                stale.append(index_path + " (no JSON-LD block)")
+            elif json_ld(n).strip() not in html:
+                stale.append(index_path + " (JSON-LD block is not what the results produce)")
         for path in stale:
             print("%s is not what scripts/build_facts.py writes; run it without --check" % path)
         if not stale:
