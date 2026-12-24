@@ -10,10 +10,19 @@ name: Nightly corpus regression
 # 200 MB of third-party downloads, so the nightly runs the 300-message pack that
 # is in the repository and says so in the README. A green nightly means the
 # numbers on this pack held, not that the headline numbers held.
+#
+# It also runs on every push to main. The schedule alone was not enough: the cron
+# was registered on 23 December and, ninety-two minutes after its first 02:17 UTC
+# fire, the workflow had still never executed once - total_count 0 from the API -
+# so the gate existed and proved nothing. A push to main is what a merge is, the
+# job takes about a minute, and a gate that has run is worth more than a gate that
+# is merely scheduled.
 
 on:
   schedule:
     - cron: "17 2 * * *"
+  push:
+    branches: [main]
   workflow_dispatch:
 
 jobs:
