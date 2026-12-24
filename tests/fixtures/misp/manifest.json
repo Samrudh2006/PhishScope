@@ -1,0 +1,177 @@
+[
+  {
+    "file": "nazario_0-phishing0.mbox-1.eml",
+    "corpus_id": "nazario_0:phishing0.mbox#1",
+    "sha256": "3e048471a2836b9f9f3bbf56cdaa061e6bab8af3699ad9623f18322265a62b93",
+    "source": "nazario_0",
+    "bytes": 3616
+  },
+  {
+    "file": "nazario_0-phishing0.mbox-254.eml",
+    "corpus_id": "nazario_0:phishing0.mbox#254",
+    "sha256": "9098538d53207435f61bef15370114d42064996e8c5c520e096af706ef56b74b",
+    "source": "nazario_0",
+    "bytes": 10502
+  },
+  {
+    "file": "nazario_0-phishing0.mbox-48.eml",
+    "corpus_id": "nazario_0:phishing0.mbox#48",
+    "sha256": "ef7db307d318d71e4e6e1ae73ddf9fe96ecfca497ff81cd3343105ae6487570e",
+    "source": "nazario_0",
+    "bytes": 2377
+  },
+  {
+    "file": "nazario_1-phishing1.mbox-211.eml",
+    "corpus_id": "nazario_1:phishing1.mbox#211",
+    "sha256": "750d58ccc384c2f0ace5275c0e2fa49ad880049d09e2fd8e4d5e18a8bd9c32d8",
+    "source": "nazario_1",
+    "bytes": 5014
+  },
+  {
+    "file": "nazario_1-phishing1.mbox-379.eml",
+    "corpus_id": "nazario_1:phishing1.mbox#379",
+    "sha256": "cd63d8d6fddf315342456db6bbbe33f6c19809a817530dab773e395f20aca044",
+    "source": "nazario_1",
+    "bytes": 5751
+  },
+  {
+    "file": "nazario_2005-20051114.mbox-431.eml",
+    "corpus_id": "nazario_2005:20051114.mbox#431",
+    "sha256": "4e9d2cdffb4315fb6751756af4d7e10b8c895be402fc5af4b3f5e26fd0d09fd0",
+    "source": "nazario_2005",
+    "bytes": 5077
+  },
+  {
+    "file": "nazario_2-phishing2.mbox-1150.eml",
+    "corpus_id": "nazario_2:phishing2.mbox#1150",
+    "sha256": "a007f9d7147d6f6b6eb5a06a280df37a29382b25c10c9d8dac62260a0a002592",
+    "source": "nazario_2",
+    "bytes": 3064
+  },
+  {
+    "file": "nazario_2-phishing2.mbox-1318.eml",
+    "corpus_id": "nazario_2:phishing2.mbox#1318",
+    "sha256": "7f7fa6d495ddbbfaec4670ecb7ee35a07a4fc08a1c8b9fdf6c3acc3d5764094a",
+    "source": "nazario_2",
+    "bytes": 5699
+  },
+  {
+    "file": "nazario_2-phishing2.mbox-198.eml",
+    "corpus_id": "nazario_2:phishing2.mbox#198",
+    "sha256": "687d24d1bb5c8569d612dc33fa97944f393b4a7cd4daa442c4e22c25d07883fb",
+    "source": "nazario_2",
+    "bytes": 4863
+  },
+  {
+    "file": "nazario_2-phishing2.mbox-368.eml",
+    "corpus_id": "nazario_2:phishing2.mbox#368",
+    "sha256": "bc28b3c66f531fb1fff809863c0f1b54f7d81fa12ef7e97b17e9fc9c9c587dd9",
+    "source": "nazario_2",
+    "bytes": 19853
+  },
+  {
+    "file": "nazario_2-phishing2.mbox-540.eml",
+    "corpus_id": "nazario_2:phishing2.mbox#540",
+    "sha256": "72c708288964128b3a39a987df8748fa6f0d553c998a0659749b11ae3a342d95",
+    "source": "nazario_2",
+    "bytes": 2397
+  },
+  {
+    "file": "nazario_2-phishing2.mbox-700.eml",
+    "corpus_id": "nazario_2:phishing2.mbox#700",
+    "sha256": "f9c1468b0101123443fc726fac5148764e05f19753d775b3fd58de474d080c90",
+    "source": "nazario_2",
+    "bytes": 6631
+  },
+  {
+    "file": "nazario_2-phishing2.mbox-864.eml",
+    "corpus_id": "nazario_2:phishing2.mbox#864",
+    "sha256": "e00110486807003f46cecc84c6fe5cae6230b7c2c22751de61189020ab5ea1bf",
+    "source": "nazario_2",
+    "bytes": 14541
+  },
+  {
+    "file": "nazario_3-phishing3.mbox-1026.eml",
+    "corpus_id": "nazario_3:phishing3.mbox#1026",
+    "sha256": "4ed8a6c8a47e2bd10283399fe723f390f71bba3fe0aec0577634c2a4a3da72a0",
+    "source": "nazario_3",
+    "bytes": 5219
+  },
+  {
+    "file": "nazario_3-phishing3.mbox-1195.eml",
+    "corpus_id": "nazario_3:phishing3.mbox#1195",
+    "sha256": "ff52e24d9b86bc7740918e901869c427b6c28d139f4c308e571f28e3cda7a78a",
+    "source": "nazario_3",
+    "bytes": 4561
+  },
+  {
+    "file": "nazario_3-phishing3.mbox-1369.eml",
+    "corpus_id": "nazario_3:phishing3.mbox#1369",
+    "sha256": "303f3843d20ec72d051474cef457872abc11223b100b40cfe8910eaa7798ccf2",
+    "source": "nazario_3",
+    "bytes": 4409
+  },
+  {
+    "file": "nazario_3-phishing3.mbox-1536.eml",
+    "corpus_id": "nazario_3:phishing3.mbox#1536",
+    "sha256": "44f361e8f43f4dfc952449af29d6ce1b5d9a9d153437c1d821b6d4cf9ee35d32",
+    "source": "nazario_3",
+    "bytes": 10312
+  },
+  {
+    "file": "nazario_3-phishing3.mbox-1702.eml",
+    "corpus_id": "nazario_3:phishing3.mbox#1702",
+    "sha256": "ef38433b5733e60d9f9f5609f50083400a6adbcbbc311aae75dfcb067051e38f",
+    "source": "nazario_3",
+    "bytes": 7492
+  },
+  {
+    "file": "nazario_3-phishing3.mbox-1874.eml",
+    "corpus_id": "nazario_3:phishing3.mbox#1874",
+    "sha256": "43c59aa4f4991a53e719b26783c92639373ddf9636ccb4a390c1c3835a57446c",
+    "source": "nazario_3",
+    "bytes": 4962
+  },
+  {
+    "file": "nazario_3-phishing3.mbox-2043.eml",
+    "corpus_id": "nazario_3:phishing3.mbox#2043",
+    "sha256": "0c55e557e169bab3b2235c53165476f112ff887064ee63a3361cac9402953c18",
+    "source": "nazario_3",
+    "bytes": 6048
+  },
+  {
+    "file": "nazario_3-phishing3.mbox-2206.eml",
+    "corpus_id": "nazario_3:phishing3.mbox#2206",
+    "sha256": "abeb439dfb1e4883007bb49688e0eea46f505c2a1a3077eebdb3b0e368383175",
+    "source": "nazario_3",
+    "bytes": 2338
+  },
+  {
+    "file": "nazario_3-phishing3.mbox-328.eml",
+    "corpus_id": "nazario_3:phishing3.mbox#328",
+    "sha256": "9d8c2aaff0a63d4251f0e8711fa70598232b2aafe4531203a46ab5f0694236e0",
+    "source": "nazario_3",
+    "bytes": 5216
+  },
+  {
+    "file": "nazario_3-phishing3.mbox-486.eml",
+    "corpus_id": "nazario_3:phishing3.mbox#486",
+    "sha256": "b365f9dcedaaa433d16cb3fbe2ee499a2193adcd8c789f9908b9bd66eebdbde7",
+    "source": "nazario_3",
+    "bytes": 4726
+  },
+  {
+    "file": "nazario_3-phishing3.mbox-647.eml",
+    "corpus_id": "nazario_3:phishing3.mbox#647",
+    "sha256": "7680e197bc15e7edec0298d2c24fc00acc8c63ccddd3c3fd1afc199a7feab154",
+    "source": "nazario_3",
+    "bytes": 4702
+  },
+  {
+    "file": "nazario_3-phishing3.mbox-808.eml",
+    "corpus_id": "nazario_3:phishing3.mbox#808",
+    "sha256": "c452ec7bc8f9c696c486e3d09c8ebab9e58b8dd1ff51dc6a5a1e79277aaf6f18",
+    "source": "nazario_3",
+    "bytes": 15179
+  }
+]

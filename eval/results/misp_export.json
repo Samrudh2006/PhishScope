@@ -1,7 +1,7 @@
 {
-  "attributes": 62,
-  "events": 50,
-  "limit": 50,
-  "messages": 50,
+  "attributes": 39,
+  "events": 25,
+  "messages": 25,
+  "messages_from": "tests/fixtures/misp",
   "validated_against": "pymisp data/describeTypes.json category_type_mappings"
 }

@@ -213,11 +213,13 @@ $ phishscope export report.eml --format stix  --out bundle.json
   for them. Every (type, category) pair is drawn from MISP's own vocabulary, and
   `scripts/check_misp_export.py` checks that against the matrix PyMISP ships.
 
-**Interoperability, measured.** Over 50 real phishing messages from the committed
-corpus: **50 events, every one parsed by PyMISP, 62 attributes round-tripped with
-their type and category intact, and every pair accepted by MISP's own
-`describeTypes.json` matrix** - `python scripts/check_misp_export.py --require`,
-which CI runs and which fails if PyMISP is absent rather than passing unmeasured.
+**Interoperability, measured.** Over 25 real phishing messages committed as a
+fixture set (`tests/fixtures/misp/`, hashes in its manifest): **25 events, every
+one parsed by PyMISP, 39 attributes round-tripped with their type and category
+intact, and every pair accepted by MISP's own `describeTypes.json` matrix** -
+`python scripts/check_misp_export.py --require`, which CI runs and which fails
+if PyMISP is absent rather than passing unmeasured. Point it at the full corpus
+with `--pack data/pack` and the same check covers 50 messages and 62 attributes.
 
 What that is not: an import into a live MISP instance. MISP needs a server and
 none can run in this environment, so this is validation against MISP's own

@@ -25,6 +25,7 @@ the number in the README and on the facts page cannot drift from the measurement
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 import struct
@@ -37,6 +38,24 @@ from phishscope import misp
 from phishscope.analyzer import analyze_bytes
 
 REQUIRED_EVENT_KEYS = ("uuid", "info", "distribution", "threat_level_id", "analysis", "Attribute")
+
+
+def fixture_messages(fixture_dir: str) -> list[tuple[str, bytes]]:
+    """The committed message set CI measures, in the order its manifest lists them."""
+    manifest_path = os.path.join(fixture_dir, "manifest.json")
+    if not os.path.exists(manifest_path):
+        return []
+    out: list[tuple[str, bytes]] = []
+    for entry in json.load(open(manifest_path, encoding="utf-8")):
+        path = os.path.join(fixture_dir, entry["file"])
+        with open(path, "rb") as fh:
+            raw = fh.read()
+        digest = hashlib.sha256(raw).hexdigest()
+        if digest != entry["sha256"]:
+            raise SystemExit("%s does not match the sha256 in the manifest; the fixture set changed"
+                             % entry["file"])
+        out.append((entry["corpus_id"], raw))
+    return out
 
 
 def sample_messages(pack_dir: str, limit: int) -> list[tuple[str, bytes]]:
@@ -71,7 +90,10 @@ def sample_messages(pack_dir: str, limit: int) -> list[tuple[str, bytes]]:
 
 def main() -> int:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--pack", default=os.path.join(ROOT, "data", "pack"))
+    parser.add_argument("--fixtures", default=os.path.join(ROOT, "tests", "fixtures", "misp"),
+                        help="committed message set the measurement is recorded from")
+    parser.add_argument("--pack", default=None,
+                        help="score the larger generated corpus instead, when data/pack exists")
     parser.add_argument("--limit", type=int, default=50)
     parser.add_argument("--require", action="store_true",
                         help="fail when PyMISP is not installed instead of skipping")
@@ -92,10 +114,18 @@ def main() -> int:
 
     matrix = json.load(open(os.path.join(os.path.dirname(pymisp.__file__), "data", "describeTypes.json"),
                             encoding="utf-8"))["result"]["category_type_mappings"]
-    messages = sample_messages(args.pack, args.limit)
-    if not messages:
-        print("no corpus messages found under %s; the check did not run" % args.pack)
-        return 2
+    if args.pack:
+        messages = sample_messages(args.pack, args.limit)
+        measured_against = "data/pack"
+        if not messages:
+            print("no corpus messages found under %s; the check did not run" % args.pack)
+            return 2
+    else:
+        messages = fixture_messages(args.fixtures)
+        measured_against = "tests/fixtures/misp"
+        if not messages:
+            print("no committed messages found under %s; the check did not run" % args.fixtures)
+            return 2
 
     events = attributes = 0
     failures: list[str] = []
@@ -136,9 +166,9 @@ def main() -> int:
 
     measured = {
         "messages": len(messages),
+        "messages_from": measured_against,
         "events": events,
         "attributes": attributes,
-        "limit": args.limit,
         "validated_against": "pymisp data/describeTypes.json category_type_mappings",
     }
     print("messages: %d, events PyMISP parsed: %d, attributes round-tripped and type-checked: %d"

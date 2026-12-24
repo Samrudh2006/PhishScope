@@ -27,7 +27,7 @@ Cross-corpus (fit on one corpus, score another): phishing_pot -> Nazario F1 0.61
 External URL check (fetched 2026-12-23): 300 OpenPhish phishing URLs and 300 Tranco benign URLs, scored by the URL half of the engine alone: recall 54.33%, benign flag rate 1.00%, precision 0.982.
 
 ## Interoperability, measured
-- MISP: one event per finding, an attribute per observable and a tag per evidence code. Over 50 real phishing messages: 50 events, every one parsed by PyMISP, 62 attributes round-tripped with type and category intact, every (type, category) pair accepted by MISP's own describeTypes.json matrix (scripts/check_misp_export.py --require, enforced in CI).
+- MISP: one event per finding, an attribute per observable and a tag per evidence code. Over 25 real phishing messages: 25 events, every one parsed by PyMISP, 39 attributes round-tripped with type and category intact, every (type, category) pair accepted by MISP's own describeTypes.json matrix (scripts/check_misp_export.py --require, enforced in CI).
 - This is validation against MISP's library and type matrix, not an import into a live MISP instance: no server can run in this environment. The README and the facts page say so beside the number.
 - Sigma: one rule per finding, checked against the evidence codes that fired. STIX 2.1: a bundle with an indicator per observable that earned one. Both validated by the CLI before an export is written.
 

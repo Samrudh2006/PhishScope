@@ -210,7 +210,7 @@ def facts_html(n: dict) -> str:
   <h2>Interoperability, measured</h2>
   <table>
     <tbody>
-      <tr><th>Messages exported to MISP</th><td>{n['misp']['messages'] if n.get('misp') else 0} real phishing messages from the committed corpus</td></tr>
+      <tr><th>Messages exported to MISP</th><td>{n['misp']['messages'] if n.get('misp') else 0} real phishing messages committed as a fixture set</td></tr>
       <tr><th>Events PyMISP parsed</th><td>{n['misp']['events'] if n.get('misp') else 0} of {n['misp']['messages'] if n.get('misp') else 0}</td></tr>
       <tr><th>Attributes round-tripped, type and category intact</th><td>{n['misp']['attributes'] if n.get('misp') else 0}</td></tr>
       <tr><th>(type, category) pairs accepted by MISP's own matrix</th><td>all, against <code>describeTypes.json</code> as PyMISP ships it</td></tr>
