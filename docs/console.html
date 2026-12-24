@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta property="og:type" content="website">
+<meta property="og:title" content="PhishScope - phishing triage with an explained verdict">
+<meta property="og:description" content="A raw email in, a verdict an analyst can defend: SPF/DKIM/DMARC, IOC extraction, weighted evidence, 0-100 score.">
+<meta property="og:url" content="https://samrudh2006.github.io/PhishScope/">
+<meta property="og:image" content="https://samrudh2006.github.io/PhishScope/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:type" content="image/png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="PhishScope - phishing triage with an explained verdict">
+<meta name="twitter:description" content="A raw email in, a verdict an analyst can defend: SPF/DKIM/DMARC, IOC extraction, weighted evidence, 0-100 score.">
+<meta name="twitter:image" content="https://samrudh2006.github.io/PhishScope/og.png">
+<title>PhishScope - phishing triage console</title>
+<meta name="description" content="PhishScope is a phishing email triage console: header authentication, IOC extraction, risk scoring and analyst verdicts." />
+<link rel="icon" href="./suite-mark.svg" type="image/svg+xml" />
+<link rel="icon" href="./suite-favicon-32.png" sizes="32x32" type="image/png" />
+<link rel="apple-touch-icon" href="./suite-favicon-180.png" />
+<link rel="preconnect" href="https://cdn.jsdelivr.net" />
+<link rel="stylesheet" href="./styles.css?v=7" />
+<link rel="alternate" type="text/plain" href="./llms.txt" title="PhishScope facts for language models" />
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "PhishScope",
+  "alternateName": "PhishScope phishing triage console",
+  "applicationCategory": "SecurityApplication",
+  "applicationSubCategory": "Phishing email analyzer",
+  "operatingSystem": "Linux, macOS, Windows",
+  "url": "https://samrudh2006.github.io/PhishScope/",
+  "codeRepository": "https://github.com/Samrudh2006/PhishScope",
+  "license": "https://opensource.org/licenses/MIT",
+  "isAccessibleForFree": true,
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  },
+  "description": "PhishScope is an open source phishing email analyzer for .eml phishing triage. It checks the SPF, DKIM and DMARC results recorded in the message, extracts and scores URLs and attachments, and returns an explainable phishing verdict from 0 to 100 with every point attached to named evidence. Measured on a held-out split of 5,116 real messages at the shipped cutoff of 47: precision 0.961, recall 0.944, F1 0.952, ROC AUC 0.985, ham false positives 1.22%. Limits: it flags 2.09% of held-out 2024-2026 mailing-list mail, and it is not a spam filter.",
+  "featureList": [
+    "SPF, DKIM and DMARC header authentication checks with alignment",
+    "URL extraction and per-link risk scoring",
+    "Attachment inspection for macros, executables and double extensions",
+    "Explainable 0-100 verdict with named evidence",
+    "CLI and a static analyst console with ticket export"
+  ],
+  "keywords": [
+    "open source phishing email analyzer",
+    "SPF DKIM DMARC checker",
+    "explainable phishing verdict",
+    ".eml phishing triage"
+  ],
+  "sameAs": [
+    "https://dev.to/dwivedula_samrudh_e8cad8d/phishscope-an-explained-phishing-verdict-and-the-honest-cost-of-explaining-it-23n7"
+  ],
+  "isBasedOn": "https://github.com/Samrudh2006/PhishScope",
+  "subjectOf": {
+    "@type": "Article",
+    "url": "https://dev.to/dwivedula_samrudh_e8cad8d/phishscope-an-explained-phishing-verdict-and-the-honest-cost-of-explaining-it-23n7",
+    "name": "An explained phishing verdict, and the honest cost of explaining it"
+  }
+}
+</script>
+
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <svg viewBox="0 0 32 32" aria-hidden="true">
+      <circle cx="14.5" cy="14.5" r="8" fill="none" stroke="#f4f1ea" stroke-width="3.6"/>
+      <path d="M20.5 20.5 L26 26" stroke="#f4f1ea" stroke-width="3.6" stroke-linecap="round"/>
+      <circle cx="14.5" cy="14.5" r="3" fill="#b42318"/>
+    </svg>
+    <span class="name">PhishScope</span>
+    <span class="version" id="appVersion">v1.0.2</span>
+  </div>
+  <div class="spacer"></div>
+  <div class="engine-status" title="The analyser runs locally in this tab. Nothing is uploaded.">
+    <span class="dot" id="engineDot"></span>
+    <span id="engineLabel">engine: loading</span>
+  </div>
+</header>
+
+<div class="app">
+  <nav class="rail">
+    <h2>Console</h2>
+    <button class="navbtn active" data-view="queue">Queue <span class="count" id="countOpen">0</span></button>
+    <button class="navbtn" data-view="live">Live scan</button>
+    <button class="navbtn" data-view="replay">Replay <span class="count" id="countReplay">0</span></button>
+    <button class="navbtn" data-view="sensors">Sensors <span class="count" id="countSensors">0</span></button>
+    <button class="navbtn" data-view="author">Authoring</button>
+    <h2>Filters</h2>
+    <button class="navbtn" data-filter="malicious">Malicious <span class="count" id="countMalicious">0</span></button>
+    <button class="navbtn" data-filter="suspicious">Suspicious <span class="count" id="countSuspicious">0</span></button>
+    <button class="navbtn" data-filter="benign">Benign <span class="count" id="countBenign">0</span></button>
+    <button class="navbtn" data-filter="closed">Closed <span class="count" id="countClosed">0</span></button>
+    <div class="hint">
+      <div><span class="kbd">j</span> <span class="kbd">k</span> move &middot; <span class="kbd">enter</span> open</div>
+      <div><span class="kbd">/</span> search &middot; <span class="kbd">f</span> false positive</div>
+      <div><span class="kbd">c</span> close &middot; <span class="kbd">e</span> export ticket</div>
+    </div>
+  </nav>
+
+  <main>
+    <!-- QUEUE -->
+    <section class="view active" id="view-queue">
+      <div class="queue" id="queueWrap">
+        <div class="listpane">
+          <div class="toolbar">
+            <span class="badge-pre" title="These verdicts were computed ahead of time by this engine on the evaluation corpus, not in your browser now. Use Live scan for your own message.">precomputed results</span>
+            <label class="search">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#5b6a80" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+              <input id="searchInput" type="search" placeholder="Search sender, subject, domain, finding..." />
+            </label>
+            <button class="chip on" data-band="all">All</button>
+            <button class="chip" data-band="malicious">Malicious</button>
+            <button class="chip" data-band="suspicious">Suspicious</button>
+            <button class="chip" data-band="benign">Benign</button>
+            <select id="statusFilter" class="chip" style="padding:4px 8px">
+              <option value="open">Open</option>
+              <option value="all">Any status</option>
+              <option value="closed">Closed</option>
+              <option value="fp">False positive</option>
+            </select>
+          </div>
+          <div class="scroll">
+            <table class="queue-table">
+              <thead>
+                <tr><th style="width:52px">Score</th><th style="width:96px">Verdict</th><th>Message</th><th style="width:132px">Status</th></tr>
+              </thead>
+              <tbody id="queueBody"></tbody>
+            </table>
+            <div class="empty" id="queueEmpty" hidden>
+              <div class="big">No incidents match this filter</div>
+              <div>Adjust the search, or scan a message in <strong>Live scan</strong>.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="detail" id="detailPane">
+          <div class="empty" id="detailEmpty">
+            <div class="big">No incident selected</div>
+            <div>Pick a row to inspect headers, authentication and evidence.</div>
+            <div class="meta">Press <span class="kbd">j</span> or <span class="kbd">k</span> to move through the queue.</div>
+          </div>
+          <div id="detailContent" hidden>
+            <div class="detail-head">
+              <div class="verdict-row">
+                <span class="big-score" id="dScore">0</span>
+                <span class="stamp" id="dStamp">benign</span>
+                <span class="tag" id="dStatus">open</span>
+                <span class="tag" id="dSource">-</span>
+              </div>
+              <h1 id="dSubject">-</h1>
+              <div class="meta" id="dFrom">-</div>
+            </div>
+            <div class="detail-body">
+              <div class="section">
+                <h3>Header inspector</h3>
+                <dl class="kv" id="dHeaders"></dl>
+              </div>
+              <div class="section">
+                <h3>Authentication</h3>
+                <div id="dAuth"></div>
+              </div>
+              <div class="section">
+                <h3>Evidence (model contribution)</h3>
+                <div id="dFindings"></div>
+              </div>
+              <div class="section" id="dUrlsSection">
+                <h3>Links</h3>
+                <table class="mini"><thead><tr><th>Score</th><th>Host</th><th>Flags</th></tr></thead><tbody id="dUrls"></tbody></table>
+              </div>
+              <div class="section" id="dAttSection">
+                <h3>Attachments</h3>
+                <table class="mini"><thead><tr><th>File</th><th>Type</th><th>SHA-256</th><th>Flags</th></tr></thead><tbody id="dAtts"></tbody></table>
+              </div>
+              <div class="section" id="dNotesSection" hidden>
+                <h3>Analyst notes</h3>
+                <div id="dNotes" class="meta"></div>
+              </div>
+            </div>
+            <div class="actions">
+              <button class="btn danger" id="btnFp">Mark false positive</button>
+              <button class="btn" id="btnAssign">Assign</button>
+              <button class="btn" id="btnClose">Close incident</button>
+              <button class="btn" id="btnExport">Export ticket</button>
+              <button class="btn" id="btnBack" style="display:none">Back to queue</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- LIVE SCAN -->
+    <section class="view" id="view-live">
+      <div class="scan">
+        <h1>Live scan</h1>
+        <p class="lede">Drop an <code>.eml</code> file or paste raw headers and body. The analyser runs in this browser tab on your own machine: nothing is uploaded, and no server is involved.</p>
+        <div class="urlcheck">
+          <label for="urlInput"><b>Or check one URL</b> - the same link scorer the message scan uses, run here in the tab</label>
+          <div class="urlrow">
+            <input id="urlInput" type="url" inputmode="url" spellcheck="false" placeholder="https://example.com/login?next=...">
+            <button id="urlBtn" class="btn primary" type="button">Check URL</button>
+          </div>
+          <div class="urlout" id="urlOut" role="status" aria-live="polite"></div>
+        </div>
+        <div class="drop" id="dropZone">
+          <strong>Drop a .eml here</strong> or click to choose a file
+          <input type="file" id="fileInput" accept=".eml,.msg,message/rfc822,text/plain" hidden />
+        </div>
+        <textarea class="raw" id="rawInput" placeholder="...or paste the full message source here (headers first)"></textarea>
+        <div class="scanrow">
+          <button class="btn primary" id="btnAnalyze">Analyze message</button>
+          <button class="btn" id="btnSample">Load sample message</button>
+          <button class="btn" id="btnClear">Clear</button>
+          <span class="meta" id="scanStatus"></span>
+        </div>
+        <div class="note">
+          First analysis loads the Python runtime (about 8-12 s on a normal connection, cached after that). The engine is the same code that produced the measured numbers in the repository README.
+        </div>
+        <div class="note">
+          <strong>Load sample message</strong> runs a real phishing message from the Jose Nazario corpus (CC BY 4.0) through the engine here in the tab. It is the same message the Replay view shows, at the same score, so the live path and the stored one can be compared. <a href="./samples/README.md" style="color:inherit">Provenance</a>
+        </div>
+        <div class="result-card" id="scanResult" hidden></div>
+      </div>
+    </section>
+
+
+    <!-- SENSORS -->
+    <section class="view" id="view-sensors">
+      <div class="scan">
+        <h1>Sensors</h1>
+        <p class="lede">One queue, more than one feed. <code>phishscope stream --dir gateway=/spool/gateway --dir reports=/spool/reports --jsonl findings.jsonl</code> tags every finding with the feed it came from. Load that file here and the queue, the counts and the suppression marks carry the sensor through.</p>
+        <div class="scanrow">
+          <label class="btn primary" for="streamInput">Load findings.jsonl</label>
+          <input type="file" id="streamInput" accept=".jsonl,.json,.txt" hidden />
+          <button class="btn" id="btnLoadStreamSample">Load the committed sample</button>
+          <button class="btn" id="btnClearStream">Clear stream findings</button>
+          <span class="meta" id="streamStatus">no stream findings loaded</span>
+        </div>
+        <table class="mini">
+          <thead><tr><th>Sensor</th><th>Messages</th><th>Flagged</th><th>Suppressed</th><th>Domains first seen</th></tr></thead>
+          <tbody id="sensorBody"></tbody>
+        </table>
+        <div class="note">These counts are taken from the findings file itself - the console counts the rows it was given, it does not recompute the engine's verdicts. Filter the queue by a sensor from the table; the queue keeps the precomputed replay rows alongside.</div>
+        <div class="note">The committed sample is real output: <code>phishscope stream</code> run over the repository's own fixture messages through two feeds, with one domain marked benign by an analyst first, so one row carries a real suppression line.</div>
+      </div>
+    </section>
+
+    <!-- AUTHORING -->
+    <section class="view" id="view-author">
+      <div class="scan">
+        <h1>Authoring a detector</h1>
+        <p class="lede">Write a detector, run it against a finding in this tab, then take the file and commit it yourself. The console holds no write credential and there is no commit button: after you commit the file, <code>phishscope detectors --dir rules --file message.eml</code> runs it, in CI and on the next message.</p>
+        <div class="author">
+          <label>Name <input id="ruleName" type="text" placeholder="Authentication failure with a risky link" /></label>
+          <label>Evidence codes (comma separated) <input id="ruleCodes" type="text" placeholder="dmarc_fail, risky_url" /></label>
+          <label class="inline"><input id="ruleAll" type="checkbox" /> require every code (otherwise any one of them)</label>
+          <label>Score floor <input id="ruleFloor" type="number" min="0" max="100" value="40" /></label>
+          <label>Why this combination matters <input id="ruleNote" type="text" placeholder="one line an analyst can read in a year" /></label>
+          <div class="scanrow">
+            <label class="meta">Test against
+              <select id="ruleSample" class="chip"></select>
+            </label>
+            <button class="btn primary" id="btnRunRule">Run against this finding</button>
+            <button class="btn" id="btnExportRule">Export the rule file</button>
+          </div>
+          <div class="urlout" id="ruleResult" role="status" aria-live="polite"></div>
+          <pre class="rulefile" id="ruleFile" hidden></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- REPLAY -->
+    <section class="view" id="view-replay">
+      <div class="replay">
+        <h1>Replay <span class="badge-pre">precomputed results</span></h1>
+        <p class="lede">Replays a fixed capture of real messages from the evaluation corpus. The verdicts shown here were computed by this engine ahead of time and stored, so replay is deterministic and instant. For live processing of your own mail, use <strong>Live scan</strong>.</p>
+        <div class="replay-controls">
+          <button class="btn primary" id="btnPlay">Play</button>
+          <button class="btn" id="btnReset">Reset</button>
+          <label class="meta">speed
+            <select id="speedSel" class="chip">
+              <option value="1">1x</option>
+              <option value="2" selected>2x</option>
+              <option value="5">5x</option>
+              <option value="10">10x</option>
+            </select>
+          </label>
+          <div class="progress"><i id="replayBar"></i></div>
+          <span class="meta" id="replayCount">0 / 0</span>
+        </div>
+        <div class="feed" id="replayFeed"></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<footer class="footer">
+  <span>PhishScope v1.0.2</span>
+  <span id="footStats">-</span>
+  <span>Engine runs locally &middot; no message leaves the browser</span>
+  <span style="margin-left:auto"><a href="./facts.html" style="color:inherit">Facts &amp; limits</a></span>
+</footer>
+
+<div class="modal" id="modal">
+  <div class="box">
+    <h2 id="modalTitle">Title</h2>
+    <p id="modalHelp"></p>
+    <div id="modalField"></div>
+    <div class="row">
+      <button class="btn" id="modalCancel">Cancel</button>
+      <button class="btn primary" id="modalOk">Save</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="./app.js?v=6"></script>
+<script src="./engine.js?v=5"></script>
+<script src="./replay.js?v=5"></script>
+</body>
+</html>

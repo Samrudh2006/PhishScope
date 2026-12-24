@@ -1,330 +1,207 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1" />
-<meta property="og:type" content="website">
-<meta property="og:title" content="PhishScope - phishing triage with an explained verdict">
-<meta property="og:description" content="A raw email in, a verdict an analyst can defend: SPF/DKIM/DMARC, IOC extraction, weighted evidence, 0-100 score.">
-<meta property="og:url" content="https://samrudh2006.github.io/PhishScope/">
-<meta property="og:image" content="https://samrudh2006.github.io/PhishScope/og.png">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta property="og:image:type" content="image/png">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="PhishScope - phishing triage with an explained verdict">
-<meta name="twitter:description" content="A raw email in, a verdict an analyst can defend: SPF/DKIM/DMARC, IOC extraction, weighted evidence, 0-100 score.">
-<meta name="twitter:image" content="https://samrudh2006.github.io/PhishScope/og.png">
-<title>PhishScope - phishing triage console</title>
-<meta name="description" content="PhishScope is a phishing email triage console: header authentication, IOC extraction, risk scoring and analyst verdicts." />
-<link rel="icon" href="./suite-mark.svg" type="image/svg+xml" />
-<link rel="icon" href="./suite-favicon-32.png" sizes="32x32" type="image/png" />
-<link rel="apple-touch-icon" href="./suite-favicon-180.png" />
-<link rel="preconnect" href="https://cdn.jsdelivr.net" />
-<link rel="stylesheet" href="./styles.css?v=7" />
-<link rel="alternate" type="text/plain" href="./llms.txt" title="PhishScope facts for language models" />
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "SoftwareApplication",
-  "name": "PhishScope",
-  "alternateName": "PhishScope phishing triage console",
-  "applicationCategory": "SecurityApplication",
-  "applicationSubCategory": "Phishing email analyzer",
-  "operatingSystem": "Linux, macOS, Windows",
-  "url": "https://samrudh2006.github.io/PhishScope/",
-  "codeRepository": "https://github.com/Samrudh2006/PhishScope",
-  "license": "https://opensource.org/licenses/MIT",
-  "isAccessibleForFree": true,
-  "offers": {
-    "@type": "Offer",
-    "price": "0",
-    "priceCurrency": "USD"
-  },
-  "description": "PhishScope is an open source phishing email analyzer for .eml phishing triage. It checks the SPF, DKIM and DMARC results recorded in the message, extracts and scores URLs and attachments, and returns an explainable phishing verdict from 0 to 100 with every point attached to named evidence. Measured on a held-out split of 5,116 real messages at the shipped cutoff of 47: precision 0.961, recall 0.944, F1 0.952, ROC AUC 0.985, ham false positives 1.22%. Limits: it flags 2.09% of held-out 2024-2026 mailing-list mail, and it is not a spam filter.",
-  "featureList": [
-    "SPF, DKIM and DMARC header authentication checks with alignment",
-    "URL extraction and per-link risk scoring",
-    "Attachment inspection for macros, executables and double extensions",
-    "Explainable 0-100 verdict with named evidence",
-    "CLI and a static analyst console with ticket export"
-  ],
-  "keywords": [
-    "open source phishing email analyzer",
-    "SPF DKIM DMARC checker",
-    "explainable phishing verdict",
-    ".eml phishing triage"
-  ],
-  "sameAs": [
-    "https://dev.to/dwivedula_samrudh_e8cad8d/phishscope-an-explained-phishing-verdict-and-the-honest-cost-of-explaining-it-23n7"
-  ],
-  "isBasedOn": "https://github.com/Samrudh2006/PhishScope",
-  "subjectOf": {
-    "@type": "Article",
-    "url": "https://dev.to/dwivedula_samrudh_e8cad8d/phishscope-an-explained-phishing-verdict-and-the-honest-cost-of-explaining-it-23n7",
-    "name": "An explained phishing verdict, and the honest cost of explaining it"
-  }
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PhishScope - a phishing verdict with the evidence attached</title>
+<meta name="description" content="PhishScope reads a raw .eml and returns SPF, DKIM and DMARC as recorded, every risky link and attachment, and an explainable 0-100 verdict. Measured on 5,116 held-out messages. Runs in the browser.">
+<meta name="theme-color" content="#f7f4ec">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2314140e'/%3E%3Cpath d='M7 16h3M13 10v12M18 13v6M23 15v2' stroke='%23f7f4ec' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+:root{
+  --paper:#f7f4ec; --card:#fffdf8; --ink:#14140e; --soft:#33322a; --muted:#67665c;
+  --line:#ddd6c8; --line2:#b9ae98; --accent:#1b3a6b; --ochre:#8a5a2b; --brick:#8a2f1d;
+  --sans:'Archivo',system-ui,sans-serif; --serif:'Fraunces',Georgia,serif;
+  --mono:'JetBrains Mono',ui-monospace,monospace; --te:'Gurajada',sans-serif;
 }
-</script>
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font:15.5px/1.62 var(--sans);-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:2px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 28px}
+.topbar{position:sticky;top:0;z-index:20;background:rgba(247,244,236,.94);backdrop-filter:blur(6px);border-top:2px solid var(--accent);border-bottom:1px solid var(--line)}
+.topbar .wrap{display:flex;align-items:center;justify-content:space-between;gap:24px;height:58px}
+.brand{display:flex;align-items:center;gap:11px;color:var(--ink)}
+.brand svg{width:19px;height:19px}
+.brand b{font:600 18px/1 var(--sans);letter-spacing:-.01em}
+.brand .te{font:400 27px/1 var(--te);color:var(--accent);margin-top:5px}
+nav{display:flex;align-items:center;gap:22px;font-size:13.5px}
+nav a{color:var(--soft)}
+nav .src{border:1px solid var(--line2);padding:6px 13px;color:var(--ink)}
+.mono{font-family:var(--mono);font-size:.9em}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,460px);gap:52px;align-items:start;padding:52px 0 40px}
+.kicker{font:500 10.5px/1 var(--mono);letter-spacing:.2em;text-transform:uppercase;color:var(--ochre);margin:0 0 14px}
+.hero h1{font:600 46px/1.04 var(--serif);letter-spacing:-.028em;margin:14px 0 16px}
+.hero h1 em{font-style:normal;color:var(--accent)}
+.lede{color:var(--soft);font-size:16px;max-width:46ch;margin:0 0 22px}
+.btns{display:flex;gap:10px;flex-wrap:wrap}
+.btn{display:inline-block;background:var(--ink);color:#f7f4ec;padding:11px 18px;font:500 13.5px/1 var(--sans);border:1px solid var(--ink)}
+.btn.alt{background:transparent;color:var(--ink);border:1px solid var(--line2)}
+.btn:hover{text-decoration:none}
+.inst{margin-top:20px;border:1px solid var(--line);background:var(--card);padding:12px 14px;font:12px/1.9 var(--mono);color:var(--soft)}
+.panel{border:1px solid var(--line2);background:var(--card)}
+.pbar{display:flex;align-items:center;gap:8px;padding:9px 13px;border-bottom:1px solid var(--line);font:10.5px/1 var(--mono);color:var(--muted);letter-spacing:.04em}
+.pbar .tag{margin-left:auto;color:var(--brick)}
+.score{padding:16px 15px 6px}
+.score .formula{font:12px/1.7 var(--mono);color:var(--soft);border-left:2px solid var(--accent);padding-left:12px;margin:0 0 16px}
+.row{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid var(--line);font-size:13px}
+.row b{font-family:var(--mono);font-size:13px}
+.row .big{font:600 20px/1 var(--serif);letter-spacing:-.02em}
+.row .sub{color:var(--muted);font:11.5px/1.5 var(--mono)}
+.zero{color:var(--brick)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--line2);background:var(--card);margin-bottom:8px}
+.stat{padding:20px 22px;border-right:1px solid var(--line)}
+.stat:last-child{border-right:none}
+.stat b{display:block;font:600 30px/1 var(--serif);letter-spacing:-.02em}
+.stat span{display:block;margin-top:7px;font-size:12.5px;color:var(--muted);line-height:1.45}
+section{padding:52px 0;border-top:1px solid var(--line)}
+.shead{display:grid;grid-template-columns:210px minmax(0,1fr);gap:34px;align-items:baseline;margin-bottom:26px}
+.shead .kicker{margin:0}
+h2{font:600 30px/1.12 var(--serif);letter-spacing:-.022em;margin:0 0 12px}
+.shead p{margin:0;color:var(--soft);max-width:60ch}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.card{border:1px solid var(--line2);background:var(--card);padding:18px 18px 16px}
+.card h3{margin:0 0 10px;font:600 13px/1 var(--sans);letter-spacing:.04em;text-transform:uppercase;color:var(--ochre)}
+.card p{margin:0;color:var(--soft);font-size:14px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font:500 10.5px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);padding:0 0 10px;border-bottom:1px solid var(--line2)}
+td{padding:11px 0;border-bottom:1px solid var(--line);color:var(--soft);vertical-align:top}
+td b{color:var(--ink);font-weight:600}
+td.num,th.num{text-align:right;font-family:var(--mono);font-size:12.5px;padding-right:22px;white-space:nowrap}
+th{white-space:nowrap}
+.tscroll{overflow-x:auto}
+.note{margin:18px 0 0;color:var(--muted);font-size:13.5px;max-width:74ch}
+.note b{color:var(--ink)}
+.limits{border-left:2px solid var(--brick);background:#fbf8f1;padding:18px 22px}
+.limits ul{margin:0;padding-left:18px;color:var(--soft)}
+.limits li{margin:9px 0}
+.limits b{color:var(--ink)}
+pre{margin:0;font:12.5px/1.85 var(--mono);color:var(--soft);overflow-x:auto}
+footer{padding:26px 0 40px;border-top:1px solid var(--line);color:var(--muted);font-size:12.5px}
+@media(max-width:900px){
+  .wrap{padding:0 18px}
+  .hero{grid-template-columns:1fr;gap:28px;padding:34px 0 28px}
+  .hero h1{font-size:33px}
+  .stats{grid-template-columns:1fr 1fr}
+  .stat:nth-child(2){border-right:none}
+  .stat:nth-child(1),.stat:nth-child(2){border-bottom:1px solid var(--line)}
+  .shead{grid-template-columns:1fr;gap:8px}
+  .shead h2{font-size:25px}
+  section{padding:40px 0}
+  .grid2{grid-template-columns:1fr}
+  nav a:not(.src){display:none}
+  pre{font-size:10px;white-space:pre-wrap;overflow-wrap:anywhere}
+  .inst,.mono{overflow-wrap:anywhere}
+  .brand .te{display:none}
+  table{font-size:12px}
+  th,td{padding:8px 6px 8px 0}
+  th:first-child,td:first-child{white-space:nowrap}
+  .tscroll table{min-width:0}
+  .tscroll.wrap td{overflow-wrap:anywhere}
+  .tscroll.fit table{display:block;table-layout:auto;width:100%;max-width:100%}
+  .tscroll.fit tbody{display:block}
+  .tscroll.fit tr{display:block;width:100%}
+  .tscroll.fit tr:first-child{display:none}
+  .tscroll.fit tr+tr{border-top:1px solid var(--line2);padding:12px 0}
+  .tscroll.fit td{display:flex;width:100%;align-items:baseline;justify-content:space-between;gap:16px;
+    border:0;padding:2px 0;text-align:right;white-space:nowrap;overflow-wrap:normal;font-family:var(--mono);font-size:12px}
+  .tscroll.fit td::before{content:attr(data-label);font:500 9.5px/1.6 var(--mono);letter-spacing:.14em;
+    text-transform:uppercase;color:var(--ochre);text-align:left;white-space:nowrap}
+  .tscroll.fit td:first-child{font-family:var(--sans);font-size:15px;padding-bottom:4px}
+  .tscroll.fit td:first-child::before{content:"";width:0}
+  .tscroll.fit td.num{font-variant-numeric:tabular-nums}
+  .pbar{flex-wrap:wrap;row-gap:5px;font-size:10px}
+  .pbar span{white-space:nowrap}
+}
 
+:root{--accent:#4A3560}
+@media(min-width:901px){.shead{grid-template-columns:262px minmax(0,1fr)}.shead h2{font-size:29px;max-width:26ch}}td:first-child,th:first-child{white-space:nowrap}.row .sub{display:block}@media(max-width:900px){.tscroll table{min-width:0}.tscroll thead{display:none}.tscroll table,.tscroll tbody,.tscroll tr,.tscroll td{display:block;width:100%}.tscroll tr{border-top:1px solid var(--line2);padding:10px 0}.tscroll tr:first-child{border-top:none}.tscroll td{border:none;padding:3px 12px;font-size:13.5px;overflow-wrap:anywhere}.tscroll td:before{content:attr(data-label);display:block;font:500 9.5px/1.8 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}}</style>
 </head>
 <body>
-<header class="topbar">
-  <div class="brand">
-    <svg viewBox="0 0 32 32" aria-hidden="true">
-      <circle cx="14.5" cy="14.5" r="8" fill="none" stroke="#f4f1ea" stroke-width="3.6"/>
-      <path d="M20.5 20.5 L26 26" stroke="#f4f1ea" stroke-width="3.6" stroke-linecap="round"/>
-      <circle cx="14.5" cy="14.5" r="3" fill="#b42318"/>
-    </svg>
-    <span class="name">PhishScope</span>
-    <span class="version" id="appVersion">v1.0.2</span>
-  </div>
-  <div class="spacer"></div>
-  <div class="engine-status" title="The analyser runs locally in this tab. Nothing is uploaded.">
-    <span class="dot" id="engineDot"></span>
-    <span id="engineLabel">engine: loading</span>
-  </div>
-</header>
-
-<div class="app">
-  <nav class="rail">
-    <h2>Console</h2>
-    <button class="navbtn active" data-view="queue">Queue <span class="count" id="countOpen">0</span></button>
-    <button class="navbtn" data-view="live">Live scan</button>
-    <button class="navbtn" data-view="replay">Replay <span class="count" id="countReplay">0</span></button>
-    <button class="navbtn" data-view="sensors">Sensors <span class="count" id="countSensors">0</span></button>
-    <button class="navbtn" data-view="author">Authoring</button>
-    <h2>Filters</h2>
-    <button class="navbtn" data-filter="malicious">Malicious <span class="count" id="countMalicious">0</span></button>
-    <button class="navbtn" data-filter="suspicious">Suspicious <span class="count" id="countSuspicious">0</span></button>
-    <button class="navbtn" data-filter="benign">Benign <span class="count" id="countBenign">0</span></button>
-    <button class="navbtn" data-filter="closed">Closed <span class="count" id="countClosed">0</span></button>
-    <div class="hint">
-      <div><span class="kbd">j</span> <span class="kbd">k</span> move &middot; <span class="kbd">enter</span> open</div>
-      <div><span class="kbd">/</span> search &middot; <span class="kbd">f</span> false positive</div>
-      <div><span class="kbd">c</span> close &middot; <span class="kbd">e</span> export ticket</div>
+<div class="topbar"><div class="wrap">
+  <a class="brand" href="#top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 3l7 3v6c0 4.2-2.9 7.4-7 9-4.1-1.6-7-4.8-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg><b>PhishScope</b></a>
+  <nav><a href="#tool">use now</a><a href="#measured">measured</a><a href="#limits">limits</a><a href="#install">install</a><a class="src" href="https://github.com/Samrudh2006/PhishScope">github</a></nav>
+</div></div>
+<main id="top">
+<div class="wrap"><div class="hero">
+  <div>
+    <p class="kicker">phishing triage &middot; runs in the tab</p>
+    <h1>A verdict with<br>the evidence<br><em>attached.</em></h1>
+    <p class="lede">PhishScope reads a raw <span class="mono">.eml</span> and returns what the receiving server said
+      about SPF, DKIM and DMARC, every link and attachment that carries risk, a 0&ndash;100 score built from named
+      evidence, and the analyst action to take. Command line, JSON, and a console that analyses your message
+      without uploading it.</p>
+    <div class="btns">
+      <a class="btn" href="./console.html">Use now</a>
+      <a class="btn alt" href="https://github.com/Samrudh2006/PhishScope">Read the source</a>
     </div>
-  </nav>
-
-  <main>
-    <!-- QUEUE -->
-    <section class="view active" id="view-queue">
-      <div class="queue" id="queueWrap">
-        <div class="listpane">
-          <div class="toolbar">
-            <span class="badge-pre" title="These verdicts were computed ahead of time by this engine on the evaluation corpus, not in your browser now. Use Live scan for your own message.">precomputed results</span>
-            <label class="search">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#5b6a80" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-              <input id="searchInput" type="search" placeholder="Search sender, subject, domain, finding..." />
-            </label>
-            <button class="chip on" data-band="all">All</button>
-            <button class="chip" data-band="malicious">Malicious</button>
-            <button class="chip" data-band="suspicious">Suspicious</button>
-            <button class="chip" data-band="benign">Benign</button>
-            <select id="statusFilter" class="chip" style="padding:4px 8px">
-              <option value="open">Open</option>
-              <option value="all">Any status</option>
-              <option value="closed">Closed</option>
-              <option value="fp">False positive</option>
-            </select>
-          </div>
-          <div class="scroll">
-            <table class="queue-table">
-              <thead>
-                <tr><th style="width:52px">Score</th><th style="width:96px">Verdict</th><th>Message</th><th style="width:132px">Status</th></tr>
-              </thead>
-              <tbody id="queueBody"></tbody>
-            </table>
-            <div class="empty" id="queueEmpty" hidden>
-              <div class="big">No incidents match this filter</div>
-              <div>Adjust the search, or scan a message in <strong>Live scan</strong>.</div>
-            </div>
-          </div>
-        </div>
-
-        <div class="detail" id="detailPane">
-          <div class="empty" id="detailEmpty">
-            <div class="big">No incident selected</div>
-            <div>Pick a row to inspect headers, authentication and evidence.</div>
-            <div class="meta">Press <span class="kbd">j</span> or <span class="kbd">k</span> to move through the queue.</div>
-          </div>
-          <div id="detailContent" hidden>
-            <div class="detail-head">
-              <div class="verdict-row">
-                <span class="big-score" id="dScore">0</span>
-                <span class="stamp" id="dStamp">benign</span>
-                <span class="tag" id="dStatus">open</span>
-                <span class="tag" id="dSource">-</span>
-              </div>
-              <h1 id="dSubject">-</h1>
-              <div class="meta" id="dFrom">-</div>
-            </div>
-            <div class="detail-body">
-              <div class="section">
-                <h3>Header inspector</h3>
-                <dl class="kv" id="dHeaders"></dl>
-              </div>
-              <div class="section">
-                <h3>Authentication</h3>
-                <div id="dAuth"></div>
-              </div>
-              <div class="section">
-                <h3>Evidence (model contribution)</h3>
-                <div id="dFindings"></div>
-              </div>
-              <div class="section" id="dUrlsSection">
-                <h3>Links</h3>
-                <table class="mini"><thead><tr><th>Score</th><th>Host</th><th>Flags</th></tr></thead><tbody id="dUrls"></tbody></table>
-              </div>
-              <div class="section" id="dAttSection">
-                <h3>Attachments</h3>
-                <table class="mini"><thead><tr><th>File</th><th>Type</th><th>SHA-256</th><th>Flags</th></tr></thead><tbody id="dAtts"></tbody></table>
-              </div>
-              <div class="section" id="dNotesSection" hidden>
-                <h3>Analyst notes</h3>
-                <div id="dNotes" class="meta"></div>
-              </div>
-            </div>
-            <div class="actions">
-              <button class="btn danger" id="btnFp">Mark false positive</button>
-              <button class="btn" id="btnAssign">Assign</button>
-              <button class="btn" id="btnClose">Close incident</button>
-              <button class="btn" id="btnExport">Export ticket</button>
-              <button class="btn" id="btnBack" style="display:none">Back to queue</button>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- LIVE SCAN -->
-    <section class="view" id="view-live">
-      <div class="scan">
-        <h1>Live scan</h1>
-        <p class="lede">Drop an <code>.eml</code> file or paste raw headers and body. The analyser runs in this browser tab on your own machine: nothing is uploaded, and no server is involved.</p>
-        <div class="urlcheck">
-          <label for="urlInput"><b>Or check one URL</b> - the same link scorer the message scan uses, run here in the tab</label>
-          <div class="urlrow">
-            <input id="urlInput" type="url" inputmode="url" spellcheck="false" placeholder="https://example.com/login?next=...">
-            <button id="urlBtn" class="btn primary" type="button">Check URL</button>
-          </div>
-          <div class="urlout" id="urlOut" role="status" aria-live="polite"></div>
-        </div>
-        <div class="drop" id="dropZone">
-          <strong>Drop a .eml here</strong> or click to choose a file
-          <input type="file" id="fileInput" accept=".eml,.msg,message/rfc822,text/plain" hidden />
-        </div>
-        <textarea class="raw" id="rawInput" placeholder="...or paste the full message source here (headers first)"></textarea>
-        <div class="scanrow">
-          <button class="btn primary" id="btnAnalyze">Analyze message</button>
-          <button class="btn" id="btnSample">Load sample message</button>
-          <button class="btn" id="btnClear">Clear</button>
-          <span class="meta" id="scanStatus"></span>
-        </div>
-        <div class="note">
-          First analysis loads the Python runtime (about 8-12 s on a normal connection, cached after that). The engine is the same code that produced the measured numbers in the repository README.
-        </div>
-        <div class="note">
-          <strong>Load sample message</strong> runs a real phishing message from the Jose Nazario corpus (CC BY 4.0) through the engine here in the tab. It is the same message the Replay view shows, at the same score, so the live path and the stored one can be compared. <a href="./samples/README.md" style="color:inherit">Provenance</a>
-        </div>
-        <div class="result-card" id="scanResult" hidden></div>
-      </div>
-    </section>
-
-
-    <!-- SENSORS -->
-    <section class="view" id="view-sensors">
-      <div class="scan">
-        <h1>Sensors</h1>
-        <p class="lede">One queue, more than one feed. <code>phishscope stream --dir gateway=/spool/gateway --dir reports=/spool/reports --jsonl findings.jsonl</code> tags every finding with the feed it came from. Load that file here and the queue, the counts and the suppression marks carry the sensor through.</p>
-        <div class="scanrow">
-          <label class="btn primary" for="streamInput">Load findings.jsonl</label>
-          <input type="file" id="streamInput" accept=".jsonl,.json,.txt" hidden />
-          <button class="btn" id="btnLoadStreamSample">Load the committed sample</button>
-          <button class="btn" id="btnClearStream">Clear stream findings</button>
-          <span class="meta" id="streamStatus">no stream findings loaded</span>
-        </div>
-        <table class="mini">
-          <thead><tr><th>Sensor</th><th>Messages</th><th>Flagged</th><th>Suppressed</th><th>Domains first seen</th></tr></thead>
-          <tbody id="sensorBody"></tbody>
-        </table>
-        <div class="note">These counts are taken from the findings file itself - the console counts the rows it was given, it does not recompute the engine's verdicts. Filter the queue by a sensor from the table; the queue keeps the precomputed replay rows alongside.</div>
-        <div class="note">The committed sample is real output: <code>phishscope stream</code> run over the repository's own fixture messages through two feeds, with one domain marked benign by an analyst first, so one row carries a real suppression line.</div>
-      </div>
-    </section>
-
-    <!-- AUTHORING -->
-    <section class="view" id="view-author">
-      <div class="scan">
-        <h1>Authoring a detector</h1>
-        <p class="lede">Write a detector, run it against a finding in this tab, then take the file and commit it yourself. The console holds no write credential and there is no commit button: after you commit the file, <code>phishscope detectors --dir rules --file message.eml</code> runs it, in CI and on the next message.</p>
-        <div class="author">
-          <label>Name <input id="ruleName" type="text" placeholder="Authentication failure with a risky link" /></label>
-          <label>Evidence codes (comma separated) <input id="ruleCodes" type="text" placeholder="dmarc_fail, risky_url" /></label>
-          <label class="inline"><input id="ruleAll" type="checkbox" /> require every code (otherwise any one of them)</label>
-          <label>Score floor <input id="ruleFloor" type="number" min="0" max="100" value="40" /></label>
-          <label>Why this combination matters <input id="ruleNote" type="text" placeholder="one line an analyst can read in a year" /></label>
-          <div class="scanrow">
-            <label class="meta">Test against
-              <select id="ruleSample" class="chip"></select>
-            </label>
-            <button class="btn primary" id="btnRunRule">Run against this finding</button>
-            <button class="btn" id="btnExportRule">Export the rule file</button>
-          </div>
-          <div class="urlout" id="ruleResult" role="status" aria-live="polite"></div>
-          <pre class="rulefile" id="ruleFile" hidden></pre>
-        </div>
-      </div>
-    </section>
-
-    <!-- REPLAY -->
-    <section class="view" id="view-replay">
-      <div class="replay">
-        <h1>Replay <span class="badge-pre">precomputed results</span></h1>
-        <p class="lede">Replays a fixed capture of real messages from the evaluation corpus. The verdicts shown here were computed by this engine ahead of time and stored, so replay is deterministic and instant. For live processing of your own mail, use <strong>Live scan</strong>.</p>
-        <div class="replay-controls">
-          <button class="btn primary" id="btnPlay">Play</button>
-          <button class="btn" id="btnReset">Reset</button>
-          <label class="meta">speed
-            <select id="speedSel" class="chip">
-              <option value="1">1x</option>
-              <option value="2" selected>2x</option>
-              <option value="5">5x</option>
-              <option value="10">10x</option>
-            </select>
-          </label>
-          <div class="progress"><i id="replayBar"></i></div>
-          <span class="meta" id="replayCount">0 / 0</span>
-        </div>
-        <div class="feed" id="replayFeed"></div>
-      </div>
-    </section>
-  </main>
-</div>
-
-<footer class="footer">
-  <span>PhishScope v1.0.2</span>
-  <span id="footStats">-</span>
-  <span>Engine runs locally &middot; no message leaves the browser</span>
-  <span style="margin-left:auto"><a href="./facts.html" style="color:inherit">Facts &amp; limits</a></span>
-</footer>
-
-<div class="modal" id="modal">
-  <div class="box">
-    <h2 id="modalTitle">Title</h2>
-    <p id="modalHelp"></p>
-    <div id="modalField"></div>
-    <div class="row">
-      <button class="btn" id="modalCancel">Cancel</button>
-      <button class="btn primary" id="modalOk">Save</button>
+    <p class="note" style="margin-top:16px">270 tests. Measured on a held-out split of 5,116 real messages:
+      precision 0.961, recall 0.944, 1.22% of ham flagged.</p>
+  </div>
+  <div class="panel">
+    <div class="pbar">metrics.json &middot; test_pooled &middot; n = 5,116<span class="tag">cutoff 47</span></div>
+    <div class="score">
+      <p class="formula">held-out split, 3,098 phishing &middot; 1,475 ham &middot; 543 spam</p>
+      <div class="row"><span>Precision</span><b class="big">0.961</b></div>
+      <div class="row"><span>Recall</span><b class="big">0.944</b></div>
+      <div class="row"><span>F1</span><b class="big">0.952</b></div>
+      <div class="row"><span>ROC AUC</span><b class="big">0.985</b></div>
+      <div class="row"><span>Ham flagged<span class="sub">false positive rate</span></span><b class="zero">1.22%</b></div>
+      <div class="row"><span>Spam caught<span class="sub">it is not a spam filter</span></span><b class="zero">18.8%</b></div>
     </div>
   </div>
-</div>
+</div></div>
+<div class="wrap"><div class="stats"><div class="stat"><b>270</b><span>tests, count checked in CI</span></div><div class="stat"><b>5,116</b><span>held-out messages</span></div><div class="stat"><b>0.961</b><span>precision at the shipped cutoff</span></div><div class="stat"><b>1.22%</b><span>of ham flagged</span></div></div></div><section id="tool"><div class="wrap">
+  <div class="shead"><div><p class="kicker">use it now</p><h2>The analyser, in the tab</h2></div>
+    <div><p>Paste a message or drop an <span class="mono">.eml</span> and the engine runs in the page: the same
+      authentication checks, the same link and attachment scoring, the same 0&ndash;100 verdict, with each point
+      attached to the evidence that earned it. Nothing is uploaded, and the ticket you export is the ticket the
+      command line would produce.</p>
+      <p style="margin-top:12px"><a class="btn" href="./console.html">Open the console</a></p></div></div>
+  <div class="limits"><h3>What the page cannot do</h3><ul><li>The engine is fetched on first load. It runs through Pyodide from a CDN, so the console needs the network once; offline it does not start.</li><li>One message at a time. A mailbox, a directory of messages or a feed is command-line work.</li><li>SPF, DKIM and DMARC are read as the receiving server recorded them in the headers. The console does not re-run those checks or query DNS.</li><li>The queue and sensors views replay committed fixtures. They do not poll a live gateway.</li></ul></div>
+</div></section>
+<section id="measured"><div class="wrap">
+  <div class="shead"><div><p class="kicker">measured</p><h2>Where the numbers come from</h2></div>
+    <div><p>Every value is a field of <span class="mono">eval/results/metrics.json</span>. The cutoff is 47 because
+      the model's own boundary is 46.5 and scores are integers; <span class="mono">phishscope.evaluate.flag_threshold</span>
+      is the one place that turns one into the other, used by the evaluator, the charts and the console.</p></div></div>
+  <div class="tscroll"><table><thead><tr><th>split</th><th>what it is</th><th>measured</th><th>file</th></tr></thead><tbody><tr><td data-label="split">test_pooled</td><td data-label="what it is">5,116 messages: 3,098 phishing, 1,475 ham, 543 spam</td><td data-label="measured">precision <b>0.961</b>, recall <b>0.944</b>, F1 0.952, ROC AUC 0.985</td><td data-label="file">metrics.json &rarr; test_pooled</td></tr><tr><td data-label="split">test_modern_slice</td><td data-label="what it is">1,881 messages from 2024&ndash;2026: 1,731 phishing, 150 ham</td><td data-label="measured">precision <b>0.9976</b>, recall <b>0.9717</b>, ham flagged 2.67%</td><td data-label="file">metrics.json &rarr; test_modern_slice</td></tr><tr><td data-label="split">per-source recall</td><td data-label="what it is">each phishing source in the held-out split</td><td data-label="measured">phishing_pot 0.972, Nazario #0 0.868, #1 0.887, #2 0.856, #3 0.958, 2005 0.500</td><td data-label="file">per_source_test.csv</td></tr><tr><td data-label="split">ham slices</td><td data-label="what it is">each kind of legitimate mail, held out</td><td data-label="measured">easy_ham 0.8%, easy_ham_2 0.43%, modern_ham 2.1% (4 of 191), <b>hard_ham 8.6%</b> (6 of 70)</td><td data-label="file">per_source_test.csv</td></tr><tr><td data-label="split">cross-corpus</td><td data-label="what it is">fit on one corpus, score another</td><td data-label="measured">phishing_pot &rarr; Nazario AUC 0.927, 48.4% recall at 1% FP; Nazario &rarr; phishing_pot AUC <b>0.652</b></td><td data-label="file">cross_corpus.json, calibration.json</td></tr><tr><td data-label="split">tf-idf baseline</td><td data-label="what it is">a plain text-classification baseline on the same split</td><td data-label="measured">beats PhishScope on this corpus, and cannot explain a single point of it</td><td data-label="file">baseline_tfidf.json</td></tr></tbody></table></div>
+  <p class="note">Per-source recall, the cutoff sweep and the cross-corpus checks are in
+    <span class="mono">eval/results/</span>; <span class="mono">docs/METHOD.md</span> explains the method.</p>
+</div></section>
+<section id="honest"><div class="wrap">
+  <div class="shead"><div><p class="kicker">the honest part</p><h2>What it gets wrong</h2></div>
+    <div><div class="limits"><h3>What this does not claim</h3><ul><li>It is not a spam filter: it catches 18.8% of the spam in the held-out split. Spam is a different problem with a different cost model.</li><li>hard_ham is the weakest slice at 8.6%% (6 of 70): pre-TLS newsletters whose only risk evidence is link volume and plain <span class="mono">http://</span>. Raising the threshold would cost phishing recall without separating them.</li><li>Modern consumer mail cannot be measured yet: no public, licence-clear corpus of receipts, shipping notices and brand mail exists. The modern slice that is measured is mailing-list mail.</li><li>Across corpora the ranking is weak in one direction: Nazario &rarr; phishing_pot is AUC 0.652, where the best F1 any cutoff reaches needs precision 0.481.</li><li>A tf-idf baseline beats it on this corpus. The reason to use this one is that every point of the score has a named cause, which a bag of words cannot give you.</li><li>SPF, DKIM and DMARC are read, not re-verified. A message whose headers claim a pass is scored on that claim.</li></ul></div></div></div>
+</div></section>
+<section id="install"><div class="wrap">
+  <div class="shead"><div><p class="kicker">install and rebuild</p><h2>Same numbers, from a clone</h2></div>
+    <div class="grid2">
+      <div class="card"><h3>Install</h3>
+        <pre>pip install phishscope
+phishscope analyse message.eml
+phishscope analyse message.eml --format json</pre>
+        <p style="margin-top:10px">Python 3.10+. MIT.</p></div>
+      <div class="card"><h3>Rebuild the measurement</h3>
+        <pre>git clone https://github.com/Samrudh2006/PhishScope
+cd PhishScope &amp;&amp; pip install -e .
+make eval</pre>
+        <p style="margin-top:10px"><span class="mono">make eval</span> scores the pack, fits the weights, writes
+          <span class="mono">eval/results/metrics.json</span> and runs the cross-corpus and calibration checks.
+          <span class="mono">docs/DATASET.md</span> names every corpus and its licence.</p></div>
+    </div></div>
+</div></section>
+<section id="limits"><div class="wrap">
+  <div class="shead"><div><p class="kicker">scope</p><h2>What this does not claim</h2></div>
+    <div><div class="limits"><h3>What this does not claim</h3><ul><li>It does not replace a secure email gateway. It reads one message at a time and explains it.</li><li>It does not verify authentication itself. It reads the results the receiving server recorded.</li><li>It does not fetch URLs, detonate attachments or call a reputation service. Every judgement is made from the message.</li><li>It does not claim the corpus represents your mail. Per-source recall is published above precisely because the sources differ.</li><li>A score of 47 is a boundary, not a certainty. The cost of moving it is measured in the sweep, not argued.</li></ul></div></div></div>
+</div></section>
 
-<div class="toast" id="toast"></div>
-
-<script src="./app.js?v=6"></script>
-<script src="./engine.js?v=5"></script>
-<script src="./replay.js?v=5"></script>
+</main>
+<footer><div class="wrap" style="display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap">
+  <p style="margin:0">PhishScope 1.0.2 &middot; MIT &middot; Python 3.10+ &middot; eval/results/metrics.json</p>
+  <p style="margin:0"><a href="https://github.com/Samrudh2006/PhishScope">github.com/Samrudh2006/PhishScope</a> &middot;
+    <a href="./console.html">console</a> &middot; <a href="https://pypi.org/project/phishscope/">pypi</a></p>
+</div></footer>
 </body>
 </html>
