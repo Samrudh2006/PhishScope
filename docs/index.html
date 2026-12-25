@@ -209,7 +209,19 @@ footer{padding:26px 0 40px;border-top:1px solid var(--line);color:var(--muted);f
   .mo-w.in{opacity:1;transform:none}
 }
 </style>
-</head>
+<style>
+/* The hero put the evidence card on the left and the claim on the right, so on a 1440
+   screen the band's painted content stopped at 1109 with the last 140px of the text
+   column empty. The claim now leads on the left and the card holds the right edge, so
+   the band ends where the sections below it do. */
+@media(min-width:901px){
+  .hero-mark{grid-template-columns:minmax(0,1fr) minmax(0,404px);gap:52px;align-items:start}
+  .hero-mark .markbox{order:2}
+  .hero-mark>div:not(.markbox){order:1}
+  .hero-mark h1{max-width:20ch}
+  .hero-mark .markbox{padding:34px 18px}
+}
+</style></head>
 <body>
 <div class="topbar"><div class="wrap">
   <a class="brand" href="#top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 3l7 3v6c0 4.2-2.9 7.4-7 9-4.1-1.6-7-4.8-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg><b>PhishScope</b></a>
