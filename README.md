@@ -720,3 +720,18 @@ Every decision below was measured on the dev split, then confirmed once on the h
 Corpora are downloaded, never vendored: phishing_pot (see its repo), Nazario (CC-BY-4.0, attribution in `docs/DATASET.md`), SpamAssassin public corpus (Apache-2.0). The repository ships only a 92-message capture for the replay tab and small fixtures for tests.
 
 Code: MIT, see `LICENSE`.
+
+
+## Before you commit
+
+Every commit in this repository must be authored and committed by
+Venkata Satya Samrudh Dwivedula <samrudhdwivedula12@gmail.com>, with no agent, bot or
+tool name in either field. A fresh clone resolves whatever identity the environment
+gives it, so set it once per clone:
+
+    git config user.name "Venkata Satya Samrudh Dwivedula"
+    git config user.email "samrudhdwivedula12@gmail.com"
+
+`scripts/check_commit_identity.py` reads the last fifty commits, the identity the next
+commit would use, and the pre-commit hook, and fails on anything that is not his. CI
+runs it on every push.
