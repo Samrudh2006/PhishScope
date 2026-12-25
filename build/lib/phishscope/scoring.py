@@ -54,6 +54,8 @@ class Score:
     verdict: str
     action: str
     raw: float
+    intercept: float = 0.0
+    contributions_total: float = 0.0
     categories: dict = field(default_factory=dict)
     findings: list[Finding] = field(default_factory=list)
     model: str = "hand"
@@ -64,6 +66,12 @@ class Score:
             "verdict": self.verdict,
             "action": self.action,
             "raw_points": round(self.raw, 3),
+            # raw_points is the fitted model's logit, which is the intercept plus
+            # the weighted findings. Printing the two parts beside it is what lets
+            # a reader add the per-finding contributions up and land on the number
+            # the report states, instead of finding a gap nobody explains.
+            "intercept": round(self.intercept, 3),
+            "contributions_total": round(self.contributions_total, 3),
             "categories": self.categories,
             "model": self.model,
             "findings": [f.to_dict() for f in self.findings],
@@ -97,6 +105,35 @@ ANCHOR_CODES = {
     "risky_attachment", "html_attachment_credential_form", "base_href_offsite",
     "links_off_sender_domain", "subject_brand", "unsigned_from",
 }
+
+
+# Advance-fee fraud (419) is language and nothing else: no link, no spoofed
+# header, no attachment. The score already escalates a lot of it - 14.4% of a
+# 3,332-message corpus reaches the engine's own malicious line - and also
+# escalates 6.16% of ordinary 2008 list mail, so what is missing is not reach but
+# a name. Measured on 3,332 419 messages against 17,312 legitimate messages and
+# 251 modern list messages (docs/EXTERNAL.md, eval/results/fraud_separation.json):
+# two of the four markers is 45% of the fraud corpus at 0.35% of the legitimate
+# mail, precision 0.961 on the half the rule was not fitted on.
+FRAUD_MARKERS = {
+    "reward_language", "urgency_language", "generic_greeting", "subject_caps",
+}
+
+
+def _name_fraud(findings: list) -> list:
+    """Add a zero-point finding that says what the message is.
+
+    Zero points on purpose: the verdict is unchanged, because the score is not
+    what was wrong. An analyst reading a 41 needs to know it is advance-fee fraud
+    and not a security newsletter, and this is the finding that says so.
+    """
+    present = {finding.code for finding in findings}
+    markers = FRAUD_MARKERS & present
+    if len(markers) < 2:
+        return findings
+    note = ("advance-fee fraud pattern: %d of 4 language markers (%s) and no link "
+            "or header evidence required" % (len(markers), ", ".join(sorted(markers))))
+    return list(findings) + [Finding("advance_fee_fraud", note, 0.0, "content")]
 
 
 def finalize_score(codes: set[str], z: float, model: dict | None) -> int:
@@ -224,6 +261,7 @@ def combine(auth, content, urls, attachment_findings, model: dict | None = None)
                 continue
             contributions[code] = weight * points
             z += weight * points
+        findings = _name_fraud(findings)
         score = finalize_score({f.code for f in findings}, z, model)
         ceiling = evidence_ceiling(findings, model)
         if ceiling is not None:
@@ -233,9 +271,12 @@ def combine(auth, content, urls, attachment_findings, model: dict | None = None)
         findings.sort(key=lambda f: abs(f.contribution), reverse=True)
         verdict, action = verdict_for(score, model)
         return Score(score=score, verdict=verdict, action=action, raw=z,
+                     intercept=float(model["intercept"]),
+                     contributions_total=sum(contributions.values()),
                      categories={k: round(v, 2) for k, v in contributions.items()},
                      findings=findings, model="fitted")
 
+    findings = _name_fraud(findings)
     categories: dict[str, float] = {}
     for finding in findings:
         categories[finding.category] = categories.get(finding.category, 0) + finding.points
@@ -249,5 +290,6 @@ def combine(auth, content, urls, attachment_findings, model: dict | None = None)
     verdict, action = verdict_for(score, None)
     findings.sort(key=lambda f: (abs(f.points), f.code), reverse=True)
     return Score(score=score, verdict=verdict, action=action, raw=raw,
+                 intercept=0.0, contributions_total=raw,
                  categories={k: round(v, 1) for k, v in capped.items()},
                  findings=findings, model="hand")
