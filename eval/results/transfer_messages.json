@@ -1,0 +1,108 @@
+{
+  "generated_by": "scripts/transfer_messages.py",
+  "what_this_is": "reproducibility check plus one held-out slice over complete .eml files with real headers, scored by the shipped engine at its own threshold. Not a transfer: both corpora are sources this project already measures, so agreement with the published figures is expected and is not a finding.",
+  "threshold": {
+    "malicious": 46.5,
+    "suspicious": 36.5,
+    "why": "the fitted model threshold, which is what the tool ships and runs; the module constants of 70 and 40 apply only when no model loads"
+  },
+  "slices": {
+    "packed_slice_reproduction": {
+      "what": "first 6,000 files in repository order, the slice the committed corpus pack carries",
+      "at_threshold": {
+        "phishing_n": 200,
+        "flagged": 193,
+        "missed": 7,
+        "recall": 0.965,
+        "benign_n": 933,
+        "benign_flagged": 6,
+        "benign_fpr": 0.0064,
+        "median_phishing_score": 100.0,
+        "median_benign_score": 24
+      },
+      "at_70": {
+        "phishing_n": 200,
+        "flagged": 185,
+        "missed": 15,
+        "recall": 0.925,
+        "benign_n": 933,
+        "benign_flagged": 0,
+        "benign_fpr": 0.0,
+        "median_phishing_score": 100.0,
+        "median_benign_score": 24
+      },
+      "published_comparison": {
+        "per_source_recall_phishing_pot": 0.972
+      }
+    },
+    "excluded_slice": {
+      "what": "the files the 6,000-file cap left out of the corpus pack; 8,182 exist now, 4,171 at pack time, and none of them had been scored before this measurement",
+      "at_threshold": {
+        "phishing_n": 200,
+        "flagged": 185,
+        "missed": 15,
+        "recall": 0.925,
+        "benign_n": 933,
+        "benign_flagged": 6,
+        "benign_fpr": 0.0064,
+        "median_phishing_score": 100.0,
+        "median_benign_score": 24
+      },
+      "at_70": {
+        "phishing_n": 200,
+        "flagged": 163,
+        "missed": 37,
+        "recall": 0.815,
+        "benign_n": 933,
+        "benign_flagged": 0,
+        "benign_fpr": 0.0,
+        "median_phishing_score": 100.0,
+        "median_benign_score": 24
+      },
+      "caveat": "same source, different slice: this tests the slice, not the source"
+    }
+  },
+  "benign_side": {
+    "what": "933 messages from public Apache list archives, 26 Nov - 24 Dec 2026",
+    "scope": "public mailing-list mail, not an enterprise inbox",
+    "false_positives": [
+      {
+        "subject": "Re: [proposal] New component: Apache Commons Units",
+        "score": 57
+      },
+      {
+        "subject": "Re: [DISCUSS] KIP-1398: Extending the client telemetry protocol",
+        "score": 47
+      },
+      {
+        "subject": "Re: [ANNOUNCE] New Kafka PMC member: Omnia Ibrahim",
+        "score": 47
+      },
+      {
+        "subject": "Re: [ANNOUNCE] New Kafka PMC member: Omnia Ibrahim",
+        "score": 47
+      },
+      {
+        "subject": "Re: [ANNOUNCE] New Kafka PMC member: Omnia Ibrahim",
+        "score": 47
+      },
+      {
+        "subject": "Re: [ANNOUNCE] New Kafka PMC member: Omnia Ibrahim",
+        "score": 47
+      }
+    ]
+  },
+  "corpora": {
+    "phishing": {
+      "source": "github.com/rf-peixoto/phishing_pot",
+      "maintainer": "rf-peixoto",
+      "licence": "CC BY-NC 4.0, measurement only, not redistributed",
+      "already_a_source_of_this_project": true
+    },
+    "benign": {
+      "source": "lists.apache.org mbox",
+      "licence": "ASF Public Forum Archive Policy"
+    }
+  },
+  "negative_result": "no genuinely different public phishing corpus with full headers was found: the alternatives are URL feeds without messages, agreement-gated corpora such as TREC and IWSPA, or paid ones"
+}
