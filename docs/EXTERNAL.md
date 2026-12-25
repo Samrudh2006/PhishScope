@@ -319,3 +319,44 @@ Output: `eval/results/external_urls.json`, `eval/results/external_urls_rows.json
 (per-URL scores, so a rule change can be compared on the same URLs) and
 `eval/results/ham_link_cost.json` (the same scorer on links that arrived in
 legitimate mail, which is where path and label heuristics show their cost).
+
+## The slice the corpus cap left out
+
+The corpus pack takes the first 6,000 phishing_pot files in repository order
+(phishscope/corpus.py, max_files). At pack time the repository held 10,166 files,
+so 4,171 were never scored; today 8,182 more exist. scripts/transfer_messages.py
+scores 200 of them, drawn from the excluded tail, through the shipped engine with
+its shipped weights and thresholds.
+
+| slice | phishing scored | flagged at 46.5 | recall | benign scored | flagged | benign FPR |
+|---|---|---|---|---|---|---|
+| packed slice, first 6,000 files | 200 | 193 | 0.965 | 933 | 6 | 0.0064 |
+| excluded slice, the files the cap left out | 200 | 185 | 0.925 | 933 | 6 | 0.0064 |
+
+At the module constant of 70 the same two slices read 0.925 and 0.815, with no
+benign message flagged. The threshold used above is the fitted model threshold of
+46.5, which is what the tool ships and runs.
+
+Read it as a slice test, not a transfer: same source, different slice. Recall drops
+from the published 0.972 on the packed slice to 0.925 on the slice the pack never
+saw, and the 15 misses are the same shape as before - a message whose only content
+is a link, scoring 45 against the 46.5 line.
+
+The benign side is 933 messages from public Apache list archives (commons dev and
+kafka dev), 26 November to 24 December 2026. That is public mailing-list mail, not
+an enterprise inbox, and the repo own modern_ham is the same family of lists. The
+six false positives are all mailing-list replies, five of them on one announcement
+thread at 47.
+
+This is a reproducibility check as much as a measurement: it regenerates the
+packed-slice figures in about four seconds, which is worth having on its own.
+
+**The negative result, recorded so the search is not repeated:** no genuinely
+different public phishing corpus with full headers was found. The alternatives are
+URL feeds without messages (PhishTank, OpenPhish), agreement-gated corpora (TREC
+spam track, IWSPA), or paid ones. That is why this measurement is a slice test
+rather than a transfer.
+
+Licence: phishing_pot is CC BY-NC 4.0, used for measurement only and not
+redistributed here; the Apache list archives are published under the ASF Public
+Forum Archive Policy.
