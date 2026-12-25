@@ -6,10 +6,12 @@ drift the moment either moves. Each split row on the page is compared field by f
 against the split of the same name, and the two rates the page quotes in prose are
 checked against their own fields.
 
-    python3 scripts/check_page.py
+    python3 scripts/check_page.py [--page PATH]
 
-"270 tests" has no committed source - it is a count of the test suite at build time -
-so it is printed as unguarded rather than silently accepted.
+The test count is not typed either: scripts/test_count.py collects the suite and
+writes eval/results/test_count.json, and every "N tests" the page states must be
+that number. --page checks a copy of the page, which is how the tests prove this
+check fails when the page is wrong.
 """
 
 from __future__ import annotations
@@ -23,16 +25,18 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PAGE = os.path.join(ROOT, "docs", "index.html")
 METRICS = os.path.join(ROOT, "eval", "results", "metrics.json")
 
-UNGUARDED: list[str] = []
-
 
 def cells(line: str) -> list[str]:
     return [re.sub(r"<[^>]+>", "", c).strip()
             for c in re.findall(r"<td[^>]*>(.*?)</td>", line)]
 
 
-def main() -> int:
-    page = open(PAGE, encoding="utf-8").read()
+def main(argv: list[str] | None = None) -> int:
+    argv = list(sys.argv[1:] if argv is None else argv)
+    page_path = PAGE
+    if argv[:1] == ["--page"] and len(argv) > 1:
+        page_path = argv[1]
+    page = open(page_path, encoding="utf-8").read()
     metrics = json.load(open(METRICS, encoding="utf-8"))
     failures: list[str] = []
     checks = 0
@@ -129,15 +133,30 @@ def main() -> int:
                 failures.append(f"ham row does not carry {row['fp']} of {row['n']} for {label}")
 
     # The test count is collected by the build, not typed: scripts/test_count.py writes
-    # eval/results/test_count.json and the page must state that number.
+    # eval/results/test_count.json and every "N tests" on the page must be that number.
+    # Every occurrence, not one: a page that says 272 in one place and 270 in another
+    # would pass a check that only asks whether the right number appears somewhere.
     counts_file = os.path.join(ROOT, "eval", "results", "test_count.json")
     if not os.path.exists(counts_file):
         failures.append("eval/results/test_count.json is missing: run scripts/test_count.py")
     else:
         collected = json.load(open(counts_file, encoding="utf-8"))["count"]
+        stated = re.findall(r"([0-9][0-9,]*) tests", page)
         checks += 1
-        if f"{collected} tests" not in page:
-            failures.append(f"page does not state the {collected} tests the build collected")
+        if not stated:
+            failures.append(f"page states no test count at all; the build collected {collected}")
+        for value in sorted(set(stated)):
+            checks += 1
+            if value.replace(",", "") != str(collected):
+                failures.append(f"page states {value} tests, the build collected {collected}")
+        # The stat strip states the same count beside its own label; a page that says
+        # 272 in prose and 270 in the strip would pass a whole-page search.
+        strip = re.search(r"<b>([0-9,]+)</b><span>tests, collected by the build</span>", page)
+        checks += 1
+        if not strip:
+            failures.append("the stat strip no longer states the collected test count")
+        elif strip.group(1).replace(",", "") != str(collected):
+            failures.append(f"the stat strip says {strip.group(1)} tests, the build collected {collected}")
 
     # The operating point on the cross-corpus row is calibration.json's
     # recall_at_fpr_1pct, not a figure from cross_corpus.json.
@@ -167,8 +186,6 @@ def main() -> int:
 
     for f in failures:
         print(f"FAIL {f}")
-    if UNGUARDED:
-        print("unguarded on this page (no committed source): " + "; ".join(UNGUARDED))
     if failures:
         print(f"{len(failures)} of {checks} checks failed")
         return 1
