@@ -9,7 +9,7 @@ description = "Phishing email triage: header authentication, IOC extraction, ris
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "MIT" }
-authors = [{ name = "Samrudh Dwivedula" }]
+authors = [{ name = "Venkata Satya Samrudh Dwivedula", email = "samrudhdwivedula12@gmail.com" }]
 keywords = ["phishing", "email-security", "soc", "spf", "dkim", "dmarc", "triage", "ioc"]
 classifiers = [
   "Programming Language :: Python :: 3",
