@@ -182,6 +182,26 @@ fires.
 
 ---
 
+## Filing a verdict in a case queue (26 December 2026)
+
+A verdict is only evidence once an analyst's queue has it. `scan --post <url>` sends the
+analysis the command just produced to a case queue, with the engine's own alert id (a hash
+of the message bytes, so re-scanning the same mail is the same alert and the queue keeps one
+case for it) and the 40-hex commit that produced the report. It is off unless you pass it.
+
+```console
+$ export PHISHSCOPE_INGEST_TOKEN=...   # the workspace token, never on the command line
+$ phishscope scan report.eml --post https://your-queue/api/ingest
+posted to the queue: case 0b0d...
+```
+
+The token is read from the environment variable `--post-token-env` names, so it does not
+land in a shell history or a process list, and nothing prints it. A post the queue refuses
+prints the queue's own reason and exits 3; a queue that cannot be reached exits 4. The
+report is printed before the post either way, so a refusal costs no work - but it does
+change the exit code, because a verdict that never reached the queue has to be visible in
+whatever ran the engine.
+
 ## Taking a finding into the SOC's own tools
 
 A verdict that stays inside this tool is a verdict nobody acts on. `phishscope
