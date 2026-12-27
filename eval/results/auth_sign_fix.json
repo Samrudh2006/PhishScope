@@ -1,0 +1,46 @@
+{
+  "after": {
+    "f1": 0.9404,
+    "fn": 16,
+    "fp": 1,
+    "precision": 0.9926,
+    "recall": 0.8933,
+    "tn": 149,
+    "tp": 134,
+    "verdicts": {
+      "benign": 127,
+      "malicious": 135,
+      "suspicious": 38
+    }
+  },
+  "after_threshold": 50,
+  "before": {
+    "f1": 0.9763,
+    "fn": 6,
+    "fp": 1,
+    "precision": 0.9931,
+    "recall": 0.96,
+    "tn": 149,
+    "tp": 144,
+    "verdicts": {
+      "benign": 125,
+      "malicious": 145,
+      "suspicious": 30
+    }
+  },
+  "before_threshold": 47,
+  "changed_verdict_among_inverted": 5,
+  "changed_verdict_total": 10,
+  "inverted_after": {
+    "messages": 0
+  },
+  "inverted_before": {
+    "codes": [
+      "dmarc_pass"
+    ],
+    "messages": 19,
+    "points": 199.5
+  },
+  "messages": 300,
+  "pack": "tests/fixtures/gate_pack.jsonl.gz"
+}

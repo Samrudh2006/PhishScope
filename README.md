@@ -33,7 +33,7 @@ Live console: **https://samrudh2006.github.io/PhishScope/console.html** (the ana
 
 
 **Write-up:** [An explained phishing verdict, and the honest cost of explaining it](https://dev.to/dwivedula_samrudh_e8cad8d/phishscope-an-explained-phishing-verdict-and-the-honest-cost-of-explaining-it-23n7) - the measured results, the modern-mail false positives and the baseline that beats it on this corpus.
-**Decisions:** [`DECISIONS.md`](https://github.com/Samrudh2006/PhishScope/blob/main/DECISIONS.md) - 33 numbered entries, each with the alternatives, why this one won and what it cost, including the ones that were reversed.
+**Decisions:** [`DECISIONS.md`](https://github.com/Samrudh2006/PhishScope/blob/main/DECISIONS.md) - 34 numbered entries, each with the alternatives, why this one won and what it cost, including the ones that were reversed.
 
 ---
 

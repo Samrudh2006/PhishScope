@@ -685,3 +685,45 @@ campaign of one - on phishing_pot that is 4,714 of 6,000 messages. Grouping
 legitimate mailing-list mail produces "campaigns" of list threads: 33 of 150 ham
 messages in the gate pack, which is why the number is published next to the
 phishing ones instead of being left out.
+
+---
+
+## PS-34 - A code that argues for innocence may not argue for guilt
+
+**Decision.** `scripts/fit_weights.py` pins the fitted weight of every evidence code
+whose static points are negative to zero or above. Those codes are the ones that say
+a message looks fine - `dmarc_pass` is -14 points - and a contribution is
+`weight * points`, so a negative weight on one of them turns two negatives into a
+positive: the fitted weight of -0.75 on `dmarc_pass` added +10.5 toward malicious.
+The pinned codes keep their evidence; they can only subtract from the score.
+
+**Alternatives.** Leave the fit unconstrained, which is what ships, and treat the
+inversion as a corpus artefact to explain in prose. Or pin every weight to be
+non-negative, which fixes the same inversion but was measured first and cost 22
+points of recall on dev (0.965 to 0.740), because the fit had been using several
+positive-points codes as ham indicators and taking that away collapsed the model.
+
+**Why this one.** A tool for an analyst cannot tell them that a message passing SPF,
+DKIM and DMARC is more suspicious for it. The narrower rule fixes that at a
+measured price rather than at any price.
+
+**Cost, measured on the committed 300-message gate pack** (`eval/results/auth_sign_fix.json`,
+`python3 scripts/measure_auth_sign_fix.py`), both sides on the same messages:
+
+| | before | after |
+| --- | ---: | ---: |
+| cutoff | 47 | 50 |
+| precision | 0.9931 | 0.9926 |
+| recall | 0.960 | 0.893 |
+| malicious / suspicious / benign | 145 / 30 / 125 | 135 / 38 / 127 |
+
+19 messages carried an inverted `dmarc_pass` contribution, 199.5 points in total; 5
+of those 19 change verdict, and 10 messages change verdict in all. Across the whole
+corpus the same change moves the held-out split from precision 0.961, recall 0.944,
+F1 0.952, ROC AUC 0.985 and 1.22% ham false positives to 0.961, 0.903, 0.931, 0.973
+and 1.02%, and cross-corpus phishing_pot -> Nazario F1 from 0.613 to 0.386. **That
+recall is the price of the fix and it is not yet paid for:** the weights that ship
+are still the unconstrained ones, because the corpus-wide re-score moves about
+twenty typed figures in the README and on the landing page, and shipping the fix
+with those figures stale is worse than shipping it a run later. The next run
+re-scores, updates every surface, and flips the weights.

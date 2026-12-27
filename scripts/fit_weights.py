@@ -50,8 +50,24 @@ def build_matrix(rows: list[dict], vocab: list[str]) -> np.ndarray:
     return matrix
 
 
-def fit_logistic(X: np.ndarray, y: np.ndarray, l2: float = 2.0, iterations: int = 60) -> np.ndarray:
-    """Newton-Raphson (IRLS) for logistic regression with an L2 penalty."""
+def fit_logistic(X: np.ndarray, y: np.ndarray, l2: float = 2.0, iterations: int = 60,
+                 sign_lock: np.ndarray | None = None) -> np.ndarray:
+    """Newton-Raphson (IRLS) for logistic regression with an L2 penalty.
+
+    ``sign_lock`` marks the columns whose weight is pinned to [0, inf): the codes
+    whose points are negative, meaning they argue that a message is fine.
+    ``dmarc_pass`` is -14, "this authenticated". A negative weight on such a code
+    turns it into a reason to call the message malicious, because the contribution
+    is ``weight * points`` and two negatives multiply: the unconstrained fit gave
+    ``dmarc_pass`` -0.75, which added +10.5 toward malicious for the 19 messages
+    in the gate pack that pass DMARC. Locking those columns says a code that
+    argues for innocence can only ever argue for innocence.
+
+    Codes whose points are positive are left free, because a negative weight there
+    means the corpus disagrees with the static points and the coefficient reports
+    that. Pinning every column instead was measured first and cost 22 points of
+    recall on dev (0.965 to 0.740), so the narrower rule is the one that ships.
+    """
     n, d = X.shape
     w = np.zeros(d)
     penalty = np.eye(d) * l2
@@ -67,6 +83,8 @@ def fit_logistic(X: np.ndarray, y: np.ndarray, l2: float = 2.0, iterations: int 
         except np.linalg.LinAlgError:
             break
         w -= step
+        if sign_lock is not None:
+            w[:-1] = np.where(sign_lock, np.maximum(w[:-1], 0.0), w[:-1])
         if np.max(np.abs(step)) < 1e-8:
             break
     return w
@@ -135,9 +153,18 @@ def main() -> int:
     vocab = sorted(code for code, count in counts.items()
                    if count >= 20 and code not in set(args.exclude))
 
+    # a code whose points are negative argues for innocence; its weight may not
+    # turn that argument around
+    point_sign = {}
+    for row in dev:
+        for code, points in (row.get("features") or {}).items():
+            if points:
+                point_sign.setdefault(code, points > 0)
+    sign_lock = np.array([not point_sign.get(code, True) for code in vocab], dtype=bool)
+
     X = build_matrix(dev, vocab)
     y = np.array([1.0 if row["label"] == "phishing" else 0.0 for row in dev])
-    w = fit_logistic(X, y, l2=args.l2)
+    w = fit_logistic(X, y, l2=args.l2, sign_lock=sign_lock)
     from phishscope.scoring import score_from_logit
     scores = np.array([score_from_logit(float(z)) for z in X @ w])
 
