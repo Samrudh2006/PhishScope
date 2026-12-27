@@ -583,6 +583,37 @@
     toast("Incident closed");
   }
 
+  // A finding argues in a direction, and a ticket that lists one column of signed
+  // numbers makes the reader work out which is which. The engine tags each finding
+  // with its direction; the fallback keeps an older payload readable.
+  function directionOf(f) {
+    if (f.direction) return f.direction;
+    const c = Number(f.contribution || 0);
+    if (c < 0 || (c === 0 && Number(f.points || 0) < 0)) return "against";
+    if (c === 0 && Number(f.points || 0) === 0) return "neutral";
+    return "for";
+  }
+
+  function evidenceFor(findings) {
+    return (findings || []).filter((f) => directionOf(f) === "for")
+      .sort((x, y) => Number(y.contribution || 0) - Number(x.contribution || 0));
+  }
+
+  function evidenceAgainst(findings) {
+    return (findings || []).filter((f) => directionOf(f) === "against")
+      .sort((x, y) => Number(x.contribution || 0) - Number(y.contribution || 0));
+  }
+
+  function labelled(findings) {
+    return (findings || []).filter((f) => directionOf(f) === "neutral");
+  }
+
+  function findingLine(f) {
+    const c = Number(f.contribution || 0);
+    const shown = (c >= 0 ? "+" : "") + c.toFixed(2);
+    return `- ${shown} [${f.category}] ${f.note}`;
+  }
+
   function ticketMarkdown(incident) {
     const a = incident.analysis;
     const email = a.email || {};
@@ -614,9 +645,18 @@
       `- DKIM: ${(auth.dkim || []).length ? (auth.dkim.some((d) => d.result === "pass") ? "pass" : auth.dkim[0].result) : "none"} (${(auth.signatures || []).length} signatures)`,
       `- DMARC: ${auth.dmarc ? auth.dmarc.result : "none"}`,
       "",
-      "## Evidence",
+      "## Evidence for the verdict",
       "",
-      ...(a.findings || []).map((f) => `- ${f.contribution >= 0 ? "+" : ""}${Number(f.contribution || 0).toFixed(2)} [${f.category}] ${f.note}`),
+      ...evidenceFor(a.findings).map(findingLine),
+      ...(evidenceFor(a.findings).length ? [] : ["None."]),
+      "",
+      "## Evidence against the verdict",
+      "",
+      ...evidenceAgainst(a.findings).map(findingLine),
+      ...(evidenceAgainst(a.findings).length ? [] : ["None: every signal above argues for this verdict."]),
+      ...(labelled(a.findings).length
+        ? ["", "## What the message is, without moving the score", "", ...labelled(a.findings).map(findingLine)]
+        : []),
       "",
       "## Links",
       "",

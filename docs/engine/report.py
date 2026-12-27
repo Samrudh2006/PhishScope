@@ -37,6 +37,34 @@ def _width(value, width: int) -> str:
         return str(value)
 
 
+def _argue(finding, use_contribution: bool) -> str:
+    """The number a reader should see beside a finding in its group.
+
+    In a group headed "against the verdict", a ``+2`` reads as a contradiction. The
+    static points belong to the code's own scale; the contribution is what the model
+    did with it, and that is the number that argues. Without a model every
+    contribution is zero, so the static points are the only thing there is.
+    """
+    if use_contribution:
+        return f"{finding.contribution:+.2f}"
+    return _points(finding.points)
+
+
+def _directions(findings):
+    """Split findings by the way they argue: for the verdict, against it, or neither.
+
+    A reader who sees one list of signed numbers has to work out for themselves that
+    a minus sign means "this evidence argues the message is fine". Grouped, the same
+    evidence reads as an argument in both directions, which is what it is.
+    """
+    for_ = [f for f in findings if f.direction == "for"]
+    against = [f for f in findings if f.direction == "against"]
+    neutral = [f for f in findings if f.direction == "neutral"]
+    for_.sort(key=lambda f: (-f.contribution, -f.points))
+    against.sort(key=lambda f: (f.contribution, f.points))
+    return for_, against, neutral
+
+
 def _points(value) -> str:
     """Points as a signed number, with no decimal when there is nothing after it.
 
@@ -131,12 +159,24 @@ def render_text(analysis) -> str:
         lines.append("  none")
     lines.append("")
 
-    lines.append("Evidence")
-    for finding in analysis.findings[:12]:
-        sign = "+" if finding.points >= 0 else ""
-        lines.append(f"  {sign}{finding.points:>3}  [{finding.category}] {_clip(finding.note)}")
-    if not analysis.findings:
-        lines.append("  no positive findings")
+    for_, against, neutral = _directions(analysis.findings)
+    argued = any(f.contribution for f in analysis.findings)
+    lines.append(f"Evidence for the verdict ({len(for_)} signal(s), strongest first)")
+    for finding in for_[:10]:
+        lines.append(f"  {_argue(finding, argued):>6}  [{finding.category}] {_clip(finding.note)}")
+    if not for_:
+        lines.append("  none")
+    lines.append("")
+    lines.append(f"Evidence against the verdict ({len(against)} signal(s))")
+    for finding in against[:10]:
+        lines.append(f"  {_argue(finding, argued):>6}  [{finding.category}] {_clip(finding.note)}")
+    if not against:
+        lines.append("  none: every signal above argues for this verdict")
+    if neutral:
+        lines.append("")
+        lines.append("What the message is, without moving the score")
+        for finding in neutral[:5]:
+            lines.append(f"  {_argue(finding, argued):>6}  [{finding.category}] {_clip(finding.note)}")
     lines.append("")
     lines.append(f"Verdict: {analysis.verdict.upper()} - {analysis.action}")
     lines.append(f"Analysed in {analysis.elapsed_ms:.1f} ms")
@@ -208,13 +248,28 @@ def render_markdown(analysis) -> str:
         lines.append("No attachments.")
     lines.append("")
 
-    lines.append("## Findings")
+    for_, against, neutral = _directions(analysis.findings)
+    argued = any(f.contribution for f in analysis.findings)
+    lines.append(f"## Evidence for the verdict ({len(for_)})")
     lines.append("")
-    for finding in analysis.findings:
-        lines.append(f"- **{_points(finding.points)}** `{_md(finding.category)}` {_md(_clip(finding.note))}")
-    if not analysis.findings:
-        lines.append("No findings.")
+    for finding in for_:
+        lines.append(f"- **{_argue(finding, argued)}** `{_md(finding.code)}` {_md(_clip(finding.note))}")
+    if not for_:
+        lines.append("None.")
     lines.append("")
+    lines.append(f"## Evidence against the verdict ({len(against)})")
+    lines.append("")
+    for finding in against:
+        lines.append(f"- **{_argue(finding, argued)}** `{_md(finding.code)}` {_md(_clip(finding.note))}")
+    if not against:
+        lines.append("None: every signal above argues for this verdict.")
+    lines.append("")
+    if neutral:
+        lines.append("## What the message is, without moving the score")
+        lines.append("")
+        for finding in neutral:
+            lines.append(f"- **{_argue(finding, argued)}** `{_md(finding.code)}` {_md(_clip(finding.note))}")
+        lines.append("")
     lines.append(f"_Scored in {analysis.elapsed_ms:.1f} ms by PhishScope {analysis.version}._")
     if analysis.urls:
         lines.append("")

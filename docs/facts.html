@@ -25,7 +25,7 @@
     "price": "0",
     "priceCurrency": "USD"
   },
-  "description": "PhishScope is an open source phishing email analyzer for .eml phishing triage. It checks the SPF, DKIM and DMARC results recorded in the message, extracts and scores URLs and attachments, and returns an explainable phishing verdict from 0 to 100 with every point attached to named evidence. Measured on a held-out split of 5,112 real messages at the shipped cutoff of 51: precision 0.959, recall 0.912, F1 0.935, ROC AUC 0.975, ham false positives 1.36%. Limits: it flags 2.09% of held-out 2024-2026 mailing-list mail, and it is not a spam filter.",
+  "description": "PhishScope is an open source phishing email analyzer for .eml phishing triage. It checks the SPF, DKIM and DMARC results recorded in the message, extracts and scores URLs and attachments, and returns an explainable phishing verdict from 0 to 100 with every point attached to named evidence. Measured on a held-out split of 5,112 real messages at the shipped cutoff of 50: precision 0.953, recall 0.917, F1 0.935, ROC AUC 0.975, ham false positives 1.90%. Limits: it flags 2.62% of held-out 2024-2026 mailing-list mail, and it is not a spam filter.",
   "featureList": [
     "SPF, DKIM and DMARC header authentication checks with alignment",
     "URL extraction and per-link risk scoring",
@@ -80,17 +80,17 @@
   grouped by sender domain and normalised subject so campaign variants cannot straddle the split.
   Weights are fitted on dev only; the test split is scored once.</p>
 
-  <p class="tcap">Held-out test split, cutoff 51 (the cutoff the shipped verdict uses)</p><div class="tscroll"><table>
+  <p class="tcap">Held-out test split, cutoff 50 (the cutoff the shipped verdict uses)</p><div class="tscroll"><table>
     
     <tbody>
       <tr><th>Messages</th><td>5,112 (3,094 phishing, 1,475 ham, 543 spam)</td></tr>
-      <tr><th>Precision</th><td>0.959</td></tr>
-      <tr><th>Recall</th><td>0.912</td></tr>
+      <tr><th>Precision</th><td>0.953</td></tr>
+      <tr><th>Recall</th><td>0.917</td></tr>
       <tr><th>F1</th><td>0.935</td></tr>
-      <tr><th>Accuracy</th><td>0.923</td></tr>
+      <tr><th>Accuracy</th><td>0.922</td></tr>
       <tr><th>ROC AUC</th><td>0.975</td></tr>
-      <tr><th>Ham false positives</th><td>1.36% (20 of 1,475)</td></tr>
-      <tr><th>Spam caught at the phishing cutoff</th><td>18.42%</td></tr>
+      <tr><th>Ham false positives</th><td>1.90% (28 of 1,475)</td></tr>
+      <tr><th>Spam caught at the phishing cutoff</th><td>20.63%</td></tr>
     </tbody>
   </table></div>
 
@@ -163,18 +163,18 @@
     <thead><tr><th>Cutoff</th><th>Dev precision</th><th>Dev recall</th><th>Pack precision</th><th>Pack recall</th><th>Pack legit mail flagged</th><th>Shipped</th></tr></thead>
     <tbody>
       <tr><td>47</td><td>0.9151</td><td>0.9603</td><td>0.9929</td><td>0.9333</td><td>0.67%</td><td>no</td></tr>
-      <tr><td>51</td><td>0.9573</td><td>0.9165</td><td>0.9925</td><td>0.8800</td><td>0.67%</td><td><strong>yes</strong></td></tr>
+      <tr><td>50</td><td>0.9510</td><td>0.9234</td><td>0.9925</td><td>0.8867</td><td>0.67%</td><td><strong>yes</strong></td></tr>
     </tbody>
   </table></div>
   <p class="note">The shipped cutoff is chosen on the 11,675-message dev split for 95% precision, not on the
-  pack: 300 messages are enough to check a floor, not to move a threshold. On the dev split, where the choice is made, the shipped cutoff buys 4.2 points of precision and 2.3 points less legitimate mail flagged for 4.4 points of recall: 0.9151 / 0.9603 at 47 against 0.9573 / 0.9165 at 51. The pack cannot tell
+  pack: 300 messages are enough to check a floor, not to move a threshold. On the dev split, where the choice is made, the shipped cutoff buys 3.6 points of precision and 1.9 points less legitimate mail flagged for 3.7 points of recall: 0.9151 / 0.9603 at 47 against 0.9510 / 0.9234 at 50. The pack cannot tell
   the two apart on precision or on legitimate mail, which is why the decision is not made there. Both numbers
   are in <code>phishscope/weights.json</code> and the cutoff is one field, so a reader whose own traffic argues
   for the other point can test it without refitting anything.</p>
 
   <h2>What it does not do</h2>
   <ul>
-    <li><strong>Modern mailing-list mail still trips it.</strong> 4 of 191 held-out 2024-2026 messages are flagged (2.09%). They are legitimate technical posts whose only risk evidence is link volume and plain http; raising the cutoff would cost phishing recall.</li>
+    <li><strong>Modern mailing-list mail still trips it.</strong> 5 of 191 held-out 2024-2026 messages are flagged (2.62%). They are legitimate technical posts whose only risk evidence is link volume and plain http; raising the cutoff would cost phishing recall.</li>
     <li><strong>Consumer mail is not measured.</strong> No public, licence-clear corpus of receipts, shipping notifications, account alerts or brand marketing exists, so precision on that kind of mail is unknown rather than good.</li>
     <li><strong>The gate pack's recall floor is an aspiration, not a result, and the cutoff is a choice.</strong>
     The table above this list is the same 300-message pack scored at the cutoff that ships and at the lower
@@ -188,9 +188,9 @@
     (AUC 0.8507 forward,
     0.6489 back); the operating point does not.</li>
     <li><strong>Campaign grouping only groups what the evidence supports.</strong> A message with no HTML body, no attachment and a generic subject is a campaign of one (4,745 of 6,000 phishing_pot messages are), and legitimate mailing-list mail groups into list threads rather than campaigns.</li>
-    <li><strong>It is not a spam filter.</strong> Bulk advertising is out of scope; it catches 18.42% of the spam in this corpus by accident, not by design.</li>
+    <li><strong>It is not a spam filter.</strong> Bulk advertising is out of scope; it catches 20.63% of the spam in this corpus by accident, not by design.</li>
     <li><strong>Authentication is read, not resolved.</strong> SPF, DKIM and DMARC results come from the message as the receiving server recorded them; the CLI can resolve DNS live with a flag, and does not by default.</li>
-    <li><strong>A bag of words beats it here.</strong> The baseline reaches F1 0.998 on this corpus because the ham is 2002-2005 mail and the phishing is modern. On 581 modern legitimate messages it flags 78%; PhishScope flags 2.09%.</li>
+    <li><strong>A bag of words beats it here.</strong> The baseline reaches F1 0.998 on this corpus because the ham is 2002-2005 mail and the phishing is modern. On 581 modern legitimate messages it flags 78%; PhishScope flags 2.62%.</li>
   </ul>
 
   <h2>How to reproduce</h2>

@@ -160,19 +160,20 @@ def main() -> int:
     # scripts/measure_auth_interaction.py holds the counts.
     parser.add_argument("--exclude", nargs="*", default=["dmarc_pass"],
                         help="evidence codes to leave out of the model")
-    # The shipped shape. A risk tool may report a code that argues for innocence
-    # (a DMARC pass, a null return path) and still let it reduce the score; what it
-    # may not do is fit that code a negative coefficient, because then evidence of
-    # a risky link makes a message less likely to be phishing and no analyst can
-    # explain that in a ticket. So every code whose fitted weight comes out below
-    # zero leaves the model: the finding is still reported with its points, it just
-    # carries no coefficient. Measured on dev and test against the alternatives in
-    # scripts/measure_weight_floors.py: F1 0.9388 -> 0.9326, precision -3.1, recall
-    # +1.8, and fifteen inverted directions -> none. The precision is the price and
-    # it is paid on purpose.
+    # Two shapes worth knowing about. sign_lock, which ships, pins only the codes
+    # whose static points argue for innocence, so a negative coefficient cannot turn
+    # "this authenticated" into a reason to call a message malicious. drop_negatives
+    # goes further and drops every code whose fitted weight comes out below zero:
+    # measured on dev and test (scripts/measure_weight_floors.py) it moves F1
+    # 0.9388 -> 0.9326, precision -3.1 and recall +1.8, and it removes all fifteen
+    # inverted directions. It was chosen and then withdrawn: on the 300-message gate
+    # pack its recall is 0.927 against a 0.96 floor, and legitimate mail flagged goes
+    # from 1.36% to 4.14%. The presentation of a negative coefficient is fixed in the
+    # reports instead, where evidence is grouped for and against the verdict.
     parser.add_argument("--shape", choices=("drop_negatives", "sign_lock", "clamp_all"),
-                        default="drop_negatives",
-                        help="how the fit treats codes that argue for innocence")
+                        default="sign_lock",
+                        help="how the fit treats codes that argue for innocence; sign_lock ships, "
+                             "drop_negatives is the measured alternative (see weight_floors.json)")
     args = parser.parse_args()
 
     dev = load_rows(args.scores, "dev")

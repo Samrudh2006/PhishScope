@@ -1,7 +1,7 @@
-# Errors at threshold 51
+# Errors at threshold 50
 
-False positives: 120 of 2018
-False negatives: 273 of 3094
+False positives: 140 of 2018
+False negatives: 256 of 3094
 
 ## Highest-scoring non-phishing mail
 - `78` spamassassin_hard_ham `rhn.spamassassin.taint.org` Red Hat Linux 8.0 now available on Red Hat Network

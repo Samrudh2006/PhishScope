@@ -24,7 +24,7 @@ this column would read as a measurement.
 
 | Technique | Name | Signal | What it measures | Measured |
 | --- | --- | --- | --- | --- |
-| T1566 | Phishing | `verdict` | The verdict and the 0-100 score, over authentication, link, attachment and content signals. | precision 0.959, recall 0.912 on 5112 held-out message(s); 1.36% of legitimate mail flagged |
+| T1566 | Phishing | `verdict` | The verdict and the 0-100 score, over authentication, link, attachment and content signals. | precision 0.953, recall 0.917 on 5112 held-out message(s); 1.90% of legitimate mail flagged |
 | T1566.002 | Spearphishing Link | `links` | Every URL scored on host shape, TLS, path wording, brand mismatch between link text and destination, and redirect parameters. | 54.3% of 300 phishing URLs flagged at a score of 10, 1.0% of 300 top-100k domains |
 
 ## Partial: 2 row(s)
@@ -50,6 +50,6 @@ this column would read as a measurement.
 | Fact | Value |
 | --- | --- |
 | Held-out messages | 5112 (3094 phishing, 543 spam, 1475 legitimate) |
-| Precision / recall / F1 | 0.9592 / 0.9118 / 0.9349 |
-| Legitimate mail flagged | 1.36% |
+| Precision / recall / F1 | 0.9530 / 0.9173 / 0.9348 |
+| Legitimate mail flagged | 1.90% |
 | URL set | 300 phishing (OpenPhish), 300 benign (Tranco top-100k) |

@@ -1,8 +1,8 @@
 {
- "threshold": 51,
+ "threshold": 50,
  "n": 300,
  "precision": 0.9925,
- "recall": 0.88,
+ "recall": 0.8867,
  "ham_false_positive_rate": 0.0067,
  "rows": [
   {
@@ -12,9 +12,9 @@
    "ham_false_positive_rate": 0.0067
   },
   {
-   "threshold": 51,
+   "threshold": 50,
    "precision": 0.9925,
-   "recall": 0.88,
+   "recall": 0.8867,
    "ham_false_positive_rate": 0.0067
   }
  ],
@@ -27,11 +27,11 @@
    "ham_false_positive_rate": 0.0376
   },
   {
-   "threshold": 51,
+   "threshold": 50,
    "n": 11675,
-   "precision": 0.9573,
-   "recall": 0.9165,
-   "ham_false_positive_rate": 0.0143
+   "precision": 0.951,
+   "recall": 0.9234,
+   "ham_false_positive_rate": 0.0186
   }
  ],
  "floors": {

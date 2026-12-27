@@ -13,20 +13,20 @@
     "recall": 0.0267
   },
   "engine_only": {
-    "tp": 62,
+    "tp": 63,
     "fp": 1,
-    "fn": 13,
+    "fn": 12,
     "tn": 149,
-    "precision": 0.9841,
-    "recall": 0.8267
+    "precision": 0.9844,
+    "recall": 0.84
   },
   "engine_or_template": {
-    "tp": 62,
+    "tp": 63,
     "fp": 1,
-    "fn": 13,
+    "fn": 12,
     "tn": 149,
-    "precision": 0.9841,
-    "recall": 0.8267
+    "precision": 0.9844,
+    "recall": 0.84
   },
   "incremental": {
     "phishing_caught_that_engine_missed": 0,
