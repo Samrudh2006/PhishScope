@@ -1,0 +1,464 @@
+{
+  "all_rows": {
+    "as_a_binary_detector": {
+      "balanced_accuracy": 0.5223,
+      "fn": 9785,
+      "fp": 1,
+      "precision": 0.9978,
+      "recall": 0.0449,
+      "tn": 4695,
+      "tp": 460
+    },
+    "auth_and_clean": {
+      "ham": 0,
+      "phishing": 898,
+      "phishing_rate_inside_the_cell": 1.0
+    },
+    "auth_and_mismatch": {
+      "ham": 1,
+      "phishing": 460,
+      "phishing_rate_inside_the_cell": 0.9978,
+      "phishing_share_of_all_phishing": 0.0449
+    },
+    "ham": 4696,
+    "noauth_and_clean": {
+      "ham": 1361,
+      "phishing": 5452,
+      "phishing_rate_inside_the_cell": 0.8002
+    },
+    "noauth_and_mismatch": {
+      "ham": 3334,
+      "phishing": 3435,
+      "phishing_rate_inside_the_cell": 0.5075
+    },
+    "phishing": 10245
+  },
+  "authenticated_code": [
+    "dmarc_pass"
+  ],
+  "by_source": {
+    "modern_ham": {
+      "as_a_binary_detector": {
+        "balanced_accuracy": 0.4991,
+        "fn": 0,
+        "fp": 1,
+        "precision": 0.0,
+        "recall": 0.0,
+        "tn": 581,
+        "tp": 0
+      },
+      "auth_and_clean": {
+        "ham": 0,
+        "phishing": 0,
+        "phishing_rate_inside_the_cell": 0.0
+      },
+      "auth_and_mismatch": {
+        "ham": 1,
+        "phishing": 0,
+        "phishing_rate_inside_the_cell": 0.0,
+        "phishing_share_of_all_phishing": 0.0
+      },
+      "ham": 582,
+      "noauth_and_clean": {
+        "ham": 181,
+        "phishing": 0,
+        "phishing_rate_inside_the_cell": 0.0
+      },
+      "noauth_and_mismatch": {
+        "ham": 400,
+        "phishing": 0,
+        "phishing_rate_inside_the_cell": 0.0
+      },
+      "phishing": 0
+    },
+    "nazario_0": {
+      "as_a_binary_detector": {
+        "balanced_accuracy": 0.0,
+        "fn": 394,
+        "fp": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "tn": 0,
+        "tp": 0
+      },
+      "auth_and_clean": {
+        "ham": 0,
+        "phishing": 0,
+        "phishing_rate_inside_the_cell": 0.0
+      },
+      "auth_and_mismatch": {
+        "ham": 0,
+        "phishing": 0,
+        "phishing_rate_inside_the_cell": 0.0,
+        "phishing_share_of_all_phishing": 0.0
+      },
+      "ham": 0,
+      "noauth_and_clean": {
+        "ham": 0,
+        "phishing": 291,
+        "phishing_rate_inside_the_cell": 1.0
+      },
+      "noauth_and_mismatch": {
+        "ham": 0,
+        "phishing": 103,
+        "phishing_rate_inside_the_cell": 1.0
+      },
+      "phishing": 394
+    },
+    "nazario_1": {
+      "as_a_binary_detector": {
+        "balanced_accuracy": 0.0,
+        "fn": 421,
+        "fp": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "tn": 0,
+        "tp": 0
+      },
+      "auth_and_clean": {
+        "ham": 0,
+        "phishing": 0,
+        "phishing_rate_inside_the_cell": 0.0
+      },
+      "auth_and_mismatch": {
+        "ham": 0,
+        "phishing": 0,
+        "phishing_rate_inside_the_cell": 0.0,
+        "phishing_share_of_all_phishing": 0.0
+      },
+      "ham": 0,
+      "noauth_and_clean": {
+        "ham": 0,
+        "phishing": 168,
+        "phishing_rate_inside_the_cell": 1.0
+      },
+      "noauth_and_mismatch": {
+        "ham": 0,
+        "phishing": 253,
+        "phishing_rate_inside_the_cell": 1.0
+      },
+      "phishing": 421
+    },
+    "nazario_2": {
+      "as_a_binary_detector": {
+        "balanced_accuracy": 0.0,
+        "fn": 1315,
+        "fp": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "tn": 0,
+        "tp": 0
+      },
+      "auth_and_clean": {
+        "ham": 0,
+        "phishing": 0,
+        "phishing_rate_inside_the_cell": 0.0
+      },
+      "auth_and_mismatch": {
+        "ham": 0,
+        "phishing": 0,
+        "phishing_rate_inside_the_cell": 0.0,
+        "phishing_share_of_all_phishing": 0.0
+      },
+      "ham": 0,
+      "noauth_and_clean": {
+        "ham": 0,
+        "phishing": 712,
+        "phishing_rate_inside_the_cell": 1.0
+      },
+      "noauth_and_mismatch": {
+        "ham": 0,
+        "phishing": 603,
+        "phishing_rate_inside_the_cell": 1.0
+      },
+      "phishing": 1315
+    },
+    "nazario_2005": {
+      "as_a_binary_detector": {
+        "balanced_accuracy": 0.0,
+        "fn": 45,
+        "fp": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "tn": 0,
+        "tp": 0
+      },
+      "auth_and_clean": {
+        "ham": 0,
+        "phishing": 0,
+        "phishing_rate_inside_the_cell": 0.0
+      },
+      "auth_and_mismatch": {
+        "ham": 0,
+        "phishing": 0,
+        "phishing_rate_inside_the_cell": 0.0,
+        "phishing_share_of_all_phishing": 0.0
+      },
+      "ham": 0,
+      "noauth_and_clean": {
+        "ham": 0,
+        "phishing": 16,
+        "phishing_rate_inside_the_cell": 1.0
+      },
+      "noauth_and_mismatch": {
+        "ham": 0,
+        "phishing": 29,
+        "phishing_rate_inside_the_cell": 1.0
+      },
+      "phishing": 45
+    },
+    "nazario_3": {
+      "as_a_binary_detector": {
+        "balanced_accuracy": 0.0,
+        "fn": 2075,
+        "fp": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "tn": 0,
+        "tp": 0
+      },
+      "auth_and_clean": {
+        "ham": 0,
+        "phishing": 0,
+        "phishing_rate_inside_the_cell": 0.0
+      },
+      "auth_and_mismatch": {
+        "ham": 0,
+        "phishing": 0,
+        "phishing_rate_inside_the_cell": 0.0,
+        "phishing_share_of_all_phishing": 0.0
+      },
+      "ham": 0,
+      "noauth_and_clean": {
+        "ham": 0,
+        "phishing": 1274,
+        "phishing_rate_inside_the_cell": 1.0
+      },
+      "noauth_and_mismatch": {
+        "ham": 0,
+        "phishing": 801,
+        "phishing_rate_inside_the_cell": 1.0
+      },
+      "phishing": 2075
+    },
+    "phishing_pot": {
+      "as_a_binary_detector": {
+        "balanced_accuracy": 0.0384,
+        "fn": 5535,
+        "fp": 0,
+        "precision": 1.0,
+        "recall": 0.0767,
+        "tn": 0,
+        "tp": 460
+      },
+      "auth_and_clean": {
+        "ham": 0,
+        "phishing": 898,
+        "phishing_rate_inside_the_cell": 1.0
+      },
+      "auth_and_mismatch": {
+        "ham": 0,
+        "phishing": 460,
+        "phishing_rate_inside_the_cell": 1.0,
+        "phishing_share_of_all_phishing": 0.0767
+      },
+      "ham": 0,
+      "noauth_and_clean": {
+        "ham": 0,
+        "phishing": 2991,
+        "phishing_rate_inside_the_cell": 1.0
+      },
+      "noauth_and_mismatch": {
+        "ham": 0,
+        "phishing": 1646,
+        "phishing_rate_inside_the_cell": 1.0
+      },
+      "phishing": 5995
+    },
+    "spamassassin_easy_ham": {
+      "as_a_binary_detector": {
+        "balanced_accuracy": 0.5,
+        "fn": 0,
+        "fp": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "tn": 2473,
+        "tp": 0
+      },
+      "auth_and_clean": {
+        "ham": 0,
+        "phishing": 0,
+        "phishing_rate_inside_the_cell": 0.0
+      },
+      "auth_and_mismatch": {
+        "ham": 0,
+        "phishing": 0,
+        "phishing_rate_inside_the_cell": 0.0,
+        "phishing_share_of_all_phishing": 0.0
+      },
+      "ham": 2473,
+      "noauth_and_clean": {
+        "ham": 878,
+        "phishing": 0,
+        "phishing_rate_inside_the_cell": 0.0
+      },
+      "noauth_and_mismatch": {
+        "ham": 1595,
+        "phishing": 0,
+        "phishing_rate_inside_the_cell": 0.0
+      },
+      "phishing": 0
+    },
+    "spamassassin_easy_ham_2": {
+      "as_a_binary_detector": {
+        "balanced_accuracy": 0.5,
+        "fn": 0,
+        "fp": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "tn": 1390,
+        "tp": 0
+      },
+      "auth_and_clean": {
+        "ham": 0,
+        "phishing": 0,
+        "phishing_rate_inside_the_cell": 0.0
+      },
+      "auth_and_mismatch": {
+        "ham": 0,
+        "phishing": 0,
+        "phishing_rate_inside_the_cell": 0.0,
+        "phishing_share_of_all_phishing": 0.0
+      },
+      "ham": 1390,
+      "noauth_and_clean": {
+        "ham": 117,
+        "phishing": 0,
+        "phishing_rate_inside_the_cell": 0.0
+      },
+      "noauth_and_mismatch": {
+        "ham": 1273,
+        "phishing": 0,
+        "phishing_rate_inside_the_cell": 0.0
+      },
+      "phishing": 0
+    },
+    "spamassassin_hard_ham": {
+      "as_a_binary_detector": {
+        "balanced_accuracy": 0.5,
+        "fn": 0,
+        "fp": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "tn": 251,
+        "tp": 0
+      },
+      "auth_and_clean": {
+        "ham": 0,
+        "phishing": 0,
+        "phishing_rate_inside_the_cell": 0.0
+      },
+      "auth_and_mismatch": {
+        "ham": 0,
+        "phishing": 0,
+        "phishing_rate_inside_the_cell": 0.0,
+        "phishing_share_of_all_phishing": 0.0
+      },
+      "ham": 251,
+      "noauth_and_clean": {
+        "ham": 185,
+        "phishing": 0,
+        "phishing_rate_inside_the_cell": 0.0
+      },
+      "noauth_and_mismatch": {
+        "ham": 66,
+        "phishing": 0,
+        "phishing_rate_inside_the_cell": 0.0
+      },
+      "phishing": 0
+    },
+    "spamassassin_spam": {
+      "as_a_binary_detector": {
+        "balanced_accuracy": 0.0,
+        "fn": 0,
+        "fp": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "tn": 0,
+        "tp": 0
+      },
+      "auth_and_clean": {
+        "ham": 0,
+        "phishing": 0,
+        "phishing_rate_inside_the_cell": 0.0
+      },
+      "auth_and_mismatch": {
+        "ham": 0,
+        "phishing": 0,
+        "phishing_rate_inside_the_cell": 0.0,
+        "phishing_share_of_all_phishing": 0.0
+      },
+      "ham": 0,
+      "noauth_and_clean": {
+        "ham": 0,
+        "phishing": 0,
+        "phishing_rate_inside_the_cell": 0.0
+      },
+      "noauth_and_mismatch": {
+        "ham": 0,
+        "phishing": 0,
+        "phishing_rate_inside_the_cell": 0.0
+      },
+      "phishing": 0
+    },
+    "spamassassin_spam_2": {
+      "as_a_binary_detector": {
+        "balanced_accuracy": 0.0,
+        "fn": 0,
+        "fp": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "tn": 0,
+        "tp": 0
+      },
+      "auth_and_clean": {
+        "ham": 0,
+        "phishing": 0,
+        "phishing_rate_inside_the_cell": 0.0
+      },
+      "auth_and_mismatch": {
+        "ham": 0,
+        "phishing": 0,
+        "phishing_rate_inside_the_cell": 0.0,
+        "phishing_share_of_all_phishing": 0.0
+      },
+      "ham": 0,
+      "noauth_and_clean": {
+        "ham": 0,
+        "phishing": 0,
+        "phishing_rate_inside_the_cell": 0.0
+      },
+      "noauth_and_mismatch": {
+        "ham": 0,
+        "phishing": 0,
+        "phishing_rate_inside_the_cell": 0.0
+      },
+      "phishing": 0
+    }
+  },
+  "mismatch_codes": [
+    "brand_from_freemail",
+    "brand_in_body_offdomain",
+    "display_name_brand_spoof",
+    "display_name_email_mismatch",
+    "fake_reply",
+    "form_posts_offsite",
+    "links_off_sender_domain",
+    "null_return_path",
+    "reply_to_mismatch",
+    "return_path_mismatch",
+    "subject_brand"
+  ],
+  "note": "A cell's phishing rate is the share of messages in that cell labelled phishing. The binary-detector block treats 'authenticated and mismatched' as a verdict on the labelled rows, which is a property of the interaction, not of the shipped model.",
+  "scores": "eval/results/scores.jsonl"
+}
