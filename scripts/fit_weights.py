@@ -136,6 +136,9 @@ def main() -> int:
     parser.add_argument("--scores", default="eval/results/scores.jsonl")
     parser.add_argument("--out", default="phishscope/weights.json")
     parser.add_argument("--l2", type=float, default=2.0)
+    parser.add_argument("--corpus-floor", dest="corpus_floor", action="store_true",
+                        help="pin the weight of codes whose activation differs by 5x between the phishing "
+                             "corpora; measured in scripts/measure_weight_floors.py, off until the trade is decided")
     parser.add_argument("--clamp-all", action="store_true",
                         help="pin every evidence weight to zero or above, not only the innocence codes")
     # Authentication passes are excluded from the fit by default: in this corpus a
@@ -172,6 +175,24 @@ def main() -> int:
             if points:
                 point_sign.setdefault(code, points > 0)
     sign_lock = np.array([not point_sign.get(code, True) for code in vocab], dtype=bool)
+
+    # A code that fires at a very different rate in the two phishing corpora
+    # cannot carry a direction: what it has learned is which corpus a message came
+    # from, which is the test that caught dmarc_pass. Such a code may scale its
+    # evidence and may not reverse it. Measured on dev and test
+    # (scripts/measure_weight_floors.py): test F1 0.9388 -> 0.9393, precision
+    # +0.3, recall -0.2, and three more negative coefficients removed.
+    if args.corpus_floor:
+        pot = [row for row in dev if row.get("source") == "phishing_pot"]
+        naz = [row for row in dev if str(row.get("source", "")).startswith("nazario")]
+        for index, code in enumerate(vocab):
+            pot_rate = sum(1 for row in pot if code in (row.get("features") or {})) / max(len(pot), 1)
+            naz_rate = sum(1 for row in naz if code in (row.get("features") or {})) / max(len(naz), 1)
+            if max(pot_rate, naz_rate) >= 0.01:
+                low = max(min(pot_rate, naz_rate), 1e-6)
+                if max(pot_rate, naz_rate) / low >= 5.0:
+                    sign_lock[index] = True
+
     if args.clamp_all:
         sign_lock = np.ones(len(vocab), dtype=bool)
 

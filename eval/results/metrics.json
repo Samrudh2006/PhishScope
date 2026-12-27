@@ -15,10 +15,10 @@
       "source": "eval/results/scores.jsonl"
     },
     "dev_metrics": {
-      "auc": 0.9782,
-      "precision": 0.9545,
-      "recall": 0.935,
-      "f1": 0.9446
+      "auc": 0.9778,
+      "precision": 0.9562,
+      "recall": 0.9334,
+      "f1": 0.9447
     }
   },
   "test_pooled": {
@@ -27,17 +27,17 @@
     "spam": 543,
     "ham": 1475,
     "threshold": 51,
-    "tp": 2822,
-    "fp": 122,
-    "tn": 1896,
-    "fn": 272,
-    "precision": 0.9586,
-    "recall": 0.9121,
-    "f1": 0.9347,
-    "accuracy": 0.9229,
-    "roc_auc": 0.9745,
+    "tp": 2821,
+    "fp": 120,
+    "tn": 1898,
+    "fn": 273,
+    "precision": 0.9592,
+    "recall": 0.9118,
+    "f1": 0.9349,
+    "accuracy": 0.9231,
+    "roc_auc": 0.975,
     "ham_false_positive_rate": 0.0136,
-    "spam_detection_rate": 0.1878
+    "spam_detection_rate": 0.1842
   },
   "test_modern_slice": {
     "n": 1877,
@@ -46,15 +46,15 @@
     "ham": 150,
     "threshold": 51,
     "tp": 1645,
-    "fp": 5,
-    "tn": 145,
+    "fp": 4,
+    "tn": 146,
     "fn": 82,
-    "precision": 0.997,
+    "precision": 0.9976,
     "recall": 0.9525,
-    "f1": 0.9742,
-    "accuracy": 0.9536,
-    "roc_auc": 0.992,
-    "ham_false_positive_rate": 0.0333,
+    "f1": 0.9745,
+    "accuracy": 0.9542,
+    "roc_auc": 0.9918,
+    "ham_false_positive_rate": 0.0267,
     "spam_detection_rate": null
   },
   "dev_pooled": {
@@ -63,17 +63,17 @@
     "spam": 1303,
     "ham": 3221,
     "threshold": 51,
-    "tp": 6550,
+    "tp": 6554,
     "fp": 292,
     "tn": 4232,
-    "fn": 601,
+    "fn": 597,
     "precision": 0.9573,
-    "recall": 0.916,
-    "f1": 0.9362,
-    "accuracy": 0.9235,
-    "roc_auc": 0.9763,
-    "ham_false_positive_rate": 0.014,
-    "spam_detection_rate": 0.1896
+    "recall": 0.9165,
+    "f1": 0.9365,
+    "accuracy": 0.9239,
+    "roc_auc": 0.9768,
+    "ham_false_positive_rate": 0.0143,
+    "spam_detection_rate": 0.1888
   },
   "noauth_model": {
     "file": "eval/results/weights_noauth.json",
@@ -136,10 +136,10 @@
       "precision": 0.0,
       "recall": 0.0,
       "f1": 0.0,
-      "fp_rate": 0.0262,
+      "fp_rate": 0.0209,
       "tp": 0,
-      "fp": 5,
-      "tn": 186,
+      "fp": 4,
+      "tn": 187,
       "fn": 0
     },
     {
@@ -204,13 +204,13 @@
       "positives": 693,
       "negatives": 0,
       "precision": 1.0,
-      "recall": 0.9076,
-      "f1": 0.9516,
+      "recall": 0.9062,
+      "f1": 0.9508,
       "fp_rate": null,
-      "tp": 629,
+      "tp": 628,
       "fp": 0,
       "tn": 0,
-      "fn": 64
+      "fn": 65
     },
     {
       "source": "phishing_pot",
@@ -234,10 +234,10 @@
       "precision": 0.0,
       "recall": 0.0,
       "f1": 0.0,
-      "fp_rate": 0.008,
+      "fp_rate": 0.0093,
       "tp": 0,
-      "fp": 6,
-      "tn": 745,
+      "fp": 7,
+      "tn": 744,
       "fn": 0
     },
     {
@@ -290,10 +290,10 @@
       "precision": 0.0,
       "recall": 0.0,
       "f1": 0.0,
-      "fp_rate": 0.1884,
+      "fp_rate": 0.1834,
       "tp": 0,
-      "fp": 75,
-      "tn": 323,
+      "fp": 73,
+      "tn": 325,
       "fn": 0
     }
   ]

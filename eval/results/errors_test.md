@@ -1,38 +1,38 @@
 # Errors at threshold 51
 
-False positives: 122 of 2018
-False negatives: 272 of 3094
+False positives: 120 of 2018
+False negatives: 273 of 3094
 
 ## Highest-scoring non-phishing mail
+- `78` spamassassin_hard_ham `rhn.spamassassin.taint.org` Red Hat Linux 8.0 now available on Red Hat Network
+  - riskiest link rhn.redhat.com: path references 'chase' on a non-chase domain
+  - reward/lottery framing: usd
+  - 3 phishing-associated words in 207 words (1.4 per 100)
 - `78` spamassassin_spam_2 `yahoo.com` The Government grants you $25,000!
   - riskiest link 211.141.69.11: host is a bare IP address; non-standard port 10411
   - 1 high-risk link(s)
   - reward/lottery framing: claim your, million dollars
-- `77` spamassassin_hard_ham `rhn.spamassassin.taint.org` Red Hat Linux 8.0 now available on Red Hat Network
-  - riskiest link rhn.redhat.com: path references 'chase' on a non-chase domain
-  - reward/lottery framing: usd
-  - 3 phishing-associated words in 207 words (1.4 per 100)
-- `74` spamassassin_spam_2 `consumerpackage.net` yyyy, claim the money you never knew you had
+- `74` spamassassin_spam_2 `msn.com` Wishing you a wonderful day
+  - asks the reader to verify/enter account credentials: your account will be
+  - riskiest link johnson2276.itctv.com: path references 'ebay' on a non-ebay domain
+  - reward/lottery framing: claim your, prize
+- `73` spamassassin_spam_2 `consumerpackage.net` yyyy, claim the money you never knew you had
   - riskiest link opt-out.consumerpackage.net: link text shows netnoteinc.com but points to consumerpackage.net
   - 1 high-risk link(s)
   - reward/lottery framing: claim your, unclaimed
-- `73` spamassassin_spam_2 `aol.com` Eliminate Back Taxes Forever! ybf
-  - riskiest link 66.231.133.72: host is a bare IP address
-  - hidden text in the body (e.g. 'IRS TAX 
-              PROBLEMS?')
-  - 2 high-risk link(s)
 - `72` spamassassin_hard_ham `lindows.com` Lindows.com: Michael's Minute: Do the Math...Dispel the Myths
   - riskiest link www.lindows.com: path references 'walmart' on a non-walmart domain; link text shows walmart.com but points to lindows.com
   - 1 high-risk link(s)
   - 8 phishing-associated words in 643 words (1.2 per 100)
-- `72` spamassassin_spam_2 `msn.com` Wishing you a wonderful day
-  - asks the reader to verify/enter account credentials: your account will be
-  - riskiest link johnson2276.itctv.com: path references 'ebay' on a non-ebay domain
-  - reward/lottery framing: claim your, prize
 - `72` spamassassin_spam_2 `yahoo.com` Hi Kathy, are you and your friend coming over?                   A
   - riskiest link %77%77%77.%70%72%65%73%74%69%67%65%63%61%73%69%6e%6f.%63%6f%6d: URL hides the real host behind an @ sign; heavily encoded URL; unusually long hostname
   - 3 high-risk link(s)
   - reward/lottery framing: congratulations
+- `72` spamassassin_spam_2 `aol.com` Eliminate Back Taxes Forever! ybf
+  - riskiest link 66.231.133.72: host is a bare IP address
+  - 2 high-risk link(s)
+  - hidden text in the body (e.g. 'IRS TAX 
+              PROBLEMS?')
 - `72` spamassassin_spam_2 `yahoo.com` Hi Erin, are we going to do it again tonight?H
   - riskiest link %77%77%77.%70%72%65%73%74%69%67%65%63%61%73%69%6e%6f.%63%6f%6d: URL hides the real host behind an @ sign; heavily encoded URL; unusually long hostname
   - 3 high-risk link(s)
@@ -41,22 +41,34 @@ False negatives: 272 of 3094
   - riskiest link %77%77%77.%70%72%65%73%74%69%67%65%63%61%73%69%6e%6f.%63%6f%6d: URL hides the real host behind an @ sign; heavily encoded URL; unusually long hostname
   - 3 high-risk link(s)
   - reward/lottery framing: congratulations
-- `71` spamassassin_hard_ham `lindows.com` Lindows.com: Michael's Minute: Lindows.com Report Card
-  - riskiest link www.lindows.com: path references 'walmart' on a non-walmart domain; link text shows walmart.com but points to lindows.com
-  - 1 high-risk link(s)
-- `69` spamassassin_spam_2 `aol.com` Never pay eBay listing fees again!
+- `72` spamassassin_spam_2 `aol.com` Never pay eBay listing fees again!
   - asks the reader to verify/enter account credentials: verify your email
   - riskiest link www.2003marketing.com: domain label carries a long number '2003marketing'
   - none of the 1 link domains match the sender domain aol.com
-- `67` spamassassin_spam_2 `yahoo.com` A Free Sample and Tape for You dwgxb
+- `71` spamassassin_hard_ham `lindows.com` Lindows.com: Michael's Minute: Lindows.com Report Card
+  - riskiest link www.lindows.com: path references 'walmart' on a non-walmart domain; link text shows walmart.com but points to lindows.com
+  - 1 high-risk link(s)
+- `69` spamassassin_spam_2 `yahoo.com` A Free Sample and Tape for You dwgxb
   - asks the reader to verify/enter account credentials: verify your information
   - 3 phishing-associated words in 209 words (1.4 per 100)
 - `66` spamassassin_spam_2 `saintmail.net` `*Mortgage Approved !!*`
   - reward/lottery framing: congratulations
   - HTML-only message with no plain-text part
   - almost no text, the message is essentially just links
+- `65` spamassassin_easy_ham `spamassassin.taint.org` The Ozone Hole is getting smaller... But Leroy's Getting LARRRRRGER
+  - riskiest link www.newsisfree.com: path references 'yahoo' on a non-yahoo domain
+  - almost no text, the message is essentially just links
+  - 1 phishing-associated words in 17 words (5.9 per 100)
 - `65` spamassassin_spam `and.ie` ---> Undervalued Company
   - reward/lottery framing: congratulations
+  - HTML-only message with no plain-text part
+  - urgency pressure: immediately
+- `65` spamassassin_spam_2 `hotmail.com` Do you need a second MORTGAGE?                    26828
+  - riskiest link 61.129.81.70: URL hides the real host behind an @ sign; host is a bare IP address
+  - 4 high-risk link(s)
+  - 4 links carry risk flags
+- `65` spamassassin_spam_2 `yahoo.com` LOOK TEN YRS YOUNGER and get paid for it ! lwl
+  - reward/lottery framing: claim now
   - HTML-only message with no plain-text part
   - urgency pressure: immediately
 - `65` spamassassin_spam_2 `dtk.com.tw` Let get together when you get back
@@ -67,46 +79,34 @@ False negatives: 272 of 3094
   - reward/lottery framing: claim your, million dollars
   - riskiest link www.2003marketing.com: domain label carries a long number '2003marketing'
   - Reply-To points to a different domain than From
-- `64` spamassassin_easy_ham `spamassassin.taint.org` The Ozone Hole is getting smaller... But Leroy's Getting LARRRRRGER
-  - riskiest link www.newsisfree.com: path references 'yahoo' on a non-yahoo domain
-  - almost no text, the message is essentially just links
-  - 1 phishing-associated words in 17 words (5.9 per 100)
-- `64` spamassassin_spam_2 `hotmail.com` Do you need a second MORTGAGE?                    26828
-  - riskiest link 61.129.81.70: URL hides the real host behind an @ sign; host is a bare IP address
-  - 4 high-risk link(s)
-  - 4 links carry risk flags
-- `64` spamassassin_spam_2 `yahoo.com` LOOK TEN YRS YOUNGER and get paid for it ! lwl
-  - reward/lottery framing: claim now
-  - HTML-only message with no plain-text part
-  - urgency pressure: immediately
-- `64` spamassassin_spam_2 `earthlink.net` Work at Home
-  - riskiest link 211.141.66.70: host is a bare IP address; non-standard port 10211
-  - 2 high-risk link(s)
-  - HTML-only message with no plain-text part
+- `63` spamassassin_spam `msn.com` Never pay eBay listing fees again!
+  - asks the reader to verify/enter account credentials: verify your email
+  - none of the 1 link domains match the sender domain msn.com
+  - body talks about 'ebay' but the sender domain is msn.com
 
 ## Lowest-scoring phishing mail
-- `25` nazario_2 `paran.com` °í°´´Ô  »óÇâ Á¶Á¤µÇ¾ú½À´Ï´Ù È®ÀÎÇØÁÖ¼¼¿ä
-  - no SPF result in the headers
-  - Return-Path domain chol.com differs from From domain paran.com
-  - riskiest link ewqwe24324.fehome.com: plain http:// link
 - `26` nazario_2 `chol.com` ´©±¸³ª ÀÎÅÍ³ÝÀ¸·Î ½ÅÃ»°¡´ÉÇÕ´Ï´Ù Å¬¸¯
   - no SPF result in the headers
   - HTML-only message with no plain-text part
   - subject is mostly capital letters
+- `26` nazario_2 `paran.com` °í°´´Ô  »óÇâ Á¶Á¤µÇ¾ú½À´Ï´Ù È®ÀÎÇØÁÖ¼¼¿ä
+  - no SPF result in the headers
+  - Return-Path domain chol.com differs from From domain paran.com
+  - riskiest link ewqwe24324.fehome.com: plain http:// link
 - `29` nazario_3 `southtrust.com` Account Notification - Issue #KMM327969872pb
   - Return-Path domain example.com differs from From domain southtrust.com
   - links span 4 domains
-- `30` nazario_2 `daum.net` card¼ÒÁöÀÚ ³â5.8~12.5% ÃÖÀú±Ý¸®Àû¿ë
-  - no SPF result in the headers
-  - Return-Path domain hanmail.net differs from From domain daum.net
-  - riskiest link sastrewte.fehome.com: plain http:// link
 - `31` phishing_pot `gmail.com` REF: WIL1017/WRA01/RAY.
   - Reply-To points to a different domain than From
   - subject is mostly capital letters
   - DMARC passed and aligned
-- `32` nazario_2 `ubbi.com` PROMO DVD JUNIO !!!        YMVBQSXWIZ
+- `31` nazario_2 `ubbi.com` PROMO DVD JUNIO !!!        YMVBQSXWIZ
   - subject uses repeated exclamation marks
   - subject is mostly capital letters
+- `31` nazario_2 `daum.net` card¼ÒÁöÀÚ ³â5.8~12.5% ÃÖÀú±Ý¸®Àû¿ë
+  - no SPF result in the headers
+  - Return-Path domain hanmail.net differs from From domain daum.net
+  - riskiest link sastrewte.fehome.com: plain http:// link
 - `33` phishing_pot `bingo777-ph.com` 🎉Du hast gewonnen! Fordern Sie Ihren Bonus von 7.500 € an!
   - riskiest link na01.safelinks.protection.outlook.com: 5 host labels; link bounces through a redirect parameter; heavily encoded URL
   - 8 high-risk link(s)
@@ -119,11 +119,7 @@ False negatives: 272 of 3094
   - riskiest link na01.safelinks.protection.outlook.com: 5 host labels; link bounces through a redirect parameter; heavily encoded URL
   - 8 high-risk link(s)
   - 8 links carry risk flags
-- `34` nazario_2 `correo1.com` National Australia Bank: Forced security measures.!!
-  - Return-Path domain mamma.com differs from From domain correo1.com
-  - 8 phishing-associated words in 68 words (11.8 per 100)
-  - threat framing: unauthorized access
-- `34` nazario_2 `tinhornfathometer.com` EBay NEEDS YOU!!!!
+- `33` nazario_2 `tinhornfathometer.com` EBay NEEDS YOU!!!!
   - subject uses repeated exclamation marks
   - subject is mostly capital letters
   - almost no text, the message is essentially just links
@@ -147,6 +143,10 @@ False negatives: 272 of 3094
   - subject claims a reply/forward but the message is not a reply
 - `35` nazario_2 `carolina-handling.com` Re: capotVjjagra
   - subject claims a reply/forward but the message is not a reply
-- `36` phishing_pot `gmail.com` lTAUCARD PONTOS - 27A9cO059i
-  - subject is mostly capital letters
+- `36` phishing_pot `campusucc.edu.co` Anklageschreiben wegen eines Verbrechens
+  - Reply-To points to a different domain than From
+  - bulk-mail markers present (List-Unsubscribe / Precedence)
+- `36` phishing_pot `bluewalletnews.com` Your Bitcoin wallet. Now on Windows
+  - links span 5 domains
   - DMARC passed and aligned
+  - bulk-mail markers present (List-Unsubscribe / Precedence)

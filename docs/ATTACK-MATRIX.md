@@ -50,6 +50,6 @@ this column would read as a measurement.
 | Fact | Value |
 | --- | --- |
 | Held-out messages | 5112 (3094 phishing, 543 spam, 1475 legitimate) |
-| Precision / recall / F1 | 0.9586 / 0.9121 / 0.9347 |
+| Precision / recall / F1 | 0.9592 / 0.9118 / 0.9349 |
 | Legitimate mail flagged | 1.36% |
 | URL set | 300 phishing (OpenPhish), 300 benign (Tranco top-100k) |

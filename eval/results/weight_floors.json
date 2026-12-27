@@ -1,0 +1,335 @@
+{
+  "code_rates": {
+    "brand_in_body_offdomain": {
+      "naz": 0.0546,
+      "pot": 0.0092
+    },
+    "bulk_marketing": {
+      "naz": 0.0068,
+      "pot": 0.1443
+    },
+    "compauth_fail": {
+      "naz": 0.0,
+      "pot": 0.2118
+    },
+    "credential_request": {
+      "naz": 0.3569,
+      "pot": 0.0262
+    },
+    "display_name_brand_spoof": {
+      "naz": 0.0325,
+      "pot": 0.0023
+    },
+    "display_name_email_mismatch": {
+      "naz": 0.0245,
+      "pot": 0.0022
+    },
+    "dkim_fail": {
+      "naz": 0.0,
+      "pot": 0.0987
+    },
+    "dkim_unaligned": {
+      "naz": 0.0,
+      "pot": 0.0936
+    },
+    "dkim_unsigned": {
+      "naz": 0.0,
+      "pot": 0.3229
+    },
+    "dmarc_fail": {
+      "naz": 0.0,
+      "pot": 0.0294
+    },
+    "dmarc_none": {
+      "naz": 0.0,
+      "pot": 0.5975
+    },
+    "generic_greeting": {
+      "naz": 0.0835,
+      "pot": 0.0095
+    },
+    "hidden_text": {
+      "naz": 0.0052,
+      "pot": 0.3423
+    },
+    "link_only_body": {
+      "naz": 0.0393,
+      "pot": 0.2289
+    },
+    "null_return_path": {
+      "naz": 0.0007,
+      "pot": 0.0817
+    },
+    "reply_to_mismatch": {
+      "naz": 0.0332,
+      "pot": 0.2048
+    },
+    "reward_language": {
+      "naz": 0.0487,
+      "pot": 0.5104
+    },
+    "spf_fail": {
+      "naz": 0.0,
+      "pot": 0.3304
+    },
+    "spf_neutral": {
+      "naz": 0.0002,
+      "pot": 0.0108
+    },
+    "spf_none": {
+      "naz": 0.0028,
+      "pot": 0.236
+    },
+    "spf_softfail": {
+      "naz": 0.0,
+      "pot": 0.0297
+    },
+    "spf_unaligned": {
+      "naz": 0.0,
+      "pot": 0.0557
+    },
+    "stale_signature": {
+      "naz": 0.0,
+      "pot": 0.0887
+    },
+    "subject_brand": {
+      "naz": 0.0228,
+      "pot": 0.0003
+    },
+    "urgency_language": {
+      "naz": 0.3179,
+      "pot": 0.044
+    }
+  },
+  "corpus_specific_codes": [
+    "brand_in_body_offdomain",
+    "bulk_marketing",
+    "compauth_fail",
+    "credential_request",
+    "display_name_brand_spoof",
+    "display_name_email_mismatch",
+    "dkim_fail",
+    "dkim_unaligned",
+    "dkim_unsigned",
+    "dmarc_fail",
+    "dmarc_none",
+    "generic_greeting",
+    "hidden_text",
+    "link_only_body",
+    "null_return_path",
+    "reply_to_mismatch",
+    "reward_language",
+    "spf_fail",
+    "spf_neutral",
+    "spf_none",
+    "spf_softfail",
+    "spf_unaligned",
+    "stale_signature",
+    "subject_brand",
+    "urgency_language"
+  ],
+  "min_rate": 0.01,
+  "note": "dev and test are the corpus's own split; the threshold is chosen on dev by F1, as fit_weights does.",
+  "ratio": 5.0,
+  "scores": "eval/results/scores.jsonl",
+  "variants": {
+    "clamp_all": {
+      "dev": {
+        "f1": 0.928,
+        "fn": 312,
+        "fp": 749,
+        "precision": 0.9013,
+        "recall": 0.9564,
+        "tn": 3775,
+        "tp": 6839
+      },
+      "negative_weights": [],
+      "test": {
+        "f1": 0.9231,
+        "fn": 167,
+        "fp": 321,
+        "precision": 0.9012,
+        "recall": 0.946,
+        "tn": 1697,
+        "tp": 2927
+      },
+      "threshold": 50.5
+    },
+    "corpus_floor": {
+      "dev": {
+        "f1": 0.9442,
+        "fn": 450,
+        "fp": 342,
+        "precision": 0.9514,
+        "recall": 0.9371,
+        "tn": 4182,
+        "tp": 6701
+      },
+      "negative_weights": [
+        "fake_reply",
+        "high_risk_link",
+        "iframe",
+        "link_flood",
+        "links_off_sender_domain",
+        "many_link_domains",
+        "multiple_risky_urls",
+        "return_path_mismatch",
+        "spf_absent",
+        "subject_caps",
+        "subject_exclaim",
+        "threat_language"
+      ],
+      "test": {
+        "f1": 0.9393,
+        "fn": 231,
+        "fp": 139,
+        "precision": 0.9537,
+        "recall": 0.9253,
+        "tn": 1879,
+        "tp": 2863
+      },
+      "threshold": 50.5
+    },
+    "drop_negatives": {
+      "codes_in_model": 27,
+      "dev": {
+        "f1": 0.9338,
+        "fn": 356,
+        "fp": 608,
+        "precision": 0.9179,
+        "recall": 0.9502,
+        "tn": 3916,
+        "tp": 6795
+      },
+      "dropped": [
+        "brand_in_body_offdomain",
+        "fake_reply",
+        "high_risk_link",
+        "iframe",
+        "link_flood",
+        "links_off_sender_domain",
+        "many_link_domains",
+        "multiple_risky_urls",
+        "null_return_path",
+        "reply_to_mismatch",
+        "return_path_mismatch",
+        "spf_absent",
+        "subject_brand",
+        "subject_caps",
+        "subject_exclaim",
+        "threat_language",
+        "urgency_language"
+      ],
+      "negative_weights": [],
+      "rounds": [
+        [
+          "brand_in_body_offdomain",
+          "fake_reply",
+          "high_risk_link",
+          "iframe",
+          "link_flood",
+          "links_off_sender_domain",
+          "many_link_domains",
+          "multiple_risky_urls",
+          "null_return_path",
+          "reply_to_mismatch",
+          "return_path_mismatch",
+          "spf_absent",
+          "subject_caps",
+          "subject_exclaim",
+          "threat_language"
+        ],
+        [
+          "subject_brand",
+          "urgency_language"
+        ]
+      ],
+      "test": {
+        "f1": 0.9326,
+        "fn": 169,
+        "fp": 254,
+        "precision": 0.9201,
+        "recall": 0.9454,
+        "tn": 1764,
+        "tp": 2925
+      },
+      "threshold": 47.5
+    },
+    "sign_lock": {
+      "dev": {
+        "f1": 0.9452,
+        "fn": 426,
+        "fp": 354,
+        "precision": 0.95,
+        "recall": 0.9404,
+        "tn": 4170,
+        "tp": 6725
+      },
+      "negative_weights": [
+        "brand_in_body_offdomain",
+        "fake_reply",
+        "high_risk_link",
+        "iframe",
+        "link_flood",
+        "links_off_sender_domain",
+        "many_link_domains",
+        "multiple_risky_urls",
+        "null_return_path",
+        "reply_to_mismatch",
+        "return_path_mismatch",
+        "spf_absent",
+        "subject_caps",
+        "subject_exclaim",
+        "threat_language"
+      ],
+      "test": {
+        "f1": 0.9388,
+        "fn": 226,
+        "fp": 148,
+        "precision": 0.9509,
+        "recall": 0.927,
+        "tn": 1870,
+        "tp": 2868
+      },
+      "threshold": 49.5
+    },
+    "unconstrained": {
+      "dev": {
+        "f1": 0.9452,
+        "fn": 426,
+        "fp": 354,
+        "precision": 0.95,
+        "recall": 0.9404,
+        "tn": 4170,
+        "tp": 6725
+      },
+      "negative_weights": [
+        "brand_in_body_offdomain",
+        "fake_reply",
+        "high_risk_link",
+        "iframe",
+        "link_flood",
+        "links_off_sender_domain",
+        "many_link_domains",
+        "multiple_risky_urls",
+        "null_return_path",
+        "reply_to_mismatch",
+        "return_path_mismatch",
+        "spf_absent",
+        "subject_caps",
+        "subject_exclaim",
+        "threat_language"
+      ],
+      "test": {
+        "f1": 0.9388,
+        "fn": 226,
+        "fp": 148,
+        "precision": 0.9509,
+        "recall": 0.927,
+        "tn": 1870,
+        "tp": 2868
+      },
+      "threshold": 49.5
+    }
+  }
+}
