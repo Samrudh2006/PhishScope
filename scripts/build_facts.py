@@ -33,6 +33,8 @@ def load_numbers(results_dir: str, manifest_path: str) -> dict:
     misp_path = os.path.join(results_dir, "misp_export.json")
     misp = json.load(open(misp_path)) if os.path.exists(misp_path) else None
     external = json.load(open(external_path)) if os.path.exists(external_path) else None
+    campaigns_path = os.path.join(results_dir, "campaigns.json")
+    campaigns = json.load(open(campaigns_path)) if os.path.exists(campaigns_path) else None
     pooled = metrics["test_pooled"]
     manifest = json.load(open(manifest_path))
     totals = manifest["totals"]
@@ -73,7 +75,7 @@ def load_numbers(results_dir: str, manifest_path: str) -> dict:
         "corpus": totals["messages"], "dev": totals["dev"], "test": totals["test"],
         "modern_fp": modern_fp, "modern_n": modern_n, "modern_rate": modern_rate,
         "hard_fp": hard_fp, "hard_n": hard_n, "hard_rate": hard_rate,
-        "pot": pot, "naz": naz, "external": external, "misp": misp,
+        "pot": pot, "naz": naz, "external": external, "misp": misp, "campaigns": campaigns,
     }
 
 
@@ -82,6 +84,14 @@ def pct(value: float) -> str:
 
 
 def llms_txt(n: dict) -> str:
+    camp = n.get("campaigns") or {"gate_pack": {"campaigns": 0, "in_multi_message_campaigns": 0,
+                                                 "share_in_multi_message_campaigns": 0, "largest": 0,
+                                                 "campaigns_holding_more_than_one_label": 0,
+                                                 "single_message_campaigns": 0, "messages": 0,
+                                                 "ham_only": {"in_multi_message_campaigns": 0, "messages": 0}},
+                                    "phishing_pot": {"campaigns": 0, "in_multi_message_campaigns": 0,
+                                                     "share_in_multi_message_campaigns": 0, "largest": 0,
+                                                     "single_message_campaigns": 0, "messages": 0}}
     return f"""# PhishScope
 
 > PhishScope is an open source phishing email analyzer. It reads a raw .eml file, checks the SPF, DKIM and DMARC results the receiving server recorded, extracts the URLs and attachments, scores the message from 0 to 100 and returns an explainable phishing verdict: every point of the score is attached to a named piece of evidence.
@@ -97,6 +107,7 @@ Docs: {REPO}#readme (README), {REPO}/blob/main/docs/METHOD.md, {REPO}/blob/main/
 - Extracts URLs and scores each one (bare IP hosts, punycode, shorteners, lookalike brands, credential paths, display mismatches), and inspects attachments for macros, executables and double extensions.
 - Scores 0-100 with a logistic model over named evidence codes, so the verdict is explainable rather than a black-box label.
 - Ships a CLI and a static web console with a queue, a live scan and an analyst ticket export. The console runs the same Python engine in the browser.
+- Groups a mailbox into campaigns, so one phishing wave is one incident: keys are the HTML kit fingerprint, an attachment SHA-256, a URL path template and a subject stem, and the grouping is computed from the messages given to it (`phishscope cluster <dir>`).
 
 ## What it measured, and on what
 Held-out test split of {n['n']:,} messages ({n['phishing']:,} phishing, {n['ham']:,} ham, {n['spam']:,} spam), at the shipped cutoff of {n['threshold']}:
@@ -107,6 +118,8 @@ Held-out test split of {n['n']:,} messages ({n['phishing']:,} phishing, {n['ham'
 Corpus: {n['corpus']:,} de-duplicated real messages from the Apache SpamAssassin public corpus (2002-2005), Jose Nazario's phishing corpus, rf-peixoto/phishing_pot and 581 messages from the Apache public mailing-list archives (2024-2026). Split {n['dev']:,} dev / {n['test']:,} test, grouped by sender domain and normalised subject so campaign variants cannot straddle the split.
 
 Cross-corpus (fit on one corpus, score another): phishing_pot -> Nazario F1 {n['pot'].get('f1', 0):.3f}, ROC AUC {n['pot'].get('roc_auc', 0):.3f}; Nazario -> phishing_pot F1 {n['naz'].get('f1', 0):.3f}, ROC AUC {n['naz'].get('roc_auc', 0):.3f}.
+
+Campaign grouping, measured on real mail (`eval/results/campaigns.json`): the committed 300-message gate pack gives {camp['gate_pack']['campaigns']:,} campaigns with {camp['gate_pack']['in_multi_message_campaigns']} messages ({pct(camp['gate_pack']['share_in_multi_message_campaigns'])}) in a wave of two or more, largest {camp['gate_pack']['largest']}; 6,000 real phishing_pot messages give {camp['phishing_pot']['campaigns']:,} campaigns with {camp['phishing_pot']['in_multi_message_campaigns']:,} ({pct(camp['phishing_pot']['share_in_multi_message_campaigns'])}) in a wave, largest {camp['phishing_pot']['largest']}. {camp['gate_pack']['campaigns_holding_more_than_one_label']} of {camp['gate_pack']['campaigns']:,} gate-pack campaigns hold both a phishing and a ham message.
 
 External URL check (fetched {n['external']['fetched'] if n.get('external') else 'n/a'}): {n['external']['phishing']['n'] if n.get('external') else 0} OpenPhish phishing URLs and {n['external']['benign']['n'] if n.get('external') else 0} Tranco benign URLs, scored by the URL half of the engine alone: recall {pct(n['external']['confusion']['tp'] / (n['external']['confusion']['tp'] + n['external']['confusion']['fn'])) if n.get('external') else 0}, benign flag rate {pct(n['external']['false_positive_rate']) if n.get('external') else 0}, precision {(n['external']['confusion']['tp'] / (n['external']['confusion']['tp'] + n['external']['confusion']['fp'])) if n.get('external') and (n['external']['confusion']['tp'] + n['external']['confusion']['fp']) else 0:.3f}.
 
@@ -121,6 +134,7 @@ External URL check (fetched {n['external']['fetched'] if n.get('external') else 
 - No public, licence-clear corpus of modern consumer mail (receipts, shipping, account alerts, brand marketing) exists, so precision on that kind of mail is not measured.
 - Header authentication is read from the message, not resolved live by default: PhishScope reports what the receiving server recorded.
 - It is not a spam filter; bulk advertising is out of scope.
+- Campaign grouping only groups what the evidence supports: a message with no HTML body, no attachment and a generic subject lands in a campaign of one ({camp['phishing_pot']['single_message_campaigns']:,} of {camp['phishing_pot']['messages']:,} phishing_pot messages do), and legitimate mailing-list traffic groups into "campaigns" of list threads ({camp['gate_pack']['ham_only']['in_multi_message_campaigns']} of {camp['gate_pack']['ham_only']['messages']} gate-pack ham messages).
 - A bag-of-words baseline beats it on this corpus (F1 0.998 versus {n['f1']:.3f}), because the corpus's ham is 2002-2005 mail and its phishing is modern. On 581 modern legitimate messages that same baseline flags 78% as phishing; PhishScope flags {pct(n['modern_rate'])}.
 
 ## How to reproduce
@@ -155,6 +169,16 @@ def facts_html(n: dict) -> str:
 
 
 def _facts_html(n: dict) -> str:
+    camp = n.get("campaigns") or {"gate_pack": {"campaigns": 0, "in_multi_message_campaigns": 0,
+                                                 "share_in_multi_message_campaigns": 0, "largest": 0,
+                                                 "campaigns_holding_more_than_one_label": 0,
+                                                 "single_message_campaigns": 0, "messages": 0,
+                                                 "ham_only": {"in_multi_message_campaigns": 0, "messages": 0},
+                                                 "waves_grouped_by_a_copied_artefact": {"messages": 0}},
+                                    "phishing_pot": {"campaigns": 0, "in_multi_message_campaigns": 0,
+                                                     "share_in_multi_message_campaigns": 0, "largest": 0,
+                                                     "single_message_campaigns": 0, "messages": 0,
+                                                     "waves_grouped_by_a_copied_artefact": {"messages": 0}}}
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -228,6 +252,20 @@ def _facts_html(n: dict) -> str:
   </table>
   <p class="note">Fetched {n['external']['fetched'] if n.get('external') else 'n/a'}, URL-level only. Recall {pct(n['external']['confusion']['tp'] / (n['external']['confusion']['tp'] + n['external']['confusion']['fn'])) if n.get('external') else 0}, benign flag rate {pct(n['external']['false_positive_rate']) if n.get('external') else 0}. This is a shortlist rate on a live feed, not a block rate, and it is never averaged with the pooled figure above.</p>
 
+  <h2>Campaign grouping, measured</h2>
+  <p>A queue of reported mail is not a list of independent messages: one wave sends the same page,
+  the same attachment or the same subject line from a rotating set of hosts. <code>phishscope cluster</code>
+  groups what shares that evidence, so one wave is one incident.</p>
+  <table>
+    <caption>Campaigns found in real mail, computed from each message's own evidence</caption>
+    <thead><tr><th>Corpus</th><th>Messages</th><th>Campaigns</th><th>In a wave of 2+</th><th>Largest</th></tr></thead>
+    <tbody>
+      <tr><td>Committed gate pack (150 phishing, 150 ham)</td><td>{camp['gate_pack']['messages']}</td><td>{camp['gate_pack']['campaigns']:,}</td><td>{camp['gate_pack']['in_multi_message_campaigns']} ({pct(camp['gate_pack']['share_in_multi_message_campaigns'])})</td><td>{camp['gate_pack']['largest']}</td></tr>
+      <tr><td>phishing_pot, 6,000 real messages</td><td>{camp['phishing_pot']['messages']:,}</td><td>{camp['phishing_pot']['campaigns']:,}</td><td>{camp['phishing_pot']['in_multi_message_campaigns']:,} ({pct(camp['phishing_pot']['share_in_multi_message_campaigns'])})</td><td>{camp['phishing_pot']['largest']}</td></tr>
+    </tbody>
+  </table>
+  <p class="note">{camp['phishing_pot']['waves_grouped_by_a_copied_artefact']['messages']:,} of those phishing_pot messages sit in campaigns grouped by a copied artefact (the same page, file or URL path); the rest group on subject and sender. No campaign in the gate pack holds both a phishing and a ham message ({camp['gate_pack']['campaigns_holding_more_than_one_label']} of {camp['gate_pack']['campaigns']:,}), and grouping the gate pack's 150 ham messages alone gives {camp['gate_pack']['ham_only']['in_multi_message_campaigns']} messages in "waves" of list threads, which is the cost side of the same key.</p>
+
   <h2>Interoperability, measured</h2>
   <table>
     <tbody>
@@ -245,6 +283,7 @@ def _facts_html(n: dict) -> str:
   <ul>
     <li><strong>Modern mailing-list mail still trips it.</strong> {n['modern_fp']} of {n['modern_n']} held-out 2024-2026 messages are flagged ({pct(n['modern_rate'])}). They are legitimate technical posts whose only risk evidence is link volume and plain http; raising the cutoff would cost phishing recall.</li>
     <li><strong>Consumer mail is not measured.</strong> No public, licence-clear corpus of receipts, shipping notifications, account alerts or brand marketing exists, so precision on that kind of mail is unknown rather than good.</li>
+    <li><strong>Campaign grouping only groups what the evidence supports.</strong> A message with no HTML body, no attachment and a generic subject is a campaign of one ({camp['phishing_pot']['single_message_campaigns']:,} of {camp['phishing_pot']['messages']:,} phishing_pot messages are), and legitimate mailing-list mail groups into list threads rather than campaigns.</li>
     <li><strong>It is not a spam filter.</strong> Bulk advertising is out of scope; it catches {pct(n['spam_rate'])} of the spam in this corpus by accident, not by design.</li>
     <li><strong>Authentication is read, not resolved.</strong> SPF, DKIM and DMARC results come from the message as the receiving server recorded them; the CLI can resolve DNS live with a flag, and does not by default.</li>
     <li><strong>A bag of words beats it here.</strong> The baseline reaches F1 0.998 on this corpus because the ham is 2002-2005 mail and the phishing is modern. On 581 modern legitimate messages it flags 78%; PhishScope flags {pct(n['modern_rate'])}.</li>

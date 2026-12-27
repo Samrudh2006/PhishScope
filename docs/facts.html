@@ -113,6 +113,20 @@
   </table></div>
   <p class="note">Fetched 2026-12-23, URL-level only. Recall 54.33%, benign flag rate 1.00%. This is a shortlist rate on a live feed, not a block rate, and it is never averaged with the pooled figure above.</p>
 
+  <h2>Campaign grouping, measured</h2>
+  <p>A queue of reported mail is not a list of independent messages: one wave sends the same page,
+  the same attachment or the same subject line from a rotating set of hosts. <code>phishscope cluster</code>
+  groups what shares that evidence, so one wave is one incident.</p>
+  <p class="tcap">Campaigns found in real mail, computed from each message's own evidence</p><div class="tscroll"><table>
+    
+    <thead><tr><th>Corpus</th><th>Messages</th><th>Campaigns</th><th>In a wave of 2+</th><th>Largest</th></tr></thead>
+    <tbody>
+      <tr><td>Committed gate pack (150 phishing, 150 ham)</td><td>300</td><td>271</td><td>46 (15.33%)</td><td>9</td></tr>
+      <tr><td>phishing_pot, 6,000 real messages</td><td>6,000</td><td>5,235</td><td>1,255 (20.92%)</td><td>29</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">224 of those phishing_pot messages sit in campaigns grouped by a copied artefact (the same page, file or URL path); the rest group on subject and sender. No campaign in the gate pack holds both a phishing and a ham message (0 of 271), and grouping the gate pack's 150 ham messages alone gives 33 messages in "waves" of list threads, which is the cost side of the same key.</p>
+
   <h2>Interoperability, measured</h2>
   <div class="tscroll"><table>
     <tbody>
@@ -130,6 +144,7 @@
   <ul>
     <li><strong>Modern mailing-list mail still trips it.</strong> 4 of 191 held-out 2024-2026 messages are flagged (2.09%). They are legitimate technical posts whose only risk evidence is link volume and plain http; raising the cutoff would cost phishing recall.</li>
     <li><strong>Consumer mail is not measured.</strong> No public, licence-clear corpus of receipts, shipping notifications, account alerts or brand marketing exists, so precision on that kind of mail is unknown rather than good.</li>
+    <li><strong>Campaign grouping only groups what the evidence supports.</strong> A message with no HTML body, no attachment and a generic subject is a campaign of one (4,745 of 6,000 phishing_pot messages are), and legitimate mailing-list mail groups into list threads rather than campaigns.</li>
     <li><strong>It is not a spam filter.</strong> Bulk advertising is out of scope; it catches 18.78% of the spam in this corpus by accident, not by design.</li>
     <li><strong>Authentication is read, not resolved.</strong> SPF, DKIM and DMARC results come from the message as the receiving server recorded them; the CLI can resolve DNS live with a flag, and does not by default.</li>
     <li><strong>A bag of words beats it here.</strong> The baseline reaches F1 0.998 on this corpus because the ham is 2002-2005 mail and the phishing is modern. On 581 modern legitimate messages it flags 78%; PhishScope flags 2.09%.</li>

@@ -1,0 +1,112 @@
+#!/usr/bin/env python3
+"""The README's campaign and template tables have to match the committed files.
+
+Two tables in the README are typed by hand rather than generated: the campaign
+grouping table and the template-family table. Both quote numbers that a
+committed measurement owns (`eval/results/campaigns.json` and
+`eval/results/dom_templates.json`), so a re-run that changes the measurement and
+leaves the table behind would put a stale figure in the first thing a reader
+sees. This guard reads the rows out of the README and rebuilds them from the
+files.
+
+    python3 scripts/check_readme_claims.py
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import re
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+
+def _readme() -> str:
+    with open(os.path.join(ROOT, "README.md"), encoding="utf-8") as fh:
+        return fh.read()
+
+
+def _row(text: str, label: str) -> list[str] | None:
+    """The cells of the table row whose first cell starts with ``label``."""
+    pattern = re.compile(r"^\|\s*" + re.escape(label) + r"[^|]*\|(.*)\|\s*$", re.MULTILINE)
+    match = pattern.search(text)
+    if not match:
+        return None
+    return [cell.strip() for cell in match.group(1).split("|")]
+
+
+def _int(cell: str) -> int:
+    """The leading integer of a cell, so "46 (15.3%)" reads as 46."""
+    return int(re.match(r"[-\d,]+", cell.replace("**", "").strip()).group(0).replace(",", ""))
+
+
+def _pct(cell: str) -> float:
+    return float(cell.split("(")[1].split("%")[0])
+
+
+def main() -> int:
+    readme = _readme()
+    problems: list[str] = []
+    checks = 0
+
+    campaigns_path = os.path.join(ROOT, "eval", "results", "campaigns.json")
+    with open(campaigns_path, encoding="utf-8") as fh:
+        campaigns = json.load(fh)
+
+    for label, block in (
+        ("gate pack (150 phishing + 150 ham", campaigns["gate_pack"]),
+        ("phishing_pot, first 6,000", campaigns["phishing_pot"]),
+    ):
+        cells = _row(readme, label)
+        if cells is None:
+            problems.append(f"no README row starts with '{label}'")
+            continue
+        checks += 1
+        expected_messages = block["messages"]
+        expected_campaigns = block["campaigns"]
+        expected_wave = block["in_multi_message_campaigns"]
+        expected_share = 100.0 * block["share_in_multi_message_campaigns"]
+        expected_largest = block["largest"]
+        if _int(cells[0]) != expected_messages:
+            problems.append(f"{label}: messages {cells[0]} != {expected_messages}")
+        if _int(cells[1]) != expected_campaigns:
+            problems.append(f"{label}: campaigns {cells[1]} != {expected_campaigns}")
+        if _int(cells[2]) != expected_wave:
+            problems.append(f"{label}: messages in a wave {cells[2]} != {expected_wave}")
+        if abs(_pct(cells[2]) - expected_share) > 0.05:
+            problems.append(f"{label}: wave share {_pct(cells[2])} != {expected_share:.1f}")
+        if _int(cells[3]) != expected_largest:
+            problems.append(f"{label}: largest {cells[3]} != {expected_largest}")
+
+    dom_path = os.path.join(ROOT, "eval", "results", "dom_templates.json")
+    with open(dom_path, encoding="utf-8") as fh:
+        dom = json.load(fh)
+    for label, key in (
+        ("template similarity alone", "template_only"),
+        ("the engine alone", "engine_only"),
+        ("engine or template", "engine_or_template"),
+    ):
+        cells = _row(readme, label)
+        if cells is None:
+            problems.append(f"no README row starts with '{label}'")
+            continue
+        checks += 1
+        block = dom[key]
+        want = [f"{block['precision']:.3f}", f"{block['recall']:.3f}",
+                str(block["tp"]), str(block["fp"]), str(block["fn"])]
+        for index, (got, expect) in enumerate(zip(cells, want)):
+            if got.replace("**", "") != expect:
+                problems.append(f"{label}: column {index + 1} reads {got}, measured {expect}")
+
+    if problems:
+        for problem in problems:
+            print(f"FAIL {problem}")
+        print(f"{len(problems)} README figure(s) do not match the committed measurement")
+        return 1
+    print(f"ok {checks} README tables match eval/results/campaigns.json and dom_templates.json")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
