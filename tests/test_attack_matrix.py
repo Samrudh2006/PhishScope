@@ -42,7 +42,7 @@ class AttackMatrixTests(unittest.TestCase):
         with open(matrix.OUT, encoding="utf-8") as handle:
             page = handle.read()
         self.assertIn("## Not covered:", page)
-        self.assertIn("precision 0.961", page)
+        self.assertIn("precision 0.959", page)
         # A row with no committed measurement prints "-" rather than an estimate.
         self.assertIn("| T1566.001 | Spearphishing Attachment", page)
 

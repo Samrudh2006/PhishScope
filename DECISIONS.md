@@ -707,6 +707,22 @@ positive-points codes as ham indicators and taking that away collapsed the model
 DKIM and DMARC is more suspicious for it. The narrower rule fixes that at a
 measured price rather than at any price.
 
+**Shipped as an exclusion, not a clamp.** `scripts/measure_auth_interaction.py`
+then showed why the clamp is the wrong shape: 1,358 of the 5,995 phishing_pot
+messages carry a DMARC pass, modern_ham carries 1 of 582, and Nazario, easy_ham,
+hard_ham and spam carry none - 1,359 of 1,359 passes come from the modern phishing
+corpus, because the mbox archives drop the Authentication-Results header. A
+coefficient on that code learns which corpus a message came from. So
+`fit_weights.py` now excludes `dmarc_pass` from the fitted weights by default: the
+finding is still shown to the analyst with its points, and it does not enter the
+fitted score. The sign lock stays as the general invariant for any future
+negative-points code.
+
+Clamping every weight non-negative instead was measured and rejected: dev recall
+0.965 -> 0.763, F1 0.958 -> 0.847, because the fit had been using several
+positive-points codes as ham indicators. The narrow exclusion keeps recall at
+0.935 on dev.
+
 **Cost, measured on the committed 300-message gate pack** (`eval/results/auth_sign_fix.json`,
 `python3 scripts/measure_auth_sign_fix.py`), both sides on the same messages:
 
@@ -718,12 +734,13 @@ measured price rather than at any price.
 | malicious / suspicious / benign | 145 / 30 / 125 | 135 / 38 / 127 |
 
 19 messages carried an inverted `dmarc_pass` contribution, 199.5 points in total; 5
-of those 19 change verdict, and 10 messages change verdict in all. Across the whole
-corpus the same change moves the held-out split from precision 0.961, recall 0.944,
-F1 0.952, ROC AUC 0.985 and 1.22% ham false positives to 0.961, 0.903, 0.931, 0.973
-and 1.02%, and cross-corpus phishing_pot -> Nazario F1 from 0.613 to 0.386. **That
-recall is the price of the fix and it is not yet paid for:** the weights that ship
-are still the unconstrained ones, because the corpus-wide re-score moves about
-twenty typed figures in the README and on the landing page, and shipping the fix
-with those figures stale is worse than shipping it a run later. The next run
-re-scores, updates every surface, and flips the weights.
+of those 19 change verdict, and 10 messages change verdict in all.
+
+**Shipped, with the corpus re-scored.** The held-out split moves from precision
+0.961, recall 0.944, F1 0.952, ROC AUC 0.985, 1.22% ham false positives and
+cross-corpus phishing_pot -> Nazario F1 0.613 to precision 0.959, recall 0.916,
+F1 0.937, ROC AUC 0.975, 1.22% ham false positives and cross-corpus F1 0.386. The
+recall is the price and it is stated on the page rather than buried: 2.8 points of
+recall for a tool that no longer argues that authenticated mail is suspicious. The
+cutoff moved with the refit, from 47 to 51, which is why `hard_ham` reads 10.0%
+rather than 8.6%.

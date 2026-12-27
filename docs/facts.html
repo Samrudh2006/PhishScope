@@ -25,7 +25,7 @@
     "price": "0",
     "priceCurrency": "USD"
   },
-  "description": "PhishScope is an open source phishing email analyzer for .eml phishing triage. It checks the SPF, DKIM and DMARC results recorded in the message, extracts and scores URLs and attachments, and returns an explainable phishing verdict from 0 to 100 with every point attached to named evidence. Measured on a held-out split of 5,116 real messages at the shipped cutoff of 47: precision 0.961, recall 0.944, F1 0.952, ROC AUC 0.985, ham false positives 1.22%. Limits: it flags 2.09% of held-out 2024-2026 mailing-list mail, and it is not a spam filter.",
+  "description": "PhishScope is an open source phishing email analyzer for .eml phishing triage. It checks the SPF, DKIM and DMARC results recorded in the message, extracts and scores URLs and attachments, and returns an explainable phishing verdict from 0 to 100 with every point attached to named evidence. Measured on a held-out split of 5,112 real messages at the shipped cutoff of 51: precision 0.959, recall 0.916, F1 0.937, ROC AUC 0.975, ham false positives 1.22%. Limits: it flags 2.09% of held-out 2024-2026 mailing-list mail, and it is not a spam filter.",
   "featureList": [
     "SPF, DKIM and DMARC header authentication checks with alignment",
     "URL extraction and per-link risk scoring",
@@ -80,17 +80,17 @@
   grouped by sender domain and normalised subject so campaign variants cannot straddle the split.
   Weights are fitted on dev only; the test split is scored once.</p>
 
-  <p class="tcap">Held-out test split, cutoff 47 (the cutoff the shipped verdict uses)</p><div class="tscroll"><table>
+  <p class="tcap">Held-out test split, cutoff 51 (the cutoff the shipped verdict uses)</p><div class="tscroll"><table>
     
     <tbody>
-      <tr><th>Messages</th><td>5,116 (3,098 phishing, 1,475 ham, 543 spam)</td></tr>
-      <tr><th>Precision</th><td>0.961</td></tr>
-      <tr><th>Recall</th><td>0.944</td></tr>
-      <tr><th>F1</th><td>0.952</td></tr>
-      <tr><th>Accuracy</th><td>0.943</td></tr>
-      <tr><th>ROC AUC</th><td>0.985</td></tr>
+      <tr><th>Messages</th><td>5,112 (3,094 phishing, 1,475 ham, 543 spam)</td></tr>
+      <tr><th>Precision</th><td>0.959</td></tr>
+      <tr><th>Recall</th><td>0.916</td></tr>
+      <tr><th>F1</th><td>0.937</td></tr>
+      <tr><th>Accuracy</th><td>0.925</td></tr>
+      <tr><th>ROC AUC</th><td>0.975</td></tr>
       <tr><th>Ham false positives</th><td>1.22% (18 of 1,475)</td></tr>
-      <tr><th>Spam caught at the phishing cutoff</th><td>18.78%</td></tr>
+      <tr><th>Spam caught at the phishing cutoff</th><td>19.15%</td></tr>
     </tbody>
   </table></div>
 
@@ -98,8 +98,8 @@
     
     <thead><tr><th>Direction</th><th>Precision</th><th>Recall</th><th>F1</th><th>ROC AUC</th></tr></thead>
     <tbody>
-      <tr><td>phishing_pot &rarr; Nazario</td><td>0.973</td><td>0.447</td><td>0.613</td><td>0.927</td></tr>
-      <tr><td>Nazario &rarr; phishing_pot</td><td>0.741</td><td>0.147</td><td>0.246</td><td>0.652</td></tr>
+      <tr><td>phishing_pot &rarr; Nazario</td><td>0.885</td><td>0.247</td><td>0.386</td><td>0.852</td></tr>
+      <tr><td>Nazario &rarr; phishing_pot</td><td>0.651</td><td>0.097</td><td>0.168</td><td>0.655</td></tr>
     </tbody>
   </table></div>
 
@@ -145,7 +145,7 @@
     <li><strong>Modern mailing-list mail still trips it.</strong> 4 of 191 held-out 2024-2026 messages are flagged (2.09%). They are legitimate technical posts whose only risk evidence is link volume and plain http; raising the cutoff would cost phishing recall.</li>
     <li><strong>Consumer mail is not measured.</strong> No public, licence-clear corpus of receipts, shipping notifications, account alerts or brand marketing exists, so precision on that kind of mail is unknown rather than good.</li>
     <li><strong>Campaign grouping only groups what the evidence supports.</strong> A message with no HTML body, no attachment and a generic subject is a campaign of one (4,745 of 6,000 phishing_pot messages are), and legitimate mailing-list mail groups into list threads rather than campaigns.</li>
-    <li><strong>It is not a spam filter.</strong> Bulk advertising is out of scope; it catches 18.78% of the spam in this corpus by accident, not by design.</li>
+    <li><strong>It is not a spam filter.</strong> Bulk advertising is out of scope; it catches 19.15% of the spam in this corpus by accident, not by design.</li>
     <li><strong>Authentication is read, not resolved.</strong> SPF, DKIM and DMARC results come from the message as the receiving server recorded them; the CLI can resolve DNS live with a flag, and does not by default.</li>
     <li><strong>A bag of words beats it here.</strong> The baseline reaches F1 0.998 on this corpus because the ham is 2002-2005 mail and the phishing is modern. On 581 modern legitimate messages it flags 78%; PhishScope flags 2.09%.</li>
   </ul>

@@ -27,7 +27,14 @@ ENGINE_MODULES = ("analyzer", "scoring", "urls", "content", "auth", "htmlscan",
 
 
 def engine_fingerprint() -> str:
-    """Short hash of the analyser sources, stamped on every cached row."""
+    """Short hash of the analyser sources and the fitted weights.
+
+    The weights belong in here: a refit changes every score without touching a
+    single module, so a cache keyed on the sources alone silently reuses rows
+    scored by the previous model and the numbers it reports describe a model that
+    is no longer on disk. That happened once in this repository - a refit wrote
+    "0 rows" and the evaluation would have quoted the old weights.
+    """
     digest = hashlib.sha256()
     for name in ENGINE_MODULES:
         module = importlib.import_module(f".{name}", __package__)
@@ -36,6 +43,11 @@ def engine_fingerprint() -> str:
             continue
         with open(path, "rb") as fh:
             digest.update(name.encode())
+            digest.update(fh.read())
+    weights = os.path.join(os.path.dirname(os.path.abspath(__file__)), "weights.json")
+    if os.path.exists(weights):
+        with open(weights, "rb") as fh:
+            digest.update(b"weights.json")
             digest.update(fh.read())
     return digest.hexdigest()[:12]
 

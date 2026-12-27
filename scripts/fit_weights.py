@@ -136,7 +136,18 @@ def main() -> int:
     parser.add_argument("--scores", default="eval/results/scores.jsonl")
     parser.add_argument("--out", default="phishscope/weights.json")
     parser.add_argument("--l2", type=float, default=2.0)
-    parser.add_argument("--exclude", nargs="*", default=[],
+    parser.add_argument("--clamp-all", action="store_true",
+                        help="pin every evidence weight to zero or above, not only the innocence codes")
+    # Authentication passes are excluded from the fit by default: in this corpus a
+    # DMARC pass is a corpus fingerprint, not a property of the mail. 1,358 of the
+    # 5,995 phishing_pot messages carry one, modern_ham carries 1 of 582, and
+    # Nazario, easy_ham, hard_ham and spam carry none - 1,359 of 1,359 DMARC passes
+    # come from the modern phishing corpus, because the mbox archives drop the
+    # Authentication-Results header. Any coefficient on it, either sign, learns
+    # which corpus a message came from. The finding is still reported to the
+    # analyst with its points; it simply does not enter the fitted score.
+    # scripts/measure_auth_interaction.py holds the counts.
+    parser.add_argument("--exclude", nargs="*", default=["dmarc_pass"],
                         help="evidence codes to leave out of the model")
     args = parser.parse_args()
 
@@ -161,6 +172,8 @@ def main() -> int:
             if points:
                 point_sign.setdefault(code, points > 0)
     sign_lock = np.array([not point_sign.get(code, True) for code in vocab], dtype=bool)
+    if args.clamp_all:
+        sign_lock = np.ones(len(vocab), dtype=bool)
 
     X = build_matrix(dev, vocab)
     y = np.array([1.0 if row["label"] == "phishing" else 0.0 for row in dev])
