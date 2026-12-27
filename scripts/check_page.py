@@ -16,6 +16,7 @@ check fails when the page is wrong.
 
 from __future__ import annotations
 
+import html
 import json
 import os
 import re
@@ -29,6 +30,90 @@ METRICS = os.path.join(ROOT, "eval", "results", "metrics.json")
 def cells(line: str) -> list[str]:
     return [re.sub(r"<[^>]+>", "", c).strip()
             for c in re.findall(r"<td[^>]*>(.*?)</td>", line)]
+
+
+
+# --- every figure on the page must be one a committed file produces -------------
+# The row checks above prove the figures they name. This proves there is no other
+# figure: any number a reader can see has to come out of eval/results/, or be named
+# in ALLOWED with the reason it is not a measurement. Without it a page can state a
+# number nothing produces and every check still passes.
+
+TOKEN = re.compile(r"(?<![\w.])[-+]?\d[\d,]*(?:\.\d+)?%?(?![\w])")
+
+# Numbers on the page that are not measurements of a run.
+ALLOWED = {
+    "0": "the floor of a percentage range and of a count of none",
+    "1": "one percent, the false-positive rate the splits are read at",
+    "2": "a section number",
+    "3": "a section number",
+    "6": "a section number",
+    "100": "the base of a percentage",
+    "2005": "the year of the Enron corpus",
+    "2024": "the year the modern slice was collected",
+    "2026": "the year the measurement was taken",
+}
+
+
+def _numbers(obj, out: list) -> list:
+    if isinstance(obj, dict):
+        for value in obj.values():
+            _numbers(value, out)
+    elif isinstance(obj, list):
+        for value in obj:
+            _numbers(value, out)
+    elif isinstance(obj, str):
+        for found in TOKEN.finditer(obj):
+            out.append(found.group(0))
+    elif isinstance(obj, bool):
+        pass
+    elif isinstance(obj, (int, float)):
+        out.append(obj)
+    return out
+
+
+def _rendered(value) -> set:
+    forms = set()
+    if isinstance(value, float):
+        for places in (0, 1, 2, 3, 4):
+            forms.add("%.*f" % (places, value))
+            forms.add("%.*f" % (places, 100 * value))
+        if abs(value - round(value)) < 1e-9:
+            forms.add(str(int(round(value))))
+            forms.add("{:,}".format(int(round(value))))
+    elif isinstance(value, int):
+        forms.add(str(value))
+        forms.add("{:,}".format(value))
+    elif isinstance(value, str):
+        forms.add(value.replace(",", "").rstrip("%"))
+    return forms
+
+
+def unaccounted_figures(page: str) -> list:
+    values: list = []
+    results = os.path.join(ROOT, "eval", "results")
+    for name in sorted(os.listdir(results)):
+        if not name.endswith(".json"):
+            continue
+        with open(os.path.join(results, name), encoding="utf-8") as fh:
+            _numbers(json.load(fh), values)
+    accounted = set()
+    for value in values:
+        accounted |= _rendered(value)
+    accounted = {v.replace(",", "").rstrip("%") for v in accounted}
+    allowed = {k.replace(",", "").rstrip("%") for k in ALLOWED}
+    text = re.sub(r"<script\b.*?</script>", " ", page, flags=re.S | re.I)
+    text = re.sub(r"<style\b.*?</style>", " ", text, flags=re.S | re.I)
+    text = html.unescape(re.sub(r"<[^>]+>", " ", text))
+    missing = []
+    for match in TOKEN.finditer(text):
+        raw = match.group(0)
+        key = raw.replace(",", "").rstrip("%")
+        if key in accounted or key in allowed:
+            continue
+        if raw not in missing:
+            missing.append(raw)
+    return missing
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -183,6 +268,11 @@ def main(argv: list[str] | None = None) -> int:
     if others:
         print("also read from per_source_test.csv, cross_corpus.json and calibration.json: "
               + ", ".join(sorted(set(others))))
+
+    checks += 1
+    for figure in unaccounted_figures(page):
+        failures.append(f"the page states {figure!r} and no file in eval/results produces it; "
+                        "record it or take it off the page")
 
     for f in failures:
         print(f"FAIL {f}")
