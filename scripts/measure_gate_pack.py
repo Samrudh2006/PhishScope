@@ -54,12 +54,19 @@ def main() -> int:
             scored.append((item["label"], analyze_bytes(raw.encode() if isinstance(raw, str) else raw).score))
 
     def measure(cutoff: int) -> dict:
+        # "Legitimate" means ham, not "not phishing": the spam in a corpus is mail the
+        # tool is supposed to flag, and counting it as a false positive inflated this
+        # rate from 1.43% to 6.45% on dev the first time it was written.
         tp = sum(1 for label, score in scored if label == "phishing" and score >= cutoff)
         fn = sum(1 for label, score in scored if label == "phishing" and score < cutoff)
-        fp = sum(1 for label, score in scored if label != "phishing" and score >= cutoff)
-        tn = sum(1 for label, score in scored if label != "phishing" and score < cutoff)
+        fp = sum(1 for label, score in scored if label == "ham" and score >= cutoff)
+        tn = sum(1 for label, score in scored if label == "ham" and score < cutoff)
+        # Precision counts every non-phishing message as a negative, the same way the
+        # published figures do; the false-positive rate counts ham only, because spam
+        # is mail the tool is meant to flag.
+        fp_all = sum(1 for label, score in scored if label != "phishing" and score >= cutoff)
         return {"threshold": cutoff,
-                "precision": round(tp / (tp + fp), 4) if tp + fp else 0.0,
+                "precision": round(tp / (tp + fp_all), 4) if tp + fp_all else 0.0,
                 "recall": round(tp / (tp + fn), 4) if tp + fn else 0.0,
                 "ham_false_positive_rate": round(fp / (fp + tn), 4) if fp + tn else 0.0}
 
@@ -77,10 +84,11 @@ def main() -> int:
     def measure_dev(cutoff: int) -> dict:
         tp = sum(1 for row in scored_dev if row["label"] == "phishing" and row["score"] >= cutoff)
         fn = sum(1 for row in scored_dev if row["label"] == "phishing" and row["score"] < cutoff)
-        fp = sum(1 for row in scored_dev if row["label"] != "phishing" and row["score"] >= cutoff)
-        tn = sum(1 for row in scored_dev if row["label"] != "phishing" and row["score"] < cutoff)
+        fp = sum(1 for row in scored_dev if row["label"] == "ham" and row["score"] >= cutoff)
+        tn = sum(1 for row in scored_dev if row["label"] == "ham" and row["score"] < cutoff)
+        fp_all = sum(1 for row in scored_dev if row["label"] != "phishing" and row["score"] >= cutoff)
         return {"threshold": cutoff, "n": len(scored_dev),
-                "precision": round(tp / (tp + fp), 4) if tp + fp else 0.0,
+                "precision": round(tp / (tp + fp_all), 4) if tp + fp_all else 0.0,
                 "recall": round(tp / (tp + fn), 4) if tp + fn else 0.0,
                 "ham_false_positive_rate": round(fp / (fp + tn), 4) if fp + tn else 0.0}
 
