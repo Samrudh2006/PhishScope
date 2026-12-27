@@ -89,7 +89,16 @@ def _md(value: Any) -> str:
     GitHub, Confluence or a wiki renders inline HTML, so a subject containing
     <script> has to arrive as text.
     """
-    return html.escape(str(value), quote=False)
+    text = html.escape(str(value), quote=False)
+    # A newline inside a quoted value ends the line it sits on, and whatever follows
+    # starts a new one at document level: a heading, a fence, a table. The value comes
+    # from the message, so that would be the sender choosing the document's structure.
+    return text.replace("\r\n", " ").replace("\n", " ").replace("\r", " ")
+
+
+def _cell(value: Any) -> str:
+    """A value inside a Markdown table cell: no pipe may close the cell early."""
+    return _md(value).replace("|", "\\|")
 
 
 def _clip(text: str, limit: int = EVIDENCE_PREVIEW_CHARS) -> str:
@@ -193,12 +202,12 @@ def render_markdown(analysis) -> str:
         "",
         "| Field | Value |",
         "| --- | --- |",
-        f"| From | {_md(email.from_display)} `{_md(email.from_address)}` |",
-        f"| Reply-To | {_md(', '.join(email.reply_to)) or '-'} |",
-        f"| Return-Path | {_md(email.return_path) or '-'} |",
-        f"| Subject | {_md(email.subject) or '-'} |",
+        f"| From | {_cell(email.from_display)} `{_cell(email.from_address)}` |",
+        f"| Reply-To | {_cell(', '.join(email.reply_to)) or '-'} |",
+        f"| Return-Path | {_cell(email.return_path) or '-'} |",
+        f"| Subject | {_cell(email.subject) or '-'} |",
         f"| Date | {email.date or '-'} |",
-        f"| Message-ID | {_md(email.message_id) or '-'} |",
+        f"| Message-ID | {_cell(email.message_id) or '-'} |",
         f"| Source | {analysis.source} |",
         "",
         "## Authentication",
@@ -229,7 +238,7 @@ def render_markdown(analysis) -> str:
         lines.append("| --- | --- | --- |")
         for record in sorted(analysis.urls, key=lambda r: -r.score)[:15]:
             flags = ", ".join(record.flags) or "-"
-            lines.append(f"| {record.score} | {_md(_clip(record.host or record.raw, 60))} | {_md(flags)} |")
+            lines.append(f"| {record.score} | {_cell(_clip(record.host or record.raw, 60))} | {_cell(flags)} |")
     else:
         lines.append("No links found.")
     lines.append("")
@@ -241,7 +250,7 @@ def render_markdown(analysis) -> str:
         lines.append("| --- | --- | --- | --- | --- |")
         for att in analysis.attachments:
             lines.append(
-                f"| {_md(att['filename'] or '(unnamed)')} | {_md(att['content_type'])} | {att['size']} | "
+                f"| {_cell(att['filename'] or '(unnamed)')} | {_cell(att['content_type'])} | {att['size']} | "
                 f"`{att['sha256'][:16]}...` | {', '.join(att['flags']) or '-'} |"
             )
     else:

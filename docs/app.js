@@ -614,6 +614,13 @@
     return `- ${shown} [${f.category}] ${f.note}`;
   }
 
+  // A subject line is written by the sender, and a pipe closes a Markdown table cell
+  // early while a newline ends the row. The ticket is a document someone else reads,
+  // so the value is escaped for the format rather than pasted into it.
+  function mdCell(value) {
+    return String(value == null ? "" : value).replace(/\r\n|\r|\n/g, " ").replace(/\|/g, "\\|");
+  }
+
   function ticketMarkdown(incident) {
     const a = incident.analysis;
     const email = a.email || {};
@@ -633,11 +640,11 @@
       `| Field | Value |`,
       `| --- | --- |`,
       `| From | ${email.from_display || ""} <${email.from_address || ""}> |`,
-      `| Reply-To | ${(email.reply_to || []).join(", ") || "-"} |`,
-      `| Return-Path | ${email.return_path || "-"} |`,
-      `| Subject | ${email.subject || "-"} |`,
-      `| Date | ${email.date || "-"} |`,
-      `| Message-ID | ${email.message_id || "-"} |`,
+      `| Reply-To | ${mdCell((email.reply_to || []).join(", ") || "-")} |`,
+      `| Return-Path | ${mdCell(email.return_path || "-")} |`,
+      `| Subject | ${mdCell(email.subject || "-")} |`,
+      `| Date | ${mdCell(email.date || "-")} |`,
+      `| Message-ID | ${mdCell(email.message_id || "-")} |`,
       "",
       "## Authentication",
       "",

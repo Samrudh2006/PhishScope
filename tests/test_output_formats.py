@@ -122,3 +122,44 @@ def test_the_ticket_export_groups_the_same_way(analysis):
     assert "## Evidence for the verdict" in app
     assert "## Evidence against the verdict" in app
     assert "function directionOf" in app
+
+
+HOSTILE_SUBJECT = "Verify | now\n\n| a | b |\n| --- | --- |\n| x | y |\n\n## Renamed section\n\n```\nrest of the document"
+
+
+def _message_with_subject(subject: str) -> bytes:
+    return (
+        'From: "Bank" <alert@bank-secure.example>\nTo: user@example.com\n'
+        f"Subject: {subject}\nContent-Type: text/html\n\n"
+        "<html><body><p>Dear customer, verify immediately.</p>"
+        '<a href="https://evil.example/a|b">Verify</a></body></html>\n'
+    ).encode()
+
+
+def test_a_hostile_subject_cannot_restructure_the_report():
+    """The sender writes the subject, so the sender must not write the document."""
+    from phishscope.analyzer import analyze_bytes
+
+    benign = report.render_markdown(analyze_bytes(_message_with_subject("Verify your account")))
+    hostile = report.render_markdown(analyze_bytes(_message_with_subject(HOSTILE_SUBJECT)))
+
+    def shape(text):
+        lines = text.splitlines()
+        return (sum(1 for line in lines if line.startswith("|")),
+                sum(1 for line in lines if line.startswith("#")),
+                text.count("```"))
+
+    assert shape(hostile) == shape(benign), (shape(hostile), shape(benign))
+    assert "## Renamed section" not in hostile.splitlines()
+    assert "| a | b |" not in hostile
+
+
+def test_a_pipe_inside_a_cell_does_not_open_a_column():
+    from phishscope.analyzer import analyze_bytes
+
+    markdown = report.render_markdown(analyze_bytes(_message_with_subject("Verify | now | urgent")))
+    subject_row = [line for line in markdown.splitlines() if line.startswith("| Subject |")]
+    assert subject_row, "no subject row"
+    # Escaped pipes are text; only the three that delimit the row are structure.
+    structural = subject_row[0].count("|") - subject_row[0].count("\\|")
+    assert structural == 3, subject_row[0]

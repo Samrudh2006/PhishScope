@@ -401,6 +401,16 @@ def _facts_html(n: dict) -> str:
   </table>
   <p class="note">{weight_note(n)}</p>
 
+  <p class="note"><strong>The fit is order-independent now, and that changed the figures.</strong>
+  Until this run the score cache was rewritten as it was rescored and the solver accumulated in row
+  order, so an identical refit could write different coefficients and a different cutoff. Rows are
+  sorted by id before fitting, so the same data gives the same weights, the same cutoff and the same
+  numbers on every run. The move that produced is the size of the order dependence the published
+  figures used to carry: the malicious line went from 51 to {n['threshold']}, pooled precision
+  0.959 to {n['precision']:.3f}, recall 0.912 to {n['recall']:.4f}, ham false positives 1.36% to
+  {pct(n['ham_fp'])}. A published figure that changes when you sort the input was not reproducible,
+  and it is better to say so than to keep quoting it.</p>
+
   <h2>The cutoff, and what the other one would cost</h2>
   <table>
     <caption>Both cutoffs on the dev split the choice is made on, and on the pack the floor is checked on</caption>

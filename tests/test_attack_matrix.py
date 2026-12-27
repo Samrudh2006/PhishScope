@@ -42,7 +42,14 @@ class AttackMatrixTests(unittest.TestCase):
         with open(matrix.OUT, encoding="utf-8") as handle:
             page = handle.read()
         self.assertIn("## Not covered:", page)
-        self.assertIn("precision 0.959", page)
+        # The measured column is read from the committed results, not typed here: a
+        # figure copied into a test goes stale exactly when the artefact it describes
+        # changes, and then the test either fails for the wrong reason or is quietly
+        # edited to match.
+        with open(os.path.join(matrix.ROOT, "eval", "results", "metrics.json"), encoding="utf-8") as handle:
+            pooled = json.load(handle)["test_pooled"]
+        self.assertIn("precision %.3f" % pooled["precision"], page)
+        self.assertIn("recall %.3f" % pooled["recall"], page)
         # A row with no committed measurement prints "-" rather than an estimate.
         self.assertIn("| T1566.001 | Spearphishing Attachment", page)
 

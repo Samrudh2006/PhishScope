@@ -157,6 +157,16 @@
   </table></div>
   <p class="note">Dropping the negative codes was measured, chosen, and then withdrawn, and the reason is the column that is not in this table: the repository keeps a 300-message gate pack with floors of 0.986 precision and 0.96 recall, and at the shipped cutoff the shape without negative coefficients scores 0.927 recall on it, under the floor, while the shape that ships scores 0.96. On the test split the rejected shape moves precision by -3.1 points and recall by +1.8, and it raises the share of legitimate mail flagged from 1.36% to 4.1%, because the negative coefficients were what held list mail down. A tool whose findings all point one way is worth having; a tool that misses one phishing message in fourteen to get it is not. The property is available as <code>fit_weights.py --shape drop_negatives</code> and the measurement is in the table rather than in a commit message.</p>
 
+  <p class="note"><strong>The fit is order-independent now, and that changed the figures.</strong>
+  Until this run the score cache was rewritten as it was rescored and the solver accumulated in row
+  order, so an identical refit could write different coefficients and a different cutoff. Rows are
+  sorted by id before fitting, so the same data gives the same weights, the same cutoff and the same
+  numbers on every run. The move that produced is the size of the order dependence the published
+  figures used to carry: the malicious line went from 51 to 50, pooled precision
+  0.959 to 0.953, recall 0.912 to 0.9173, ham false positives 1.36% to
+  1.90%. A published figure that changes when you sort the input was not reproducible,
+  and it is better to say so than to keep quoting it.</p>
+
   <h2>The cutoff, and what the other one would cost</h2>
   <p class="tcap">Both cutoffs on the dev split the choice is made on, and on the pack the floor is checked on</p><div class="tscroll"><table>
     

@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="https://raw.githubusercontent.com/Samrudh2006/PhishScope/main/docs/img/PhishScope-header.svg" alt="PhishScope: precision 0.959 on 5,112 messages, 1.36% ham false positives, 0.269 cross-corpus recall" width="940">
+  <img src="https://raw.githubusercontent.com/Samrudh2006/PhishScope/main/docs/img/PhishScope-header.svg" alt="PhishScope: precision 0.953 on 5,112 messages, 1.90% ham false positives, 0.269 cross-corpus recall" width="940">
 </p>
 
 **[Live page: samrudh2006.github.io/PhishScope](https://samrudh2006.github.io/PhishScope/)** &nbsp;·&nbsp; runs in the browser, no install, no account, no key
@@ -17,11 +17,11 @@
 
 **PhishScope reads a raw `.eml` and returns an explained verdict**: what the mail server said about SPF, DKIM and DMARC, every link and attachment that carries risk, a 0-100 score built from named evidence, and the analyst action to take. It runs as a CLI, as JSON, and as a browser console that analyses your own message locally.
 
-**314 tests**, CI green - `python -m pytest` runs them on every push, and `scripts/check_test_count.py` fails when this line stops matching what the suite collects.
+**316 tests**, CI green - `python -m pytest` runs them on every push, and `scripts/check_test_count.py` fails when this line stops matching what the suite collects.
 
 | Precision | Ham false positives | Cross-corpus recall |
 | --- | --- | --- |
-| **0.959** on the 5,112-message held-out split (`eval/results/metrics.json`, `test_pooled.precision`) | **1.36%**, 20 of 1,475 ham messages (`test_pooled.ham_false_positive_rate`) | **0.269** when fit on phishing_pot and scored on Nazario (`eval/results/cross_corpus.json`) |
+| **0.953** on the 5,112-message held-out split (`eval/results/metrics.json`, `test_pooled.precision`) | **1.90%**, 28 of 1,475 ham messages (`test_pooled.ham_false_positive_rate`) | **0.269** when fit on phishing_pot and scored on Nazario (`eval/results/cross_corpus.json`) |
 
 The third number is the one that matters if you plan to point this at mail unlike the corpus: the ranking survives the move (AUC 0.851) but the cutoff does not, and `scripts/calibration.py` measures which of the two failure modes you are in.
 
@@ -304,8 +304,8 @@ evaluation set is the other 75 phishing messages plus all 150 ham.
 | configuration | precision | recall | TP | FP | FN |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | template similarity alone | 1.000 | 0.027 | 2 | 0 | 73 |
-| the engine alone | 0.984 | 0.827 | 62 | 1 | 13 |
-| engine or template | 0.984 | 0.827 | 62 | 1 | 13 |
+| the engine alone | 0.984 | 0.840 | 63 | 1 | 12 |
+| engine or template | 0.984 | 0.840 | 63 | 1 | 12 |
 
 The honest reading: on this corpus the family adds **nothing** - it caught no
 phishing message the engine missed, and it now costs no false positive either. It
@@ -474,13 +474,13 @@ Two test row sets appear in this README and they are not the same set. **5,116**
 | Metric | Value |
 | --- | ---: |
 | Messages (`test_pooled.n`) | 5,112 (3,094 phishing, 1,475 ham, 543 spam) |
-| Precision (`test_pooled.precision`) | 0.959 |
-| Recall (`test_pooled.recall`) | 0.912 |
+| Precision (`test_pooled.precision`) | 0.953 |
+| Recall (`test_pooled.recall`) | 0.917 |
 | F1 (`test_pooled.f1`) | 0.935 |
 | Accuracy (`test_pooled.accuracy`) | 0.923 |
 | ROC AUC (`test_pooled.roc_auc`) | 0.975 |
-| Ham false-positive rate (`test_pooled.ham_false_positive_rate`) | 1.36% (20 of 1,475) |
-| Spam caught at the phishing threshold (`test_pooled.spam_detection_rate`) | 18.4% |
+| Ham false-positive rate (`test_pooled.ham_false_positive_rate`) | 1.90% (28 of 1,475) |
+| Spam caught at the phishing threshold (`test_pooled.spam_detection_rate`) | 20.6% |
 
 Spam detection is low by design: PhishScope triages phishing, and most of the 2003-era bulk spam in that corpus is advertising, not credential theft. It is reported rather than hidden.
 
@@ -489,7 +489,7 @@ Spam detection is low by design: PhishScope triages phishing, and most of the 20
 | Threshold | Precision | Recall | F1 | Source |
 | ---: | ---: | ---: | ---: | --- |
 | 45 | 0.905 | 0.963 | 0.933 | `sweep_test.csv` |
-| **51 (shipped)** | **0.959** | **0.912** | **0.935** | `metrics.json` `test_pooled` |
+| **50 (shipped)** | **0.953** | **0.917** | **0.935** | `metrics.json` `test_pooled` |
 | 55 | 0.972 | 0.884 | 0.926 | `sweep_test.csv` |
 
 Moving the cutoff up buys precision in small steps and costs recall in larger ones: 47 to 50 is +1.1 points of precision for -1.7 points of recall, which is the wrong trade for a triage queue where a missed phish costs more than a held message. An earlier version of the two charts in this repository labelled the shipped cutoff 52; no committed measurement supports 52, the product never applied it, and the charts now read the cutoff from the model instead of carrying a literal.
@@ -500,7 +500,7 @@ Moving the cutoff up buys precision in small steps and costs recall in larger on
 
 ![Score distribution](https://raw.githubusercontent.com/Samrudh2006/PhishScope/main/docs/img/chart-scores.png)
 
-**Per-source recall** (`eval/results/per_source_test.csv`): phishing_pot 0.952, Nazario #0 0.824, #1 0.847, #2 0.810, #3 0.906, 2005 0.500. On the ham side: `easy_ham` 0.9%, `easy_ham_2` 0.22%, `modern_ham` 2.1% (4 of 191 held-out 2024-2026 list messages), `hard_ham` 11.4%. The `modern_ham` slice is real modern mail, but it is mailing-list mail: no public, licence-clear corpus of modern *consumer* mail (receipts, shipping, account alerts, brand marketing) exists, so that slice cannot be measured yet. The `hard_ham` slice is still the weakest: 8 of 70 messages (11.4%) score above the malicious line, down from 42.9% once the modern slice was in training. That is a **rule problem, not a threshold choice**: those messages are pre-TLS newsletters whose only risk evidence is link volume and plain `http://`, and the engine has no signal that says "bulk marketing". Raising the threshold would not separate them without also losing phishing recall. The planned fix is an era-aware link score plus a newsletter classifier, listed in the roadmap; it is not fixed here because every attempt so far traded recall for it.
+**Per-source recall** (`eval/results/per_source_test.csv`): phishing_pot 0.955, Nazario #0 0.835, #1 0.847, #2 0.821, #3 0.916, 2005 0.500. On the ham side: `easy_ham` 1.3%, `easy_ham_2` 0.86%, `modern_ham` 2.6% (5 of 191 held-out 2024-2026 list messages), `hard_ham` 12.9%. The `modern_ham` slice is real modern mail, but it is mailing-list mail: no public, licence-clear corpus of modern *consumer* mail (receipts, shipping, account alerts, brand marketing) exists, so that slice cannot be measured yet. The `hard_ham` slice is still the weakest: 9 of 70 messages (12.9%) score above the malicious line, down from 42.9% once the modern slice was in training. That is a **rule problem, not a threshold choice**: those messages are pre-TLS newsletters whose only risk evidence is link volume and plain `http://`, and the engine has no signal that says "bulk marketing". Raising the threshold would not separate them without also losing phishing recall. The planned fix is an era-aware link score plus a newsletter classifier, listed in the roadmap; it is not fixed here because every attempt so far traded recall for it.
 
 **Cross-corpus check** (`eval/results/cross_corpus.json`) — fit on one corpus, score another:
 
@@ -536,9 +536,9 @@ The same test rows, two detectors (`eval/results/baseline_tfidf.json`, `eval/res
 | Headers only | **1.000** | **1.000** | **98.3%** (571 of 581) |
 | Headers and body | 0.998 | 1.000 | 78.1% (454 of 581) |
 | Body only | 0.988 | 0.998 | 27.2% (158 of 581) |
-| PhishScope (rules + fitted weights) | 0.935 | 0.975 | **2.1%** (4 of 191 held-out) |
+| PhishScope (rules + fitted weights) | 0.935 | 0.975 | **2.6%** (5 of 191 held-out) |
 
-The perfect score comes from the headers, not from understanding the message, and the tokens it leans on say why: its strongest ham features are `2002`, `jul 2002`, `spamassassin`, `taint`, `dogma`, `netnoteinc` - the dates and provenance of the 2002-2005 corpus - and its strongest phishing features are `example com`, `login`, `2005`, `2006`, `ms exchange`. It learned which decade a message came from. Handed real modern mail, the same model calls 78% of it phishing (98% if you give it only headers), while PhishScope flags 2.1% of held-out modern list mail. That is the difference the F1 column cannot show, and it is why the comparison is reported with this table rather than as a single number.
+The perfect score comes from the headers, not from understanding the message, and the tokens it leans on say why: its strongest ham features are `2002`, `jul 2002`, `spamassassin`, `taint`, `dogma`, `netnoteinc` - the dates and provenance of the 2002-2005 corpus - and its strongest phishing features are `example com`, `login`, `2005`, `2006`, `ms exchange`. It learned which decade a message came from. Handed real modern mail, the same model calls 78% of it phishing (98% if you give it only headers), while PhishScope flags 2.6% of held-out modern list mail. That is the difference the F1 column cannot show, and it is why the comparison is reported with this table rather than as a single number.
 
 Read that table honestly: **the text baseline wins on this corpus.** PhishScope is a triage tool, not a classifier: it exists to tell an analyst *why* a message is risky (which header check failed, which link is a lookalike, which attachment carries a macro) and to keep that explanation attached to a calibrated 0-100 verdict, which a bag-of-words model cannot do. On a corpus where the two classes come from different decades, memorising vocabulary is easier than explaining evidence, and the table says so. On the pooled split a bag of words separates the classes almost perfectly (0.999 F1), and across corpora it ranks far better than PhishScope even when its fixed 0.5 threshold does not transfer (0.989 AUC, 0.003 F1). That is a fact about this corpus as much as about the models: 2002-2005 ham and 2026 phishing differ in vocabulary, formatting and era, so a model that memorises words looks brilliant. PhishScope's advantage is not the score, it is that every point is explained, that its thresholds are calibrated on a fixed 0-100 scale, and that it does not need the message text to be similar to anything it has seen.
 
