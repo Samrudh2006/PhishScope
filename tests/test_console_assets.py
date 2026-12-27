@@ -49,3 +49,32 @@ def test_the_console_writes_the_schema_the_engine_reads():
     for detector in detectors.load_dir(RULES)[0]:
         assert set(detector) <= detectors.ALLOWED
         assert detector["version"] == detectors.DETECTOR_VERSION
+
+
+def test_the_visitors_own_result_has_a_place_of_its_own():
+    """A live result must not read as one more row in the precomputed queue.
+
+    The console opens on a 92-row sample, so a visitor who scans their own file
+    needs the page to say whose result is on screen. Three things have to be
+    wired for that: the band that sets the sample queue aside, the button that
+    brings it back, and the strip in the detail pane that names the supplied
+    message. Each is one id in the markup and one reference in the script, and
+    this test fails if either half goes missing.
+    """
+    with open(os.path.join(ROOT, "docs", "console.html"), encoding="utf-8") as fh:
+        markup = fh.read()
+    with open(os.path.join(ROOT, "docs", "app.js"), encoding="utf-8") as fh:
+        script = fh.read()
+    with open(os.path.join(ROOT, "docs", "engine.js"), encoding="utf-8") as fh:
+        engine = fh.read()
+
+    for element in ("ownBar", "ownBarText", "btnShowSample", "dOwn"):
+        assert f'id="{element}"' in markup, f"{element} is missing from console.html"
+        assert element in script, f"{element} is in the markup and not wired in app.js"
+
+    # the queue filter and the name the result came from
+    assert "mineOnly" in script
+    assert 'origin === "live"' in script
+    assert "suppliedAs" in script
+    assert 'addIncident(analysis, "live", name)' in engine
+    assert "Your result, from the message you supplied" in engine

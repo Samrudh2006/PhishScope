@@ -21,7 +21,7 @@
 <link rel="icon" href="./suite-favicon-32.png" sizes="32x32" type="image/png" />
 <link rel="apple-touch-icon" href="./suite-favicon-180.png" />
 <link rel="preconnect" href="https://cdn.jsdelivr.net" />
-<link rel="stylesheet" href="./styles.css?v=7" />
+<link rel="stylesheet" href="./styles.css?v=8" />
 <link rel="alternate" type="text/plain" href="./llms.txt" title="PhishScope facts for language models" />
 <script type="application/ld+json">
 {
@@ -111,6 +111,10 @@
     <section class="view active" id="view-queue">
       <div class="queue" id="queueWrap">
         <div class="listpane">
+          <div class="ownbar" id="ownBar" hidden>
+            <div class="owntext"><strong>Showing the message you supplied</strong> <span id="ownBarText">-</span></div>
+            <button class="btn" id="btnShowSample" type="button">Show the sample queue</button>
+          </div>
           <div class="toolbar">
             <span class="badge-pre" title="These verdicts were computed ahead of time by this engine on the evaluation corpus, not in your browser now. Use Live scan for your own message.">precomputed results</span>
             <label class="search">
@@ -149,6 +153,7 @@
             <div class="meta">Press <span class="kbd">j</span> or <span class="kbd">k</span> to move through the queue.</div>
           </div>
           <div id="detailContent" hidden>
+            <div class="ownstrip" id="dOwn" hidden></div>
             <div class="detail-head">
               <div class="verdict-row">
                 <span class="big-score" id="dScore">0</span>
@@ -201,7 +206,7 @@
     <section class="view" id="view-live">
       <div class="scan">
         <h1>Live scan</h1>
-        <p class="lede">Drop an <code>.eml</code> file or paste raw headers and body. The analyser runs in this browser tab on your own machine: nothing is uploaded, and no server is involved.</p>
+        <p class="lede">Drop an <code>.eml</code> file or paste raw headers and body. The analyser runs in this browser tab on your own machine: nothing is uploaded, and no server is involved. When it finishes, the result is yours: the sample queue steps aside so your message is the only row until you bring it back.</p>
         <div class="urlcheck">
           <label for="urlInput"><b>Or check one URL</b> - the same link scorer the message scan uses, run here in the tab</label>
           <div class="urlrow">

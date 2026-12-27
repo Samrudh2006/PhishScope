@@ -350,3 +350,51 @@ body.doc main { display: block; overflow: visible; }
   overflow: auto; font-size: 12px; line-height: 1.5; margin: 0;
 }
 #sensorBody tr.sel td { background: #f1ece1; }
+
+/* The visitor's own analysis is the thing on screen: a band on the queue that
+   says the precomputed sample rows are set aside, and a strip in the detail pane
+   that names the file the result came from. Both use the accent red so they read
+   as "this is live", not as another queue row. */
+.ownbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 10px 12px;
+  background: #fdf3f2;
+  border-bottom: 2px solid #b42318;
+  font-size: 12.5px;
+  color: #14243d;
+}
+.ownbar .owntext strong { color: #b42318; }
+.ownbar .btn { padding: 4px 10px; font-size: 12px; }
+.ownstrip {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 16px;
+  background: #fdf3f2;
+  border-bottom: 2px solid #b42318;
+  font-size: 12.5px;
+  color: #14243d;
+}
+.ownstrip strong { color: #b42318; }
+.ownstrip span { color: #5b6a80; }
+.ownline {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-bottom: 10px;
+  padding: 8px 12px;
+  background: #fdf3f2;
+  border-left: 3px solid #b42318;
+  border-radius: 2px;
+  font-size: 12.5px;
+  color: #14243d;
+}
+.ownline strong { color: #b42318; }
+.ownline span { color: #5b6a80; }
+@media (max-width: 640px) {
+  .ownbar { flex-direction: column; align-items: flex-start; }
+}

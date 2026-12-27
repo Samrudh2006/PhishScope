@@ -125,8 +125,8 @@ def _phishscope_url(text):
       const elapsed = Math.round(performance.now() - started);
       statusEl.textContent = `analysed ${name || "message"} in ${elapsed} ms`;
       renderResult(analysis, name);
-      window.PhishScope.addIncident(analysis, "live");
-      window.PhishScope.toast(`Added to queue: ${analysis.verdict} (${analysis.score}/100)`);
+      window.PhishScope.addIncident(analysis, "live", name);
+      window.PhishScope.toast(`Your message: ${analysis.verdict} (${analysis.score}/100). The sample queue is set aside.`);
     } catch (err) {
       console.error(err);
       statusEl.textContent = `analysis failed: ${err.message}`;
@@ -140,6 +140,8 @@ def _phishscope_url(text):
     const findings = (analysis.findings || []).slice(0, 6);
     resultEl.hidden = false;
     resultEl.innerHTML = `
+      <div class="ownline"><strong>Your result, from the message you supplied</strong>
+        <span>${window.PhishScope.esc(name || "pasted message")} &middot; analysed in this tab &middot; nothing uploaded &middot; not a precomputed row</span></div>
       <div class="verdict-row">
         <span class="big-score">${analysis.score}</span>
         <span class="stamp ${analysis.verdict}">${analysis.verdict}</span>

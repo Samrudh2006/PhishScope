@@ -6,6 +6,7 @@
   const STORE_KEY = "phishscope.state.v1";
   const state = {
     incidents: [],            // {id, analysis, received, source, origin}
+    mineOnly: false,          // true once the visitor has analysed their own message
     statuses: {},             // id -> {status, assignee, reason, updated}
     selectedId: null,
     band: "all",
@@ -74,7 +75,7 @@
     }
   }
 
-  function addIncident(analysis, origin) {
+  function addIncident(analysis, origin, suppliedAs) {
     const id = `live-${Date.now()}-${Math.random().toString(16).slice(2, 8)}`;
     const incident = {
       id,
@@ -82,10 +83,14 @@
       received: new Date().toISOString(),
       origin,
       label: "unknown",
+      suppliedAs: suppliedAs || "pasted message",
     };
     state.incidents.unshift(incident);
     state.incidents.sort((a, b) => b.analysis.score - a.analysis.score);
     state.selectedId = id;
+    // The visitor's own message is the thing on screen: the precomputed sample
+    // queue steps aside until they ask for it back.
+    if (origin === "live") state.mineOnly = true;
     renderAll();
     return incident;
   }
@@ -299,6 +304,7 @@
     return state.incidents.filter((incident) => {
       const a = incident.analysis;
       const status = statusOf(incident.id).status;
+      if (state.mineOnly && incident.origin !== "live") return false;
       if (state.sensorFilter !== "all" && incident.sensor !== state.sensorFilter) return false;
       if (state.band !== "all" && a.verdict !== state.band) return false;
       if (state.status === "open" && status !== "open") return false;
@@ -346,6 +352,20 @@
   }
 
   function renderQueue() {
+    const mine = state.incidents.filter((incident) => incident.origin === "live");
+    const ownBar = $("#ownBar");
+    if (ownBar) {
+      ownBar.hidden = !state.mineOnly;
+      if (state.mineOnly) {
+        const sample = state.incidents.filter((incident) => incident.origin !== "live").length;
+        const btn = document.getElementById("btnShowSample");
+        if (btn) btn.textContent = `Show the ${sample}-message sample queue`;
+        const latest = mine[0];
+        $("#ownBarText").textContent = mine.length === 1
+          ? `- ${latest ? latest.suppliedAs : "your message"}, the only row here until you bring the sample back.`
+          : `- ${mine.length} messages you supplied; the precomputed sample rows are hidden.`;
+      }
+    }
     const rows = visibleIncidents();
     const body = $("#queueBody");
     body.innerHTML = rows.map((incident) => {
@@ -377,13 +397,34 @@
     return `<span class="pill ${cls}">${esc(value)}</span>`;
   }
 
+  function renderOwnStrip(incident) {
+    const strip = $("#dOwn");
+    if (!strip) return;
+    if (!incident || incident.origin !== "live") {
+      strip.hidden = true;
+      strip.textContent = "";
+      return;
+    }
+    const when = incident.received ? new Date(incident.received) : null;
+    const stamp = when && !Number.isNaN(when.getTime())
+      ? when.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+      : "";
+    strip.hidden = false;
+    strip.innerHTML = `<strong>This result is for the message you supplied: ${esc(incident.suppliedAs || "your message")}</strong>`
+      + `<span>Analysed in this tab${stamp ? ` at ${esc(stamp)}` : ""} - nothing was uploaded, and it is not a precomputed row.</span>`;
+  }
+
   function renderDetail() {
     const incident = state.incidents.find((i) => i.id === state.selectedId);
     $("#detailEmpty").hidden = !!incident;
     $("#detailContent").hidden = !incident;
     document.getElementById("queueWrap").classList.toggle("detail-open", !!incident);
-    if (!incident) return;
+    if (!incident) {
+      renderOwnStrip(null);
+      return;
+    }
 
+    renderOwnStrip(incident);
     const a = incident.analysis;
     const email = a.email || {};
     const auth = a.authentication || {};
@@ -693,6 +734,15 @@
       $("#streamStatus").textContent = "no stream findings loaded";
       renderAll();
     });
+    const showSample = document.getElementById("btnShowSample");
+    if (showSample) {
+      showSample.addEventListener("click", () => {
+        state.mineOnly = false;
+        state.selectedId = null;
+        renderAll();
+        toast("Sample queue back. Your own messages are still in it, tagged live.");
+      });
+    }
     $("#btnRunRule").addEventListener("click", runRule);
     $("#btnExportRule").addEventListener("click", exportRule);
     $("#modalCancel").addEventListener("click", () => modal.close());
