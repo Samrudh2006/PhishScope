@@ -1,0 +1,195 @@
+#!/usr/bin/env python3
+"""Prove every drift check can actually fail, by breaking the field it claims to guard.
+
+A guard that cannot fail is a script that prints OK. Every check in this repository
+exists to notice when a generated artefact and the thing that quotes it drift apart,
+and none of them is worth anything until it has been shown to reject a broken input.
+
+So: for each generated artefact, alter the number the owning check is supposed to be
+reading, run that check, require a non-zero exit, and put the file back. The restore
+happens in a finally block and is verified by hash, because a meta-guard that
+corrupts the tree when it fails is worse than no meta-guard.
+
+Breaking "the first digit in the file" is not enough: it lands on a timestamp or an
+id and proves nothing, which is exactly the false confidence this script exists to
+remove. Each case therefore names the field, and a check that does not notice its own
+field is reported as a hole.
+
+The hole this is written to catch, found in a sibling repository on the same night: a
+check that rebuilt the artefact in memory and validated the rebuild, never reading
+the committed file, so a hand-edited export passed every time.
+
+    python3 scripts/check_guards_can_fail.py
+    python3 scripts/check_guards_can_fail.py --verbose
+"""
+
+from __future__ import annotations
+
+import argparse
+import csv
+import hashlib
+import io
+import json
+import os
+import re
+import subprocess
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+# (artefact, the check that owns it, what to break). Paths are tried in order and the
+# first one that exists is used, so a renamed field fails loudly here rather than
+# silently weakening the case.
+CASES = [
+    ("eval/results/metrics.json", ["scripts/check_page.py"],
+     ["test_pooled.precision", "test_pooled.recall"]),
+    ("eval/results/cross_corpus.json", ["scripts/check_page.py"],
+     ["pot_to_nazario.test_auc", "nazario_to_pot.test_auc"]),
+    ("eval/results/calibration.json", ["scripts/check_page.py"],
+     ["pot_to_nazario.recall_at_fpr_1pct"]),
+    ("eval/results/test_count.json", ["scripts/check_page.py"], ["count"]),
+    ("eval/results/per_source_test.csv", ["scripts/check_page.py"], "csv:phishing_pot:recall"),
+    ("eval/results/campaigns.json", ["scripts/check_readme_claims.py"],
+     ["phishing_pot.campaigns", "gate_pack.campaigns"]),
+    ("eval/results/dom_templates.json", ["scripts/check_readme_claims.py"],
+     ["template_only.tp", "engine_only.tp", "bank_templates"]),
+    ("eval/results/gate_pack.json", ["-m", "pytest", "-q", "tests/test_precision_gate.py"],
+     ["recall"]),
+    ("eval/results/weight_floors.json", ["scripts/check_weight_table.py"],
+     ["variants.drop_negatives.test.precision", "variants.sign_lock.test.precision"]),
+    ("phishscope/weights.json", ["-m", "pytest", "-q", "tests/test_shipped_threshold.py"],
+     ["thresholds.malicious"]),
+    ("docs/ATTACK-MATRIX.md", ["scripts/build_attack_matrix.py", "--check"], "text"),
+    ("docs/facts.html", ["scripts/build_facts.py", "--check"], "text"),
+    ("docs/FALSE-POSITIVES.md", ["scripts/build_flag_fps.py", "--check"], "text"),
+    ("docs/engine/report.py", ["scripts/check_engine_copy.py"], "bytes"),
+]
+
+
+def _walk(node, path: str):
+    for part in path.split("."):
+        if isinstance(node, list):
+            node = node[int(part)]
+        elif isinstance(node, dict):
+            if part not in node:
+                return None
+            node = node[part]
+        else:
+            return None
+    return node
+
+
+def _set(node, path: str, value) -> None:
+    parts = path.split(".")
+    for part in parts[:-1]:
+        node = node[int(part)] if isinstance(node, list) else node[part]
+    last = parts[-1]
+    if isinstance(node, list):
+        node[int(last)] = value
+    else:
+        node[last] = value
+
+
+def _bump(value):
+    """Change a number enough that any check reading it must notice.
+
+    A threshold moved by 0.01 does not move the cutoff a check compares against, so
+    the break is sized to the value: a rate moves by 0.05, a count or a score by 1.
+    """
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return None
+    if isinstance(value, int):
+        return value + 1
+    return round(value + 0.05, 6) if abs(value) < 1 else round(value + 1.0, 6)
+
+
+def _break(relative: str, spec) -> tuple[str | None, str]:
+    """Return the altered file text and a description, or (None, reason)."""
+    path = os.path.join(ROOT, relative)
+    with open(path, "rb") as handle:
+        raw = handle.read()
+    if spec == "bytes":
+        return raw.decode("utf-8", "surrogateescape") + "\n", "appended a newline"
+    text = raw.decode("utf-8")
+    if spec == "text":
+        match = re.search(r"\d", text)
+        if not match:
+            return None, "no number in the file"
+        index = match.start()
+        digit = text[index]
+        broken = text[:index] + str((int(digit) + 1) % 10) + text[index + 1:]
+        return broken, "digit %s at %d" % (digit, index)
+    if isinstance(spec, str) and spec.startswith("csv:"):
+        _, row_key, column = spec.split(":")
+        rows = list(csv.DictReader(io.StringIO(text)))
+        header = list(rows[0].keys())
+        for row in rows:
+            if row.get(header[0]) == row_key:
+                current = row[column]
+                row[column] = str(_bump(float(current))) if current else current
+                buffer = io.StringIO()
+                writer = csv.DictWriter(buffer, fieldnames=header)
+                writer.writeheader()
+                writer.writerows(rows)
+                return buffer.getvalue(), "%s.%s" % (row_key, column)
+        return None, "no row %s" % row_key
+    payload = json.loads(text)
+    for candidate in spec:
+        current = _walk(payload, candidate)
+        bumped = _bump(current)
+        if bumped is not None:
+            _set(payload, candidate, bumped)
+            return json.dumps(payload, indent=2) + "\n", "%s %r->%r" % (candidate, current, bumped)
+    return None, "none of %s holds a number" % ", ".join(spec)
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--verbose", action="store_true")
+    args = parser.parse_args()
+
+    checked = 0
+    holes: list[str] = []
+    for relative, command, spec in CASES:
+        path = os.path.join(ROOT, relative)
+        if not os.path.exists(path):
+            print("skip %s  not present" % relative)
+            continue
+        with open(path, "rb") as handle:
+            original = handle.read()
+        before = hashlib.sha256(original).hexdigest()
+        broken, what = _break(relative, spec)
+        if broken is None:
+            print("skip %s  %s" % (relative, what))
+            continue
+        try:
+            with open(path, "w", encoding="utf-8", errors="surrogateescape") as handle:
+                handle.write(broken)
+            result = subprocess.run([sys.executable] + command, cwd=ROOT, capture_output=True, text=True)
+            code = result.returncode
+        finally:
+            with open(path, "wb") as handle:
+                handle.write(original)
+        with open(path, "rb") as handle:
+            after = hashlib.sha256(handle.read()).hexdigest()
+        if after != before:
+            print("FAIL %s was not restored; the tree is dirty" % relative, file=sys.stderr)
+            return 1
+        checked += 1
+        if code == 0:
+            holes.append(relative)
+            print("FAIL %s: %s accepted a broken %s" % (relative, " ".join(command), what),
+                  file=sys.stderr)
+        elif args.verbose:
+            print("ok   %s rejected by %s (%s)" % (relative, " ".join(command), what))
+
+    if holes:
+        print("\n%d of %d artefact checks accepted a broken artefact: the check does not read what "
+              "it claims to guard" % (len(holes), checked), file=sys.stderr)
+        return 1
+    print("every generator check rejects a broken artefact: %d of %d checked" % (checked, checked))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

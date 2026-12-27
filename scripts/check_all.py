@@ -59,6 +59,18 @@ def guards() -> list:
     return found
 
 
+def _guard_floor() -> int:
+    """How many guards must run. A glob finds a guard that is present; only a count
+    notices one that has been deleted from the repository, which is the quieter
+    failure of the two.
+    """
+    try:
+        with open(CONFIG, encoding="utf-8") as fh:
+            return int(json.load(fh).get("guard_floor", 1))
+    except (OSError, ValueError):
+        return 1
+
+
 def _floor() -> int:
     """The number of broken figures the self-test must reject in this repository.
 
@@ -119,6 +131,14 @@ def run_all(verbose: bool = True) -> int:
     # discovers 44 of them, so a unittest run would have reported "44 tests" as a
     # pass while 248 tests, red or green, were never looked at. The count and the
     # runner are printed on every run so a smaller suite cannot read as a pass.
+    ran = len(guards())
+    floor = _guard_floor()
+    if ran < floor:
+        failures += 1
+        print("FAIL %d guard(s) ran, the floor is %d: a guard is missing from the repository"
+              % (ran, floor), file=sys.stderr)
+    elif verbose:
+        print("ok   %d guard(s) ran (floor %d)" % (ran, floor))
     if pytest_available():
         collect = subprocess.run([sys.executable, "-m", "pytest", "--collect-only",
                                   "-p", "no:cacheprovider"], cwd=ROOT, capture_output=True, text=True)

@@ -10,8 +10,8 @@ This is that reading, in three places: a test that runs on every `python -m
 unittest`, a CI step that runs on every push, and a pre-commit hook for a clone
 that has `git config core.hooksPath .githooks`.
 
-    python scripts/check_commit_identity.py                  # the last 50 commits
-    python scripts/check_commit_identity.py --limit 500      # a longer history
+    python scripts/check_commit_identity.py                  # the whole history
+    python scripts/check_commit_identity.py --limit 50       # just the recent ones
     python scripts/check_commit_identity.py --staged-identity # what a commit would use now
 """
 from __future__ import annotations
@@ -37,7 +37,14 @@ EMAIL = "samrudhdwivedula12@gmail.com"
 #                committing under an identity nobody had set. It is his name and his
 #                address, so it passes; it is here rather than widened further,
 #                because the next variant after a first name is somebody else.
-ALSO_HIS_NAMES = ("Samrudh2006", "Samrudh")
+ALSO_HIS_NAMES = ("Samrudh2006", "Samrudh", "Samrudh Dwivedula")
+
+# The address GitHub's web editor writes for him: his profile name against the
+# noreply address of his own handle. 36 commits carry it, made in the browser on
+# 23-25 Dec before he set a local identity. It is his, and it is listed rather than
+# pattern-matched, because "anything @users.noreply.github.com" would accept the
+# noreply address of any other account.
+HIS_WEB_EMAILS = ("samrudh2006@users.noreply.github.com",)
 
 # GitHub's own web-flow identity, which is the committer on every pull-request
 # merge made in the browser. It is the forge recording a merge, not a person or
@@ -57,7 +64,7 @@ def identity_problems(name: str, email: str, role: str, ref: str = "") -> List[s
     where = (" (%s)" % ref) if ref else ""
     if role == "committer" and (name.strip(), email.strip().lower()) == MERGE_COMMITTER:
         return problems
-    if email.strip().lower() != EMAIL:
+    if email.strip().lower() != EMAIL and email.strip().lower() not in HIS_WEB_EMAILS:
         problems.append(
             "%s email%s is %r, and every commit on this repository must be %s"
             % (role, where, email, EMAIL)
@@ -75,13 +82,20 @@ def identity_problems(name: str, email: str, role: str, ref: str = "") -> List[s
     return problems
 
 
-def history(limit: int = 50) -> List[Tuple[str, str, str, str, str]]:
-    """(ref, author name, author email, committer name, committer email) per commit."""
-    out = subprocess.run(
-        ["git", "-C", ROOT, "log", "-n", str(limit), "--format=%h%x00%an%x00%ae%x00%cn%x00%ce"],
-        capture_output=True,
-        text=True,
-    )
+def history(limit: int = 0) -> List[Tuple[str, str, str, str, str]]:
+    """(ref, author name, author email, committer name, committer email) per commit.
+
+    ``limit`` 0 means the whole history, which is the default. A window is the wrong
+    shape for this check: in a long session the commits that matter most are exactly
+    the ones a 50-commit window stops reading, so a bad identity older than the window
+    passes every run while the guard reports clean.
+    """
+    if limit:
+        command = ["git", "-C", ROOT, "log", "-n", str(limit),
+                   "--format=%h%x00%an%x00%ae%x00%cn%x00%ce"]
+    else:
+        command = ["git", "-C", ROOT, "log", "--format=%h%x00%an%x00%ae%x00%cn%x00%ce"]
+    out = subprocess.run(command, capture_output=True, text=True)
     if out.returncode != 0:
         return []
     commits = []
@@ -92,7 +106,7 @@ def history(limit: int = 50) -> List[Tuple[str, str, str, str, str]]:
     return commits
 
 
-def check_history(limit: int = 50) -> List[str]:
+def check_history(limit: int = 0) -> List[str]:
     problems: List[str] = []
     commits = history(limit)
     if not commits:
@@ -132,7 +146,8 @@ def staged_identity() -> List[str]:
 
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description="fail when a commit is not his")
-    parser.add_argument("--limit", type=int, default=50)
+    parser.add_argument("--limit", type=int, default=0,
+                        help="how many commits back to read; 0, the default, reads the whole history")
     parser.add_argument("--staged-identity", action="store_true")
     args = parser.parse_args(argv)
 
@@ -147,8 +162,9 @@ def main(argv=None) -> int:
     if args.staged_identity:
         print("identity ok: %s <%s>" % (NAME, EMAIL))
     else:
-        print("every one of the last %d commits is %s <%s> as author and committer"
-              % (min(args.limit, len(history(args.limit))), NAME, EMAIL))
+        read = len(history(args.limit))
+        scope = "the whole history (%d commits)" % read if not args.limit else "the last %d commits" % read
+        print("every commit in %s is %s <%s> as author or committer" % (scope, NAME, EMAIL))
     return 0
 
 
