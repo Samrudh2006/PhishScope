@@ -36,7 +36,7 @@ Dynamic: license-file
 
 **PhishScope reads a raw `.eml` and returns an explained verdict**: what the mail server said about SPF, DKIM and DMARC, every link and attachment that carries risk, a 0-100 score built from named evidence, and the analyst action to take. It runs as a CLI, as JSON, and as a browser console that analyses your own message locally.
 
-**275 tests**, CI green - `python -m pytest` runs them on every push, and `scripts/check_test_count.py` fails when this line stops matching what the suite collects.
+**280 tests**, CI green - `python -m pytest` runs them on every push, and `scripts/check_test_count.py` fails when this line stops matching what the suite collects.
 
 Site: **https://samrudh2006.github.io/PhishScope/** - the measured splits, the honest limits, and one button to the console.
 
@@ -205,6 +205,26 @@ fires.
 
 
 ---
+
+## Filing a verdict in a case queue (26 December 2026)
+
+A verdict is only evidence once an analyst's queue has it. `scan --post <url>` sends the
+analysis the command just produced to a case queue, with the engine's own alert id (a hash
+of the message bytes, so re-scanning the same mail is the same alert and the queue keeps one
+case for it) and the 40-hex commit that produced the report. It is off unless you pass it.
+
+```console
+$ export PHISHSCOPE_INGEST_TOKEN=...   # the workspace token, never on the command line
+$ phishscope scan report.eml --post https://your-queue/api/ingest
+posted to the queue: case 0b0d...
+```
+
+The token is read from the environment variable `--post-token-env` names, so it does not
+land in a shell history or a process list, and nothing prints it. A post the queue refuses
+prints the queue's own reason and exits 3; a queue that cannot be reached exits 4. The
+report is printed before the post either way, so a refusal costs no work - but it does
+change the exit code, because a verdict that never reached the queue has to be visible in
+whatever ran the engine.
 
 ## Taking a finding into the SOC's own tools
 

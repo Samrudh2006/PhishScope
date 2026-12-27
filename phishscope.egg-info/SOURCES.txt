@@ -20,6 +20,7 @@ phishscope/evaluate.py
 phishscope/explain.py
 phishscope/export.py
 phishscope/htmlscan.py
+phishscope/ingest.py
 phishscope/intel.py
 phishscope/misp.py
 phishscope/report.py
@@ -47,6 +48,7 @@ tests/test_enrich.py
 tests/test_explain.py
 tests/test_export.py
 tests/test_flag_fps.py
+tests/test_ingest.py
 tests/test_manifest.py
 tests/test_misp_export.py
 tests/test_nightly_regression.py

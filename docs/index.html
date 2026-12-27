@@ -158,7 +158,36 @@ footer{padding:26px 0 40px;border-top:1px solid var(--line);color:var(--muted);f
  .strip div:nth-child(2){border-right:none}
  .side,.cards3{grid-template-columns:1fr}
 }
-@media(min-width:901px){.shead{grid-template-columns:262px minmax(0,1fr)}.shead h2{font-size:29px;max-width:26ch}}td:first-child,th:first-child{white-space:nowrap}.row .sub{display:block}@media(max-width:900px){.tscroll table{min-width:0}.tscroll thead{display:none}.tscroll table,.tscroll tbody,.tscroll tr,.tscroll td{display:block;width:100%}.tscroll tr{border-top:1px solid var(--line2);padding:10px 0}.tscroll tr:first-child{border-top:none}.tscroll td{border:none;padding:3px 12px;font-size:13.5px;overflow-wrap:anywhere}.tscroll td:before{content:attr(data-label);display:block;font:500 9.5px/1.8 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}}</style>
+@media(min-width:901px){.shead{grid-template-columns:262px minmax(0,1fr)}.shead h2{font-size:29px;max-width:26ch}}td:first-child,th:first-child{white-space:nowrap}.row .sub{display:block}@media(max-width:900px){.tscroll table{min-width:0}.tscroll thead{display:none}.tscroll table,.tscroll tbody,.tscroll tr,.tscroll td{display:block;width:100%}.tscroll tr{border-top:1px solid var(--line2);padding:10px 0}.tscroll tr:first-child{border-top:none}.tscroll td{border:none;padding:3px 12px;font-size:13.5px;overflow-wrap:anywhere}.tscroll td:before{content:attr(data-label);display:block;font:500 9.5px/1.8 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}}/* --- mechanisms: one technique, one consequence, one proof --- */
+.mech-hud{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;position:sticky;top:var(--hud-top,0);z-index:15;
+ background:var(--paper);margin:0 0 18px;padding:10px 0;border-top:2px solid var(--ink);border-bottom:1px solid var(--line);
+ font:500 11.5px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.mech-hud.hud-static{position:static;background:transparent}
+.mech-hud .stage{color:var(--ink);white-space:nowrap}
+.mech-hud .seg{display:flex;gap:3px}
+.mech-hud .seg i{display:block;width:14px;height:6px;background:var(--line2)}
+.mech-hud .seg i.on{background:var(--accent)}
+.mech-hud .live{margin-left:auto;text-transform:none;letter-spacing:0;color:var(--ink);white-space:nowrap}
+.mech-hud .narrow{display:none}
+.mech{list-style:none;margin:0;padding:0}
+.mech li{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,320px);gap:6px 32px;padding:20px 0;border-bottom:1px solid var(--line)}
+.mech h3{font:600 24px/1.15 var(--sans);letter-spacing:-.01em;margin:0}
+.mech p{margin:8px 0 0;color:var(--soft);font-size:15.5px}
+.mech .proof{font:11.5px/1.7 var(--mono);color:var(--muted);text-align:right;align-self:center}
+.mech .beat{padding:30px 0 26px}
+.mech .beat p{margin:0;font:600 clamp(20px,2.3vw,26px)/1.25 var(--serif);letter-spacing:-.01em;color:var(--ink);max-width:34ch}
+@media (max-width:820px){
+ .mech li{grid-template-columns:minmax(0,1fr);gap:6px}
+ .mech h3{font-size:21px}
+ .mech .proof{text-align:left;align-self:start}
+}
+@media (max-width:480px){
+ .mech-hud{font-size:11px;letter-spacing:.06em;gap:8px 12px}
+ .mech-hud .seg i{width:12px;height:5px}
+ .mech-hud .wide{display:none}
+ .mech-hud .narrow{display:inline}
+}
+</style>
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -238,7 +267,26 @@ footer{padding:26px 0 40px;border-top:1px solid var(--line);color:var(--muted);f
     <div class="cta"><a class="btn" href="./console.html">Use now</a><a class="btn alt" href="https://github.com/Samrudh2006/PhishScope">Read the source</a></div>
     <p class="note" style="margin-top:14px">275 tests. Measured on a held-out split of 5,116 real messages: precision 0.961, recall 0.944, 1.22% of ham flagged.</p>
   </div>
-</div></div><div class="wrap"><div class="strip"><div><b>275</b><span>tests, collected by the build</span></div><div><b>5,116</b><span>held-out messages</span></div><div><b>0.961</b><span>precision at the shipped cutoff</span></div><div><b>1.22%</b><span>of ham flagged</span></div></div></div><section id="tool"><div class="wrap">
+</div></div><div class="wrap"><div class="strip"><div><b>275</b><span>tests, collected by the build</span></div><div><b>5,116</b><span>held-out messages</span></div><div><b>0.961</b><span>precision at the shipped cutoff</span></div><div><b>1.22%</b><span>of ham flagged</span></div></div></div><section id="mechanisms"><div class="wrap">
+  <p class="kicker">six mechanisms, each doing one thing</p>
+  <div class="mech-hud" id="mech-hud">
+    <span class="stage">stage <b id="hud-stage">1</b> / 6</span>
+    <span class="seg" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i><i></i><i></i></span>
+    <span class="live"><span class="wide">5,116 held-out messages</span><span class="narrow">5,116 messages</span></span>
+  </div>
+  <ol class="mech">
+    <li><div><h3>One cutoff, one place</h3><p>the integer cutoff is derived from the model's own boundary in a single function.</p></div><div class="proof">flag_threshold &middot; 46.5 &rarr; 47</div></li>
+    <li><div><h3>Named cause per point</h3><p>every point of the score names the evidence that earned it.</p></div><div class="proof">docs/console.html &middot; reasons per message</div></li>
+    <li><div><h3>Cross-corpus, both ways</h3><p>the model is fit on one corpus and scored on the other, in both directions.</p></div><div class="proof">48.4% / 6.3% recall at 1% FP</div></li>
+    <li class="beat"><p>But the transfer works one way.</p></li>
+    <li><div><h3>Held-out slice</h3><p>200 messages the corpus cap left out are scored once, never tuned on.</p></div><div class="proof">0.925 against 0.972 packed</div></li>
+    <li><div><h3>Ham split by kind</h3><p>legitimate mail is measured by what it is, not pooled into one rate.</p></div><div class="proof">hard_ham 8.6% &middot; 6 of 70</div></li>
+    <li class="beat"><p>Now the number that does not flatter it.</p></li>
+    <li><div><h3>Baseline that wins</h3><p>a plain tf-idf model is run on the same split and published when it beats this one.</p></div><div class="proof">baseline_tfidf.json &middot; F1 0.999</div></li>
+  </ol>
+</div></section>
+
+<section id="tool"><div class="wrap">
   <div class="shead"><div><p class="kicker">use it now</p><h2>The analyser, in the tab</h2></div>
     <div><p>Paste a message or drop an <span class="mono">.eml</span> and the engine runs in the page: the same
       authentication checks, the same link and attachment scoring, the same 0&ndash;100 verdict, with each point
@@ -323,5 +371,6 @@ make eval</pre>
   }
 })();
 </script>
+<script src="mech.js" defer></script>
 </body>
 </html>

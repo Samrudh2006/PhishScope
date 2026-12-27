@@ -9,7 +9,7 @@ import os
 import sys
 import time
 
-from . import __version__, explain
+from . import __version__, explain, ingest
 from .analyzer import analyze_bytes, analyze_file
 from .report import render_brief, render_json, render_markdown, render_text
 
@@ -71,6 +71,8 @@ def _cmd_scan(args: argparse.Namespace) -> int:
             print(f"error: no such file: {args.file}", file=sys.stderr)
             return 2
         analysis = analyze_file(args.file, live_dns=args.dns)
+        with open(args.file, "rb") as handle:
+            raw = handle.read()
 
     if args.format == "json":
         print(render_json(analysis))
@@ -82,6 +84,23 @@ def _cmd_scan(args: argparse.Namespace) -> int:
     if args.report:
         with open(args.report, "w", encoding="utf-8") as fh:
             fh.write(render_markdown(analysis))
+    if getattr(args, "post", ""):
+        # Off unless asked. The report posted is the one --format json prints, so the case
+        # holds exactly what the scan produced.
+        try:
+            revision = ingest.engine_revision(getattr(args, "post_revision", ""))
+            alert_id = getattr(args, "post_alert_id", "") or ingest.message_alert_id(raw)
+        except ValueError as exc:
+            print(f"phishscope: {exc}", file=sys.stderr)
+            return 2
+        subject = getattr(analysis.parsed, "subject", "") or ""
+        label = os.path.basename(args.file) if args.file and args.file != "-" else "<stdin>"
+        code = ingest.deliver(args.post, json.loads(render_json(analysis)), alert_id=alert_id,
+                              revision=revision,
+                              title=(subject.strip() or f"PhishScope: {label}")[:200],
+                              token_var=getattr(args, "post_token_env", ingest.TOKEN_VAR))
+        if code:
+            return code
     if args.fail_on and analysis.score >= args.fail_on:
         return 1
     return 0
@@ -365,6 +384,13 @@ def build_parser() -> argparse.ArgumentParser:
     scan.add_argument("--dns", action="store_true", help="add live SPF/DMARC/MX lookups")
     scan.add_argument("--report", help="also write a markdown analyst report here")
     scan.add_argument("--fail-on", type=int, metavar="SCORE", help="exit 1 when the score reaches this value")
+    scan.add_argument("--post", default="", metavar="URL",
+                      help="post the finished analysis to a case queue at this URL (off by default)")
+    scan.add_argument("--post-token-env", default=ingest.TOKEN_VAR, metavar="VAR",
+                      help="environment variable holding the workspace token (default %(default)s)")
+    scan.add_argument("--post-revision", default="", metavar="SHA",
+                      help="40-hex commit of the engine that produced this analysis; defaults to "
+                           f"{ingest.REVISION_VAR} or the checkout's HEAD")
     scan.set_defaults(func=_cmd_scan)
 
     expl = sub.add_parser("explain", help="say what a verdict means, in plain language")
