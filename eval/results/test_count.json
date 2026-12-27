@@ -1,5 +1,5 @@
 {
-  "count": 291,
-  "collected_at": "2026-12-27T17:59:10Z",
+  "count": 292,
+  "collected_at": "2026-12-27T18:13:49Z",
   "command": "python -m pytest --collect-only"
 }

@@ -118,3 +118,35 @@ def test_a_credential_form_posting_offsite_raises_the_score():
                                             "Content-Type: text/html"), source="test")
     codes = {finding.code for finding in analysis.findings}
     assert "form_posts_offsite" in codes or "password_form" in codes
+
+
+def test_a_billing_path_is_not_a_credential_path():
+    """A path that names a bill is not a path that asks for a password.
+
+    The token list used to carry commerce and generic words beside the credential
+    ones, so github.com/settings/billing scored as "credential-harvest wording in
+    path: billing" - a false positive on every SaaS invoice in a corporate inbox.
+    The words that name a credential action still fire; the ones that name a
+    transaction do not.
+    """
+    from phishscope.urls import URLRecord, analyze_url
+
+    def flags(url: str) -> list[str]:
+        record = analyze_url(URLRecord(raw=url, source="manual"))
+        return [f["code"] if isinstance(f, dict) else f for f in record.flags]
+
+    for benign in (
+        "https://github.com/settings/billing",
+        "https://shop.example.com/invoice/8821/pay",
+        "https://example.com/account/payment-methods",
+        "https://example.com/session/notice",
+    ):
+        assert "credential_path" not in flags(benign), benign
+
+    for phishing in (
+        "https://example.com/account/login",
+        "https://paypal.com/webscr?cmd=_login-run",
+        "https://x.co/wp-content/login/verify.php",
+        "https://example.com/unlock/password",
+    ):
+        assert "credential_path" in flags(phishing), phishing

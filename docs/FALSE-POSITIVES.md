@@ -28,8 +28,8 @@ useless - it is the one that spends the most benign headroom.
 | `numeric_domain` | 61 | 0 | 1.000 |
 | `long_host` | 51 | 0 | 1.000 |
 | `credential_host` | 15 | 0 | 1.000 |
-| `credential_path` | 12 | 0 | 1.000 |
 | `brand_in_path` | 5 | 0 | 1.000 |
+| `credential_path` | 5 | 0 | 1.000 |
 | `deep_subdomain` | 2 | 0 | 1.000 |
 | `brand_lookalike_host` | 17 | 3 | 0.850 |
 | `suspicious_tld` | 4 | 4 | 0.500 |

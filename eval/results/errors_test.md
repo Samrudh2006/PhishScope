@@ -1,7 +1,7 @@
 # Errors at threshold 51
 
 False positives: 122 of 2018
-False negatives: 261 of 3094
+False negatives: 272 of 3094
 
 ## Highest-scoring non-phishing mail
 - `78` spamassassin_spam_2 `yahoo.com` The Government grants you $25,000!
@@ -71,10 +71,6 @@ False negatives: 261 of 3094
   - riskiest link www.newsisfree.com: path references 'yahoo' on a non-yahoo domain
   - almost no text, the message is essentially just links
   - 1 phishing-associated words in 17 words (5.9 per 100)
-- `64` spamassassin_spam_2 `btamail.net.cn` Easy as 123 - Accept Credit Cards...
-  - riskiest link 81.9.8.29: host is a bare IP address; credential-harvest wording in path: account
-  - 1 high-risk link(s)
-  - HTML-only message with no plain-text part
 - `64` spamassassin_spam_2 `hotmail.com` Do you need a second MORTGAGE?                    26828
   - riskiest link 61.129.81.70: URL hides the real host behind an @ sign; host is a bare IP address
   - 4 high-risk link(s)
@@ -83,6 +79,10 @@ False negatives: 261 of 3094
   - reward/lottery framing: claim now
   - HTML-only message with no plain-text part
   - urgency pressure: immediately
+- `64` spamassassin_spam_2 `earthlink.net` Work at Home
+  - riskiest link 211.141.66.70: host is a bare IP address; non-standard port 10211
+  - 2 high-risk link(s)
+  - HTML-only message with no plain-text part
 
 ## Lowest-scoring phishing mail
 - `25` nazario_2 `paran.com` °í°´´Ô  »óÇâ Á¶Á¤µÇ¾ú½À´Ï´Ù È®ÀÎÇØÁÖ¼¼¿ä
@@ -93,6 +93,9 @@ False negatives: 261 of 3094
   - no SPF result in the headers
   - HTML-only message with no plain-text part
   - subject is mostly capital letters
+- `29` nazario_3 `southtrust.com` Account Notification - Issue #KMM327969872pb
+  - Return-Path domain example.com differs from From domain southtrust.com
+  - links span 4 domains
 - `30` nazario_2 `daum.net` card¼ÒÁöÀÚ ³â5.8~12.5% ÃÖÀú±Ý¸®Àû¿ë
   - no SPF result in the headers
   - Return-Path domain hanmail.net differs from From domain daum.net
@@ -108,14 +111,6 @@ False negatives: 261 of 3094
   - riskiest link na01.safelinks.protection.outlook.com: 5 host labels; link bounces through a redirect parameter; heavily encoded URL
   - 8 high-risk link(s)
   - 8 links carry risk flags
-- `33` phishing_pot `vn-pk345.com` 🎉Du hast gewonnen! Fordern Sie Ihren Bonus von 7.500 € an!
-  - riskiest link na01.safelinks.protection.outlook.com: 5 host labels; link bounces through a redirect parameter; heavily encoded URL
-  - 8 high-risk link(s)
-  - 8 links carry risk flags
-- `33` phishing_pot `bingo777-ph.com` 🎉Du hast gewonnen! Fordern Sie Ihren Bonus von 7.500 € an!
-  - riskiest link na01.safelinks.protection.outlook.com: 5 host labels; link bounces through a redirect parameter; heavily encoded URL
-  - 8 high-risk link(s)
-  - 8 links carry risk flags
 - `33` phishing_pot `bingo777-ph.com` 🎉Du hast gewonnen! Fordern Sie Ihren Bonus von 7.500 € an!
   - riskiest link na01.safelinks.protection.outlook.com: 5 host labels; link bounces through a redirect parameter; heavily encoded URL
   - 8 high-risk link(s)
@@ -124,6 +119,10 @@ False negatives: 261 of 3094
   - riskiest link na01.safelinks.protection.outlook.com: 5 host labels; link bounces through a redirect parameter; heavily encoded URL
   - 8 high-risk link(s)
   - 8 links carry risk flags
+- `34` nazario_2 `correo1.com` National Australia Bank: Forced security measures.!!
+  - Return-Path domain mamma.com differs from From domain correo1.com
+  - 8 phishing-associated words in 68 words (11.8 per 100)
+  - threat framing: unauthorized access
 - `34` nazario_2 `tinhornfathometer.com` EBay NEEDS YOU!!!!
   - subject uses repeated exclamation marks
   - subject is mostly capital letters

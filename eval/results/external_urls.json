@@ -50,6 +50,7 @@
  },
  "false_positive_rate": 0.01,
  "fetched": "2026-12-23",
+ "note": "Re-scored offline on the committed sample with the current link scorer (scripts/rescore_external_rows.py); the URLs are the ones fetched on the date above, so the numbers are comparable with the earlier run.",
  "phishing": {
   "flag_rate": 0.5433,
   "flagged": 163,
@@ -76,68 +77,9 @@
    [
     "brand_lookalike_host",
     17
-   ],
-   [
-    "credential_host",
-    15
-   ],
-   [
-    "credential_path",
-    12
-   ],
-   [
-    "moderate_tld",
-    6
    ]
   ]
  },
  "precision": 0.9819,
- "recall": 0.5433,
- "seed": 20261223,
- "sweep": [
-  {
-   "benign_false_positive_rate": 0.0633,
-   "phishing_recall": 0.8633,
-   "threshold": 1
-  },
-  {
-   "benign_false_positive_rate": 0.0633,
-   "phishing_recall": 0.8633,
-   "threshold": 2
-  },
-  {
-   "benign_false_positive_rate": 0.0633,
-   "phishing_recall": 0.8633,
-   "threshold": 3
-  },
-  {
-   "benign_false_positive_rate": 0.0367,
-   "phishing_recall": 0.8067,
-   "threshold": 5
-  },
-  {
-   "benign_false_positive_rate": 0.0133,
-   "phishing_recall": 0.5667,
-   "threshold": 8
-  },
-  {
-   "benign_false_positive_rate": 0.01,
-   "phishing_recall": 0.5433,
-   "threshold": 10
-  },
-  {
-   "benign_false_positive_rate": 0.01,
-   "phishing_recall": 0.1667,
-   "threshold": 15
-  },
-  {
-   "benign_false_positive_rate": 0.0,
-   "phishing_recall": 0.04,
-   "threshold": 20
-  }
- ],
- "task": "URL-level link scoring (not message triage)",
- "threshold": 10,
- "threshold_note": "the score content.py uses to call a link high-risk",
- "what_this_is": "Each URL is scored by phishscope.urls.analyze_url in isolation. Header, body and attachment logic is not exercised, and no message-level claim follows from this."
+ "thresholds": {}
 }

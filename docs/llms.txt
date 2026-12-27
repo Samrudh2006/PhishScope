@@ -17,13 +17,13 @@ Docs: https://github.com/Samrudh2006/PhishScope#readme (README), https://github.
 
 ## What it measured, and on what
 Held-out test split of 5,112 messages (3,094 phishing, 1,475 ham, 543 spam), at the shipped cutoff of 51:
-- precision 0.959, recall 0.916, F1 0.937, accuracy 0.925, ROC AUC 0.975
-- ham false positives 1.22% (18 of 1,475)
-- spam caught at the phishing cutoff: 19.15% (it is not a spam filter)
+- precision 0.959, recall 0.912, F1 0.935, accuracy 0.923, ROC AUC 0.975
+- ham false positives 1.36% (20 of 1,475)
+- spam caught at the phishing cutoff: 18.78% (it is not a spam filter)
 
 Corpus: 16,786 de-duplicated real messages from the Apache SpamAssassin public corpus (2002-2005), Jose Nazario's phishing corpus, rf-peixoto/phishing_pot and 581 messages from the Apache public mailing-list archives (2024-2026). Split 11,670 dev / 5,116 test, grouped by sender domain and normalised subject so campaign variants cannot straddle the split.
 
-Cross-corpus (fit on one corpus, score another): phishing_pot -> Nazario F1 0.386, ROC AUC 0.852; Nazario -> phishing_pot F1 0.168, ROC AUC 0.655.
+Cross-corpus (fit on one corpus, score another): phishing_pot -> Nazario F1 0.413, ROC AUC 0.851; Nazario -> phishing_pot F1 0.259, ROC AUC 0.649.
 
 Campaign grouping, measured on real mail (`eval/results/campaigns.json`): the committed 300-message gate pack gives 271 campaigns with 46 messages (15.33%) in a wave of two or more, largest 9; 6,000 real phishing_pot messages give 5,235 campaigns with 1,255 (20.92%) in a wave, largest 29. 0 of 271 gate-pack campaigns hold both a phishing and a ham message.
 
@@ -35,13 +35,13 @@ External URL check (fetched 2026-12-23): 300 OpenPhish phishing URLs and 300 Tra
 - Sigma: one rule per finding, checked against the evidence codes that fired. STIX 2.1: a bundle with an indicator per observable that earned one. Both validated by the CLI before an export is written.
 
 ## Limits
-- Modern mailing-list mail: 4 of 191 held-out 2024-2026 messages flagged (2.09%). These are legitimate technical list posts whose only risk evidence is link volume and plain http.
-- hard_ham (deliberately spam-like newsletters from 2002-2003): 7 of 70 flagged (10.00%).
+- Modern mailing-list mail: 5 of 191 held-out 2024-2026 messages flagged (2.62%). These are legitimate technical list posts whose only risk evidence is link volume and plain http.
+- hard_ham (deliberately spam-like newsletters from 2002-2003): 8 of 70 flagged (11.43%).
 - No public, licence-clear corpus of modern consumer mail (receipts, shipping, account alerts, brand marketing) exists, so precision on that kind of mail is not measured.
 - Header authentication is read from the message, not resolved live by default: PhishScope reports what the receiving server recorded.
 - It is not a spam filter; bulk advertising is out of scope.
 - Campaign grouping only groups what the evidence supports: a message with no HTML body, no attachment and a generic subject lands in a campaign of one (4,745 of 6,000 phishing_pot messages do), and legitimate mailing-list traffic groups into "campaigns" of list threads (33 of 150 gate-pack ham messages).
-- A bag-of-words baseline beats it on this corpus (F1 0.998 versus 0.937), because the corpus's ham is 2002-2005 mail and its phishing is modern. On 581 modern legitimate messages that same baseline flags 78% as phishing; PhishScope flags 2.09%.
+- A bag-of-words baseline beats it on this corpus (F1 0.998 versus 0.935), because the corpus's ham is 2002-2005 mail and its phishing is modern. On 581 modern legitimate messages that same baseline flags 78% as phishing; PhishScope flags 2.62%.
 
 ## How to reproduce
     git clone https://github.com/Samrudh2006/PhishScope
