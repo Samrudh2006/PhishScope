@@ -12,8 +12,15 @@ That happened in a sibling repository on the same night: a guard floor moved in 
 script, `git add -A` reported nothing to add, and the pushed commit ran 14 guards
 against a floor of 13.
 
-This hashes every tracked file itself and compares it with the blob id in the index.
-A mismatch is a file whose content is not what git would commit, whatever git says.
+This hashes every tracked file itself and compares it with the blob git holds. A
+mismatch is a file whose content is not what git would commit, whatever git says.
+
+Line endings are normalised to LF on both sides before the comparison, and that is a
+deliberate narrowing worth stating: a Windows checkout writes CRLF for a blob that
+holds LF, and without the normalisation every such file reads as a local edit - which
+is what turned two Windows CI jobs red in a sibling repository on the same night. The
+cost is that a change to line endings alone is not caught by this guard. A change to
+content is, and that is the lie this exists to catch.
 
     python3 scripts/check_worktree_matches_index.py
     python3 scripts/check_worktree_matches_index.py --quiet
@@ -30,9 +37,20 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
+def _normalise(data: bytes) -> bytes:
+    """CRLF to LF, so a Windows checkout is not read as an edit."""
+    return data.replace(b"\r\n", b"\n")
+
+
 def _blob_id(data: bytes) -> str:
     """The id git would give these bytes: sha1 of the header and the content."""
     return hashlib.sha1(b"blob %d\x00" % len(data) + data).hexdigest()
+
+
+def _blob_content(blob: str):
+    """What git actually holds, so the comparison is content against content."""
+    out = subprocess.run(["git", "-C", ROOT, "cat-file", "blob", blob], capture_output=True)
+    return out.stdout if out.returncode == 0 else None
 
 
 def _index_entries() -> list[tuple[str, str, str]]:
@@ -74,9 +92,13 @@ def main() -> int:
             continue
         with open(full, "rb") as handle:
             data = handle.read()
-        if _blob_id(data) != blob:
+        stored = _blob_content(blob)
+        if stored is None:
+            problems.append("%s is in the index but git cannot read blob %s" % (path, blob[:10]))
+        elif _normalise(data) != _normalise(stored):
             problems.append("%s differs from the blob in the index (index %s, content %s): git's "
-                            "stat cache would skip it" % (path, blob[:10], _blob_id(data)[:10]))
+                            "stat cache would skip it"
+                            % (path, blob[:10], _blob_id(_normalise(data))[:10]))
 
     if problems:
         for problem in problems[:12]:
