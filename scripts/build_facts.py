@@ -128,16 +128,40 @@ def weight_rows(n: dict) -> str:
 
 
 def gate_rows(n: dict) -> str:
-    """The gate pack at each measured cutoff, so the trade is a table and not a claim."""
+    """Both cutoffs on the population the choice was made on and on the pack.
+
+    The dev split is where the cutoff is chosen; the pack is where the floor is
+    checked. A table with only one of them either hides the cost or makes the
+    shipped value look arbitrary.
+    """
     gate = n.get("gate") or {}
-    rows = gate.get("rows") or []
+    pack = {row["threshold"]: row for row in gate.get("rows") or []}
+    dev = {row["threshold"]: row for row in gate.get("rows_dev") or []}
     out = []
-    for row in rows:
-        shipped = row["threshold"] == gate.get("threshold")
-        out.append("      <tr><td>%d</td><td>%.4f</td><td>%.4f</td><td>%.2f%%</td><td>%s</td></tr>"
-                   % (row["threshold"], row["precision"], row["recall"],
-                      100 * row["ham_false_positive_rate"], "<strong>yes</strong>" if shipped else "no"))
-    return "\n".join(out) if out else "      <tr><td colspan=\"5\">not measured</td></tr>"
+    for cutoff in sorted(set(pack) | set(dev)):
+        p, d = pack.get(cutoff, {}), dev.get(cutoff, {})
+        shipped = "<strong>yes</strong>" if cutoff == gate.get("threshold") else "no"
+        out.append(
+            "      <tr><td>%d</td><td>%.4f</td><td>%.4f</td><td>%.4f</td><td>%.4f</td><td>%.2f%%</td><td>%s</td></tr>"
+            % (cutoff, d.get("precision", 0.0), d.get("recall", 0.0), p.get("precision", 0.0),
+               p.get("recall", 0.0), 100 * p.get("ham_false_positive_rate", 0.0), shipped))
+    return "\n".join(out) if out else "      <tr><td colspan=\"7\">not measured</td></tr>"
+
+
+def gate_note(n: dict) -> str:
+    """What the shipped cutoff buys on the split the choice was made on."""
+    gate = n.get("gate") or {}
+    dev = {row["threshold"]: row for row in gate.get("rows_dev") or []}
+    low, high = dev.get(47), dev.get(gate.get("threshold"))
+    if not low or not high or low is high:
+        return ""
+    return (" On the dev split, where the choice is made, the shipped cutoff buys %.1f points of precision "
+            "and %.1f points less legitimate mail flagged for %.1f points of recall: %.4f / %.4f at 47 "
+            "against %.4f / %.4f at %d."
+            % (100 * (high["precision"] - low["precision"]),
+               100 * (low["ham_false_positive_rate"] - high["ham_false_positive_rate"]),
+               100 * (low["recall"] - high["recall"]),
+               low["precision"], low["recall"], high["precision"], high["recall"], high["threshold"]))
 
 
 def weight_note(n: dict) -> str:
@@ -379,18 +403,17 @@ def _facts_html(n: dict) -> str:
 
   <h2>The cutoff, and what the other one would cost</h2>
   <table>
-    <caption>The same committed gate pack at two cutoffs, and why the higher one ships</caption>
-    <thead><tr><th>Cutoff</th><th>Precision</th><th>Recall</th><th>Legitimate mail flagged</th><th>Shipped</th></tr></thead>
+    <caption>Both cutoffs on the dev split the choice is made on, and on the pack the floor is checked on</caption>
+    <thead><tr><th>Cutoff</th><th>Dev precision</th><th>Dev recall</th><th>Pack precision</th><th>Pack recall</th><th>Pack legit mail flagged</th><th>Shipped</th></tr></thead>
     <tbody>
 {gate_rows(n)}
     </tbody>
   </table>
-  <p class="note">The shipped cutoff is chosen on the 11,675-message dev split for 95% precision, not on
-  this pack: 300 messages are enough to check a floor, not to move a threshold. On these 300 the lower cutoff
-  is not worse on any of the three measures and catches 5.3 more points of phishing, which says the case for
-  the higher cutoff is a question for a larger sample rather than a settled one. Both numbers are in
-  <code>phishscope/weights.json</code> and the cutoff is one field, so a reader whose own traffic argues for
-  the other point can test it without refitting anything.</p>
+  <p class="note">The shipped cutoff is chosen on the 11,675-message dev split for 95% precision, not on the
+  pack: 300 messages are enough to check a floor, not to move a threshold.{gate_note(n)} The pack cannot tell
+  the two apart on precision or on legitimate mail, which is why the decision is not made there. Both numbers
+  are in <code>phishscope/weights.json</code> and the cutoff is one field, so a reader whose own traffic argues
+  for the other point can test it without refitting anything.</p>
 
   <h2>What it does not do</h2>
   <ul>

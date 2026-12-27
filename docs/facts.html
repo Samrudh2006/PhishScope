@@ -158,20 +158,19 @@
   <p class="note">Dropping the negative codes was measured, chosen, and then withdrawn, and the reason is the column that is not in this table: the repository keeps a 300-message gate pack with floors of 0.986 precision and 0.96 recall, and at the shipped cutoff the shape without negative coefficients scores 0.927 recall on it, under the floor, while the shape that ships scores 0.96. On the test split the rejected shape moves precision by -3.1 points and recall by +1.8, and it raises the share of legitimate mail flagged from 1.36% to 4.1%, because the negative coefficients were what held list mail down. A tool whose findings all point one way is worth having; a tool that misses one phishing message in fourteen to get it is not. The property is available as <code>fit_weights.py --shape drop_negatives</code> and the measurement is in the table rather than in a commit message.</p>
 
   <h2>The cutoff, and what the other one would cost</h2>
-  <p class="tcap">The same committed gate pack at two cutoffs, and why the higher one ships</p><div class="tscroll"><table>
+  <p class="tcap">Both cutoffs on the dev split the choice is made on, and on the pack the floor is checked on</p><div class="tscroll"><table>
     
-    <thead><tr><th>Cutoff</th><th>Precision</th><th>Recall</th><th>Legitimate mail flagged</th><th>Shipped</th></tr></thead>
+    <thead><tr><th>Cutoff</th><th>Dev precision</th><th>Dev recall</th><th>Pack precision</th><th>Pack recall</th><th>Pack legit mail flagged</th><th>Shipped</th></tr></thead>
     <tbody>
-      <tr><td>47</td><td>0.9929</td><td>0.9333</td><td>0.67%</td><td>no</td></tr>
-      <tr><td>51</td><td>0.9925</td><td>0.8800</td><td>0.67%</td><td><strong>yes</strong></td></tr>
+      <tr><td>47</td><td>0.9151</td><td>0.9603</td><td>0.9929</td><td>0.9333</td><td>0.67%</td><td>no</td></tr>
+      <tr><td>51</td><td>0.9573</td><td>0.9165</td><td>0.9925</td><td>0.8800</td><td>0.67%</td><td><strong>yes</strong></td></tr>
     </tbody>
   </table></div>
-  <p class="note">The shipped cutoff is chosen on the 11,675-message dev split for 95% precision, not on
-  this pack: 300 messages are enough to check a floor, not to move a threshold. On these 300 the lower cutoff
-  is not worse on any of the three measures and catches 5.3 more points of phishing, which says the case for
-  the higher cutoff is a question for a larger sample rather than a settled one. Both numbers are in
-  <code>phishscope/weights.json</code> and the cutoff is one field, so a reader whose own traffic argues for
-  the other point can test it without refitting anything.</p>
+  <p class="note">The shipped cutoff is chosen on the 11,675-message dev split for 95% precision, not on the
+  pack: 300 messages are enough to check a floor, not to move a threshold. On the dev split, where the choice is made, the shipped cutoff buys 4.2 points of precision and 7.6 points less legitimate mail flagged for 4.4 points of recall: 0.9151 / 0.9603 at 47 against 0.9573 / 0.9165 at 51. The pack cannot tell
+  the two apart on precision or on legitimate mail, which is why the decision is not made there. Both numbers
+  are in <code>phishscope/weights.json</code> and the cutoff is one field, so a reader whose own traffic argues
+  for the other point can test it without refitting anything.</p>
 
   <h2>What it does not do</h2>
   <ul>

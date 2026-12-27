@@ -18,6 +18,22 @@
    "ham_false_positive_rate": 0.0067
   }
  ],
+ "rows_dev": [
+  {
+   "threshold": 47,
+   "n": 11675,
+   "precision": 0.9151,
+   "recall": 0.9603,
+   "ham_false_positive_rate": 0.1408
+  },
+  {
+   "threshold": 51,
+   "n": 11675,
+   "precision": 0.9573,
+   "recall": 0.9165,
+   "ham_false_positive_rate": 0.0645
+  }
+ ],
  "floors": {
   "precision": 0.986,
   "recall": 0.96,

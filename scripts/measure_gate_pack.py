@@ -63,7 +63,28 @@ def main() -> int:
                 "recall": round(tp / (tp + fn), 4) if tp + fn else 0.0,
                 "ham_false_positive_rate": round(fp / (fp + tn), 4) if fp + tn else 0.0}
 
-    rows = [measure(cutoff) for cutoff in sorted(set([threshold] + list(args.also)))]
+    cutoffs = sorted(set([threshold] + list(args.also)))
+    rows = [measure(cutoff) for cutoff in cutoffs]
+
+    # The cutoff is chosen on the dev split, so the trade has to be shown there too.
+    # 300 messages can check a floor; they cannot move a threshold, and a table that
+    # showed only the pack would make the shipped value look arbitrary.
+    from phishscope.evaluate import apply_model, load_cache
+    dev = [row for row in load_cache(os.path.join(ROOT, "eval", "results", "scores.jsonl"))
+           if row.get("split") == "dev"]
+    scored_dev = apply_model(dev, weights)
+
+    def measure_dev(cutoff: int) -> dict:
+        tp = sum(1 for row in scored_dev if row["label"] == "phishing" and row["score"] >= cutoff)
+        fn = sum(1 for row in scored_dev if row["label"] == "phishing" and row["score"] < cutoff)
+        fp = sum(1 for row in scored_dev if row["label"] != "phishing" and row["score"] >= cutoff)
+        tn = sum(1 for row in scored_dev if row["label"] != "phishing" and row["score"] < cutoff)
+        return {"threshold": cutoff, "n": len(scored_dev),
+                "precision": round(tp / (tp + fp), 4) if tp + fp else 0.0,
+                "recall": round(tp / (tp + fn), 4) if tp + fn else 0.0,
+                "ham_false_positive_rate": round(fp / (fp + tn), 4) if fp + tn else 0.0}
+
+    rows_dev = [measure_dev(cutoff) for cutoff in cutoffs]
     shipped = next(row for row in rows if row["threshold"] == threshold)
     n = len(scored)
     payload = {
@@ -73,6 +94,7 @@ def main() -> int:
         "recall": shipped["recall"],
         "ham_false_positive_rate": shipped["ham_false_positive_rate"],
         "rows": rows,
+        "rows_dev": rows_dev,
         "floors": {"precision": gate["precision"], "recall": gate["recall"],
                    "ham_false_positive_rate": gate["ham_false_positive_rate"]},
         "gate_threshold_when_written": gate["threshold"],
