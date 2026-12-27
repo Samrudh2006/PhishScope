@@ -99,6 +99,19 @@ def main() -> int:
             if got.replace("**", "") != expect:
                 problems.append(f"{label}: column {index + 1} reads {got}, measured {expect}")
 
+    # the limits section quotes the same two measurements in prose
+    pot = campaigns["phishing_pot"]
+    ham = campaigns["gate_pack"]["ham_only"]
+    prose = [
+        (f"{pot['single_message_campaigns']:,} of the {pot['messages']:,} phishing_pot messages", "campaign-of-one count"),
+        (f"{ham['in_multi_message_campaigns']} of {ham['messages']}", "ham list-thread count"),
+        (f"{campaigns['gate_pack']['campaigns_holding_more_than_one_label']} of {campaigns['gate_pack']['campaigns']:,}", "over-merge count"),
+    ]
+    for phrase, what in prose:
+        checks += 1
+        if phrase not in readme:
+            problems.append(f"README does not carry the measured {what}: expected '{phrase}'")
+
     if problems:
         for problem in problems:
             print(f"FAIL {problem}")
