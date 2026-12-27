@@ -30,6 +30,12 @@ def pack() -> list[dict]:
     return _pack()
 
 
+def _raw(pack, ident: str) -> bytes:
+    """The raw message for an id built as f"{label}-{index}" by _rows."""
+    index = int(ident.rsplit("-", 1)[1])
+    return pack[index]["raw"].encode()
+
+
 def _rows(pack, label: str, limit: int = 12) -> list[dict]:
     out = []
     for index, row in enumerate(pack):
@@ -55,15 +61,31 @@ def test_keys_are_stable(pack):
     assert campaign.keys(analyze_bytes(raw)) == campaign.keys(analyze_bytes(raw))
 
 
-def test_two_different_messages_get_different_keys(pack):
-    """The bar: two genuinely different inputs, two genuinely different results."""
+def test_two_different_messages_get_two_different_results(pack):
+    """The bar for the whole tool, as a test: two inputs, two results.
+
+    Both messages are real mail from the committed pack. The point is not that
+    the scores are close or far apart, it is that the score and the evidence are
+    a function of the message: a pre-computed or hardcoded verdict cannot pass
+    this, because the two messages come out differently.
+    """
     phish = _rows(pack, "phishing", 2)
     ham = _rows(pack, "ham", 2)
-    first, second = phish[0]["keys"], phish[1]["keys"]
-    assert first != second
-    assert phish[0]["score"] != ham[0]["score"] or phish[0]["keys"] != ham[0]["keys"]
-    campaigns = campaign.cluster(phish + ham)
-    assert len(campaigns) >= 2
+    assert phish[0]["keys"] != phish[1]["keys"]
+    assert phish[0]["score"] != ham[0]["score"]
+    # the evidence differs too, not just the number
+    first = analyze_bytes(_raw(pack, phish[0]["id"])).findings
+    second = analyze_bytes(_raw(pack, ham[0]["id"])).findings
+    assert [f.code for f in first] != [f.code for f in second]
+    assert len(campaign.cluster(phish + ham)) >= 2
+
+
+def test_the_same_message_scores_the_same_twice(pack):
+    """Computed, not sampled: one input gives one answer, every time."""
+    raw = _raw(pack, "phishing-0")
+    first, second = analyze_bytes(raw), analyze_bytes(raw)
+    assert (first.score, first.verdict) == (second.score, second.verdict)
+    assert [f.code for f in first.findings] == [f.code for f in second.findings]
 
 
 def test_tracker_path_is_not_a_key():
