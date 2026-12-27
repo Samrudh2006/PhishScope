@@ -366,6 +366,16 @@
           : `- ${mine.length} messages you supplied; the precomputed sample rows are hidden.`;
       }
     }
+    // the badge names what the list is: the precomputed sample, or the visitor's
+    // own run. Leaving it saying "precomputed results" over a single live row
+    // would be the exact confusion this change exists to remove.
+    const badge = document.getElementById("preBadge");
+    if (badge) {
+      badge.textContent = state.mineOnly ? "your result" : "precomputed results";
+      badge.title = state.mineOnly
+        ? "This row is your own message, analysed in this tab just now."
+        : "These verdicts were computed ahead of time by this engine on the evaluation corpus, not in your browser now. Use Live scan for your own message.";
+    }
     const rows = visibleIncidents();
     const body = $("#queueBody");
     body.innerHTML = rows.map((incident) => {
