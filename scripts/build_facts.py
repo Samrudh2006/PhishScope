@@ -20,6 +20,20 @@ import re
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+
+def _styles_version() -> str:
+    """The stylesheet's cache token, so a changed stylesheet reaches a browser.
+
+    The console asks for the same file by the same token, and
+    scripts/check_asset_versions.py fails when either page lags the file.
+    """
+    import hashlib
+    with open(os.path.join(ROOT, "docs", "styles.css"), "rb") as fh:
+        return hashlib.sha256(fh.read()).hexdigest()[:8]
+
+
+STYLES_VERSION = _styles_version()
 SITE = "https://samrudh2006.github.io/PhishScope/"
 REPO = "https://github.com/Samrudh2006/PhishScope"
 ARTICLE = ("https://dev.to/dwivedula_samrudh_e8cad8d/"
@@ -187,7 +201,7 @@ def _facts_html(n: dict) -> str:
 <title>PhishScope facts - what it does, what it measured, what it does not do</title>
 <meta name="description" content="PhishScope is an open source phishing email analyzer for .eml phishing triage: SPF, DKIM and DMARC checks, URL and attachment evidence, and an explainable phishing verdict. Here is what it measured and where it fails." />
 <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
-<link rel="stylesheet" href="./styles.css?v=5" />
+<link rel="stylesheet" href="./styles.css?v={STYLES_VERSION}" />
 {json_ld(n)}
 </head>
 <body class="doc">
