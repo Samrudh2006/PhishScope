@@ -25,6 +25,18 @@ def _fmt(value: Any) -> str:
 EVIDENCE_PREVIEW_CHARS = 200
 
 
+def _width(value, width: int) -> str:
+    """A score padded to a width without asserting it is an int.
+
+    ``{:3d}`` raises on a float, and a score that is an int today is one code change
+    away from being a float tomorrow. ``:3.0f`` prints an int exactly as ``:3d`` did.
+    """
+    try:
+        return f"{float(value):{width}.0f}"
+    except (TypeError, ValueError):
+        return str(value)
+
+
 def _points(value) -> str:
     """Points as a signed number, with no decimal when there is nothing after it.
 
@@ -70,7 +82,8 @@ def render_text(analysis) -> str:
     auth = analysis.auth
     lines: list[str] = []
     lines.append("=" * 74)
-    lines.append(f"PhishScope triage  {analysis.score:3d}/100  {_bar(analysis.score)}  {analysis.verdict.upper()}")
+    lines.append(f"PhishScope triage  {_width(analysis.score, 3)}/100  {_bar(analysis.score)}  "
+                 f"{analysis.verdict.upper()}")
     lines.append("=" * 74)
     lines.append(f"source      : {analysis.source}")
     lines.append(f"from        : {email.from_display} <{email.from_address}>")
@@ -229,6 +242,6 @@ def render_brief(analysis) -> str:
     """One-line summary used by batch mode."""
     email = analysis.parsed
     return (
-        f"{analysis.score:3d} {analysis.verdict:<10} "
+        f"{_width(analysis.score, 3)} {analysis.verdict:<10} "
         f"{email.from_address[:38]:<38} {email.subject[:40]}"
     )
