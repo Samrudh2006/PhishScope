@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from .redact import redact_payload
+
 import html
 import json
 from typing import Any
@@ -21,6 +23,22 @@ def _fmt(value: Any) -> str:
 
 
 EVIDENCE_PREVIEW_CHARS = 200
+
+
+def _points(value) -> str:
+    """Points as a signed number, with no decimal when there is nothing after it.
+
+    A weighted evidence code can carry a fractional score, and formatting those with
+    ``:+d`` raised "Unknown format code 'd' for object of type 'float'" and took the
+    whole markdown report down for any message that had one.
+    """
+    try:
+        number = float(value)
+    except (TypeError, ValueError):
+        return str(value)
+    if number != int(number):
+        return f"{number:+.1f}"
+    return f"{int(number):+d}"
 
 
 def _md(value: Any) -> str:
@@ -180,16 +198,31 @@ def render_markdown(analysis) -> str:
     lines.append("## Findings")
     lines.append("")
     for finding in analysis.findings:
-        lines.append(f"- **{finding.points:+d}** `{_md(finding.category)}` {_md(_clip(finding.note))}")
+        lines.append(f"- **{_points(finding.points)}** `{_md(finding.category)}` {_md(_clip(finding.note))}")
     if not analysis.findings:
         lines.append("No findings.")
     lines.append("")
     lines.append(f"_Scored in {analysis.elapsed_ms:.1f} ms by PhishScope {analysis.version}._")
+    if analysis.urls:
+        lines.append("")
+        lines.append("_Links are shown as host only. The JSON payload carries each link with the values of "
+                     "credential-named query parameters and token-shaped path segments replaced by "
+                     "`[redacted:N chars]`, and counts them in `url_redactions`. `--include-raw-urls` writes "
+                     "the strings as received._")
     return "\n".join(lines)
 
 
-def render_json(analysis, indent: int = 2) -> str:
-    return json.dumps(analysis.to_dict(), indent=indent, ensure_ascii=False, default=str)
+def render_json(analysis, indent: int = 2, raw_urls: bool = False) -> str:
+    """The machine-readable payload, with credentials taken out of the URLs.
+
+    This is the artefact built to be copied into a case queue, a SIEM or a file, and
+    a reported link often carries a live credential in its query string or its path.
+    phishscope/redact.py replaces those parts and counts what it replaced; the count
+    travels in the payload itself, so a file that moves says what was done to it.
+    ``raw_urls`` is the opt-in for a case where someone genuinely needs the string.
+    """
+    payload, _ = redact_payload(analysis.to_dict(), raw=raw_urls)
+    return json.dumps(payload, indent=indent, ensure_ascii=False, default=str)
 
 
 def render_brief(analysis) -> str:

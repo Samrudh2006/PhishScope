@@ -11,6 +11,7 @@ import time
 
 from . import __version__, explain, ingest
 from .analyzer import analyze_bytes, analyze_file
+from .redact import redact_url
 from .report import render_brief, render_json, render_markdown, render_text
 
 
@@ -75,7 +76,7 @@ def _cmd_scan(args: argparse.Namespace) -> int:
             raw = handle.read()
 
     if args.format == "json":
-        print(render_json(analysis))
+        print(render_json(analysis, raw_urls=getattr(args, "include_raw_urls", False)))
     elif args.format == "markdown":
         print(render_markdown(analysis))
     else:
@@ -95,7 +96,10 @@ def _cmd_scan(args: argparse.Namespace) -> int:
             return 2
         subject = getattr(analysis.parsed, "subject", "") or ""
         label = os.path.basename(args.file) if args.file and args.file != "-" else "<stdin>"
-        code = ingest.deliver(args.post, json.loads(render_json(analysis)), alert_id=alert_id,
+        # The body is the same string --format json prints, redaction included, so what
+        # reaches the case queue cannot be more revealing than what was printed.
+        code = ingest.deliver(args.post, json.loads(render_json(
+            analysis, raw_urls=getattr(args, "include_raw_urls", False))), alert_id=alert_id,
                               revision=revision,
                               title=(subject.strip() or f"PhishScope: {label}")[:200],
                               token_var=getattr(args, "post_token_env", ingest.TOKEN_VAR))
@@ -393,7 +397,12 @@ def _cmd_stream(args: argparse.Namespace) -> int:
                         key = f"{feed}:{url}"
                         if state.already_processed(key, 0, 0.0):
                             continue
-                        out.write(json.dumps(triage.url(url, sensor=sensor)) + "\n")
+                        feed_row = triage.url(url, sensor=sensor)
+                        cleaned, counts = redact_url(feed_row.get("url") or "")
+                        if counts["total"]:
+                            feed_row["url"] = cleaned
+                            feed_row["url_redactions"] = counts
+                        out.write(json.dumps(feed_row) + "\n")
                         emitted += 1
                         state.mark_processed(key, 0, 0.0)
             out.flush()
@@ -463,6 +472,9 @@ def build_parser() -> argparse.ArgumentParser:
     scan.add_argument("--dns", action="store_true", help="add live SPF/DMARC/MX lookups")
     scan.add_argument("--report", help="also write a markdown analyst report here")
     scan.add_argument("--fail-on", type=int, metavar="SCORE", help="exit 1 when the score reaches this value")
+    scan.add_argument("--include-raw-urls", action="store_true",
+                      help="write URLs exactly as received; by default the values of credential-named query "
+                           "parameters and token-shaped path segments are replaced with [redacted:N chars]")
     scan.add_argument("--post", default="", metavar="URL",
                       help="post the finished analysis to a case queue at this URL (off by default)")
     scan.add_argument("--post-token-env", default=ingest.TOKEN_VAR, metavar="VAR",

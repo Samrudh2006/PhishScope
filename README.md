@@ -17,7 +17,7 @@
 
 **PhishScope reads a raw `.eml` and returns an explained verdict**: what the mail server said about SPF, DKIM and DMARC, every link and attachment that carries risk, a 0-100 score built from named evidence, and the analyst action to take. It runs as a CLI, as JSON, and as a browser console that analyses your own message locally.
 
-**292 tests**, CI green - `python -m pytest` runs them on every push, and `scripts/check_test_count.py` fails when this line stops matching what the suite collects.
+**299 tests**, CI green - `python -m pytest` runs them on every push, and `scripts/check_test_count.py` fails when this line stops matching what the suite collects.
 
 | Precision | Ham false positives | Cross-corpus recall |
 | --- | --- | --- |
@@ -668,8 +668,16 @@ git clone https://github.com/Samrudh2006/PhishScope && cd PhishScope && pip inst
 ```
 ```bash
 phishscope scan suspicious.eml                       # text triage report
-phishscope scan suspicious.eml --format json          # machine-readable
+phishscope scan suspicious.eml --format json          # machine-readable, URLs redacted
 phishscope scan suspicious.eml --format markdown --report ticket.md
+
+**URLs in the JSON, and what reaches a case queue.** A reported link often carries a live
+credential in its query string or its path. The text and markdown reports show the host only.
+The JSON payload, which is also exactly the body `--post` sends to a case queue, keeps the URL
+with the values of credential-named query parameters (`token`, `session`, `signature`, `code`
+and the like) and token-shaped path segments replaced by `[redacted:N chars]`, and counts what
+it replaced in `url_redactions`. Everything else is kept, because the parameter shape is what
+an analyst compares across cases. `--include-raw-urls` writes the strings as received.
 phishscope scan suspicious.eml --dns                  # add live SPF/DMARC/MX checks
 cat suspicious.eml | phishscope scan - --fail-on 70    # exit 1 when malicious (CI gate)
 phishscope scan-dir corpus/ --out triage.csv           # batch
