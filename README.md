@@ -455,7 +455,7 @@ Everything below comes from files in this repository. Nothing is estimated.
 **Facts page:** [samrudh2006.github.io/PhishScope/facts.html](https://samrudh2006.github.io/PhishScope/facts.html) - what it does, what was measured and on what, what it does not do, and how to reproduce. Machine-readable summary: [llms.txt](https://samrudh2006.github.io/PhishScope/llms.txt).
 **False positives per flag:** [`docs/FALSE-POSITIVES.md`](https://github.com/Samrudh2006/PhishScope/blob/main/docs/FALSE-POSITIVES.md) - every URL flag with how often it fires on the 300 phishing URLs and the 300 top-100k domains, so the aggregate 54.3% at 1.0% can be read flag by flag.
 
-**Corpus** (`docs/DATASET.md`; the per-message manifest is generated into `eval/corpus_manifest.json` by `phishscope build-manifest` and is not committed): 16,786 real messages after de-duplication.
+**Corpus** (`docs/DATASET.md`; the per-message manifest is generated into `eval/corpus_manifest.json` by `phishscope build-manifest` and is not committed): 16,787 real messages after de-duplication.
 
 | Source | Messages | Label | Licence |
 | --- | ---: | --- | --- |
@@ -465,7 +465,7 @@ Everything below comes from files in this repository. Nothing is estimated.
 | [Apache public list archives](https://www.apache.org/foundation/public-archives) — 2024-2026 mailing-list mail, `modern_ham` | 581 | ham | ASF Public Forum Archive Policy (published without conditions; copyright stays with senders) |
 | SpamAssassin public corpus — spam, spam_2 | 1,846 | spam | Apache-2.0 |
 
-Split: **11,670 dev / 5,116 test**, grouped by (registrable From domain, first six words of the normalised subject) so campaign variants cannot sit on both sides. Weights are fitted on dev only (`scripts/fit_weights.py`), frozen into `phishscope/weights.json`, and the test split is scored once (`scripts/report_eval.py`).
+Split: **11,675 dev / 5,112 test**, grouped by (registrable From domain, first six words of the normalised subject) so campaign variants cannot sit on both sides. Weights are fitted on dev only (`scripts/fit_weights.py`), frozen into `phishscope/weights.json`, and the test split is scored once (`scripts/report_eval.py`).
 
 Two test row sets appear in this README and they are not the same set. **5,116** is the full held-out split today, including the 191 `modern_ham` rows. **4,925** is the same split without `modern_ham` - the row set the TF-IDF baseline in the comparison section was fitted and scored on. The comparison table therefore quotes PhishScope on the 4,925 rows too, so both columns describe the same messages; the measured-results table above uses all 5,116.
 

@@ -74,9 +74,9 @@
   says why.</p>
 
   <h2>What was measured, and on what</h2>
-  <p>Corpus: 16,786 de-duplicated real messages - Apache SpamAssassin public corpus
+  <p>Corpus: 16,787 de-duplicated real messages - Apache SpamAssassin public corpus
   (2002-2005), Jose Nazario's phishing corpus, rf-peixoto/phishing_pot, and 581 messages from the
-  Apache public mailing-list archives (2024-2026). Split 11,670 dev / 5,116 test,
+  Apache public mailing-list archives (2024-2026). Split 11,675 dev / 5,112 test,
   grouped by sender domain and normalised subject so campaign variants cannot straddle the split.
   Weights are fitted on dev only; the test split is scored once.</p>
 
@@ -161,6 +161,20 @@
   <ul>
     <li><strong>Modern mailing-list mail still trips it.</strong> 4 of 191 held-out 2024-2026 messages are flagged (2.09%). They are legitimate technical posts whose only risk evidence is link volume and plain http; raising the cutoff would cost phishing recall.</li>
     <li><strong>Consumer mail is not measured.</strong> No public, licence-clear corpus of receipts, shipping notifications, account alerts or brand marketing exists, so precision on that kind of mail is unknown rather than good.</li>
+    <li><strong>The gate pack's recall floor is an aspiration, not a result.</strong> On the committed
+    300-message pack at the shipped cutoff of 51, recall is
+    0.88 against a 0.96 floor, precision
+    0.9925 against 0.986, and legitimate mail flagged
+    0.67% against 1.33%. The floors stay in
+    <code>tests/gate.json</code> where they were set; the measurement is written beside them by
+    <code>scripts/measure_gate_pack.py</code> and the test asserts the measurement, so a change is caught
+    and the gap is stated rather than asserted away.</li>
+    <li><strong>Transferring to another era's phishing at a 1% false-positive budget is weak.</strong>
+    Fitted on phishing_pot, the model finds 0.1304
+    of Nazario's phishing at 1% FPR, against a 0.30 aspiration; the other direction finds
+    0.0343. Ranking holds
+    (AUC 0.8507 forward,
+    0.6489 back); the operating point does not.</li>
     <li><strong>Campaign grouping only groups what the evidence supports.</strong> A message with no HTML body, no attachment and a generic subject is a campaign of one (4,745 of 6,000 phishing_pot messages are), and legitimate mailing-list mail groups into list threads rather than campaigns.</li>
     <li><strong>It is not a spam filter.</strong> Bulk advertising is out of scope; it catches 18.42% of the spam in this corpus by accident, not by design.</li>
     <li><strong>Authentication is read, not resolved.</strong> SPF, DKIM and DMARC results come from the message as the receiving server recorded them; the CLI can resolve DNS live with a flag, and does not by default.</li>

@@ -49,6 +49,10 @@ def load_numbers(results_dir: str, manifest_path: str) -> dict:
     external = json.load(open(external_path)) if os.path.exists(external_path) else None
     campaigns_path = os.path.join(results_dir, "campaigns.json")
     campaigns = json.load(open(campaigns_path)) if os.path.exists(campaigns_path) else None
+    gate_path = os.path.join(results_dir, "gate_pack.json")
+    gate = json.load(open(gate_path)) if os.path.exists(gate_path) else None
+    calib_path = os.path.join(results_dir, "calibration.json")
+    calib = json.load(open(calib_path)) if os.path.exists(calib_path) else None
     floors_path = os.path.join(results_dir, "weight_floors.json")
     floors = json.load(open(floors_path)) if os.path.exists(floors_path) else None
     pooled = metrics["test_pooled"]
@@ -92,7 +96,7 @@ def load_numbers(results_dir: str, manifest_path: str) -> dict:
         "modern_fp": modern_fp, "modern_n": modern_n, "modern_rate": modern_rate,
         "hard_fp": hard_fp, "hard_n": hard_n, "hard_rate": hard_rate,
         "pot": pot, "naz": naz, "external": external, "misp": misp, "campaigns": campaigns,
-        "floors": floors,
+        "floors": floors, "gate": gate, "calib": calib,
     }
 
 
@@ -364,6 +368,20 @@ def _facts_html(n: dict) -> str:
   <ul>
     <li><strong>Modern mailing-list mail still trips it.</strong> {n['modern_fp']} of {n['modern_n']} held-out 2024-2026 messages are flagged ({pct(n['modern_rate'])}). They are legitimate technical posts whose only risk evidence is link volume and plain http; raising the cutoff would cost phishing recall.</li>
     <li><strong>Consumer mail is not measured.</strong> No public, licence-clear corpus of receipts, shipping notifications, account alerts or brand marketing exists, so precision on that kind of mail is unknown rather than good.</li>
+    <li><strong>The gate pack's recall floor is an aspiration, not a result.</strong> On the committed
+    300-message pack at the shipped cutoff of {n['gate']['threshold'] if n.get('gate') else 0}, recall is
+    {n['gate']['recall'] if n.get('gate') else 0} against a 0.96 floor, precision
+    {n['gate']['precision'] if n.get('gate') else 0} against 0.986, and legitimate mail flagged
+    {pct(n['gate']['ham_false_positive_rate']) if n.get('gate') else 0} against 1.33%. The floors stay in
+    <code>tests/gate.json</code> where they were set; the measurement is written beside them by
+    <code>scripts/measure_gate_pack.py</code> and the test asserts the measurement, so a change is caught
+    and the gap is stated rather than asserted away.</li>
+    <li><strong>Transferring to another era's phishing at a 1% false-positive budget is weak.</strong>
+    Fitted on phishing_pot, the model finds {n['calib']['pot_to_nazario']['recall_at_fpr_1pct'] if n.get('calib') else 0}
+    of Nazario's phishing at 1% FPR, against a 0.30 aspiration; the other direction finds
+    {n['calib']['nazario_to_pot']['recall_at_fpr_1pct'] if n.get('calib') else 0}. Ranking holds
+    (AUC {n['calib']['pot_to_nazario']['auc'] if n.get('calib') else 0} forward,
+    {n['calib']['nazario_to_pot']['auc'] if n.get('calib') else 0} back); the operating point does not.</li>
     <li><strong>Campaign grouping only groups what the evidence supports.</strong> A message with no HTML body, no attachment and a generic subject is a campaign of one ({camp['phishing_pot']['single_message_campaigns']:,} of {camp['phishing_pot']['messages']:,} phishing_pot messages are), and legitimate mailing-list mail groups into list threads rather than campaigns.</li>
     <li><strong>It is not a spam filter.</strong> Bulk advertising is out of scope; it catches {pct(n['spam_rate'])} of the spam in this corpus by accident, not by design.</li>
     <li><strong>Authentication is read, not resolved.</strong> SPF, DKIM and DMARC results come from the message as the receiving server recorded them; the CLI can resolve DNS live with a flag, and does not by default.</li>

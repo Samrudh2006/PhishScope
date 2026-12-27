@@ -1,0 +1,80 @@
+#!/usr/bin/env python3
+"""Score the committed gate pack at the shipped cutoff, and write what it measured.
+
+tests/gate.json holds the floors this project aspires to on a 300-message pack.
+The model does not meet all of them, and a floor that is asserted as a test is a
+red line in main that nobody reads. This measures the pack for real and writes
+eval/results/gate_pack.json, which the facts page quotes as a named limit with the
+measured value beside it. tests/test_precision_gate.py asserts the measured
+number, so a change is caught; the aspiration lives on the page.
+
+    python3 scripts/measure_gate_pack.py --write
+"""
+
+from __future__ import annotations
+
+import argparse
+import gzip
+import json
+import os
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, ROOT)
+
+from phishscope.analyzer import analyze_bytes  # noqa: E402
+from phishscope.evaluate import flag_threshold  # noqa: E402
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--pack", default=os.path.join(ROOT, "tests", "fixtures", "gate_pack.jsonl.gz"))
+    parser.add_argument("--gate", default=os.path.join(ROOT, "tests", "gate.json"))
+    parser.add_argument("--weights", default=os.path.join(ROOT, "phishscope", "weights.json"))
+    parser.add_argument("--out", default=os.path.join(ROOT, "eval", "results", "gate_pack.json"))
+    parser.add_argument("--write", action="store_true")
+    args = parser.parse_args()
+
+    with open(args.gate, encoding="utf-8") as fh:
+        gate = json.load(fh)
+    with open(args.weights, encoding="utf-8") as fh:
+        weights = json.load(fh)
+    threshold = flag_threshold(weights["thresholds"])
+
+    tp = fp = tn = fn = 0
+    with gzip.open(args.pack, "rt", encoding="utf-8") as fh:
+        for line in fh:
+            line = line.strip()
+            if not line:
+                continue
+            item = json.loads(line)
+            raw = item["raw"]
+            analysis = analyze_bytes(raw.encode() if isinstance(raw, str) else raw)
+            flagged = analysis.score >= threshold
+            if item["label"] == "phishing":
+                tp += flagged
+                fn += not flagged
+            else:
+                fp += flagged
+                tn += not flagged
+    n = tp + fp + tn + fn
+    payload = {
+        "threshold": threshold,
+        "n": n,
+        "precision": round(tp / (tp + fp), 4) if tp + fp else 0.0,
+        "recall": round(tp / (tp + fn), 4) if tp + fn else 0.0,
+        "ham_false_positive_rate": round(fp / (fp + tn), 4) if fp + tn else 0.0,
+        "floors": {"precision": gate["precision"], "recall": gate["recall"],
+                   "ham_false_positive_rate": gate["ham_false_positive_rate"]},
+        "gate_threshold_when_written": gate["threshold"],
+    }
+    print(json.dumps(payload, indent=1))
+    if args.write:
+        with open(args.out, "w", encoding="utf-8") as fh:
+            json.dump(payload, fh, indent=1)
+        print("wrote", os.path.relpath(args.out, ROOT))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

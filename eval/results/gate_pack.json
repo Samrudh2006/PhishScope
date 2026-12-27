@@ -1,0 +1,13 @@
+{
+ "threshold": 51,
+ "n": 300,
+ "precision": 0.9925,
+ "recall": 0.88,
+ "ham_false_positive_rate": 0.0067,
+ "floors": {
+  "precision": 0.986,
+  "recall": 0.96,
+  "ham_false_positive_rate": 0.0133
+ },
+ "gate_threshold_when_written": 47
+}

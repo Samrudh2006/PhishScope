@@ -1,7 +1,9 @@
 {
- "threshold": 47,
+ "threshold": 51,
  "precision": 0.986,
  "recall": 0.96,
  "ham_false_positive_rate": 0.0133,
- "n": 300
+ "n": 300,
+ "moved_from": 47,
+ "why": "the pin follows the shipped cutoff. It was 47 when the fitted weights put the malicious line there; the refit moved the line to 51 and the pin was not updated, so this test was red in main and nobody saw it, because check_all ran unittest and collected 44 of the suite's 292 tests."
 }
