@@ -16,6 +16,7 @@ import argparse
 import csv
 import json
 import os
+import re
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -134,6 +135,26 @@ The measured numbers above are fields of eval/results/metrics.json, eval/results
 
 
 def facts_html(n: dict) -> str:
+    # A wide result table must not push the page sideways on a phone. Each table
+    # gets its own scroll container so the document keeps its width and the
+    # columns stay reachable, which matters for the numeric cross-corpus table
+    # where hiding a column would hide a measurement.
+    page = _facts_html(n)
+
+    def wrap(m: "re.Match[str]") -> str:
+        block = m.group(0)
+        cap = re.search(r"<caption>(.*?)</caption>", block, flags=re.S)
+        if cap:
+            # A caption inside a scrolling table scrolls out of view and gets cut
+            # mid-word at 320. It belongs above the container, where it stays put.
+            block = re.sub(r"<caption>.*?</caption>", "", block, flags=re.S)
+            return '<p class="tcap">' + cap.group(1) + '</p><div class="tscroll">' + block + "</div>"
+        return '<div class="tscroll">' + block + "</div>"
+
+    return re.sub(r"<table>.*?</table>", wrap, page, flags=re.S)
+
+
+def _facts_html(n: dict) -> str:
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
