@@ -29,6 +29,7 @@ import re
 import subprocess
 import sys
 import urllib.error
+import urllib.parse
 import urllib.request
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -45,10 +46,29 @@ CELL = re.compile(r'<t[dh][^>]*data-label="([^"]*)"[^>]*>(.*?)</t[dh]>', re.S)
 TAG = re.compile(r"<[^>]+>")
 
 
+class _SameHostOnly(urllib.request.HTTPRedirectHandler):
+    """Follow a redirect only within the host that was asked.
+
+    A served page that redirects elsewhere is not this page, and following it would
+    compare the committed page against a document from another host and call it a
+    match. The site has no cross-host redirect of its own, so refusing one costs
+    nothing and removes the question.
+    """
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        asked = urllib.parse.urlsplit(req.full_url).netloc
+        if urllib.parse.urlsplit(newurl).netloc != asked:
+            raise urllib.error.HTTPError(newurl, code, "a redirect to another host", headers, fp)
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
+OPENER = urllib.request.build_opener(_SameHostOnly)
+
+
 def _fetch(url: str, timeout: int = 20) -> str | None:
     request = urllib.request.Request(url, headers=UA)
     try:
-        with urllib.request.urlopen(request, timeout=timeout) as response:
+        with OPENER.open(request, timeout=timeout) as response:
             return response.read().decode("utf-8", "replace")
     except (urllib.error.URLError, OSError, ValueError):
         return None

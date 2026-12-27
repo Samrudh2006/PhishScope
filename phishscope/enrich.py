@@ -24,8 +24,10 @@ told apart from a live one.
 
 from __future__ import annotations
 
+import ipaddress
 import json
 import os
+import socket
 import time
 import urllib.error
 import urllib.parse
@@ -42,10 +44,58 @@ def _now() -> str:
     return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
 
 
+MAX_REDIRECTS = 3
+
+
+class FetchRefused(Exception):
+    """A fetch this tool will not make, said out loud instead of followed.
+
+    The redirect targets here are chosen by a third party: rdap.org exists to send a
+    client to the registry's own server, so a redirect is required and its destination
+    is not ours to trust. Each hop is checked by the address it resolves to, not by its
+    name, and recorded, because a source that answered from somewhere else is a
+    different source.
+    """
+
+
+def _refuse_private(host) -> None:
+    if not host:
+        raise FetchRefused("a redirect with no host")
+    try:
+        addresses = {info[4][0] for info in socket.getaddrinfo(host, None)}
+    except OSError as error:
+        raise FetchRefused("could not resolve %s: %s" % (host, error))
+    for address in addresses:
+        try:
+            ip = ipaddress.ip_address(address)
+        except ValueError:
+            raise FetchRefused("%s resolved to something that is not an address: %r" % (host, address))
+        if ip.is_private or ip.is_loopback or ip.is_link_local or ip.is_reserved or ip.is_multicast:
+            raise FetchRefused("%s resolves to %s, which is not a public address" % (host, address))
+
+
+class _CheckedRedirect(urllib.request.HTTPRedirectHandler):
+    max_redirections = MAX_REDIRECTS
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        parsed = urllib.parse.urlsplit(newurl)
+        if parsed.scheme != "https":
+            raise FetchRefused("a redirect to %s, which is not https" % newurl)
+        _refuse_private(parsed.hostname)
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
+OPENER = urllib.request.build_opener(_CheckedRedirect)
+
+
 def _get_json(url: str, timeout: float = FETCH_TIMEOUT):
+    """The payload and the URL that actually answered, which may not be the one asked."""
+    parsed = urllib.parse.urlsplit(url)
+    if parsed.scheme != "https":
+        raise FetchRefused("a request to %s, which is not https" % url)
     request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT, "Accept": "application/json"})
-    with urllib.request.urlopen(request, timeout=timeout) as response:
-        return json.loads(response.read().decode("utf-8", "replace"))
+    with OPENER.open(request, timeout=timeout) as response:
+        return json.loads(response.read().decode("utf-8", "replace")), response.geturl()
 
 
 def _days_since(value: str | None) -> int | None:
@@ -133,14 +183,20 @@ def enrich_domain(domain: str, fetch=_get_json, dns=lookup_dns, timeout: float =
 
     rdap_url = f"https://rdap.org/domain/{urllib.parse.quote(domain)}"
     try:
-        record["sources"]["rdap"] = {"url": rdap_url, "status": "ok", **parse_rdap(fetch(rdap_url, timeout))}
-    except (urllib.error.URLError, urllib.error.HTTPError, TimeoutError, OSError, ValueError) as error:
+        payload, answered = fetch(rdap_url, timeout)
+        record["sources"]["rdap"] = {"url": rdap_url, "final_url": answered, "status": "ok",
+                                     **parse_rdap(payload)}
+    except (urllib.error.URLError, urllib.error.HTTPError, TimeoutError, OSError, ValueError,
+            FetchRefused) as error:
         record["sources"]["rdap"] = {"url": rdap_url, "status": f"unavailable: {type(error).__name__}"}
 
     crt_url = f"https://crt.sh/?q=%25.{urllib.parse.quote(domain)}&output=json"
     try:
-        record["sources"]["certificates"] = {"url": crt_url, "status": "ok", **parse_crt(fetch(crt_url, timeout))}
-    except (urllib.error.URLError, urllib.error.HTTPError, TimeoutError, OSError, ValueError) as error:
+        payload, answered = fetch(crt_url, timeout)
+        record["sources"]["certificates"] = {"url": crt_url, "final_url": answered, "status": "ok",
+                                             **parse_crt(payload)}
+    except (urllib.error.URLError, urllib.error.HTTPError, TimeoutError, OSError, ValueError,
+            FetchRefused) as error:
         record["sources"]["certificates"] = {"url": crt_url, "status": f"unavailable: {type(error).__name__}"}
 
     try:

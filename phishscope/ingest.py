@@ -25,15 +25,43 @@ REVISION_VAR = "PHISHSCOPE_REVISION"
 
 REFUSED = 3
 UNREACHABLE = 4
+REDIRECTED = 5
+
+
+class RedirectRefused(Exception):
+    """The queue answered with a redirect, which is not a delivery.
+
+    urllib follows redirects by default, and following one here is worse than a wrong
+    address: the POST becomes a GET with no body, so the case is dropped, and the
+    Authorization header is re-sent to whatever host the redirect names, so the
+    workspace token goes with it. The caller then sees a 200 and reports success.
+    A redirect is refused instead, and named in the output.
+    """
+
+    def __init__(self, status: int, location: str):
+        super().__init__("HTTP %d -> %s" % (status, location))
+        self.status = status
+        self.location = location
+
+
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        raise RedirectRefused(code, newurl)
+
+
+OPENER = urllib.request.build_opener(_NoRedirect)
 
 
 class PostRefused(Exception):
     """The queue answered, and the answer was no."""
 
-    def __init__(self, status: int, detail: str):
+    def __init__(self, status: int, detail: str, headers=None):
         super().__init__("HTTP %d %s" % (status, detail))
         self.status = status
         self.detail = detail
+        # A 401 without its WWW-Authenticate tells an operator less than the queue did:
+        # that header is what distinguishes a wrong token from a wrong address.
+        self.headers = dict(headers or {})
 
 
 def message_alert_id(raw: bytes) -> str:
@@ -80,15 +108,18 @@ def post(url: str, token: str, envelope: dict, timeout: float = 20.0):
         "Authorization": "Bearer " + token,
     })
     try:
-        with urllib.request.urlopen(request, timeout=timeout) as response:
+        with OPENER.open(request, timeout=timeout) as response:
             return response.status, json.loads(response.read() or b"{}")
+    except RedirectRefused:
+        raise
     except urllib.error.HTTPError as exc:
         raw = exc.read() or b""
         try:
             payload = json.loads(raw)
         except ValueError:
             payload = {"detail": raw.decode("utf-8", "replace")[:400]}
-        raise PostRefused(exc.code, payload.get("detail") or "no reason given") from exc
+        raise PostRefused(exc.code, payload.get("detail") or "no reason given",
+                          headers=getattr(exc, "headers", None)) from exc
 
 
 def deliver(url: str, report: dict, *, alert_id: str, revision: str, title: str = "",
@@ -102,18 +133,34 @@ def deliver(url: str, report: dict, *, alert_id: str, revision: str, title: str 
     if title:
         envelope["title"] = title
     try:
-        _, body = post(url, token, envelope, timeout=timeout)
+        status, body = post(url, token, envelope, timeout=timeout)
+    except RedirectRefused as exc:
+        print("phishscope: the case queue redirected to %s (HTTP %d) and the redirect was not "
+              "followed: nothing was delivered, and the token was not sent there"
+              % (exc.location, exc.status), file=sys.stderr)
+        return REDIRECTED
     except PostRefused as exc:
+        challenge = exc.headers.get("WWW-Authenticate") or exc.headers.get("Www-Authenticate")
         print("phishscope: the case queue refused this message: HTTP %d %s"
               % (exc.status, exc.detail), file=sys.stderr)
+        if challenge:
+            print("phishscope: the queue asked for authentication: %s" % challenge, file=sys.stderr)
         return REFUSED
     except (urllib.error.URLError, OSError, ValueError) as exc:
         print("phishscope: could not reach the case queue at %s (%s)" % (url, exc),
               file=sys.stderr)
         return UNREACHABLE
+    # The line describes what the queue returned, not what was sent: "posted: case X"
+    # for a response carrying no case was a sentence about something that did not
+    # happen, which is how a dropped POST reported success.
     case = body.get("case_id")
     if body.get("duplicate"):
         print("already in the queue: case %s (this alert id was posted before)" % case)
+    elif case:
+        print("posted to the queue: case %s (HTTP %d)" % (case, status))
+    elif body:
+        print("posted, and the queue answered HTTP %d without a case id: %s"
+              % (status, json.dumps(body)[:200]))
     else:
-        print("posted to the queue: case %s" % case)
+        print("posted, and the queue answered HTTP %d with an empty body: no case id" % status)
     return 0

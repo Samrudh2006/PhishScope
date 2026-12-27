@@ -30,7 +30,9 @@ CRT = [
 
 def _fetch(payloads):
     def fetch(url, timeout=12):
-        return payloads["crt"] if "crt.sh" in url else payloads["rdap"]
+        # (payload, the URL that answered): enrichment records both, because a source
+        # that answered from somewhere other than the URL asked is a different source.
+        return (payloads["crt"] if "crt.sh" in url else payloads["rdap"]), url
     return fetch
 
 
