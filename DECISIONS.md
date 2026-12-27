@@ -652,3 +652,36 @@ annoyance the feature existed to remove; and a withheld alert lands in the
 suspicious band rather than the malicious one, so it is visible in the queue but
 does not count as a detection at the malicious threshold. The counts for both are
 in `eval/results/stream_corpus.json`.
+
+---
+
+## PS-33 - A campaign key has to name something that was copied
+
+**Decision.** Campaign grouping derives its keys from evidence the analyser
+already produced - the HTML kit fingerprint, an attachment hash, a URL path
+template, and a subject stem - and only the first three group on their own. A
+subject match counts only inside one sender's registrable domain. Every key has
+to carry real content: a fingerprint with no visible text is not a kit, an
+attachment hash of zero bytes is not a file, and a path is a page only when it
+has two segments, ten letters and no tracker word in it.
+
+**Alternatives.** Group on the corpus split's key (registrable From domain plus
+the first six words of the subject), which already exists and is cheaper; or
+group on the DOM fingerprint alone and let one wave's page carry the campaign.
+
+**Why this one.** The split key is deliberately coarse so campaign variants
+cannot straddle dev and test - it groups *more* than a wave, which is right for
+splitting and wrong for a queue. The DOM key alone missed the waves that rotate
+their page but keep the attachment. And the naive version of every key failed
+measurably rather than hypothetically: the text-less skeleton merged a 2002
+newsletter with five 2026 phishing kits, the empty-file hash merged 35
+phishing_pot messages, and a subject-only key merged unrelated waves that share
+a generic subject line. After the fixes, no campaign in the 300-message gate pack
+holds both a phishing and a ham message.
+
+**Cost.** The grouping is only as good as the evidence the engine extracts, so a
+message with no HTML body, no attachment and a generic subject lands in a
+campaign of one - on phishing_pot that is 4,714 of 6,000 messages. Grouping
+legitimate mailing-list mail produces "campaigns" of list threads: 33 of 150 ham
+messages in the gate pack, which is why the number is published next to the
+phishing ones instead of being left out.

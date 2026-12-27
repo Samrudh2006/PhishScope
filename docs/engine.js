@@ -5,7 +5,7 @@
 
   const CDN = "https://cdn.jsdelivr.net/pyodide/v0.26.4/full/";
   const MODULES = ["__init__", "analyzer", "auth", "content", "eml", "htmlscan",
-    "intel", "urls", "attachments", "scoring", "report", "dnsq"];
+    "intel", "urls", "attachments", "scoring", "report", "dnsq", "campaign", "dom"];
 
   const dot = document.getElementById("engineDot");
   const label = document.getElementById("engineLabel");

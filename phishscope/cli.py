@@ -148,6 +148,85 @@ def _cmd_scan_dir(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_cluster(args: argparse.Namespace) -> int:
+    """Group a mailbox into campaigns, so one wave is one incident.
+
+    The grouping is computed from these messages and nothing else: the same
+    arguments give the same campaigns, and two different mailboxes give
+    different ones. Nothing is fetched, and no campaign list ships with the
+    tool.
+    """
+    from . import campaign as campaign_mod
+
+    paths: list[str] = []
+    for target in args.paths:
+        if os.path.isdir(target):
+            paths.extend(_iter_eml(target))
+        elif os.path.isfile(target):
+            paths.append(target)
+        else:
+            print(f"error: no such file or directory: {target}", file=sys.stderr)
+            return 2
+    if not paths:
+        print("error: no .eml files in the paths given", file=sys.stderr)
+        return 2
+
+    items = []
+    for path in paths:
+        analysis = analyze_file(path)
+        items.append(
+            {
+                "id": path,
+                "keys": campaign_mod.keys(analysis),
+                "score": analysis.score,
+                "verdict": analysis.verdict,
+                "subject": analysis.parsed.subject,
+                "sender": analysis.parsed.from_domain,
+            }
+        )
+
+    campaigns = campaign_mod.cluster(items, min_size=args.min_size)
+    grouped = sum(c["size"] for c in campaigns)
+    multi = [c for c in campaigns if c["size"] > 1]
+    in_waves = sum(c["size"] for c in multi)
+    by_id = {item["id"]: item for item in items}
+
+    if args.json:
+        print(json.dumps(
+            {
+                "messages": len(items),
+                "campaigns": len(campaigns),
+                "largest": campaigns[0]["size"] if campaigns else 0,
+                "in_multi_message_campaigns": in_waves,
+                "campaign_rows": campaigns[: args.limit] if args.limit else campaigns,
+            },
+            indent=2,
+        ))
+        return 0
+
+    share = (100.0 * in_waves / len(items)) if items else 0.0
+    print(f"campaigns over {len(items)} messages: {len(campaigns)} campaigns, "
+          f"largest {campaigns[0]['size'] if campaigns else 0}, "
+          f"{in_waves} messages ({share:.1f}%) in a campaign of two or more")
+    print()
+    header = f"{'campaign':<12} {'size':>4}  {'evidence':<18} {'sender':<26} subject"
+    print(header)
+    print("-" * len(header))
+    shown = campaigns[: args.limit] if args.limit else campaigns
+    for row in shown:
+        first = by_id.get(row["members"][0], {})
+        evidence = ",".join(sorted(row["evidence"])) or "-"
+        senders = row["senders"][0] if row["senders"] else "-"
+        subject = (first.get("subject") or "(no subject)")[:48]
+        print(f"{row['id']:<12} {row['size']:>4}  {evidence:<18} {senders[:26]:<26} {subject}")
+    if args.limit and len(campaigns) > args.limit:
+        print(f"... {len(campaigns) - args.limit} more campaigns, --limit 0 for all")
+    print()
+    print(f"grouped {grouped} of {len(items)} messages; "
+          f"{len(campaigns) - len(multi)} campaigns are a single message")
+    return 0
+
+
 def _cmd_export(args: argparse.Namespace) -> int:
     """Export one finding as a Sigma rule or a STIX 2.1 bundle.
 
@@ -457,6 +536,13 @@ def build_parser() -> argparse.ArgumentParser:
     en.add_argument("--limit", type=int, default=5, help="how many flagged domains to look up")
     en.set_defaults(func=_cmd_enrich)
 
+
+    cl = sub.add_parser("cluster", help="group a mailbox into campaigns, so one wave is one incident")
+    cl.add_argument("paths", nargs="+", help=".eml files or directories of them")
+    cl.add_argument("--min-size", type=int, default=1, help="hide campaigns smaller than this")
+    cl.add_argument("--limit", type=int, default=25, help="campaigns to print, 0 for all")
+    cl.add_argument("--json", action="store_true")
+    cl.set_defaults(func=_cmd_cluster)
 
     de = sub.add_parser("detectors", help="run analyst-authored detectors from a directory")
     de.add_argument("--dir", default="rules", help="directory of detector JSON files")

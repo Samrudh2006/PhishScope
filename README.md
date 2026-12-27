@@ -17,7 +17,7 @@
 
 **PhishScope reads a raw `.eml` and returns an explained verdict**: what the mail server said about SPF, DKIM and DMARC, every link and attachment that carries risk, a 0-100 score built from named evidence, and the analyst action to take. It runs as a CLI, as JSON, and as a browser console that analyses your own message locally.
 
-**280 tests**, CI green - `python -m pytest` runs them on every push, and `scripts/check_test_count.py` fails when this line stops matching what the suite collects.
+**289 tests**, CI green - `python -m pytest` runs them on every push, and `scripts/check_test_count.py` fails when this line stops matching what the suite collects.
 
 | Precision | Ham false positives | Cross-corpus recall |
 | --- | --- | --- |
@@ -33,7 +33,7 @@ Live console: **https://samrudh2006.github.io/PhishScope/console.html** (the ana
 
 
 **Write-up:** [An explained phishing verdict, and the honest cost of explaining it](https://dev.to/dwivedula_samrudh_e8cad8d/phishscope-an-explained-phishing-verdict-and-the-honest-cost-of-explaining-it-23n7) - the measured results, the modern-mail false positives and the baseline that beats it on this corpus.
-**Decisions:** [`DECISIONS.md`](https://github.com/Samrudh2006/PhishScope/blob/main/DECISIONS.md) - 24 numbered entries, each with the alternatives, why this one won and what it cost, including the ones that were reversed.
+**Decisions:** [`DECISIONS.md`](https://github.com/Samrudh2006/PhishScope/blob/main/DECISIONS.md) - 33 numbered entries, each with the alternatives, why this one won and what it cost, including the ones that were reversed.
 
 ---
 
@@ -303,20 +303,76 @@ evaluation set is the other 75 phishing messages plus all 150 ham.
 
 | configuration | precision | recall | TP | FP | FN |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| template similarity alone | 0.950 | 0.253 | 19 | 1 | 56 |
+| template similarity alone | 1.000 | 0.027 | 2 | 0 | 73 |
 | the engine alone | 0.986 | 0.960 | 72 | 1 | 3 |
-| engine or template | 0.973 | 0.960 | 72 | 2 | 3 |
+| engine or template | 0.986 | 0.960 | 72 | 1 | 3 |
 
-The honest reading: the family is real and it is precise (0.950 on its own), but
-on this corpus it adds **nothing** - it caught no phishing message the engine
-missed and cost one extra false positive. The reason is in the numbers: template
-matching needs a copy of the same kit in the bank, and 55 templates cover a
-quarter of the remaining phishing. A production bank would be built from every
-message the queue has ever confirmed, which this measurement cannot simulate
-without leaking the evaluation set. The threshold sweep in
-`eval/results/dom_templates.json` shows what moving the cut does, so the single
-number above is not the whole story.
+The honest reading: on this corpus the family adds **nothing** - it caught no
+phishing message the engine missed, and it now costs no false positive either. It
+reaches 2 of 75 because template matching needs a copy of the same kit in the
+bank, and 55 templates cover very little of the remaining phishing. A production
+bank would be built from every message the queue has ever confirmed, which this
+measurement cannot simulate without leaking the evaluation set. The threshold
+sweep in `eval/results/dom_templates.json` shows what moving the cut does, so the
+single number above is not the whole story.
 
+**It used to read 0.950 precision at 0.253 recall, and most of that recall was a
+bug.** Building campaign grouping (below) surfaced a 2002 newsletter and five
+2026 phishing kits grouped as one campaign on an identical "kit" fingerprint.
+The cause: when the HTML walker finds no visible text, a body reduces to a tag
+skeleton, and two unrelated mails then share a skeleton. Structure alone carries
+0.6 of the similarity score, which is over the 0.55 threshold, so two stubs
+matched. `similarity()` now scores 0 against any template with no text, which
+took the family from 19 hits to 2 - so 17 of those 19 were skeletons, not copied
+pages, and the one false positive the family contributed was a skeleton too.
+Every number in the table above is `eval/results/dom_templates.json` after that
+fix. A measurement that flatters a feature is worth re-taking.
+
+
+---
+
+## One wave, one incident: campaign grouping
+
+A queue of reported mail is not a list of independent messages. One wave sends
+the same page, the same attachment or the same subject line from a rotating set
+of hosts, so an analyst who works message by message works one campaign thirty
+times. `phishscope/campaign.py` derives campaign keys from the evidence the
+analyser already produced, and groups the messages that share one:
+
+| key | what it names |
+| --- | --- |
+| `kit:<template key>` | the same HTML body, from the DOM fingerprint above |
+| `file:<sha256>` | the same attachment bytes |
+| `path:<path template>` | the same non-tracker URL path, with per-send ids collapsed |
+| `subject:<stem>` | the same subject once reply markers, dates and reference numbers are removed |
+
+The first three group on their own: each names something that had to be copied
+from one wave to the next. The subject stem is weak - "Notification of Limited
+Account Access" belongs to more than one wave - so a subject match only counts
+inside one sender domain. `phishscope cluster <dir>` prints the campaigns and
+`--json` emits them; the grouping is computed from the messages given to it,
+nothing is fetched, and no campaign list ships with the tool.
+
+**Measured** (`python3 scripts/measure_campaigns.py`, `eval/results/campaigns.json`):
+
+| corpus | messages | campaigns | in a wave of 2+ | largest |
+| --- | ---: | ---: | ---: | ---: |
+| gate pack (150 phishing + 150 ham, committed) | 300 | 271 | 46 (15.3%) | 9 |
+| phishing_pot, first 6,000 in repository order | 6,000 | 5,235 | 1,255 (20.9%) | 29 |
+
+On phishing_pot, 224 of those messages sit in 71 campaigns grouped by a copied
+artefact (the same page, file or URL path) and 1,031 sit in 419 campaigns grouped
+by subject and sender only. The largest campaign is 29 messages sharing one kit.
+
+**What it costs, counted the same way.** Grouping mail that is not one wave is the
+failure to watch, so it is measured rather than argued: no campaign in the gate
+pack holds both a phishing and a ham message (0 of 271), and grouping the 150 ham
+messages on their own gives 128 campaigns with 33 messages in a "wave" of two or
+more - those are mailing-list threads, and that is the honest floor for a key
+built on subject lines. The measurement also found two degenerate keys, both now
+removed: a structural skeleton used as a kit fingerprint (it merged a 2002
+newsletter with five 2026 kits) and the SHA-256 of an empty attachment part (it
+merged 35 phishing_pot messages into one campaign).
 
 ---
 
@@ -693,7 +749,6 @@ Every decision below was measured on the dev split, then confirmed once on the h
 - **Modern ham.** Find or build a licensed modern legitimate-mail corpus; it is the single biggest measurement gap.
 - **DKIM public-key verification** with a resolver cache, so signatures are verified rather than only structurally checked.
 - **Redirect-chain expansion** behind an opt-in network flag, with the same evidence model so scores stay comparable.
-- **Campaign clustering** across a mailbox, so one phishing wave becomes one incident instead of forty.
 - **A lexical model as an additional evidence code**, measured the same way; the baseline results above show it would earn its place.
 
 ---

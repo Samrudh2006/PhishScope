@@ -169,7 +169,18 @@ def _containment(left: set[str], right: set[str]) -> float:
 
 
 def similarity(left: Template, right: Template) -> float:
-    """A 0-1 score: structure by Jaccard, text by containment of the smaller."""
+    """A 0-1 score: structure by Jaccard, text by containment of the smaller.
+
+    A template with no visible text is a structural stub, not a page: a real
+    newsletter and a real phishing kit both reduce to the same two-tag skeleton
+    when the walker finds no text, and structure alone carries 0.6, which is over
+    the match threshold. Two stubs therefore score 0 against each other, whatever
+    their skeletons have in common. Measured on the committed gate pack: one
+    campaign merged a 2002 newsletter with five 2026 phishing kits on exactly that
+    collision before this rule existed.
+    """
+    if not left.text or not right.text:
+        return 0.0
     structure = _jaccard(left.structure, right.structure)
     text = _containment(left.text, right.text)
     return round(STRUCTURE_WEIGHT * structure + TEXT_WEIGHT * text, 4)

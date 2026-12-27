@@ -1,0 +1,175 @@
+{
+  "gate_pack": {
+    "campaigns": 271,
+    "campaigns_holding_more_than_one_label": 0,
+    "evidence_on_multi_message_campaigns": {
+      "kit": 3,
+      "subject": 15
+    },
+    "ham_only": {
+      "campaigns": 128,
+      "in_multi_message_campaigns": 33,
+      "largest": 9,
+      "messages": 150
+    },
+    "in_multi_message_campaigns": 46,
+    "labels": {
+      "ham": 150,
+      "phishing": 150
+    },
+    "largest": 9,
+    "largest_campaigns": [
+      {
+        "evidence": {
+          "subject": "new sequences window|deepeddy.com"
+        },
+        "id": "e113858087",
+        "senders": [
+          "deepeddy.com"
+        ],
+        "size": 9
+      },
+      {
+        "evidence": {
+          "subject": "gpl php question|linux.ie"
+        },
+        "id": "ed61cd1745",
+        "senders": [
+          "linux.ie"
+        ],
+        "size": 4
+      },
+      {
+        "evidence": {
+          "subject": "how to copy some files|linux.ie"
+        },
+        "id": "4bface68b4",
+        "senders": [
+          "linux.ie"
+        ],
+        "size": 4
+      },
+      {
+        "evidence": {
+          "kit": "c4cd64893e27720f",
+          "subject": "notification of limited account access|paypal.com"
+        },
+        "id": "692936fd0d",
+        "senders": [
+          "paypal.com"
+        ],
+        "size": 3
+      },
+      {
+        "evidence": {
+          "kit": "21500f509be0ede3"
+        },
+        "id": "9b2a19cca6",
+        "senders": [
+          "e-bay.com",
+          "fraud.e-bay.com"
+        ],
+        "size": 2
+      }
+    ],
+    "messages": 300,
+    "messages_in_mixed_campaigns": 0,
+    "mixed_examples": [],
+    "share_in_multi_message_campaigns": 0.1533,
+    "single_message_campaigns": 254,
+    "source": "tests/fixtures/gate_pack.jsonl.gz",
+    "waves_grouped_by_a_copied_artefact": {
+      "campaigns": 3,
+      "messages": 7
+    },
+    "waves_grouped_by_subject_and_sender_only": {
+      "campaigns": 14,
+      "messages": 39
+    }
+  },
+  "note": "Grouping is computed from each message's own evidence (HTML kit fingerprint, attachment hash, URL path template, subject stem plus sender domain). Campaigns holding both phishing and ham are counted as over-merges.",
+  "phishing_pot": {
+    "campaigns": 5235,
+    "campaigns_holding_more_than_one_label": 0,
+    "evidence_on_multi_message_campaigns": {
+      "file": 5,
+      "kit": 66,
+      "subject": 446
+    },
+    "files_available": 14182,
+    "in_multi_message_campaigns": 1255,
+    "largest": 29,
+    "largest_campaigns": [
+      {
+        "evidence": {
+          "kit": "34e14cef60afede2",
+          "subject": "get a n deposit bonus n free spins|blissfulambience.com"
+        },
+        "id": "5351ef36ff",
+        "senders": [
+          "blissfulambience.com"
+        ],
+        "size": 29
+      },
+      {
+        "evidence": {
+          "kit": "4ff0668524cb20f8"
+        },
+        "id": "5b4e70b7e4",
+        "senders": [
+          "ajbnliedmfjudns.com",
+          "albmqjbzbxbzith.com",
+          "cljbzcglerjhqta.com",
+          "edqzztylukodbxe.com"
+        ],
+        "size": 16
+      },
+      {
+        "evidence": {
+          "subject": "gluckwunsch jetzt gewinndaten eintragen|newsletter.otto.de"
+        },
+        "id": "ed51639f4c",
+        "senders": [
+          "newsletter.otto.de"
+        ],
+        "size": 13
+      },
+      {
+        "evidence": {
+          "subject": "your n n spins are waiting|riviera.costtransfer.info"
+        },
+        "id": "f25d2a9bfd",
+        "senders": [
+          "riviera.costtransfer.info"
+        ],
+        "size": 12
+      },
+      {
+        "evidence": {
+          "subject": "individuelle prognose f r schnellen gewichtsverlust|newsletter.otto.de"
+        },
+        "id": "0600f6b232",
+        "senders": [
+          "newsletter.otto.de"
+        ],
+        "size": 11
+      }
+    ],
+    "messages": 6000,
+    "messages_in_mixed_campaigns": 0,
+    "mixed_examples": [],
+    "sampled": "first 6000 files in sorted order",
+    "share_in_multi_message_campaigns": 0.2092,
+    "single_message_campaigns": 4745,
+    "source": "../../raw/phishing_pot/email",
+    "waves_grouped_by_a_copied_artefact": {
+      "campaigns": 71,
+      "messages": 224
+    },
+    "waves_grouped_by_subject_and_sender_only": {
+      "campaigns": 419,
+      "messages": 1031
+    }
+  },
+  "seconds": 79.5
+}
