@@ -157,18 +157,31 @@
   </table></div>
   <p class="note">Dropping the negative codes was measured, chosen, and then withdrawn, and the reason is the column that is not in this table: the repository keeps a 300-message gate pack with floors of 0.986 precision and 0.96 recall, and at the shipped cutoff the shape without negative coefficients scores 0.927 recall on it, under the floor, while the shape that ships scores 0.96. On the test split the rejected shape moves precision by -3.1 points and recall by +1.8, and it raises the share of legitimate mail flagged from 1.36% to 4.1%, because the negative coefficients were what held list mail down. A tool whose findings all point one way is worth having; a tool that misses one phishing message in fourteen to get it is not. The property is available as <code>fit_weights.py --shape drop_negatives</code> and the measurement is in the table rather than in a commit message.</p>
 
+  <h2>The cutoff, and what the other one would cost</h2>
+  <p class="tcap">The same committed gate pack at two cutoffs, and why the higher one ships</p><div class="tscroll"><table>
+    
+    <thead><tr><th>Cutoff</th><th>Precision</th><th>Recall</th><th>Legitimate mail flagged</th><th>Shipped</th></tr></thead>
+    <tbody>
+      <tr><td>47</td><td>0.9929</td><td>0.9333</td><td>0.67%</td><td>no</td></tr>
+      <tr><td>51</td><td>0.9925</td><td>0.8800</td><td>0.67%</td><td><strong>yes</strong></td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">The shipped cutoff is chosen on the 11,675-message dev split for 95% precision, not on
+  this pack: 300 messages are enough to check a floor, not to move a threshold. On these 300 the lower cutoff
+  is not worse on any of the three measures and catches 5.3 more points of phishing, which says the case for
+  the higher cutoff is a question for a larger sample rather than a settled one. Both numbers are in
+  <code>phishscope/weights.json</code> and the cutoff is one field, so a reader whose own traffic argues for
+  the other point can test it without refitting anything.</p>
+
   <h2>What it does not do</h2>
   <ul>
     <li><strong>Modern mailing-list mail still trips it.</strong> 4 of 191 held-out 2024-2026 messages are flagged (2.09%). They are legitimate technical posts whose only risk evidence is link volume and plain http; raising the cutoff would cost phishing recall.</li>
     <li><strong>Consumer mail is not measured.</strong> No public, licence-clear corpus of receipts, shipping notifications, account alerts or brand marketing exists, so precision on that kind of mail is unknown rather than good.</li>
-    <li><strong>The gate pack's recall floor is an aspiration, not a result.</strong> On the committed
-    300-message pack at the shipped cutoff of 51, recall is
-    0.88 against a 0.96 floor, precision
-    0.9925 against 0.986, and legitimate mail flagged
-    0.67% against 1.33%. The floors stay in
-    <code>tests/gate.json</code> where they were set; the measurement is written beside them by
-    <code>scripts/measure_gate_pack.py</code> and the test asserts the measurement, so a change is caught
-    and the gap is stated rather than asserted away.</li>
+    <li><strong>The gate pack's recall floor is an aspiration, not a result, and the cutoff is a choice.</strong>
+    The table above this list is the same 300-message pack scored at the cutoff that ships and at the lower
+    cutoff that was in place before the last refit. The floors stay in <code>tests/gate.json</code> where they
+    were set; <code>scripts/measure_gate_pack.py</code> writes the measurement beside them and the test
+    asserts the measurement, so a change is caught and the gap is stated rather than asserted away.</li>
     <li><strong>Transferring to another era's phishing at a 1% false-positive budget is weak.</strong>
     Fitted on phishing_pot, the model finds 0.1304
     of Nazario's phishing at 1% FPR, against a 0.30 aspiration; the other direction finds

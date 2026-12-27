@@ -4,10 +4,24 @@
  "precision": 0.9925,
  "recall": 0.88,
  "ham_false_positive_rate": 0.0067,
+ "rows": [
+  {
+   "threshold": 47,
+   "precision": 0.9929,
+   "recall": 0.9333,
+   "ham_false_positive_rate": 0.0067
+  },
+  {
+   "threshold": 51,
+   "precision": 0.9925,
+   "recall": 0.88,
+   "ham_false_positive_rate": 0.0067
+  }
+ ],
  "floors": {
   "precision": 0.986,
   "recall": 0.96,
   "ham_false_positive_rate": 0.0133
  },
- "gate_threshold_when_written": 47
+ "gate_threshold_when_written": 51
 }

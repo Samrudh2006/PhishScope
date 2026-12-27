@@ -127,6 +127,19 @@ def weight_rows(n: dict) -> str:
     return "\n      ".join(rows)
 
 
+def gate_rows(n: dict) -> str:
+    """The gate pack at each measured cutoff, so the trade is a table and not a claim."""
+    gate = n.get("gate") or {}
+    rows = gate.get("rows") or []
+    out = []
+    for row in rows:
+        shipped = row["threshold"] == gate.get("threshold")
+        out.append("      <tr><td>%d</td><td>%.4f</td><td>%.4f</td><td>%.2f%%</td><td>%s</td></tr>"
+                   % (row["threshold"], row["precision"], row["recall"],
+                      100 * row["ham_false_positive_rate"], "<strong>yes</strong>" if shipped else "no"))
+    return "\n".join(out) if out else "      <tr><td colspan=\"5\">not measured</td></tr>"
+
+
 def weight_note(n: dict) -> str:
     """What the rejected shape cost, computed rather than typed."""
     variants = (n.get("floors") or {}).get("variants") or {}
@@ -364,18 +377,30 @@ def _facts_html(n: dict) -> str:
   </table>
   <p class="note">{weight_note(n)}</p>
 
+  <h2>The cutoff, and what the other one would cost</h2>
+  <table>
+    <caption>The same committed gate pack at two cutoffs, and why the higher one ships</caption>
+    <thead><tr><th>Cutoff</th><th>Precision</th><th>Recall</th><th>Legitimate mail flagged</th><th>Shipped</th></tr></thead>
+    <tbody>
+{gate_rows(n)}
+    </tbody>
+  </table>
+  <p class="note">The shipped cutoff is chosen on the 11,675-message dev split for 95% precision, not on
+  this pack: 300 messages are enough to check a floor, not to move a threshold. On these 300 the lower cutoff
+  is not worse on any of the three measures and catches 5.3 more points of phishing, which says the case for
+  the higher cutoff is a question for a larger sample rather than a settled one. Both numbers are in
+  <code>phishscope/weights.json</code> and the cutoff is one field, so a reader whose own traffic argues for
+  the other point can test it without refitting anything.</p>
+
   <h2>What it does not do</h2>
   <ul>
     <li><strong>Modern mailing-list mail still trips it.</strong> {n['modern_fp']} of {n['modern_n']} held-out 2024-2026 messages are flagged ({pct(n['modern_rate'])}). They are legitimate technical posts whose only risk evidence is link volume and plain http; raising the cutoff would cost phishing recall.</li>
     <li><strong>Consumer mail is not measured.</strong> No public, licence-clear corpus of receipts, shipping notifications, account alerts or brand marketing exists, so precision on that kind of mail is unknown rather than good.</li>
-    <li><strong>The gate pack's recall floor is an aspiration, not a result.</strong> On the committed
-    300-message pack at the shipped cutoff of {n['gate']['threshold'] if n.get('gate') else 0}, recall is
-    {n['gate']['recall'] if n.get('gate') else 0} against a 0.96 floor, precision
-    {n['gate']['precision'] if n.get('gate') else 0} against 0.986, and legitimate mail flagged
-    {pct(n['gate']['ham_false_positive_rate']) if n.get('gate') else 0} against 1.33%. The floors stay in
-    <code>tests/gate.json</code> where they were set; the measurement is written beside them by
-    <code>scripts/measure_gate_pack.py</code> and the test asserts the measurement, so a change is caught
-    and the gap is stated rather than asserted away.</li>
+    <li><strong>The gate pack's recall floor is an aspiration, not a result, and the cutoff is a choice.</strong>
+    The table above this list is the same 300-message pack scored at the cutoff that ships and at the lower
+    cutoff that was in place before the last refit. The floors stay in <code>tests/gate.json</code> where they
+    were set; <code>scripts/measure_gate_pack.py</code> writes the measurement beside them and the test
+    asserts the measurement, so a change is caught and the gap is stated rather than asserted away.</li>
     <li><strong>Transferring to another era's phishing at a 1% false-positive budget is weak.</strong>
     Fitted on phishing_pot, the model finds {n['calib']['pot_to_nazario']['recall_at_fpr_1pct'] if n.get('calib') else 0}
     of Nazario's phishing at 1% FPR, against a 0.30 aspiration; the other direction finds

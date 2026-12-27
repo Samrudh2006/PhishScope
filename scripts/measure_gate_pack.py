@@ -32,6 +32,8 @@ def main() -> int:
     parser.add_argument("--gate", default=os.path.join(ROOT, "tests", "gate.json"))
     parser.add_argument("--weights", default=os.path.join(ROOT, "phishscope", "weights.json"))
     parser.add_argument("--out", default=os.path.join(ROOT, "eval", "results", "gate_pack.json"))
+    parser.add_argument("--also", type=int, nargs="*", default=[47],
+                        help="cutoffs to measure beside the shipped one, so the page can show the trade")
     parser.add_argument("--write", action="store_true")
     args = parser.parse_args()
 
@@ -41,7 +43,7 @@ def main() -> int:
         weights = json.load(fh)
     threshold = flag_threshold(weights["thresholds"])
 
-    tp = fp = tn = fn = 0
+    scored = []
     with gzip.open(args.pack, "rt", encoding="utf-8") as fh:
         for line in fh:
             line = line.strip()
@@ -49,21 +51,28 @@ def main() -> int:
                 continue
             item = json.loads(line)
             raw = item["raw"]
-            analysis = analyze_bytes(raw.encode() if isinstance(raw, str) else raw)
-            flagged = analysis.score >= threshold
-            if item["label"] == "phishing":
-                tp += flagged
-                fn += not flagged
-            else:
-                fp += flagged
-                tn += not flagged
-    n = tp + fp + tn + fn
+            scored.append((item["label"], analyze_bytes(raw.encode() if isinstance(raw, str) else raw).score))
+
+    def measure(cutoff: int) -> dict:
+        tp = sum(1 for label, score in scored if label == "phishing" and score >= cutoff)
+        fn = sum(1 for label, score in scored if label == "phishing" and score < cutoff)
+        fp = sum(1 for label, score in scored if label != "phishing" and score >= cutoff)
+        tn = sum(1 for label, score in scored if label != "phishing" and score < cutoff)
+        return {"threshold": cutoff,
+                "precision": round(tp / (tp + fp), 4) if tp + fp else 0.0,
+                "recall": round(tp / (tp + fn), 4) if tp + fn else 0.0,
+                "ham_false_positive_rate": round(fp / (fp + tn), 4) if fp + tn else 0.0}
+
+    rows = [measure(cutoff) for cutoff in sorted(set([threshold] + list(args.also)))]
+    shipped = next(row for row in rows if row["threshold"] == threshold)
+    n = len(scored)
     payload = {
         "threshold": threshold,
         "n": n,
-        "precision": round(tp / (tp + fp), 4) if tp + fp else 0.0,
-        "recall": round(tp / (tp + fn), 4) if tp + fn else 0.0,
-        "ham_false_positive_rate": round(fp / (fp + tn), 4) if fp + tn else 0.0,
+        "precision": shipped["precision"],
+        "recall": shipped["recall"],
+        "ham_false_positive_rate": shipped["ham_false_positive_rate"],
+        "rows": rows,
         "floors": {"precision": gate["precision"], "recall": gate["recall"],
                    "ham_false_positive_rate": gate["ham_false_positive_rate"]},
         "gate_threshold_when_written": gate["threshold"],
