@@ -15,6 +15,13 @@ against a floor of 13.
 This hashes every tracked file itself and compares it with the blob git holds. A
 mismatch is a file whose content is not what git would commit, whatever git says.
 
+The state is reproducible anywhere with `git update-index --assume-unchanged <path>`
+and then an edit: git reports the file clean and `git add -A` skips it, which is what a
+snapshot restore did by accident in the repository this came from. A same-length edit
+with the mtime put back is not that state on Linux - the ctime still changes and git
+reports the file modified - so proving the guard against that proves nothing.
+tests/test_worktree_guard.py builds a throwaway repository in the real state.
+
 Line endings are normalised to LF on both sides before the comparison, and that is a
 deliberate narrowing worth stating: a Windows checkout writes CRLF for a blob that
 holds LF, and without the normalisation every such file reads as a local edit - which
@@ -74,10 +81,10 @@ def _index_entries() -> list[tuple[str, str, str]]:
     return entries
 
 
-def main() -> int:
+def main(argv=None) -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--quiet", action="store_true")
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
 
     entries = _index_entries()
     if not entries:
