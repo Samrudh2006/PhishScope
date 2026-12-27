@@ -1,4 +1,13 @@
 {
+  "fit": {
+    "engine": "766f2222340f",
+    "features": "beebb742e4b8",
+    "weights_digest": "1a4475afbb4c",
+    "shape": "sign_lock",
+    "features_hash_in_weights": "beebb742e4b8",
+    "dropped_codes": 0,
+    "threshold_rule": "95% dev precision"
+  },
   "model": {
     "file": "phishscope/weights.json",
     "thresholds": {
@@ -12,7 +21,9 @@
       "negatives": 4524,
       "feature_count": 44,
       "l2": 2.0,
-      "source": "eval/results/scores.jsonl"
+      "source": "eval/results/scores.jsonl",
+      "shape": "sign_lock",
+      "features_hash": "beebb742e4b8"
     },
     "dev_metrics": {
       "auc": 0.9778,

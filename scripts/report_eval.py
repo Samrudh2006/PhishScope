@@ -15,13 +15,15 @@ from __future__ import annotations
 import argparse
 import csv
 import json
+import math
 import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from phishscope.evaluate import (apply_model, confusion, flag_threshold, load_cache, modern_slice, per_source, prf,
-                                 roc_auc, sweep)
+from phishscope.evaluate import (apply_model, confusion, engine_fingerprint, features_fingerprint, flag_threshold,
+                                 load_cache, modern_slice, per_source, prf, roc_auc, sweep)
+from phishscope.scoring import model_digest
 
 
 def metrics_block(rows: list[dict], threshold: int) -> dict:
@@ -91,7 +93,21 @@ def main() -> int:
     dev = [r for r in scored if r["split"] == "dev"]
     test_modern = modern_slice(test)
 
+    # Which engine and which fit produced these numbers. A metrics file with no
+    # provenance is a set of numbers that can outlive the model it describes, which
+    # is exactly what happened when the URL-token fix changed the features and the
+    # weights were not refit. scripts/check_fit_freshness.py holds these to the
+    # engine on disk.
     report: dict = {
+        "fit": {
+            "engine": engine_fingerprint(),
+            "features": features_fingerprint(),
+            "weights_digest": model_digest(args.model),
+            "shape": (model.get("trained_on") or {}).get("shape", "unrecorded"),
+            "features_hash_in_weights": (model.get("trained_on") or {}).get("features_hash"),
+            "dropped_codes": len(model.get("dropped_codes") or []),
+            "threshold_rule": model.get("threshold_rule"),
+        },
         "model": {"file": args.model, "thresholds": model["thresholds"],
                   "trained_on": model.get("trained_on", {}), "dev_metrics": model.get("dev_metrics", {})},
         "test_pooled": metrics_block(test, threshold),
@@ -129,6 +145,9 @@ def main() -> int:
         writer.writeheader()
         writer.writerows(sources)
     report["per_source_test"] = sources
+    alt = model.get("alternative_threshold") or {}
+    if alt.get("malicious"):
+        report["fit"]["alternative_test"] = metrics_block(test, math.ceil(float(alt["malicious"])))
 
     with open(os.path.join(args.out_dir, "predictions_test.csv"), "w", encoding="utf-8", newline="") as fh:
         writer = csv.writer(fh)

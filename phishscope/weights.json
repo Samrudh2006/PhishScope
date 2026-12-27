@@ -7,7 +7,9 @@
     "negatives": 4524,
     "feature_count": 44,
     "l2": 2.0,
-    "source": "eval/results/scores.jsonl"
+    "source": "eval/results/scores.jsonl",
+    "shape": "sign_lock",
+    "features_hash": "beebb742e4b8"
   },
   "intercept": -1.901952087812347,
   "weights": {
@@ -65,5 +67,6 @@
     "precision": 0.9562,
     "recall": 0.9334,
     "f1": 0.9447
-  }
+  },
+  "threshold_rule": "95% dev precision"
 }

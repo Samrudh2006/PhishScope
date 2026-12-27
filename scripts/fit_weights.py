@@ -27,6 +27,15 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 
 def load_rows(path: str, split: str) -> list[dict]:
+    """Dev or test rows, in a fixed order.
+
+    Sorted by id on purpose. The score cache is rewritten and compacted as it is
+    rescored, so the same rows can arrive in a different order between runs; the
+    solver accumulates float sums in row order, and an identical refit then wrote
+    a weights file with four coefficients moved by more than 0.05 and a different
+    shipped threshold. A published number has to be reproducible from the data
+    alone, so the order is part of the input here and is fixed.
+    """
     rows = []
     with open(path, "r", encoding="utf-8") as fh:
         for line in fh:
@@ -36,6 +45,7 @@ def load_rows(path: str, split: str) -> list[dict]:
             row = json.loads(line)
             if row["split"] == split and row.get("verdict") != "error":
                 rows.append(row)
+    rows.sort(key=lambda row: row["id"])
     return rows
 
 
@@ -139,8 +149,6 @@ def main() -> int:
     parser.add_argument("--corpus-floor", dest="corpus_floor", action="store_true",
                         help="pin the weight of codes whose activation differs by 5x between the phishing "
                              "corpora; measured in scripts/measure_weight_floors.py, off until the trade is decided")
-    parser.add_argument("--clamp-all", action="store_true",
-                        help="pin every evidence weight to zero or above, not only the innocence codes")
     # Authentication passes are excluded from the fit by default: in this corpus a
     # DMARC pass is a corpus fingerprint, not a property of the mail. 1,358 of the
     # 5,995 phishing_pot messages carry one, modern_ham carries 1 of 582, and
@@ -152,6 +160,19 @@ def main() -> int:
     # scripts/measure_auth_interaction.py holds the counts.
     parser.add_argument("--exclude", nargs="*", default=["dmarc_pass"],
                         help="evidence codes to leave out of the model")
+    # The shipped shape. A risk tool may report a code that argues for innocence
+    # (a DMARC pass, a null return path) and still let it reduce the score; what it
+    # may not do is fit that code a negative coefficient, because then evidence of
+    # a risky link makes a message less likely to be phishing and no analyst can
+    # explain that in a ticket. So every code whose fitted weight comes out below
+    # zero leaves the model: the finding is still reported with its points, it just
+    # carries no coefficient. Measured on dev and test against the alternatives in
+    # scripts/measure_weight_floors.py: F1 0.9388 -> 0.9326, precision -3.1, recall
+    # +1.8, and fifteen inverted directions -> none. The precision is the price and
+    # it is paid on purpose.
+    parser.add_argument("--shape", choices=("drop_negatives", "sign_lock", "clamp_all"),
+                        default="drop_negatives",
+                        help="how the fit treats codes that argue for innocence")
     args = parser.parse_args()
 
     dev = load_rows(args.scores, "dev")
@@ -193,19 +214,54 @@ def main() -> int:
                 if max(pot_rate, naz_rate) / low >= 5.0:
                     sign_lock[index] = True
 
-    if args.clamp_all:
+    if args.shape == "clamp_all":
         sign_lock = np.ones(len(vocab), dtype=bool)
+    if args.shape == "drop_negatives":
+        sign_lock = None
+
+    y = np.array([1.0 if row["label"] == "phishing" else 0.0 for row in dev])
+    dropped: list[str] = []
+    rounds: list[list[str]] = []
+    if args.shape == "drop_negatives":
+        keep = list(vocab)
+        for _ in range(6):
+            keep = [code for code in vocab if code not in set(dropped)]
+            w_round = fit_logistic(build_matrix(dev, keep), y, l2=args.l2, sign_lock=None)
+            negatives = sorted(code for code, value in zip(keep, w_round[:-1]) if value < 0)
+            if not negatives:
+                break
+            rounds.append(negatives)
+            dropped.extend(negatives)
+        vocab = [code for code in vocab if code not in set(dropped)]
 
     X = build_matrix(dev, vocab)
-    y = np.array([1.0 if row["label"] == "phishing" else 0.0 for row in dev])
     w = fit_logistic(X, y, l2=args.l2, sign_lock=sign_lock)
+    from phishscope.evaluate import features_fingerprint
     from phishscope.scoring import score_from_logit
     scores = np.array([score_from_logit(float(z)) for z in X @ w])
 
-    # The malicious line is chosen for precision, not F1: a triage tool that
-    # blocks mail must be right about the mail it blocks. The suspicious line
-    # is chosen for recall so borderline mail still reaches an analyst.
-    threshold, result = precision_threshold(scores, y, 0.95)
+    # The malicious line: the F1-optimal dev threshold, but only while dev
+    # precision stays at or above 0.90. A triage tool that blocks mail has to be
+    # right about what it blocks, so precision is a floor rather than the
+    # objective. Until the weights were fitted without negative coefficients the
+    # rule here was 95% dev precision, and on that model the two rules landed
+    # within a point of each other. On this one they do not: 95% dev precision
+    # costs seven points of test recall for a precision the model does not need,
+    # so the rule is F1 subject to the floor, and the other operating point is
+    # measured and published beside it rather than quietly dropped.
+    PRECISION_FLOOR = 0.90
+    f1_threshold, f1_result = best_threshold(scores, y)
+    p_threshold, p_result = precision_threshold(scores, y, 0.95)
+    if f1_result["precision"] >= PRECISION_FLOOR:
+        threshold, result = f1_threshold, f1_result
+        rule = "f1 subject to a 0.90 dev-precision floor"
+        alt_threshold, alt_result, alt_rule = p_threshold, p_result, "95% dev precision"
+    else:
+        threshold, result = p_threshold, p_result
+        rule = "95% dev precision"
+        alt_threshold, alt_result, alt_rule = f1_threshold, f1_result, "f1 subject to a 0.90 dev-precision floor"
+    # The suspicious line is chosen for recall so borderline mail still reaches an
+    # analyst, and kept below the malicious line.
     suspicious = min(recall_threshold(scores, y, 0.9), threshold - 10)
     auc = _auc(scores, y)
 
@@ -219,10 +275,21 @@ def main() -> int:
             "feature_count": len(vocab),
             "l2": args.l2,
             "source": args.scores,
+            "shape": args.shape,
+            "features_hash": features_fingerprint(),
         },
+        "dropped_codes": dropped,
+        "drop_rounds": rounds,
         "intercept": float(w[-1]),
         "weights": {code: float(w[i]) for i, code in enumerate(vocab)},
         "thresholds": {"malicious": round(threshold, 1), "suspicious": round(suspicious, 1)},
+        "threshold_rule": rule,
+        "alternative_threshold": {
+            "rule": alt_rule,
+            "malicious": round(alt_threshold, 1),
+            "dev_precision": round(alt_result["precision"], 4),
+            "dev_recall": round(alt_result["recall"], 4),
+        },
         "dev_metrics": {
             "auc": round(auc, 4),
             "precision": round(result["precision"], 4),

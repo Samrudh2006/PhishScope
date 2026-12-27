@@ -73,6 +73,20 @@ def _floor() -> int:
         return 1
 
 
+def pytest_available() -> bool:
+    probe = subprocess.run([sys.executable, "-m", "pytest", "--version"],
+                           cwd=ROOT, capture_output=True, text=True)
+    return probe.returncode == 0
+
+
+def unittest_count() -> int:
+    """How many tests unittest alone would have run, for the failure message."""
+    run = subprocess.run([sys.executable, "-m", "unittest", "discover", "-s", "tests", "-q"],
+                         cwd=ROOT, capture_output=True, text=True)
+    found = re.search(r"Ran (\d+) test", run.stderr or "")
+    return int(found.group(1)) if found else 0
+
+
 def _tree_state() -> str:
     try:
         return subprocess.run(["git", "status", "--porcelain"], cwd=ROOT,
@@ -100,16 +114,31 @@ def run_all(verbose: bool = True) -> int:
         elif verbose:
             tail = (result.stdout or result.stderr).strip().splitlines()
             print("ok   %s%s" % (name, ("  " + tail[-1]) if tail else ""))
-    tests = subprocess.run([sys.executable, "-m", "unittest", "discover", "-s", "tests", "-q"],
-                           cwd=ROOT, capture_output=True, text=True)
-    if tests.returncode != 0:
+    # pytest, not unittest, because pytest is what CI runs and the two do not
+    # collect the same tests: this suite has 292 pytest tests and unittest
+    # discovers 44 of them, so a unittest run would have reported "44 tests" as a
+    # pass while 248 tests, red or green, were never looked at. The count and the
+    # runner are printed on every run so a smaller suite cannot read as a pass.
+    if pytest_available():
+        collect = subprocess.run([sys.executable, "-m", "pytest", "--collect-only",
+                                  "-p", "no:cacheprovider"], cwd=ROOT, capture_output=True, text=True)
+        found = re.search(r"(\d+) tests? collected", collect.stdout)
+        count = found.group(1) if found else "?"
+        tests = subprocess.run([sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider"],
+                               cwd=ROOT, capture_output=True, text=True)
+        if tests.returncode != 0:
+            failures += 1
+            print("FAIL the test suite  %s tests (pytest)" % count, file=sys.stderr)
+            for line in (tests.stdout or tests.stderr).strip().splitlines()[-8:]:
+                print("     " + line, file=sys.stderr)
+        elif verbose:
+            print("ok   the test suite  %s tests (pytest)" % count)
+    else:
+        # Not an ok-with-a-caveat: a suite that loses most of its tests is not green.
         failures += 1
-        print("FAIL the test suite", file=sys.stderr)
-        for line in (tests.stderr or tests.stdout).strip().splitlines()[-8:]:
-            print("     " + line, file=sys.stderr)
-    elif verbose:
-        ran = re.search(r"Ran (\d+) test", tests.stderr or "")
-        print("ok   the test suite  %s tests" % (ran.group(1) if ran else ""))
+        print("FAIL the test suite  pytest is not installed, and it is the runner CI uses; "
+              "unittest collects %d of these tests and would report a pass on the rest"
+              % unittest_count(), file=sys.stderr)
     after = _tree_state()
     if after != before:
         changed = sorted({line[3:] for line in after.splitlines()} -

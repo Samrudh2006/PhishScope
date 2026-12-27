@@ -26,14 +26,16 @@ ENGINE_MODULES = ("analyzer", "scoring", "urls", "content", "auth", "htmlscan",
                   "attachments", "eml", "intel", "dnsq")
 
 
-def engine_fingerprint() -> str:
-    """Short hash of the analyser sources and the fitted weights.
+def features_fingerprint() -> str:
+    """Short hash of the analyser sources alone: what a message's features are.
 
-    The weights belong in here: a refit changes every score without touching a
-    single module, so a cache keyed on the sources alone silently reuses rows
-    scored by the previous model and the numbers it reports describe a model that
-    is no longer on disk. That happened once in this repository - a refit wrote
-    "0 rows" and the evaluation would have quoted the old weights.
+    Kept apart from ``engine_fingerprint`` because the two go stale in opposite
+    directions, and the difference cost this repository a published number once.
+    The URL-token fix changed which features the engine produces; the weights were
+    not refit, so weights.json described a fit over codes the engine no longer
+    emits, and the metrics were regenerated from it and looked fresh. The weights
+    file records this hash, and scripts/check_fit_freshness.py compares it, so a
+    features change with no refit is red instead of quietly stale.
     """
     digest = hashlib.sha256()
     for name in ENGINE_MODULES:
@@ -44,6 +46,20 @@ def engine_fingerprint() -> str:
         with open(path, "rb") as fh:
             digest.update(name.encode())
             digest.update(fh.read())
+    return digest.hexdigest()[:12]
+
+
+def engine_fingerprint() -> str:
+    """Short hash of the analyser sources and the fitted weights.
+
+    The weights belong in here: a refit changes every score without touching a
+    single module, so a cache keyed on the sources alone silently reuses rows
+    scored by the previous model and the numbers it reports describe a model that
+    is no longer on disk. That happened once in this repository - a refit wrote
+    "0 rows" and the evaluation would have quoted the old weights.
+    """
+    digest = hashlib.sha256()
+    digest.update(features_fingerprint().encode())
     weights = os.path.join(os.path.dirname(os.path.abspath(__file__)), "weights.json")
     if os.path.exists(weights):
         with open(weights, "rb") as fh:

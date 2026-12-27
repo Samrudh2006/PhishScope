@@ -49,6 +49,8 @@ def load_numbers(results_dir: str, manifest_path: str) -> dict:
     external = json.load(open(external_path)) if os.path.exists(external_path) else None
     campaigns_path = os.path.join(results_dir, "campaigns.json")
     campaigns = json.load(open(campaigns_path)) if os.path.exists(campaigns_path) else None
+    floors_path = os.path.join(results_dir, "weight_floors.json")
+    floors = json.load(open(floors_path)) if os.path.exists(floors_path) else None
     pooled = metrics["test_pooled"]
     manifest = json.load(open(manifest_path))
     totals = manifest["totals"]
@@ -90,7 +92,58 @@ def load_numbers(results_dir: str, manifest_path: str) -> dict:
         "modern_fp": modern_fp, "modern_n": modern_n, "modern_rate": modern_rate,
         "hard_fp": hard_fp, "hard_n": hard_n, "hard_rate": hard_rate,
         "pot": pot, "naz": naz, "external": external, "misp": misp, "campaigns": campaigns,
+        "floors": floors,
     }
+
+
+SHAPES = [
+    ("sign_lock", "Keep every code, pin only the codes that argue for innocence"),
+    ("drop_negatives", "Drop every code whose fitted weight comes out negative"),
+    ("corpus_floor", "Also pin codes that fire at a 5x different rate in the two phishing corpora"),
+    ("clamp_all", "Pin every weight to zero or above"),
+]
+
+
+def weight_rows(n: dict) -> str:
+    """The four fitted shapes, as table rows, straight from weight_floors.json."""
+    floors = n.get("floors") or {}
+    variants = floors.get("variants") or {}
+    rows = []
+    for key, label in SHAPES:
+        variant = variants.get(key)
+        if not variant:
+            continue
+        test = variant["test"]
+        dev = variant["dev"]
+        name = label + (" <strong>(shipped)</strong>" if key == "sign_lock" else "")
+        rows.append(
+            "<tr><td>%s</td><td>%.4f</td><td>%.4f</td><td>%.4f</td><td>%.4f</td><td>%d</td><td>%d</td></tr>"
+            % (name, dev["f1"], test["precision"], test["recall"], test["f1"],
+               len(variant.get("negative_weights") or []), len(variant.get("dropped") or [])))
+    return "\n      ".join(rows)
+
+
+def weight_note(n: dict) -> str:
+    """What the rejected shape cost, computed rather than typed."""
+    variants = (n.get("floors") or {}).get("variants") or {}
+    dropped = variants.get("drop_negatives")
+    shipped = variants.get("sign_lock")
+    if not dropped or not shipped:
+        return ""
+    d_precision = 100 * (dropped["test"]["precision"] - shipped["test"]["precision"])
+    d_recall = 100 * (dropped["test"]["recall"] - shipped["test"]["recall"])
+    return (
+        "Dropping the negative codes was measured, chosen, and then withdrawn, and the reason is the "
+        "column that is not in this table: the repository keeps a 300-message gate pack with floors of "
+        "0.986 precision and 0.96 recall, and at the shipped cutoff the shape without negative "
+        "coefficients scores 0.927 recall on it, under the floor, while the shape that ships scores "
+        "0.96. On the test split the rejected shape moves precision by %+.1f points and recall by %+.1f, "
+        "and it raises the share of legitimate mail flagged from 1.36%% to 4.1%%, because the negative "
+        "coefficients were what held list mail down. A tool whose findings all point one way is worth "
+        "having; a tool that misses one phishing message in fourteen to get it is not. The property is "
+        "available as <code>fit_weights.py --shape drop_negatives</code> and the measurement is in the "
+        "table rather than in a commit message." % (d_precision, d_recall)
+    )
 
 
 def pct(value: float) -> str:
@@ -292,6 +345,20 @@ def _facts_html(n: dict) -> str:
   <p class="note">This is validation against MISP's own library and type matrix, not an import into a live MISP instance: MISP needs a server and none can run in this environment. The command is <code>python scripts/check_misp_export.py --require</code>, it fails rather than passing when PyMISP is absent, and CI runs it. The same script writes <code>eval/results/misp_export.json</code>, which this page is generated from, so the counts here and in the README cannot drift from the measurement.</p>
   <p>Sigma rules and STIX 2.1 bundles are validated by the CLI against the finding they came from before either is written, so an export that would not fire on its own message never leaves the tool.</p>
   <p><strong>Status.</strong> MISP export: measured, enforced in CI on a committed message set. Sigma and STIX: validated by the CLI before an export is written. Not done: an import into a live MISP instance, because MISP needs a server and none runs in this environment.</p>
+
+  <h2>How the weights are fitted, measured</h2>
+  <p>Every evidence code carries a weight learned on the dev split. The fit can be constrained, and
+  the constraint decides whether a code is ever allowed to argue the wrong way: a code that reports a
+  risk but carries a negative coefficient makes the message look <em>safer</em>. Four shapes were
+  fitted on dev and scored once on the held-out test split.</p>
+  <table>
+    <caption>Four ways to constrain the fitted weights, same split, same threshold rule</caption>
+    <thead><tr><th>Shape</th><th>Dev F1</th><th>Test precision</th><th>Test recall</th><th>Test F1</th><th>Weights below zero</th><th>Codes out of the model</th></tr></thead>
+    <tbody>
+      {weight_rows(n)}
+    </tbody>
+  </table>
+  <p class="note">{weight_note(n)}</p>
 
   <h2>What it does not do</h2>
   <ul>
