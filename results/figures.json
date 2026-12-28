@@ -12,7 +12,8 @@
    ],
    "computed": 5112,
    "note": "de-duplicated real messages, grouped so campaign variants cannot straddle the split",
-   "derivable": true
+   "derivable": true,
+   "hub_name": "Held-out test messages"
   },
   {
    "name": "Precision",
@@ -67,16 +68,29 @@
    ],
    "computed": 0.019,
    "note": "false-positive rate over ham only, not over all non-phishing mail",
-   "derivable": true
+   "derivable": true,
+   "hub_name": "Ham false positive rate"
+  },
+  {
+   "name": "Deployed cutoff",
+   "value": "50",
+   "file": "eval/results/metrics.json",
+   "keys": [
+    "test_pooled.threshold"
+   ],
+   "computed": 50,
+   "note": "the integer cutoff the shipped verdict uses; the model's own boundary is 49.5 and scores are integers, so the two agree at 50",
+   "derivable": true,
+   "hub_name": "Deployed cutoff"
   },
   {
    "name": "Tests",
-   "value": "427",
+   "value": "429",
    "file": "eval/results/test_count.json",
    "keys": [
     "count"
    ],
-   "computed": 427,
+   "computed": 429,
    "note": "collected by the build, run by CI",
    "derivable": true
   },

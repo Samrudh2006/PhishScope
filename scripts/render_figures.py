@@ -26,12 +26,16 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "results", "figures.json")
 
-# (name, file, key, kind, note). The key is resolved inside the file; the kind decides how
-# the value is written for a reader, and the same function formats both sides of the check,
-# so a value cannot disagree with its file over rounding.
+# (name, file, key, kind, note[, hub_name]). The key is resolved inside the file; the kind
+# decides how the value is written for a reader, and the same function formats both sides of
+# the check, so a value cannot disagree with its file over rounding. hub_name is the label the
+# hub page uses for the same figure, when it uses a different one: it is a mapping, not a
+# second value, and a label the hub uses that this file does not carry is reported rather than
+# invented.
 FIGURES = [
     ("Held-out messages", "eval/results/metrics.json", "test_pooled.n", "int",
-     "de-duplicated real messages, grouped so campaign variants cannot straddle the split"),
+     "de-duplicated real messages, grouped so campaign variants cannot straddle the split",
+     "Held-out test messages"),
     ("Precision", "eval/results/metrics.json", "test_pooled.precision", "rate3",
      "at the shipped cutoff of 50"),
     ("Recall", "eval/results/metrics.json", "test_pooled.recall", "rate3", "at the same cutoff"),
@@ -39,7 +43,11 @@ FIGURES = [
     ("ROC AUC", "eval/results/metrics.json", "test_pooled.roc_auc", "rate3",
      "ranking quality, independent of the cutoff"),
     ("Ham flagged", "eval/results/metrics.json", "test_pooled.ham_false_positive_rate", "pct2",
-     "false-positive rate over ham only, not over all non-phishing mail"),
+     "false-positive rate over ham only, not over all non-phishing mail",
+     "Ham false positive rate"),
+    ("Deployed cutoff", "eval/results/metrics.json", "test_pooled.threshold", "int",
+     "the integer cutoff the shipped verdict uses; the model's own boundary is 49.5 and scores "
+     "are integers, so the two agree at 50", "Deployed cutoff"),
     ("Tests", "eval/results/test_count.json", "count", "int", "collected by the build, run by CI"),
     ("Cross-corpus AUC, phishing_pot to Nazario", "eval/results/cross_corpus.json",
      "pot_to_nazario.test_auc", "rate3", "fit on one corpus, scored on the other"),
@@ -85,11 +93,13 @@ def formatted(value, kind: str) -> str:
 
 def build() -> dict:
     figures = []
-    for name, rel, key, kind, note in FIGURES:
+    for entry in FIGURES:
+        name, rel, key, kind, note = entry[:5]
+        hub_name = entry[5] if len(entry) > 5 else None
         with open(os.path.join(ROOT, rel), encoding="utf-8") as handle:
             document = json.load(handle)
         computed = resolve(document, key)
-        figures.append({
+        figure = {
             "name": name,
             "value": formatted(computed, kind),
             "file": rel,
@@ -97,7 +107,10 @@ def build() -> dict:
             "computed": computed,
             "note": note,
             "derivable": True,
-        })
+        }
+        if hub_name:
+            figure["hub_name"] = hub_name
+        figures.append(figure)
     # The engine version the figures were measured on, not the model's description string.
     sys.path.insert(0, ROOT)
     from phishscope.analyzer import __version__ as version

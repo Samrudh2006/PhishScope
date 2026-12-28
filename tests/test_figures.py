@@ -58,3 +58,30 @@ def test_a_wrong_published_value_is_caught():
     finally:
         with open(PUBLISHED, "w", encoding="utf-8") as fh:
             fh.write(original)
+
+
+def test_the_hub_labels_that_differ_are_mapped_not_renamed():
+    """The hub names three figures differently. A hub_name is a mapping to the same value; if
+    one ever maps to a figure whose value disagrees with the hub's, that is a real conflict and
+    it belongs in the open, not renamed away."""
+    figures = {f["name"]: f for f in _figures()["figures"]}
+    for name, hub in (("Held-out messages", "Held-out test messages"),
+                      ("Ham flagged", "Ham false positive rate"),
+                      ("Deployed cutoff", "Deployed cutoff")):
+        assert name in figures, name
+        assert figures[name].get("hub_name") == hub, (name, figures[name].get("hub_name"))
+    hubs = [f["hub_name"] for f in _figures()["figures"] if f.get("hub_name")]
+    assert len(hubs) == len(set(hubs)), hubs
+
+
+def test_the_deployed_cutoff_is_the_integer_the_evaluator_uses():
+    """The hub's label is "Deployed cutoff", so the figure has to be the cutoff the shipped
+    verdict applies, not the model's float boundary."""
+    import math
+    from phishscope.evaluate import flag_threshold
+
+    figures = {f["name"]: f for f in _figures()["figures"]}
+    with open(os.path.join(ROOT, "phishscope", "weights.json"), encoding="utf-8") as fh:
+        thresholds = json.load(fh)["thresholds"]
+    assert figures["Deployed cutoff"]["value"] == str(flag_threshold(thresholds))
+    assert flag_threshold(thresholds) == math.ceil(float(thresholds["malicious"]))
