@@ -81,16 +81,18 @@ def load_numbers(results_dir: str, manifest_path: str) -> dict:
     # orders of magnitude: 1,721 messages in phishing_pot, 8 in nazario_2005. A bare point
     # estimate invites a comparison the data cannot support, so the interval is rendered
     # from the file beside it and never typed.
-    def ci(row: dict, key: str, scale: float = 1.0) -> str:
+    def ci(row: dict, key: str, scale: float = 1.0, places: int = 3) -> str:
         low, high = row.get(f"{key}_ci_low") or "", row.get(f"{key}_ci_high") or ""
         if not low or not high:
             return "&mdash;"
-        return f"{scale * float(low):.3f}&ndash;{scale * float(high):.3f}"
+        return f"{scale * float(low):.{places}f}&ndash;{scale * float(high):.{places}f}"
 
     def rate_cell(row: dict, key: str, total: int) -> str:
         if not total:
             return "&mdash;"
-        return f"{100 * float(row[key]):.2f}% [{ci(row, key, 100)}%]"
+        # A rate reads in percent, so its interval does too, at the precision the rate is
+        # quoted to: "6.91-22.66%" and not "6.910-22.660%".
+        return f"{100 * float(row[key]):.2f}% [{ci(row, key, 100, 2)}%]"
 
     per_source_order = ["phishing_pot", "nazario_0", "nazario_1", "nazario_2", "nazario_3",
                         "nazario_2005", "spamassassin_easy_ham", "spamassassin_easy_ham_2",
