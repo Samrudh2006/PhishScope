@@ -228,7 +228,7 @@ $ phishscope export report.eml --format stix  --out bundle.json
 
 **Interoperability, measured.** Over 25 real phishing messages committed as a
 fixture set (`tests/fixtures/misp/`, hashes in its manifest): **25 events, every
-one parsed by PyMISP, 39 attributes round-tripped with their type and category
+one parsed by PyMISP, 35 attributes round-tripped with their type and category
 intact, and every pair accepted by MISP's own `describeTypes.json` matrix** -
 `python scripts/check_misp_export.py --require`, which CI runs and which fails
 if PyMISP is absent rather than passing unmeasured. Point it at the full corpus

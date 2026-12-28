@@ -1,5 +1,5 @@
 {
-  "attributes": 39,
+  "attributes": 35,
   "events": 25,
   "messages": 25,
   "messages_from": "tests/fixtures/misp",
