@@ -100,6 +100,21 @@ def main() -> int:
             if got.replace("**", "") != expect:
                 problems.append(f"{label}: column {index + 1} reads {got}, measured {expect}")
 
+    # The console-cost sentence quotes four numbers from the timing the analyser records.
+    speed_path = os.path.join(ROOT, "eval", "results", "engine_speed.json")
+    if not os.path.exists(speed_path):
+        problems.append("eval/results/engine_speed.json is missing: run scripts/check_engine_speed.py")
+    else:
+        with open(speed_path, encoding="utf-8") as fh:
+            speed = json.load(fh)
+        for want, what in ((f"{speed['n']} real messages", "the number of timed messages"),
+                           (f"median of {speed['median_ms']} ms", "the median cost"),
+                           (f"p95 {speed['p95_ms']} ms", "the p95 cost"),
+                           (f"slowest {speed['max_ms']} ms", "the slowest message")):
+            checks += 1
+            if want not in readme:
+                problems.append(f"README does not carry {what}: expected '{want}'")
+
     # The cross-corpus table is typed as well, and it carries the argument the whole
     # README makes about the tool's limit: one direction keeps its ranking and loses its
     # operating point, the other loses its ranking. A stale row here would be a stale

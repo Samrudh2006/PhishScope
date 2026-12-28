@@ -1,0 +1,18 @@
+{
+  "source": "web/static/data/replay.json",
+  "what": "wall-clock milliseconds for one message, timed inside phishscope.analyzer",
+  "runtime": "CPython, on the machine that built the capture",
+  "engine_version": "1.0.2",
+  "n": 92,
+  "median_ms": 1.59,
+  "p95_ms": 3.38,
+  "max_ms": 8.41,
+  "mean_ms": 1.85,
+  "total_ms": 170.05,
+  "by_verdict": {
+    "malicious": 53,
+    "suspicious": 17,
+    "benign": 22
+  },
+  "caveat": "WebAssembly in the browser is slower than this; this is a floor, not the console's speed."
+}

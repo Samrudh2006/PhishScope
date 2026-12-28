@@ -61,6 +61,8 @@ def load_numbers(results_dir: str, manifest_path: str) -> dict:
     gate = json.load(open(gate_path)) if os.path.exists(gate_path) else None
     calib_path = os.path.join(results_dir, "calibration.json")
     calib = json.load(open(calib_path)) if os.path.exists(calib_path) else None
+    speed_path = os.path.join(results_dir, "engine_speed.json")
+    speed = json.load(open(speed_path)) if os.path.exists(speed_path) else None
     floors_path = os.path.join(results_dir, "weight_floors.json")
     floors = json.load(open(floors_path)) if os.path.exists(floors_path) else None
     pooled = metrics["test_pooled"]
@@ -136,6 +138,7 @@ def load_numbers(results_dir: str, manifest_path: str) -> dict:
         "corpus": totals["messages"], "dev": totals["dev"], "test": totals["test"],
         "modern_fp": modern_fp, "modern_n": modern_n, "modern_rate": modern_rate,
         "hard_fp": hard_fp, "hard_n": hard_n, "hard_rate": hard_rate,
+        "speed": speed,
         "pot": pot, "naz": naz, "external": external, "misp": misp, "campaigns": campaigns,
         "floors": floors, "gate": gate, "calib": calib,
         "per_source_rows": per_source_rows,
@@ -273,6 +276,8 @@ Held-out test split of {n['n']:,} messages ({n['phishing']:,} phishing, {n['ham'
 Corpus: {n['corpus']:,} de-duplicated real messages from the Apache SpamAssassin public corpus (2002-2005), Jose Nazario's phishing corpus, rf-peixoto/phishing_pot and 581 messages from the Apache public mailing-list archives (2024-2026). Split {n['dev']:,} dev / {n['test']:,} test, grouped by sender domain and normalised subject so campaign variants cannot straddle the split.
 
 Cross-corpus (fit on one corpus, score another): phishing_pot -> Nazario F1 {n['pot'].get('f1', 0):.3f}, ROC AUC {n['pot'].get('roc_auc', 0):.3f} [{n['pot_auc_ci']}]; Nazario -> phishing_pot F1 {n['naz'].get('f1', 0):.3f}, ROC AUC {n['naz'].get('roc_auc', 0):.3f} [{n['naz_auc_ci']}]. Intervals are a seeded bootstrap of the test set; the two do not overlap.
+
+Cost, measured (`eval/results/engine_speed.json`): the analyser times itself on every run, and the {n['speed']['n']} real messages in the committed console capture took a median of {n['speed']['median_ms']} ms each (p95 {n['speed']['p95_ms']} ms, slowest {n['speed']['max_ms']} ms, {n['speed']['total_ms']} ms for all {n['speed']['n']}). That is CPython on the machine that built the capture. The console runs the same engine under WebAssembly in your tab, which is slower, so this is a floor and not the console's speed; the console prints its own per-message time after every scan.
 
 Campaign grouping, measured on real mail (`eval/results/campaigns.json`): the committed 300-message gate pack gives {camp['gate_pack']['campaigns']:,} campaigns with {camp['gate_pack']['in_multi_message_campaigns']} messages ({pct(camp['gate_pack']['share_in_multi_message_campaigns'])}) in a wave of two or more, largest {camp['gate_pack']['largest']}; 6,000 real phishing_pot messages give {camp['phishing_pot']['campaigns']:,} campaigns with {camp['phishing_pot']['in_multi_message_campaigns']:,} ({pct(camp['phishing_pot']['share_in_multi_message_campaigns'])}) in a wave, largest {camp['phishing_pot']['largest']}. {camp['gate_pack']['campaigns_holding_more_than_one_label']} of {camp['gate_pack']['campaigns']:,} gate-pack campaigns hold both a phishing and a ham message.
 
@@ -429,6 +434,15 @@ def _facts_html(n: dict) -> str:
   <p>A queue of reported mail is not a list of independent messages: one wave sends the same page,
   the same attachment or the same subject line from a rotating set of hosts. <code>phishscope cluster</code>
   groups what shares that evidence, so one wave is one incident.</p>
+  <table>
+    <caption>Cost of one message, from the timing the analyser records on every run</caption>
+    <thead><tr><th>Messages</th><th>Median</th><th>95th percentile</th><th>Slowest</th><th>Runtime</th></tr></thead>
+    <tbody>
+      <tr><td>{n['speed']['n']}</td><td>{n['speed']['median_ms']} ms</td><td>{n['speed']['p95_ms']} ms</td><td>{n['speed']['max_ms']} ms</td><td>CPython, machine that built the capture</td></tr>
+    </tbody>
+  </table>
+  <p class="note">The analyser times itself with <code>perf_counter</code> around the whole analysis, so every scored message carries its own cost; these are the {n['speed']['n']} real messages in the committed console capture. The console runs the same engine under WebAssembly, which is slower, so treat this as a floor rather than as the console's speed: the console prints its own number after each scan, in the tab it ran in.</p>
+
   <table>
     <caption>Campaigns found in real mail, computed from each message's own evidence</caption>
     <thead><tr><th>Corpus</th><th>Messages</th><th>Campaigns</th><th>In a wave of 2+</th><th>Largest</th></tr></thead>

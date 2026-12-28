@@ -230,6 +230,19 @@ def main(argv: list[str] | None = None) -> int:
                             f"(its 95% interval and slice size)")
 
 
+    # What the console costs is a measurement too, and it comes from the timing the
+    # analyser records on every run: the page must state the median and the p95 from
+    # eval/results/engine_speed.json, or a reader is told a cost nothing measured.
+    speed_file = os.path.join(ROOT, "eval", "results", "engine_speed.json")
+    if not os.path.exists(speed_file):
+        failures.append("eval/results/engine_speed.json is missing: run scripts/check_engine_speed.py")
+    else:
+        speed = json.load(open(speed_file, encoding="utf-8"))
+        for want in (f"{speed['median_ms']} ms", f"{speed['p95_ms']} ms"):
+            checks += 1
+            if want not in page:
+                failures.append(f"page does not state the engine cost {want} from engine_speed.json")
+
     # The test count is collected by the build, not typed: scripts/test_count.py writes
     # eval/results/test_count.json and every "N tests" on the page must be that number.
     # Every occurrence, not one: a page that says 272 in one place and 270 in another

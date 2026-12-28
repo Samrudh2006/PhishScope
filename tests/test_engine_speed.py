@@ -1,0 +1,50 @@
+"""The console's cost figure, and the file it comes from.
+
+The page states what a message costs in engine time. The number is not typed: it is
+derived from the timing the analyser records on every run and stored in the committed
+console capture, so the only way it can be wrong is if the derived file drifts from
+the capture. That is what these tests check, because a stale cost figure reads as a
+benchmark.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+
+from scripts.check_engine_speed import CAPTURE, OUT, summarise
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+
+def _committed(path: str) -> dict:
+    with open(os.path.join(ROOT, path), encoding="utf-8") as fh:
+        return json.load(fh)
+
+
+def test_the_committed_file_is_what_the_capture_produces():
+    assert _committed(OUT) == summarise(os.path.join(ROOT, CAPTURE)), (
+        "eval/results/engine_speed.json no longer matches the committed capture; "
+        "run scripts/check_engine_speed.py")
+
+
+def test_the_summary_covers_every_message_in_the_capture():
+    summary = summarise(os.path.join(ROOT, CAPTURE))
+    capture = _committed(CAPTURE)
+    assert summary["n"] == len(capture["items"])
+    assert sum(summary["by_verdict"].values()) == summary["n"]
+    assert summary["engine_version"] == capture["engine_version"]
+
+
+def test_the_percentiles_are_ordered():
+    summary = summarise(os.path.join(ROOT, CAPTURE))
+    assert 0 < summary["median_ms"] <= summary["p95_ms"] <= summary["max_ms"]
+    assert summary["median_ms"] <= summary["mean_ms"] <= summary["max_ms"]
+
+
+def test_the_figure_says_it_is_a_floor_and_not_the_console_speed():
+    """The capture is CPython; the console is WebAssembly, which is slower. A page that
+    stated this number as the console's speed would be wrong in the flattering direction."""
+    summary = summarise(os.path.join(ROOT, CAPTURE))
+    assert "WebAssembly" in summary["caveat"]
+    assert "CPython" in summary["runtime"]

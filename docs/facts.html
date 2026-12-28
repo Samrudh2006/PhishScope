@@ -134,6 +134,15 @@
   <p>A queue of reported mail is not a list of independent messages: one wave sends the same page,
   the same attachment or the same subject line from a rotating set of hosts. <code>phishscope cluster</code>
   groups what shares that evidence, so one wave is one incident.</p>
+  <p class="tcap">Cost of one message, from the timing the analyser records on every run</p><div class="tscroll"><table>
+    
+    <thead><tr><th>Messages</th><th>Median</th><th>95th percentile</th><th>Slowest</th><th>Runtime</th></tr></thead>
+    <tbody>
+      <tr><td>92</td><td>1.59 ms</td><td>3.38 ms</td><td>8.41 ms</td><td>CPython, machine that built the capture</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">The analyser times itself with <code>perf_counter</code> around the whole analysis, so every scored message carries its own cost; these are the 92 real messages in the committed console capture. The console runs the same engine under WebAssembly, which is slower, so treat this as a floor rather than as the console's speed: the console prints its own number after each scan, in the tab it ran in.</p>
+
   <p class="tcap">Campaigns found in real mail, computed from each message's own evidence</p><div class="tscroll"><table>
     
     <thead><tr><th>Corpus</th><th>Messages</th><th>Campaigns</th><th>In a wave of 2+</th><th>Largest</th></tr></thead>

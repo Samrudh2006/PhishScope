@@ -1,0 +1,86 @@
+#!/usr/bin/env python3
+"""What the engine costs per message, from the timing it records on every run.
+
+`phishscope/analyzer.py` times itself with ``perf_counter`` around the whole analysis
+and stores the result on the analysis object, so every message that has ever been
+scored carries its own cost. The replay capture committed for the console holds 92
+real messages with those timings, and nothing has ever read them: the page says the
+console runs the engine in your browser and never says what that costs.
+
+    python3 scripts/check_engine_speed.py            # write eval/results/engine_speed.json
+    python3 scripts/check_engine_speed.py --check    # fail if the file is stale
+
+The number is CPython on the machine that built the capture. The browser runs the same
+engine under WebAssembly, which is slower, so this is a floor and the page says so.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import statistics
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+CAPTURE = os.path.join(ROOT, "web", "static", "data", "replay.json")
+OUT = os.path.join(ROOT, "eval", "results", "engine_speed.json")
+
+
+def summarise(capture_path: str) -> dict:
+    with open(capture_path, encoding="utf-8") as fh:
+        capture = json.load(fh)
+    items = capture["items"]
+    timings = sorted(float(item["elapsed_ms"]) for item in items)
+    if not timings:
+        raise SystemExit("the replay capture holds no timings")
+    by_verdict: dict[str, int] = {}
+    for item in items:
+        by_verdict[item["verdict"]] = by_verdict.get(item["verdict"], 0) + 1
+    return {
+        "source": "web/static/data/replay.json",
+        "what": "wall-clock milliseconds for one message, timed inside phishscope.analyzer",
+        "runtime": "CPython, on the machine that built the capture",
+        "engine_version": capture.get("engine_version"),
+        "n": len(timings),
+        "median_ms": round(statistics.median(timings), 2),
+        "p95_ms": round(timings[min(len(timings) - 1, int(round(0.95 * (len(timings) - 1))))], 2),
+        "max_ms": round(timings[-1], 2),
+        "mean_ms": round(statistics.fmean(timings), 2),
+        "total_ms": round(sum(timings), 2),
+        "by_verdict": by_verdict,
+        "caveat": "WebAssembly in the browser is slower than this; this is a floor, not the console's speed.",
+    }
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--check", action="store_true")
+    args = parser.parse_args()
+
+    summary = summarise(CAPTURE)
+    if args.check:
+        if not os.path.exists(OUT):
+            print(f"{OUT} is missing: run scripts/check_engine_speed.py")
+            return 1
+        with open(OUT, encoding="utf-8") as fh:
+            committed = json.load(fh)
+        if committed != summary:
+            print("eval/results/engine_speed.json does not match the committed capture; "
+                  "run scripts/check_engine_speed.py")
+            return 1
+        print(f"ok  engine speed matches the capture: median {summary['median_ms']} ms, "
+              f"p95 {summary['p95_ms']} ms over {summary['n']} messages")
+        return 0
+
+    with open(OUT, "w", encoding="utf-8") as fh:
+        json.dump(summary, fh, indent=2)
+        fh.write("\n")
+    print(f"n={summary['n']} median={summary['median_ms']} ms p95={summary['p95_ms']} ms "
+          f"max={summary['max_ms']} ms total={summary['total_ms']} ms "
+          f"({summary['runtime']})")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
