@@ -360,9 +360,9 @@ def _facts_html(n: dict) -> str:
 <header class="topbar">
   <div class="brand">
     <svg viewBox="0 0 32 32" aria-hidden="true">
-      <circle cx="14.5" cy="14.5" r="8" fill="none" stroke="#f4f1ea" stroke-width="3.6"/>
-      <path d="M20.5 20.5 L26 26" stroke="#f4f1ea" stroke-width="3.6" stroke-linecap="round"/>
-      <circle cx="14.5" cy="14.5" r="3" fill="#b42318"/>
+      <circle cx="14.5" cy="14.5" r="8" fill="none" stroke="#fffdf7" stroke-width="3.6"/>
+      <path d="M20.5 20.5 L26 26" stroke="#fffdf7" stroke-width="3.6" stroke-linecap="round"/>
+      <circle cx="14.5" cy="14.5" r="3" fill="#a3231f"/>
     </svg>
     <span class="name">PhishScope</span>
     <span class="version">facts</span>

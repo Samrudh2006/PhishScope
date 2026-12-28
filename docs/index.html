@@ -5,13 +5,13 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>PhishScope - a phishing verdict with the evidence attached</title>
 <meta name="description" content="PhishScope reads a raw .eml and returns SPF, DKIM and DMARC as recorded, every risky link and attachment, and an explainable 0-100 verdict. Measured on 5,116 held-out messages. Runs in the browser.">
-<meta name="theme-color" content="#f7f4ec">
+<meta name="theme-color" content="#fdf7e8">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="stylesheet" href="fonts/fonts.css">
 <style>
 :root{
-  --paper:#f7f4ec; --card:#fffdf8; --ink:#14140e; --soft:#33322a; --muted:#67665c;
-  --line:#ddd6c8; --line2:#b9ae98; --accent:#1b3a6b; --ochre:#8a5a2b; --brick:#8a2f1d;
+  --paper:#fdf7e8; --card:#fffdf7; --ink:#221a0b; --soft:#3a3018; --muted:#6d6045;
+  --line:#e7d9ae; --line2:#c9b98c; --accent:#221a0b; --ochre:#8a6508; --brick:#a3231f;
   --sans:'Archivo',system-ui,sans-serif; --serif:'Fraunces',Georgia,serif;
   --mono:'JetBrains Mono',ui-monospace,monospace; --te:'Gurajada',sans-serif;
 }
@@ -37,7 +37,7 @@ nav .src{border:1px solid var(--line2);padding:6px 13px;color:var(--ink)}
 .hero h1 em{font-style:normal;color:var(--accent)}
 .lede{color:var(--soft);font-size:16px;max-width:46ch;margin:0 0 22px}
 .btns{display:flex;gap:10px;flex-wrap:wrap}
-.btn{display:inline-block;background:var(--ink);color:#f7f4ec;padding:11px 18px;font:500 13.5px/1 var(--sans);border:1px solid var(--ink)}
+.btn{display:inline-block;background:var(--ink);color:#fdf7e8;padding:11px 18px;font:500 13.5px/1 var(--sans);border:1px solid var(--ink)}
 .btn.alt{background:transparent;color:var(--ink);border:1px solid var(--line2)}
 .btn:hover{text-decoration:none}
 .inst{margin-top:20px;border:1px solid var(--line);background:var(--card);padding:12px 14px;font:12px/1.9 var(--mono);color:var(--soft)}
@@ -75,7 +75,7 @@ th{white-space:nowrap}
 .tscroll{overflow-x:auto}
 .note{margin:18px 0 0;color:var(--muted);font-size:13.5px;max-width:74ch}
 .note b{color:var(--ink)}
-.limits{border-left:2px solid var(--brick);background:#fbf8f1;padding:10px 22px}
+.limits{border-left:2px solid var(--brick);background:#ffffff;padding:10px 22px}
 .limits ul{margin:0;padding-left:18px;color:var(--soft)}
 .limits li{margin:9px 0}
 .limits b{color:var(--ink)}
@@ -117,7 +117,7 @@ footer{padding:26px 0 40px;border-top:1px solid var(--line);color:var(--muted);f
   .pbar span{white-space:nowrap}
 }
 
-:root{--accent:#4A3560}
+:root{--accent:#5a4a1f}
 
 /* shared structural pieces for the layout variants */
 .hero-band{position:relative;border-bottom:1px solid var(--rule)}
