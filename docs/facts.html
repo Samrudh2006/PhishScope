@@ -142,6 +142,11 @@
       <tr><td>5,112</td><td>1.87 ms</td><td>19.75 ms</td><td>87.85 ms</td><td>CPython, whole held-out split</td></tr>
     </tbody>
   </table></div>
+  <p class="note">"Nothing uploaded" is audited, not asserted: the console's own code makes five reads of
+  its own files and two loads of the Python runtime from a CDN, sends no request body and opens no channel, so no
+  message content can leave the tab. That audit reads the code (<code>scripts/check_no_uplink.py</code>) rather
+  than watching the network, and it fails on a beacon, a socket, a non-GET request or an origin not on its list.</p>
+
   <p class="note">Checked in a real tab, not only here: on 2026-12-28 the console was opened
   in Chrome, a server-side tab with no install, no account and no key, the bundled sample message was loaded and analysed, and it came back
   malicious 100 in 6 ms, with the engine ready

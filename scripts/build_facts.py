@@ -450,6 +450,11 @@ def _facts_html(n: dict) -> str:
       <tr><td>{n['speed']['held_out']['n']:,}</td><td>{n['speed']['held_out']['median_ms']} ms</td><td>{n['speed']['held_out']['p95_ms']} ms</td><td>{n['speed']['held_out']['max_ms']} ms</td><td>CPython, whole held-out split</td></tr>
     </tbody>
   </table>
+  <p class="note">"Nothing uploaded" is audited, not asserted: the console's own code makes five reads of
+  its own files and two loads of the Python runtime from a CDN, sends no request body and opens no channel, so no
+  message content can leave the tab. That audit reads the code (<code>scripts/check_no_uplink.py</code>) rather
+  than watching the network, and it fails on a beacon, a socket, a non-GET request or an origin not on its list.</p>
+
   <p class="note">Checked in a real tab, not only here: on {n['browser']['checked_on']} the console was opened
   in {n['browser']['browser']}, the bundled sample message was loaded and analysed, and it came back
   {n['browser']['verdict']} {n['browser']['score']} in {n['browser']['analysis_ms']} ms, with the engine ready
