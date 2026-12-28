@@ -41,8 +41,10 @@ def test_the_record_carries_a_date_and_says_what_it_does_not_cover():
     record = _record()
     assert record["checked_on"].startswith("2026-")
     assert "spot check" in record["caveat"]
-    assert "not measured" in record["engine_ready_note"], (
-        "the warm load is measured and the cold load is not; the record has to say which")
+    assert "cold" in record["engine_ready_note"], (
+        "the record has to say which figure is warm and which is cold")
+    assert record["cold_load"]["analysis_ms"] > record["analysis_ms"], (
+        "a cold load costs more than a warm one, or one of the two is mislabelled")
 
 
 def test_the_record_is_a_browser_run_and_not_a_local_one():

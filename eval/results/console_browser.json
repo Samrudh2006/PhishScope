@@ -8,8 +8,15 @@
   "score": 100,
   "analysis_ms": 6,
   "engine_ready_ms": 3285,
-  "engine_ready_note": "warm: the Python runtime was already cached in that tab from an earlier load. The cold load is the 8-12 s the console estimates, and it was not measured.",
+  "engine_ready_note": "the warm figure is the runtime already cached in the tab; the cold figure is the same browser before it had ever loaded the runtime, measured by the click that a stranger makes",
   "engine_version": "1.0.2",
-  "caveat": "one message, one tab, one day. This is a spot check that the demo runs, not a benchmark of the browser.",
-  "engine_ready_s": 3.3
+  "caveat": "two runs, two tabs, two days. This is a spot check that the demo runs from one click, not a benchmark of the browser.",
+  "engine_ready_s": 3.3,
+  "cold_load": {
+    "analysis_ms": 11318,
+    "what": "the first analysis in a browser that had never loaded the Python runtime, including the runtime fetch and start",
+    "how": "clicked Use now on the live landing page, which lands on console.html?run=1 and analyses the bundled sample",
+    "checked_on": "2026-12-29",
+    "analysis_s": 11.3
+  }
 }

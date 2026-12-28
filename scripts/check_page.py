@@ -251,7 +251,8 @@ def main(argv: list[str] | None = None) -> int:
         failures.append("eval/results/console_browser.json is missing: the browser claim has no record")
     else:
         browser = json.load(open(browser_file, encoding="utf-8"))
-        for want in (f"{browser['analysis_ms']} ms", f"{browser['engine_ready_s']} s"):
+        for want in (f"{browser['analysis_ms']} ms", f"{browser['engine_ready_s']} s",
+                     f"{browser['cold_load']['analysis_ms']:,} ms"):
             checks += 1
             if want not in page:
                 failures.append(f"page does not state the browser check {want} from console_browser.json")

@@ -450,7 +450,9 @@ def _facts_html(n: dict) -> str:
   <p class="note">Checked in a real tab, not only here: on {n['browser']['checked_on']} the console was opened
   in {n['browser']['browser']}, the bundled sample message was loaded and analysed, and it came back
   {n['browser']['verdict']} {n['browser']['score']} in {n['browser']['analysis_ms']} ms, with the engine ready
-  {n['browser']['engine_ready_s']} s after navigation because the runtime was already cached. One message, one tab,
+  {n['browser']['engine_ready_s']} s after navigation because the runtime was already cached, and on a browser that had
+  never loaded the runtime the first analysis took {n['browser']['cold_load']['analysis_ms']:,} ms including the fetch - which is
+  what a stranger's first click costs. One message, one tab,
   one day - a spot check that the demo runs, not a benchmark of the browser
   (<code>eval/results/console_browser.json</code>).</p>
 
