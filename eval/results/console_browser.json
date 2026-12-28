@@ -1,0 +1,15 @@
+{
+  "checked_on": "2026-12-28",
+  "url": "https://samrudh2006.github.io/PhishScope/console.html",
+  "browser": "Chrome, a server-side tab with no install, no account and no key",
+  "sample": "docs/samples/huntington-bank-phish.eml",
+  "what_was_done": "opened the console, waited for the engine, pressed Load sample message, pressed Analyze message, read the result card",
+  "verdict": "malicious",
+  "score": 100,
+  "analysis_ms": 6,
+  "engine_ready_ms": 3285,
+  "engine_ready_note": "warm: the Python runtime was already cached in that tab from an earlier load. The cold load is the 8-12 s the console estimates, and it was not measured.",
+  "engine_version": "1.0.2",
+  "caveat": "one message, one tab, one day. This is a spot check that the demo runs, not a benchmark of the browser.",
+  "engine_ready_s": 3.3
+}

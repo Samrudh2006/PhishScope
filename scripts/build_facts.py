@@ -61,6 +61,8 @@ def load_numbers(results_dir: str, manifest_path: str) -> dict:
     gate = json.load(open(gate_path)) if os.path.exists(gate_path) else None
     calib_path = os.path.join(results_dir, "calibration.json")
     calib = json.load(open(calib_path)) if os.path.exists(calib_path) else None
+    browser_path = os.path.join(results_dir, "console_browser.json")
+    browser = json.load(open(browser_path)) if os.path.exists(browser_path) else None
     url_cost_path = os.path.join(results_dir, "url_cost.json")
     url_cost = json.load(open(url_cost_path)) if os.path.exists(url_cost_path) else None
     speed_path = os.path.join(results_dir, "engine_speed.json")
@@ -140,7 +142,7 @@ def load_numbers(results_dir: str, manifest_path: str) -> dict:
         "corpus": totals["messages"], "dev": totals["dev"], "test": totals["test"],
         "modern_fp": modern_fp, "modern_n": modern_n, "modern_rate": modern_rate,
         "hard_fp": hard_fp, "hard_n": hard_n, "hard_rate": hard_rate,
-        "speed": speed, "url_cost": url_cost,
+        "speed": speed, "url_cost": url_cost, "browser": browser,
         "pot": pot, "naz": naz, "external": external, "misp": misp, "campaigns": campaigns,
         "floors": floors, "gate": gate, "calib": calib,
         "per_source_rows": per_source_rows,
@@ -445,6 +447,13 @@ def _facts_html(n: dict) -> str:
       <tr><td>{n['speed']['held_out']['n']:,}</td><td>{n['speed']['held_out']['median_ms']} ms</td><td>{n['speed']['held_out']['p95_ms']} ms</td><td>{n['speed']['held_out']['max_ms']} ms</td><td>CPython, whole held-out split</td></tr>
     </tbody>
   </table>
+  <p class="note">Checked in a real tab, not only here: on {n['browser']['checked_on']} the console was opened
+  in {n['browser']['browser']}, the bundled sample message was loaded and analysed, and it came back
+  {n['browser']['verdict']} {n['browser']['score']} in {n['browser']['analysis_ms']} ms, with the engine ready
+  {n['browser']['engine_ready_s']} s after navigation because the runtime was already cached. One message, one tab,
+  one day - a spot check that the demo runs, not a benchmark of the browser
+  (<code>eval/results/console_browser.json</code>).</p>
+
   <p class="note">Links are what a message can carry a lot of: the engine scores every one it
   extracts, at about {n['url_cost']['ms_per_link_median']} ms per link in CPython, and the body is read up to
   {n['url_cost']['body_cap_chars']:,} characters per part, so a message built with

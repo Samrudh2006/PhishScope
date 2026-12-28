@@ -265,9 +265,9 @@ footer{padding:26px 0 40px;border-top:1px solid var(--line);color:var(--muted);f
     <h1>A verdict with<br>the evidence<br><em>attached.</em></h1>
     <p class="lede">PhishScope reads a raw <span class="mono">.eml</span> and returns what the receiving server said about SPF, DKIM and DMARC, every link and attachment that carries risk, a 0&ndash;100 score built from named evidence, and the analyst action to take. Command line, JSON, and a console that analyses your message without uploading it.</p>
     <div class="cta"><a class="btn" href="./console.html">Use now</a><a class="btn alt" href="https://github.com/Samrudh2006/PhishScope">Read the source</a></div>
-    <p class="note" style="margin-top:14px">363 tests. Measured on a held-out split of 5,112 real messages: precision 0.953, recall 0.917, 1.90% of ham flagged.</p>
+    <p class="note" style="margin-top:14px">367 tests. Measured on a held-out split of 5,112 real messages: precision 0.953, recall 0.917, 1.90% of ham flagged.</p>
   </div>
-</div></div><div class="wrap"><div class="strip"><div><b>363</b><span>tests, collected by the build</span></div><div><b>5,112</b><span>held-out messages</span></div><div><b>0.953</b><span>precision at the shipped cutoff</span></div><div><b>1.90%</b><span>of ham flagged</span></div></div></div><section id="mechanisms"><div class="wrap">
+</div></div><div class="wrap"><div class="strip"><div><b>367</b><span>tests, collected by the build</span></div><div><b>5,112</b><span>held-out messages</span></div><div><b>0.953</b><span>precision at the shipped cutoff</span></div><div><b>1.90%</b><span>of ham flagged</span></div></div></div><section id="mechanisms"><div class="wrap">
   <p class="kicker">six mechanisms, each doing one thing</p>
   <div class="mech-hud" id="mech-hud">
     <span class="stage">stage <b id="hud-stage">1</b> / 6</span>
@@ -339,7 +339,7 @@ make eval</pre>
   <p style="margin:0">PhishScope 1.0.2 &middot; MIT &middot; Python 3.10+ &middot; eval/results/metrics.json</p>
   <p style="margin:0"><a href="https://github.com/Samrudh2006/PhishScope">github.com/Samrudh2006/PhishScope</a> &middot;
     <a href="./console.html">console</a> &middot; <a href="https://pypi.org/project/phishscope/">pypi</a></p>
-  <p style="margin:0;flex-basis:100%;max-width:78ch">Upload a file, and <a href="https://samrudh2006.github.io/soc-suite/" style="color:inherit;text-decoration:underline;text-underline-offset:2px">the SOC workspace page</a> runs the same engine in your browser and keeps nothing; a message costs a median of 1.59 ms of engine time (p95 3.38 ms over the 92 real messages in the committed capture, CPython), and across the 5,112 held-out messages the median is 1.67 ms with a slowest 5% of 18.72 ms, and the console prints its own figure after every scan because WebAssembly in the tab is slower. The hosted case workspace that used to sit behind this link is offline while its backend is suspended.</p>
+  <p style="margin:0;flex-basis:100%;max-width:78ch">Upload a file, and <a href="https://samrudh2006.github.io/soc-suite/" style="color:inherit;text-decoration:underline;text-underline-offset:2px">the SOC workspace page</a> runs the same engine in your browser and keeps nothing; a message costs a median of 1.59 ms of engine time (p95 3.38 ms over the 92 real messages in the committed capture, CPython), and across the 5,112 held-out messages the median is 1.67 ms with a slowest 5% of 18.72 ms. The demo was checked end to end on 2026-12-28 in a Chrome tab with no install and no account: the bundled sample came back malicious 100 in 6 ms, with the engine ready 3.3 s after navigation on a cached runtime, and the console prints its own figure after every scan because WebAssembly in the tab is slower. The hosted case workspace that used to sit behind this link is offline while its backend is suspended.</p>
 </div></footer>
 <script>
 (function(){

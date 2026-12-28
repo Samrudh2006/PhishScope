@@ -244,6 +244,18 @@ def main(argv: list[str] | None = None) -> int:
             if want not in page:
                 failures.append(f"page does not state the engine cost {want} from engine_speed.json")
 
+    # The browser claim is the one number a clone cannot regenerate, so the page must state
+    # it from the record, and the record is verified against this engine elsewhere.
+    browser_file = os.path.join(ROOT, "eval", "results", "console_browser.json")
+    if not os.path.exists(browser_file):
+        failures.append("eval/results/console_browser.json is missing: the browser claim has no record")
+    else:
+        browser = json.load(open(browser_file, encoding="utf-8"))
+        for want in (f"{browser['analysis_ms']} ms", f"{browser['engine_ready_s']} s"):
+            checks += 1
+            if want not in page:
+                failures.append(f"page does not state the browser check {want} from console_browser.json")
+
     # The test count is collected by the build, not typed: scripts/test_count.py writes
     # eval/results/test_count.json and every "N tests" on the page must be that number.
     # Every occurrence, not one: a page that says 272 in one place and 270 in another

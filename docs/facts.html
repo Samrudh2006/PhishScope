@@ -142,6 +142,13 @@
       <tr><td>5,112</td><td>1.67 ms</td><td>18.72 ms</td><td>82.18 ms</td><td>CPython, whole held-out split</td></tr>
     </tbody>
   </table></div>
+  <p class="note">Checked in a real tab, not only here: on 2026-12-28 the console was opened
+  in Chrome, a server-side tab with no install, no account and no key, the bundled sample message was loaded and analysed, and it came back
+  malicious 100 in 6 ms, with the engine ready
+  3.3 s after navigation because the runtime was already cached. One message, one tab,
+  one day - a spot check that the demo runs, not a benchmark of the browser
+  (<code>eval/results/console_browser.json</code>).</p>
+
   <p class="note">Links are what a message can carry a lot of: the engine scores every one it
   extracts, at about 0.146 ms per link in CPython, and the body is read up to
   400,000 characters per part, so a message built with
