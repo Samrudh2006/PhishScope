@@ -12,7 +12,10 @@ from __future__ import annotations
 import json
 import os
 
-import numpy as np
+import pytest
+
+np = pytest.importorskip(
+    "numpy", reason="the bootstrap test needs numpy; the engine itself is stdlib-only")
 
 from scripts.cross_corpus import bootstrap
 
