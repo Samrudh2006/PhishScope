@@ -100,6 +100,33 @@ def main() -> int:
             if got.replace("**", "") != expect:
                 problems.append(f"{label}: column {index + 1} reads {got}, measured {expect}")
 
+    # The cross-corpus table is typed as well, and it carries the argument the whole
+    # README makes about the tool's limit: one direction keeps its ranking and loses its
+    # operating point, the other loses its ranking. A stale row here would be a stale
+    # conclusion, so every cell is rebuilt from cross_corpus.json, intervals included.
+    cross_path = os.path.join(ROOT, "eval", "results", "cross_corpus.json")
+    with open(cross_path, encoding="utf-8") as fh:
+        cross = json.load(fh)
+    for label, key in (("phishing_pot → Nazario", "pot_to_nazario"),
+                       ("Nazario → phishing_pot", "nazario_to_pot")):
+        cells = _row(readme, label)
+        if cells is None:
+            problems.append(f"no README row starts with '{label}'")
+            continue
+        block = cross[key]
+        checks += 1
+        want = [f"{block['test']['precision']:.3f}", f"{block['test']['recall']:.3f}",
+                f"{block['test']['f1']:.3f}"]
+        for index, (got, expect) in enumerate(zip(cells[:3], want)):
+            if got.replace("**", "") != expect:
+                problems.append(f"{label}: column {index + 1} reads {got}, measured {expect}")
+        checks += 1
+        auc_cell = cells[3].replace("**", "")
+        interval = block["bootstrap"]["auc"]
+        expected_auc = (f"{block['test_auc']:.3f} [{interval[0]:.3f}, {interval[1]:.3f}]")
+        if auc_cell != expected_auc:
+            problems.append(f"{label}: AUC cell reads {auc_cell!r}, measured {expected_auc!r}")
+
     # The per-source paragraph is typed by hand and quotes twelve rates from a CSV, with
     # nothing comparing the two: a re-run that moved a slice would leave the README
     # stating the old figure in the first thing a reader sees. The intervals go with the

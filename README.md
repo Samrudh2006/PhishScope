@@ -17,7 +17,7 @@
 
 **PhishScope reads a raw `.eml` and returns an explained verdict**: what the mail server said about SPF, DKIM and DMARC, every link and attachment that carries risk, a 0-100 score built from named evidence, and the analyst action to take. It runs as a CLI, as JSON, and as a browser console that analyses your own message locally.
 
-**340 tests**, CI green - `python -m pytest` runs them on every push, and `scripts/check_test_count.py` fails when this line stops matching what the suite collects.
+**344 tests**, CI green - `python -m pytest` runs them on every push, and `scripts/check_test_count.py` fails when this line stops matching what the suite collects.
 
 | Precision | Ham false positives | Cross-corpus recall |
 | --- | --- | --- |
@@ -504,10 +504,12 @@ Moving the cutoff up buys precision in small steps and costs recall in larger on
 
 **Cross-corpus check** (`eval/results/cross_corpus.json`) — fit on one corpus, score another:
 
-| Direction | Precision | Recall | F1 | ROC AUC |
+| Direction | Precision | Recall | F1 | ROC AUC [95% CI] |
 | --- | ---: | ---: | ---: | ---: |
-| phishing_pot → Nazario | 0.896 | 0.269 | 0.413 | 0.851 |
-| Nazario → phishing_pot | 0.690 | 0.159 | 0.259 | 0.649 |
+| phishing_pot → Nazario | 0.896 | 0.269 | 0.413 | 0.851 [0.837, 0.865] |
+| Nazario → phishing_pot | 0.690 | 0.159 | 0.259 | 0.649 [0.630, 0.667] |
+
+Resampling each test set 2,000 times (seeded, `scripts/cross_corpus.py`, with the cutoff held at the one fitted on the training corpus and never retuned inside a resample) puts the AUCs where the table says: the two intervals do not overlap, so the gap is a property of the corpora and not of the sample. The operating-point numbers carry more uncertainty than their two decimals suggest: 13.0% [10.4%, 19.1%] and 3.4% [2.1%, 4.6%] recall at 1% false positives.
 
 The two directions fail differently, and `scripts/calibration.py` measures which is which (`eval/results/calibration.json`). phishing_pot -> Nazario is an operating-point problem: ranking is stronger (AUC 0.851, 13.0% of the Nazario phishing caught at 1% false positives), but its scores sit lower at the median so a cutoff fitted on phishing_pot lands too high. Nazario -> phishing_pot is a ranking problem: AUC 0.649, 3.4% recall at 1% false positives, and the best F1 any cutoff reaches (0.657) needs precision 0.608, which means flagging nearly everything. `docs/METHOD.md` has the operating-point table, including the batch-quantile fix that recovers pot -> Nazario to 0.816 F1 and why it is not the default.
 

@@ -270,6 +270,20 @@ def main(argv: list[str] | None = None) -> int:
         if value not in segment:
             failures.append(f"{label} does not state its own recall at 1% FP as {value}")
 
+    # The cross-corpus row now states each AUC with its bootstrap interval, because the
+    # argument it makes - the two directions fail differently - is a comparison of two
+    # measurements, and a comparison of two bare points is not the same claim.
+    cross_file = json.load(open(os.path.join(ROOT, "eval", "results", "cross_corpus.json"),
+                                encoding="utf-8"))
+    for key, label in (("pot_to_nazario", "phishing_pot &rarr; Nazario"),
+                       ("nazario_to_pot", "Nazario &rarr; phishing_pot")):
+        interval = cross_file[key]["bootstrap"]["auc"]
+        segment = page.split(label, 1)[1][:200] if label in page else ""
+        for bound in (f"{interval[0]:.3f}", f"{interval[1]:.3f}"):
+            checks += 1
+            if bound not in segment:
+                failures.append(f"cross-corpus row does not carry {label}'s AUC interval bound {bound}")
+
     cross = json.load(open(os.path.join(ROOT, "eval", "results", "cross_corpus.json"),
                            encoding="utf-8"))
     for key in ("pot_to_nazario", "nazario_to_pot"):

@@ -27,6 +27,46 @@ def load(path: str) -> list[dict]:
     return [row for row in load_cache(path) if row.get("verdict") != "error"]
 
 
+def bootstrap(test_scores: np.ndarray, y_test: np.ndarray, threshold: float,
+              iterations: int = 2000, seed: int = 20261228) -> dict:
+    """Resample the test set and report where the cross-corpus figures land.
+
+    The page's argument is that the two directions fail differently: one keeps its
+    ranking and loses its operating point, the other loses its ranking. That argument
+    rests on two AUCs and two F1s from a few thousand messages, quoted as bare points,
+    so a reader cannot tell whether 0.649 is a ranking failure or a small sample. The
+    threshold is held at the one fitted on the training corpus and never retuned inside
+    a resample: retuning would measure the best achievable cutoff, not this one.
+    """
+    from scripts.calibration import recall_at_fpr
+
+    rng = np.random.default_rng(seed)
+    n = len(y_test)
+    aucs: list[float] = []
+    f1s: list[float] = []
+    recalls: list[float] = []
+    for _ in range(iterations):
+        index = rng.integers(0, n, n)
+        scores, labels = test_scores[index], y_test[index]
+        if labels.min() == labels.max():
+            continue  # a resample with one class has no ranking to score
+        aucs.append(float(_auc(scores, labels)))
+        f1s.append(float(metrics(scores, labels, threshold)["f1"]))
+        recalls.append(recall_at_fpr(scores, labels, 0.01))
+
+    def interval(values: list[float]) -> list[float]:
+        return [round(float(np.percentile(values, 2.5)), 4),
+                round(float(np.percentile(values, 97.5)), 4)]
+
+    return {
+        "iterations": len(aucs),
+        "seed": seed,
+        "auc": interval(aucs),
+        "f1": interval(f1s),
+        "recall_at_fpr_1pct": interval(recalls),
+    }
+
+
 def fit_and_eval(train: list[dict], test: list[dict], exclude: set[str], l2: float = 2.0) -> dict:
     counts: dict[str, int] = {}
     for row in train:
@@ -50,6 +90,7 @@ def fit_and_eval(train: list[dict], test: list[dict], exclude: set[str], l2: flo
         "train": {k: round(v, 4) if isinstance(v, float) else v for k, v in train_result.items()},
         "test": {k: round(v, 4) if isinstance(v, float) else v for k, v in test_result.items()},
         "test_auc": round(_auc(test_scores, y_test), 4),
+        "bootstrap": bootstrap(test_scores, y_test, threshold),
     }
 
 
@@ -83,7 +124,9 @@ def main() -> int:
         t = result["test"]
         print(f"{name}: train n={result['train_rows']} test n={result['test_rows']} "
               f"threshold={result['threshold']} P={t['precision']:.3f} R={t['recall']:.3f} "
-              f"F1={t['f1']:.3f} AUC={result['test_auc']:.3f}")
+              f"F1={t['f1']:.3f} AUC={result['test_auc']:.3f} "
+              f"AUC 95% CI {result['bootstrap']['auc']} "
+              f"F1 95% CI {result['bootstrap']['f1']}")
     return 0
 
 

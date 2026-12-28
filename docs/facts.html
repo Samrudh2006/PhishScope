@@ -108,12 +108,17 @@
 
   <p class="tcap">Cross-corpus: fit on one corpus, score the other</p><div class="tscroll"><table>
     
-    <thead><tr><th>Direction</th><th>Precision</th><th>Recall</th><th>F1</th><th>ROC AUC</th></tr></thead>
+    <thead><tr><th>Direction</th><th>Precision</th><th>Recall</th><th>F1</th><th>ROC AUC</th><th>ROC AUC [95% CI]</th></tr></thead>
     <tbody>
-      <tr><td>phishing_pot &rarr; Nazario</td><td>0.896</td><td>0.269</td><td>0.413</td><td>0.851</td></tr>
-      <tr><td>Nazario &rarr; phishing_pot</td><td>0.690</td><td>0.159</td><td>0.259</td><td>0.649</td></tr>
+      <tr><td>phishing_pot &rarr; Nazario</td><td>0.896</td><td>0.269</td><td>0.413</td><td>0.851</td><td>0.837&ndash;0.865</td></tr>
+      <tr><td>Nazario &rarr; phishing_pot</td><td>0.690</td><td>0.159</td><td>0.259</td><td>0.649</td><td>0.630&ndash;0.667</td></tr>
     </tbody>
   </table></div>
+  <p class="note">The intervals are a bootstrap of the test set (2,000 resamples, seeded in
+  <code>scripts/cross_corpus.py</code>), with the cutoff held at the one fitted on the training corpus and never
+  retuned inside a resample. They do not overlap: 0.851 against 0.649 is a property of the two corpora, not of
+  the sample. The operating-point numbers are the uncertain ones, and they are the ones a reader is most likely
+  to quote.</p>
 
   <p class="tcap">External URL check: a live feed, no headers and no body</p><div class="tscroll"><table>
     

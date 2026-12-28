@@ -45,6 +45,8 @@ CASES = [
      ["test_pooled.precision", "test_pooled.recall"]),
     ("eval/results/cross_corpus.json", ["scripts/check_page.py"],
      ["pot_to_nazario.test_auc", "nazario_to_pot.test_auc"]),
+    ("eval/results/cross_corpus.json", ["scripts/check_page.py"],
+     ["pot_to_nazario.bootstrap.auc.0", "nazario_to_pot.bootstrap.auc.0"]),
     ("eval/results/calibration.json", ["scripts/check_page.py"],
      ["pot_to_nazario.recall_at_fpr_1pct"]),
     ("eval/results/test_count.json", ["scripts/check_page.py"], ["count"]),

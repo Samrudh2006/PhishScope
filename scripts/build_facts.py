@@ -40,6 +40,14 @@ ARTICLE = ("https://dev.to/dwivedula_samrudh_e8cad8d/"
            "phishscope-an-explained-phishing-verdict-and-the-honest-cost-of-explaining-it-23n7")
 
 
+def _auc_ci(block: dict | None) -> str:
+    """The AUC interval from the committed bootstrap, or a dash when the run has none."""
+    interval = ((block or {}).get("bootstrap") or {}).get("auc")
+    if not interval:
+        return "&mdash;"
+    return f"{interval[0]:.3f}&ndash;{interval[1]:.3f}"
+
+
 def load_numbers(results_dir: str, manifest_path: str) -> dict:
     metrics = json.load(open(os.path.join(results_dir, "metrics.json")))
     cross = json.load(open(os.path.join(results_dir, "cross_corpus.json")))
@@ -131,6 +139,9 @@ def load_numbers(results_dir: str, manifest_path: str) -> dict:
         "pot": pot, "naz": naz, "external": external, "misp": misp, "campaigns": campaigns,
         "floors": floors, "gate": gate, "calib": calib,
         "per_source_rows": per_source_rows,
+        "pot_auc_ci": _auc_ci(cross.get("pot_to_nazario")),
+        "naz_auc_ci": _auc_ci(cross.get("nazario_to_pot")),
+        "boot_iterations": ((cross.get("pot_to_nazario") or {}).get("bootstrap") or {}).get("iterations", 0),
         "per_source_n": {name: int(per_source[name]["n"]) for name in per_source_order
                          if name in per_source},
     }
@@ -261,7 +272,7 @@ Held-out test split of {n['n']:,} messages ({n['phishing']:,} phishing, {n['ham'
 
 Corpus: {n['corpus']:,} de-duplicated real messages from the Apache SpamAssassin public corpus (2002-2005), Jose Nazario's phishing corpus, rf-peixoto/phishing_pot and 581 messages from the Apache public mailing-list archives (2024-2026). Split {n['dev']:,} dev / {n['test']:,} test, grouped by sender domain and normalised subject so campaign variants cannot straddle the split.
 
-Cross-corpus (fit on one corpus, score another): phishing_pot -> Nazario F1 {n['pot'].get('f1', 0):.3f}, ROC AUC {n['pot'].get('roc_auc', 0):.3f}; Nazario -> phishing_pot F1 {n['naz'].get('f1', 0):.3f}, ROC AUC {n['naz'].get('roc_auc', 0):.3f}.
+Cross-corpus (fit on one corpus, score another): phishing_pot -> Nazario F1 {n['pot'].get('f1', 0):.3f}, ROC AUC {n['pot'].get('roc_auc', 0):.3f} [{n['pot_auc_ci']}]; Nazario -> phishing_pot F1 {n['naz'].get('f1', 0):.3f}, ROC AUC {n['naz'].get('roc_auc', 0):.3f} [{n['naz_auc_ci']}]. Intervals are a seeded bootstrap of the test set; the two do not overlap.
 
 Campaign grouping, measured on real mail (`eval/results/campaigns.json`): the committed 300-message gate pack gives {camp['gate_pack']['campaigns']:,} campaigns with {camp['gate_pack']['in_multi_message_campaigns']} messages ({pct(camp['gate_pack']['share_in_multi_message_campaigns'])}) in a wave of two or more, largest {camp['gate_pack']['largest']}; 6,000 real phishing_pot messages give {camp['phishing_pot']['campaigns']:,} campaigns with {camp['phishing_pot']['in_multi_message_campaigns']:,} ({pct(camp['phishing_pot']['share_in_multi_message_campaigns'])}) in a wave, largest {camp['phishing_pot']['largest']}. {camp['gate_pack']['campaigns_holding_more_than_one_label']} of {camp['gate_pack']['campaigns']:,} gate-pack campaigns hold both a phishing and a ham message.
 
@@ -392,12 +403,17 @@ def _facts_html(n: dict) -> str:
 
   <table>
     <caption>Cross-corpus: fit on one corpus, score the other</caption>
-    <thead><tr><th>Direction</th><th>Precision</th><th>Recall</th><th>F1</th><th>ROC AUC</th></tr></thead>
+    <thead><tr><th>Direction</th><th>Precision</th><th>Recall</th><th>F1</th><th>ROC AUC</th><th>ROC AUC [95% CI]</th></tr></thead>
     <tbody>
-      <tr><td>phishing_pot &rarr; Nazario</td><td>{n['pot'].get('precision', 0):.3f}</td><td>{n['pot'].get('recall', 0):.3f}</td><td>{n['pot'].get('f1', 0):.3f}</td><td>{n['pot'].get('roc_auc', 0):.3f}</td></tr>
-      <tr><td>Nazario &rarr; phishing_pot</td><td>{n['naz'].get('precision', 0):.3f}</td><td>{n['naz'].get('recall', 0):.3f}</td><td>{n['naz'].get('f1', 0):.3f}</td><td>{n['naz'].get('roc_auc', 0):.3f}</td></tr>
+      <tr><td>phishing_pot &rarr; Nazario</td><td>{n['pot'].get('precision', 0):.3f}</td><td>{n['pot'].get('recall', 0):.3f}</td><td>{n['pot'].get('f1', 0):.3f}</td><td>{n['pot'].get('roc_auc', 0):.3f}</td><td>{n['pot_auc_ci']}</td></tr>
+      <tr><td>Nazario &rarr; phishing_pot</td><td>{n['naz'].get('precision', 0):.3f}</td><td>{n['naz'].get('recall', 0):.3f}</td><td>{n['naz'].get('f1', 0):.3f}</td><td>{n['naz'].get('roc_auc', 0):.3f}</td><td>{n['naz_auc_ci']}</td></tr>
     </tbody>
   </table>
+  <p class="note">The intervals are a bootstrap of the test set ({n['boot_iterations']:,} resamples, seeded in
+  <code>scripts/cross_corpus.py</code>), with the cutoff held at the one fitted on the training corpus and never
+  retuned inside a resample. They do not overlap: 0.851 against 0.649 is a property of the two corpora, not of
+  the sample. The operating-point numbers are the uncertain ones, and they are the ones a reader is most likely
+  to quote.</p>
 
   <table>
     <caption>External URL check: a live feed, no headers and no body</caption>

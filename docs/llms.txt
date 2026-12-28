@@ -23,7 +23,7 @@ Held-out test split of 5,112 messages (3,094 phishing, 1,475 ham, 543 spam), at 
 
 Corpus: 16,787 de-duplicated real messages from the Apache SpamAssassin public corpus (2002-2005), Jose Nazario's phishing corpus, rf-peixoto/phishing_pot and 581 messages from the Apache public mailing-list archives (2024-2026). Split 11,675 dev / 5,112 test, grouped by sender domain and normalised subject so campaign variants cannot straddle the split.
 
-Cross-corpus (fit on one corpus, score another): phishing_pot -> Nazario F1 0.413, ROC AUC 0.851; Nazario -> phishing_pot F1 0.259, ROC AUC 0.649.
+Cross-corpus (fit on one corpus, score another): phishing_pot -> Nazario F1 0.413, ROC AUC 0.851 [0.837&ndash;0.865]; Nazario -> phishing_pot F1 0.259, ROC AUC 0.649 [0.630&ndash;0.667]. Intervals are a seeded bootstrap of the test set; the two do not overlap.
 
 Campaign grouping, measured on real mail (`eval/results/campaigns.json`): the committed 300-message gate pack gives 271 campaigns with 46 messages (15.33%) in a wave of two or more, largest 9; 6,000 real phishing_pot messages give 5,235 campaigns with 1,255 (20.92%) in a wave, largest 29. 0 of 271 gate-pack campaigns hold both a phishing and a ham message.
 
