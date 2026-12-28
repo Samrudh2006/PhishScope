@@ -51,11 +51,18 @@ def _supports(path: str, flag: str) -> bool:
 
 
 def guards() -> list:
-    """Every check script, plus every renderer that can verify without writing."""
+    """Every check script, plus every renderer and builder that can verify without writing.
+
+    The builders are here because CI runs four of them with --check and the runner used to
+    enumerate none: build_sbom was the one nothing local ever ran, so a green local run said
+    nothing about the SBOM CI was about to compare. A builder that answers --check is a check
+    with a generator attached, and scripts/check_ci_parity.py fails when the two lists drift.
+    """
     found = [(p, []) for p in _python_files("check_*.py") if not p.endswith("check_all.py")]
-    for path in _python_files("render_*.py"):
-        if _supports(path, "--check"):
-            found.append((path, ["--check"]))
+    for pattern in ("render_*.py", "build_*.py"):
+        for path in _python_files(pattern):
+            if _supports(path, "--check"):
+                found.append((path, ["--check"]))
     return found
 
 
