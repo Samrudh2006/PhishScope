@@ -110,7 +110,11 @@ def main() -> int:
         for want, what in ((f"{speed['n']} real messages", "the number of timed messages"),
                            (f"median of {speed['median_ms']} ms", "the median cost"),
                            (f"p95 {speed['p95_ms']} ms", "the p95 cost"),
-                           (f"slowest {speed['max_ms']} ms", "the slowest message")):
+                           (f"slowest {speed['max_ms']} ms", "the slowest message"),
+                           (f"{speed['held_out']['n']:,} messages the metrics are quoted on", "the held-out population"),
+                           (f"median is {speed['held_out']['median_ms']} ms", "the held-out median"),
+                           (f"95th percentile is {speed['held_out']['p95_ms']} ms", "the held-out p95"),
+                           (f"99th is {speed['held_out']['p99_ms']} ms", "the held-out p99")):
             checks += 1
             if want not in readme:
                 problems.append(f"README does not carry {what}: expected '{want}'")

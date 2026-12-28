@@ -439,9 +439,10 @@ def _facts_html(n: dict) -> str:
     <thead><tr><th>Messages</th><th>Median</th><th>95th percentile</th><th>Slowest</th><th>Runtime</th></tr></thead>
     <tbody>
       <tr><td>{n['speed']['n']}</td><td>{n['speed']['median_ms']} ms</td><td>{n['speed']['p95_ms']} ms</td><td>{n['speed']['max_ms']} ms</td><td>CPython, machine that built the capture</td></tr>
+      <tr><td>{n['speed']['held_out']['n']:,}</td><td>{n['speed']['held_out']['median_ms']} ms</td><td>{n['speed']['held_out']['p95_ms']} ms</td><td>{n['speed']['held_out']['max_ms']} ms</td><td>CPython, whole held-out split</td></tr>
     </tbody>
   </table>
-  <p class="note">The analyser times itself with <code>perf_counter</code> around the whole analysis, so every scored message carries its own cost; these are the {n['speed']['n']} real messages in the committed console capture. The console runs the same engine under WebAssembly, which is slower, so treat this as a floor rather than as the console's speed: the console prints its own number after each scan, in the tab it ran in.</p>
+  <p class="note">The second row is the population the metrics above are quoted on, not a demo set: {n['speed']['held_out']['n']:,} held-out messages with a median of {n['speed']['held_out']['median_ms']} ms, a 95th percentile of {n['speed']['held_out']['p95_ms']} ms (p99 {n['speed']['held_out']['p99_ms']} ms) and a slowest message of {n['speed']['held_out']['max_ms']} ms, so the tail is about {n['speed']['held_out']['slowest_tail_ratio']} times the median. A median alone would hide that. The analyser times itself with <code>perf_counter</code> around the whole analysis, so every scored message carries its own cost; these are the {n['speed']['n']} real messages in the committed console capture. The console runs the same engine under WebAssembly, which is slower, so treat this as a floor rather than as the console's speed: the console prints its own number after each scan, in the tab it ran in.</p>
 
   <table>
     <caption>Campaigns found in real mail, computed from each message's own evidence</caption>

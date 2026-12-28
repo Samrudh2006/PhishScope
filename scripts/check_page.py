@@ -238,7 +238,8 @@ def main(argv: list[str] | None = None) -> int:
         failures.append("eval/results/engine_speed.json is missing: run scripts/check_engine_speed.py")
     else:
         speed = json.load(open(speed_file, encoding="utf-8"))
-        for want in (f"{speed['median_ms']} ms", f"{speed['p95_ms']} ms"):
+        for want in (f"{speed['median_ms']} ms", f"{speed['p95_ms']} ms",
+                     f"{speed['held_out']['median_ms']} ms", f"{speed['held_out']['p95_ms']} ms"):
             checks += 1
             if want not in page:
                 failures.append(f"page does not state the engine cost {want} from engine_speed.json")

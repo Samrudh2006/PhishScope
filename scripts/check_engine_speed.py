@@ -24,7 +24,42 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CAPTURE = os.path.join(ROOT, "web", "static", "data", "replay.json")
+CACHE = os.path.join(ROOT, "eval", "results", "scores.jsonl")
 OUT = os.path.join(ROOT, "eval", "results", "engine_speed.json")
+
+
+def held_out_cost(cache_path: str) -> dict:
+    """What a message costs across the whole held-out split, not the demo capture.
+
+    The capture is 92 messages chosen to show the console off. The score cache holds a
+    timing for every message the evaluator ever scored, so the same figure can be taken
+    over all 5,112 held-out messages, which is the population the metrics are quoted on.
+    A median alone would hide the tail a triage queue actually feels, so the percentiles
+    are reported together.
+    """
+    timings: list[float] = []
+    with open(cache_path, encoding="utf-8") as fh:
+        for line in fh:
+            row = json.loads(line)
+            if row.get("split") == "test" and row.get("verdict") != "error":
+                timings.append(float(row.get("elapsed_ms") or 0.0))
+    if not timings:
+        raise SystemExit("the score cache holds no held-out rows")
+    timings.sort()
+
+    def at(q: float) -> float:
+        return round(timings[min(len(timings) - 1, int(round(q * (len(timings) - 1))))], 2)
+
+    return {
+        "source": "eval/results/scores.jsonl",
+        "what": "wall-clock milliseconds per message on the held-out split",
+        "n": len(timings),
+        "median_ms": round(statistics.median(timings), 2),
+        "p95_ms": at(0.95),
+        "p99_ms": at(0.99),
+        "max_ms": round(timings[-1], 2),
+        "slowest_tail_ratio": round(at(0.95) / statistics.median(timings), 1) if statistics.median(timings) else None,
+    }
 
 
 def summarise(capture_path: str) -> dict:
@@ -50,6 +85,7 @@ def summarise(capture_path: str) -> dict:
         "total_ms": round(sum(timings), 2),
         "by_verdict": by_verdict,
         "caveat": "WebAssembly in the browser is slower than this; this is a floor, not the console's speed.",
+        "held_out": held_out_cost(CACHE),
     }
 
 
@@ -69,13 +105,18 @@ def main() -> int:
             print("eval/results/engine_speed.json does not match the committed capture; "
                   "run scripts/check_engine_speed.py")
             return 1
+        held = summary["held_out"]
         print(f"ok  engine speed matches the capture: median {summary['median_ms']} ms, "
-              f"p95 {summary['p95_ms']} ms over {summary['n']} messages")
+              f"p95 {summary['p95_ms']} ms over {summary['n']} messages; held-out split "
+              f"median {held['median_ms']} ms, p95 {held['p95_ms']} ms over {held['n']:,}")
         return 0
 
     with open(OUT, "w", encoding="utf-8") as fh:
         json.dump(summary, fh, indent=2)
         fh.write("\n")
+    held = summary["held_out"]
+    print(f"held-out: n={held['n']} median={held['median_ms']} ms p95={held['p95_ms']} ms "
+          f"p99={held['p99_ms']} ms max={held['max_ms']} ms")
     print(f"n={summary['n']} median={summary['median_ms']} ms p95={summary['p95_ms']} ms "
           f"max={summary['max_ms']} ms total={summary['total_ms']} ms "
           f"({summary['runtime']})")

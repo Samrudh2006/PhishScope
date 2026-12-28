@@ -42,6 +42,21 @@ def test_the_percentiles_are_ordered():
     assert summary["median_ms"] <= summary["mean_ms"] <= summary["max_ms"]
 
 
+def test_the_held_out_split_is_the_population_and_its_tail_is_reported():
+    """A median over a demo set reads as the cost of the product. The held-out split is
+    the population the metrics are quoted on, and its p95 is the number a queue feels."""
+    summary = summarise(os.path.join(ROOT, CAPTURE))
+    held = summary["held_out"]
+    assert held["n"] > summary["n"], "the held-out summary must cover more than the capture"
+    assert 0 < held["median_ms"] <= held["p95_ms"] <= held["p99_ms"] <= held["max_ms"]
+    assert held["slowest_tail_ratio"] >= 1.0
+    cache = os.path.join(ROOT, "eval", "results", "scores.jsonl")
+    with open(cache, encoding="utf-8") as fh:
+        rows = [json.loads(line) for line in fh]
+    assert held["n"] == sum(1 for r in rows
+                            if r.get("split") == "test" and r.get("verdict") != "error")
+
+
 def test_the_figure_says_it_is_a_floor_and_not_the_console_speed():
     """The capture is CPython; the console is WebAssembly, which is slower. A page that
     stated this number as the console's speed would be wrong in the flattering direction."""

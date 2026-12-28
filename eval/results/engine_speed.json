@@ -14,5 +14,15 @@
     "suspicious": 17,
     "benign": 22
   },
-  "caveat": "WebAssembly in the browser is slower than this; this is a floor, not the console's speed."
+  "caveat": "WebAssembly in the browser is slower than this; this is a floor, not the console's speed.",
+  "held_out": {
+    "source": "eval/results/scores.jsonl",
+    "what": "wall-clock milliseconds per message on the held-out split",
+    "n": 5112,
+    "median_ms": 1.67,
+    "p95_ms": 18.72,
+    "p99_ms": 20.74,
+    "max_ms": 82.18,
+    "slowest_tail_ratio": 11.2
+  }
 }
