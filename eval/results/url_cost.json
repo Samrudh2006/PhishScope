@@ -7,46 +7,46 @@
   },
   "what": "wall-clock milliseconds for one message, varying only the number of links",
   "runtime": "CPython, on the machine that ran it",
-  "source": "scripts/measure_url_cost.py",
+  "source": "scripts/check_url_cost.py",
   "rows": [
     {
       "links_in_message": 100,
       "analysed_urls": 100,
       "bytes": 4923,
-      "median_ms": 16.3,
-      "ms_per_link": 0.163
+      "median_ms": 16.7,
+      "ms_per_link": 0.167
     },
     {
       "links_in_message": 500,
       "analysed_urls": 500,
       "bytes": 25323,
-      "median_ms": 75.4,
-      "ms_per_link": 0.151
+      "median_ms": 81.5,
+      "ms_per_link": 0.163
     },
     {
       "links_in_message": 1000,
       "analysed_urls": 1000,
       "bytes": 50823,
-      "median_ms": 145.7,
-      "ms_per_link": 0.146
+      "median_ms": 161.9,
+      "ms_per_link": 0.162
     },
     {
       "links_in_message": 3000,
       "analysed_urls": 3000,
       "bytes": 156823,
-      "median_ms": 438.5,
-      "ms_per_link": 0.146
+      "median_ms": 490.4,
+      "ms_per_link": 0.163
     },
     {
       "links_in_message": 10000,
       "analysed_urls": 7589,
       "bytes": 527823,
-      "median_ms": 1110.6,
-      "ms_per_link": 0.146
+      "median_ms": 1246.9,
+      "ms_per_link": 0.164
     }
   ],
-  "ms_per_link_median": 0.146,
-  "ms_per_link_max": 0.163,
+  "ms_per_link_median": 0.163,
+  "ms_per_link_max": 0.167,
   "tolerance_factor": 3.0,
   "caveat": "Cost grows with the number of links, not with the message's size alone. A message carrying 10,000 links is not in the held-out split and would cost several seconds under WebAssembly in the browser tab."
 }

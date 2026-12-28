@@ -1,0 +1,159 @@
+Return-Path: <user-return-11007-archive-asf-public=cust-asf.ponee.io@beam.apache.org>
+Authentication-Results: mx.example.net; spf=pass smtp.mailfrom=apache.org; dkim=pass header.d=apache.org header.s=selector1; dmarc=pass header.from=apache.org
+X-Original-To: archive-asf-public@cust-asf.ponee.io
+Delivered-To: archive-asf-public@cust-asf.ponee.io
+Received: from mxout1-he-de.apache.org (mxout1-he-de.apache.org [95.216.194.37])
+	by mx-eu-03.ponee.io (Postfix) with ESMTPS id B01EF3E6DC
+	for <archive-asf-public@cust-asf.ponee.io>; Thu,  9 May 2024 07:31:58 +0000 (UTC)
+Received: from mail.apache.org (mailgw-he-de.apache.org [IPv6:2a01:4f8:c2c:d4aa::1])
+	(using TLSv1.3 with cipher TLS_AES_256_GCM_SHA384 (256/256 bits)
+	 key-exchange X25519 server-signature RSA-PSS (4096 bits) server-digest SHA256)
+	(No client certificate requested)
+	by mxout1-he-de.apache.org (ASF Mail Server at mxout1-he-de.apache.org) with ESMTPS id 8F54062D88
+	for <archive-asf-public@cust-asf.ponee.io>; Thu,  9 May 2024 07:31:58 +0000 (UTC)
+Received: (qmail 3028410 invoked by uid 998); 9 May 2024 07:31:57 -0000
+Mailing-List: contact user-help@beam.apache.org; run by ezmlm
+Precedence: bulk
+List-Help: <mailto:user-help@beam.apache.org>
+List-Unsubscribe: <mailto:user-unsubscribe@beam.apache.org>
+List-Post: <mailto:user@beam.apache.org>
+List-Id: <user.beam.apache.org>
+Delivered-To: mailing list user@beam.apache.org
+Reply-To: <user@beam.apache.org>
+Received: (qmail 3028399 invoked by uid 116); 9 May 2024 07:31:56 -0000
+Received: from spamproc1-he-fi.apache.org (HELO spamproc1-he-fi.apache.org) (95.217.134.168)
+ by apache.org (qpsmtpd/0.94) with ESMTP; Thu, 09 May 2024 07:31:56 +0000
+Authentication-Results: apache.org; auth=none
+Received: from localhost (localhost [127.0.0.1])
+	by spamproc1-he-fi.apache.org (ASF Mail Server at spamproc1-he-fi.apache.org) with ESMTP id BD9D7C1593
+	for <user@beam.apache.org>; Thu,  9 May 2024 07:31:56 +0000 (UTC)
+X-Virus-Scanned: Debian amavisd-new at spamproc1-he-fi.apache.org
+X-Spam-Flag: NO
+X-Spam-Score: 0
+X-Spam-Level:
+X-Spam-Status: No, score=0 tagged_above=-999 required=6.31
+	tests=[DKIM_SIGNED=0.1, DKIM_VALID=-0.1, DKIM_VALID_AU=-0.1,
+	DKIM_VALID_EF=-0.1, HTML_MESSAGE=0.2, SPF_PASS=-0.001,
+	URIBL_BLOCKED=0.001] autolearn=disabled
+Authentication-Results: spamproc1-he-fi.apache.org (amavisd-new);
+	dkim=pass (2048-bit key) header.d=yahooinc.com header.b=ctnYz+UE;
+	dkim=pass (2048-bit key) header.d=yahooinc.com header.b=HVlagBas
+Received: from mx1-he-de.apache.org ([116.203.227.195])
+	by localhost (spamproc1-he-fi.apache.org [95.217.134.168]) (amavisd-new, port 10024)
+	with ESMTP id AQlBQ_yXAIlI for <user@beam.apache.org>;
+	Thu,  9 May 2024 07:31:56 +0000 (UTC)
+Received-SPF: Pass (mailfrom) identity=mailfrom; client-ip=148.163.139.55; helo=mx0b-00505701.pphosted.com; envelope-from=vkathire@yahooinc.com; receiver=<UNKNOWN> 
+Received: from mx0b-00505701.pphosted.com (mx0b-00505701.pphosted.com [148.163.139.55])
+	by mx1-he-de.apache.org (ASF Mail Server at mx1-he-de.apache.org) with ESMTPS id CF74A801EB
+	for <user@beam.apache.org>; Thu,  9 May 2024 07:31:55 +0000 (UTC)
+Received: from pps.filterd (m0212276.ppops.net [127.0.0.1])
+	by mx0b-00505701.pphosted.com (8.18.1.2/8.18.1.2) with ESMTP id 448LgqO4020443
+	for <user@beam.apache.org>; Thu, 9 May 2024 07:31:47 GMT
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=yahooinc.com; h=
+	mime-version:from:date:message-id:subject:to:content-type; s=
+	pps1; bh=k8DeTaFktTxylRz7fJGqmaPWYqU4y3LeNZg9sdEr6rg=; b=ctnYz+U
+	EnCucMQ86yfvrpy1JzjVYxTo/W1FAXQt8Y5lxkpQVddUAUxQgIGIJWmERkU1I0Sa
+	zQSkMpjs0beBdDoYqTPKqs4FBHx7rz45beDY0zYkMyXO1q8/U9Ecaz2ePsNCO36y
+	D3Qk/pIH9+xZyLKHQ4OXDugqd5d2bTfWcQ/jb+K9rwNS3Yuvo4iZPpdwA1yem0PS
+	LedtgsxFCSbOguwU6OJ0pqv/kcoJKcXBUzuerwPN4gpYeluUl48Uihhtq7yl/qpD
+	mvYC3tFDsoXm92fEFxVukYe7ild3gKv3o00x1SJn4x/Fcxq/H4trtyzfNcIZMA0O
+	Ht5f3qR4IqfvPbg==
+Received: from mail-ej1-f71.google.com (mail-ej1-f71.google.com [209.85.218.71])
+	by mx0b-00505701.pphosted.com (PPS) with ESMTPS id 3xysdx039c-1
+	(version=TLSv1.2 cipher=ECDHE-RSA-AES128-GCM-SHA256 bits=128 verify=NOT)
+	for <user@beam.apache.org>; Thu, 09 May 2024 07:31:47 +0000 (GMT)
+Received: by mail-ej1-f71.google.com with SMTP id a640c23a62f3a-a592c35ac06so58476566b.0
+        for <user@beam.apache.org>; Thu, 09 May 2024 00:31:47 -0700 (PDT)
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed;
+        d=yahooinc.com; s=google; t=1715239906; x=1715844706; darn=beam.apache.org;
+        h=to:subject:message-id:date:from:mime-version:from:to:cc:subject
+         :date:message-id:reply-to;
+        bh=k8DeTaFktTxylRz7fJGqmaPWYqU4y3LeNZg9sdEr6rg=;
+        b=HVlagBase7owlBMuPlZV81QwiVzVsK2RPdP1IxuwEMGVEeEk/HvY62YIYEcyBbzUtn
+         nMHoxuM8CAQngytPWsqOjfA2C6lBcWyNZ7UZ25TysxAza+fJ3rgNxAssSLvc4M374LuN
+         yeXZjZsS5d80XIYNvMhlnJDTw2EtU372u3cm1gIGNJ78OxsE3BVCzwG9HFlYrxyUjhjW
+         36kKReMzJlSaRq58zQPmB/7GopS9l28AhzMILXMS5+WJFGtk54H8RrVyea04EYkYUWQq
+         g8o/FXh1WfH7Okihg+rxsDuLEcut3hK4Je3uUF+8sYkJ3IPYnR1UjbydzNv74rW8URsW
+         LmQw==
+X-Google-DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed;
+        d=1e100.net; s=20230601; t=1715239906; x=1715844706;
+        h=to:subject:message-id:date:from:mime-version:x-gm-message-state
+         :from:to:cc:subject:date:message-id:reply-to;
+        bh=k8DeTaFktTxylRz7fJGqmaPWYqU4y3LeNZg9sdEr6rg=;
+        b=SyKlViF7UvZ+LcCN+2fDJapfRoz6uzYeTMz+aLkzjVKwtW2uaxIcd594Bs6nhsT2xV
+         ZWdMUaW8yMDn0WnQCkqemgYqHjKbYm6iTBEW0mEIRY2GaS97TS+bj/qoVoiVK42+7qb/
+         Kvz1OPmHU439A5tHAAsncbPpxhSVw4pVDzloLIGJ2oGBhU0URsZpIuG5WwojlpgleXlo
+         hrwmGUsi8iIiiUCC2N8/JHNVnvqw3XpaPhKQ4s0zZm67HETfZOqmlA80JcvtaCCe2rG1
+         YUtOGzFvdpUZxsje7wGAVHqK46aMV3lbfz0L/arOURjoLl9e9CvzDlTojQ4zfoTD5Ivc
+         weVQ==
+X-Gm-Message-State: AOJu0Yx9pse77hM/Q/Am7QqEtwPEPyzr7qYpD7ly8JV40s/gUtLWHFPX
+	BWSey6v95KIYpcMrU/D4cj0dvC3IPlRMb+MVmCDiHyjPgdkXJLHZ2GAXpjAP/zhK8Hkwr/ACbHN
+	OuPGCclnI+pwfbfw2jgRSSHPf2gOGwwOlk0rErlHB/WbgL93ZEOJsGQGbsxT+VvxLdeaz8j4Wus
+	DG/7B9vw0Bgh4MXAVS9wbsDyGNBwQ/iMbsIjk=
+X-Received: by 2002:a17:906:408a:b0:a59:dba0:1544 with SMTP id a640c23a62f3a-a5a117934famr153559866b.31.1715239905824;
+        Thu, 09 May 2024 00:31:45 -0700 (PDT)
+X-Google-Smtp-Source: AGHT+IEG3zdol+7fsXY00LMfPjwvjemO628KreGkmh4Q+FuTeLxAE6BG2LVw39TegQig563ade96KT2xsmIMM+89qf8=
+X-Received: by 2002:a17:906:408a:b0:a59:dba0:1544 with SMTP id
+ a640c23a62f3a-a5a117934famr153558566b.31.1715239905401; Thu, 09 May 2024
+ 00:31:45 -0700 (PDT)
+MIME-Version: 1.0
+From: "Vignesh Kumar Kathiresan via user" <user@beam.apache.org>
+Cc: Vignesh Kumar Kathiresan <vkathire@yahooinc.com>
+Date: Thu, 9 May 2024 00:31:34 -0700
+Message-ID: <CAHu7ft0Y8Eh5yemKXt8Lf_Ba6wH3GFJyRGiJdczyO0ZNeVYF=A@mail.gmail.com>
+Subject: AvroCoder directBinaryEncoder/Decoder
+To: user@beam.apache.org
+Content-Type: multipart/alternative; boundary="00000000000044aff706180069ac"
+X-Proofpoint-GUID: yUz3W7PBkobfAIkZbn86Fk6OxGfhDb3A
+X-Proofpoint-ORIG-GUID: yUz3W7PBkobfAIkZbn86Fk6OxGfhDb3A
+X-Proofpoint-Virus-Version: vendor=baseguard
+ engine=ICAP:2.0.293,Aquarius:18.0.1039,Hydra:6.0.650,FMLib:17.11.176.26
+ definitions=2024-05-09_03,2024-05-08_01,2023-05-22_02
+X-Proofpoint-Spam-Details: rule=outbound_notspam policy=outbound score=0 phishscore=0 spamscore=0
+ mlxlogscore=466 priorityscore=1501 suspectscore=0 adultscore=0
+ lowpriorityscore=0 impostorscore=0 mlxscore=0 malwarescore=0 bulkscore=0
+ clxscore=1011 classifier=spam adjust=0 reason=mlx scancount=1
+ engine=8.19.0-2405010000 definitions=main-2405090051
+
+--00000000000044aff706180069ac
+Content-Type: text/plain; charset="UTF-8"
+
+Hi all,
+
+I am working on a task involving serde of Avro generic records and was
+looking at the beam provided
+org.apache.beam.sdk.extensions.avro.coders.AvroCoder custom coder. The avro
+binary encoder and decoder being used are DirectBinaryEncoder and
+not BufferedBinaryEncoder. Does anyone know why DirectBinaryEncoder is
+preferred in beam over BufferedBinaryEncoder.
+
+The java doc for DirectBinaryEncoder says it is slower than the buffered
+one.
+
+*"This encoder does not buffer writes, and as a result is slower than
+BufferedBinaryEncoder. However, it is lighter-weight and useful when the
+buffering in BufferedBinaryEncoder is not desired and/or the Encoder is
+very short lived."*
+
+Thanks,
+Vignesh
+
+--00000000000044aff706180069ac
+Content-Type: text/html; charset="UTF-8"
+Content-Transfer-Encoding: quoted-printable
+
+<div dir=3D"ltr">Hi all,<div><br></div><div>I am working on a task involvin=
+g serde of Avro generic records and was looking at the beam provided org.ap=
+ache.beam.sdk.extensions.avro.coders.AvroCoder custom coder. The avro binar=
+y encoder and decoder being used are=C2=A0DirectBinaryEncoder and not=C2=A0=
+BufferedBinaryEncoder. Does anyone know why DirectBinaryEncoder is preferre=
+d in beam over BufferedBinaryEncoder.</div><div><br></div><div>The java doc=
+ for DirectBinaryEncoder says it is slower than the buffered one.</div><div=
+><br></div><div><i>&quot;This encoder does not buffer writes, and as a resu=
+lt is slower than BufferedBinaryEncoder. However, it is lighter-weight and =
+useful when the buffering in BufferedBinaryEncoder is not desired and/or th=
+e Encoder is very short lived.&quot;</i><br></div><div><i><br></i></div><di=
+v>Thanks,</div><div>Vignesh</div></div>
+
+--00000000000044aff706180069ac--
+

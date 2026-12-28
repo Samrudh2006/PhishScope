@@ -17,7 +17,7 @@
 
 **PhishScope reads a raw `.eml` and returns an explained verdict**: what the mail server said about SPF, DKIM and DMARC, every link and attachment that carries risk, a 0-100 score built from named evidence, and the analyst action to take. It runs as a CLI, as JSON, and as a browser console that analyses your own message locally.
 
-**367 tests**, CI green - `python -m pytest` runs them on every push, and `scripts/check_test_count.py` fails when this line stops matching what the suite collects.
+**417 tests**, CI green - `python -m pytest` runs them on every push, and `scripts/check_test_count.py` fails when this line stops matching what the suite collects.
 
 | Precision | Ham false positives | Cross-corpus recall |
 | --- | --- | --- |
@@ -558,7 +558,7 @@ Read that table honestly: **the text baseline wins on this corpus.** PhishScope 
 - **It is not a spam filter.** Bulk advertising is not its target; the spam columns above show it.
 - **It does not replace a gateway.** It is a triage layer for a human or for a queue.
 - **Campaign grouping only groups what the evidence supports.** A message with no HTML body, no attachment and a generic subject is a campaign of one: 4,745 of the 6,000 phishing_pot messages measured are. Legitimate mailing-list mail groups into list threads rather than campaigns - 33 of 150 gate-pack ham messages land in a "wave" of two or more - which is why the ham-side number is published beside the phishing ones.
-- **It reads a body only up to 400,000 characters per part, and it scores every link it finds.** A message carrying more links than fit in that is partly unread: of 10,000 links in a message built to be expensive, 7,589 were analysed and 2,411 were never read. Cost grows with links at about 0.146 ms per link in CPython, so a message with thousands of links costs seconds in the browser tab rather than milliseconds. No message in the held-out split is near that (`eval/results/url_cost.json`).
+- **It reads a body only up to 400,000 characters per part, and it scores every link it finds.** A message carrying more links than fit in that is partly unread: of 10,000 links in a message built to be expensive, 7,589 were analysed and 2,411 were never read. Cost grows with links at about 0.163 ms per link in CPython, so a message with thousands of links costs seconds in the browser tab rather than milliseconds. No message in the held-out split is near that (`eval/results/url_cost.json`).
 - **It has no modern ham corpus.** The negatives are 2002-2005 mail. That gap is why the cross-corpus rows are published next to the pooled ones.
 
 ---
@@ -727,7 +727,7 @@ The console is deliberately serverless: `docs/engine/` holds a copy of the Pytho
 
 Checked end to end, once: on 2026-12-28 the console was opened in a Chrome tab with no install, no account and no key, the bundled sample message was loaded and analysed, and it came back malicious 100 in 6 ms, with the engine ready 3.3 s after navigation on a cached runtime. One message, one tab, one day - a spot check that the demo runs rather than a benchmark, recorded in `eval/results/console_browser.json` and guarded by `scripts/check_console_browser.py`, which re-analyses the same sample here and requires the same verdict and score.
 
-What that costs, measured: the analyser times itself with `perf_counter` around every analysis, and the 92 real messages in the committed console capture took a median of 1.59 ms each (p95 3.38 ms, slowest 8.41 ms) under CPython on the machine that built the capture. Across the whole held-out split - the 5,112 messages the metrics are quoted on - the median is 1.67 ms, the 95th percentile is 18.72 ms, the 99th is 20.74 ms and the slowest message took 82.18 ms: the tail is about eleven times the median, which is the number a queue feels and a median hides. The browser runs the same engine under WebAssembly, which is slower, so that figure is a floor and not the console's speed; the console prints its own per-message time after every scan. `scripts/check_engine_speed.py` derives the number from the capture and `--check` fails when the file drifts from it.
+What that costs, measured: the analyser times itself with `perf_counter` around every analysis, and the 92 real messages in the committed console capture took a median of 1.59 ms each (p95 3.38 ms, slowest 8.41 ms) under CPython on the machine that built the capture. Across the whole held-out split - the 5,112 messages the metrics are quoted on - the median is 1.86 ms, the 95th percentile is 19.79 ms, the 99th is 21.99 ms and the slowest message took 84.33 ms: the tail is about eleven times the median, which is the number a queue feels and a median hides. The browser runs the same engine under WebAssembly, which is slower, so that figure is a floor and not the console's speed; the console prints its own per-message time after every scan. `scripts/check_engine_speed.py` derives the number from the capture and `--check` fails when the file drifts from it.
 
 ---
 
