@@ -85,12 +85,12 @@
   },
   {
    "name": "Tests",
-   "value": "429",
+   "value": "430",
    "file": "eval/results/test_count.json",
    "keys": [
     "count"
    ],
-   "computed": 429,
+   "computed": 430,
    "note": "collected by the build, run by CI",
    "derivable": true
   },
@@ -180,6 +180,182 @@
    ],
    "computed": 12,
    "note": "all carry no evidence arguing for risk; below the flag cutoff either way",
+   "derivable": true
+  },
+  {
+   "name": "Recall, phishing_pot",
+   "value": "0.955",
+   "file": "eval/results/per_source.json",
+   "keys": [
+    "phishing_pot.recall"
+   ],
+   "computed": 0.9547,
+   "note": "the largest phishing slice, 1,721 messages",
+   "derivable": true
+  },
+  {
+   "name": "Recall, Nazario #0",
+   "value": "0.835",
+   "file": "eval/results/per_source.json",
+   "keys": [
+    "nazario_0.recall"
+   ],
+   "computed": 0.8352,
+   "note": "91 messages",
+   "derivable": true
+  },
+  {
+   "name": "Recall, Nazario #1",
+   "value": "0.847",
+   "file": "eval/results/per_source.json",
+   "keys": [
+    "nazario_1.recall"
+   ],
+   "computed": 0.8468,
+   "note": "124 messages",
+   "derivable": true
+  },
+  {
+   "name": "Recall, Nazario #2",
+   "value": "0.821",
+   "file": "eval/results/per_source.json",
+   "keys": [
+    "nazario_2.recall"
+   ],
+   "computed": 0.8206,
+   "note": "457 messages",
+   "derivable": true
+  },
+  {
+   "name": "Recall, Nazario #3",
+   "value": "0.916",
+   "file": "eval/results/per_source.json",
+   "keys": [
+    "nazario_3.recall"
+   ],
+   "computed": 0.9163,
+   "note": "693 messages",
+   "derivable": true
+  },
+  {
+   "name": "Recall, Nazario 2005",
+   "value": "0.500",
+   "file": "eval/results/per_source.json",
+   "keys": [
+    "nazario_2005.recall"
+   ],
+   "computed": 0.5,
+   "note": "8 messages; its 95% interval is 0.215 to 0.785, so it is reported and not argued from",
+   "derivable": true
+  },
+  {
+   "name": "Ham flagged, easy_ham",
+   "value": "1.33%",
+   "file": "eval/results/per_source.json",
+   "keys": [
+    "spamassassin_easy_ham.fp_rate"
+   ],
+   "computed": 0.0133,
+   "note": "751 messages",
+   "derivable": true
+  },
+  {
+   "name": "Ham flagged, easy_ham_2",
+   "value": "0.86%",
+   "file": "eval/results/per_source.json",
+   "keys": [
+    "spamassassin_easy_ham_2.fp_rate"
+   ],
+   "computed": 0.0086,
+   "note": "463 messages",
+   "derivable": true
+  },
+  {
+   "name": "Ham flagged, hard_ham",
+   "value": "12.86%",
+   "file": "eval/results/per_source.json",
+   "keys": [
+    "spamassassin_hard_ham.fp_rate"
+   ],
+   "computed": 0.1286,
+   "note": "70 deliberately spam-like newsletters; 9 of 70, the weakest slice",
+   "derivable": true
+  },
+  {
+   "name": "Ham flagged, modern_ham",
+   "value": "2.62%",
+   "file": "eval/results/per_source.json",
+   "keys": [
+    "modern_ham.fp_rate"
+   ],
+   "computed": 0.0262,
+   "note": "191 held-out 2024-2026 list messages",
+   "derivable": true
+  },
+  {
+   "name": "Campaigns in the committed gate pack",
+   "value": "271",
+   "file": "eval/results/campaigns.json",
+   "keys": [
+    "gate_pack.campaigns"
+   ],
+   "computed": 271,
+   "note": "300 messages, 150 phishing and 150 ham",
+   "derivable": true
+  },
+  {
+   "name": "Messages in a gate-pack wave of two or more",
+   "value": "46",
+   "file": "eval/results/campaigns.json",
+   "keys": [
+    "gate_pack.in_multi_message_campaigns"
+   ],
+   "computed": 46,
+   "note": "list threads group as waves, which is the cost side",
+   "derivable": true
+  },
+  {
+   "name": "Campaigns in 6,000 phishing_pot messages",
+   "value": "5,235",
+   "file": "eval/results/campaigns.json",
+   "keys": [
+    "phishing_pot.campaigns"
+   ],
+   "computed": 5235,
+   "note": "computed from each message's own evidence",
+   "derivable": true
+  },
+  {
+   "name": "Messages in a phishing_pot wave of two or more",
+   "value": "1,255",
+   "file": "eval/results/campaigns.json",
+   "keys": [
+    "phishing_pot.in_multi_message_campaigns"
+   ],
+   "computed": 1255,
+   "note": "of 6,000",
+   "derivable": true
+  },
+  {
+   "name": "Cross-corpus F1, phishing_pot to Nazario",
+   "value": "0.413",
+   "file": "eval/results/cross_corpus.json",
+   "keys": [
+    "pot_to_nazario.test.f1"
+   ],
+   "computed": 0.4134,
+   "note": "the direction that keeps its ranking and loses its operating point",
+   "derivable": true
+  },
+  {
+   "name": "Cross-corpus F1, Nazario to phishing_pot",
+   "value": "0.259",
+   "file": "eval/results/cross_corpus.json",
+   "keys": [
+    "nazario_to_pot.test.f1"
+   ],
+   "computed": 0.2587,
+   "note": "the direction that loses its ranking",
    "derivable": true
   }
  ]

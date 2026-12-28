@@ -74,6 +74,23 @@ def test_the_hub_labels_that_differ_are_mapped_not_renamed():
     assert len(hubs) == len(set(hubs)), hubs
 
 
+def test_the_per_source_figures_agree_with_the_committed_csv():
+    """figures.json cites eval/results/per_source.json; the CSV is what the charts and the page
+    read. Two representations of one measurement have to agree, or a citation can be right about
+    a file nobody publishes."""
+    import csv
+
+    with open(os.path.join(ROOT, "eval", "results", "per_source.json"), encoding="utf-8") as fh:
+        keyed = json.load(fh)
+    with open(os.path.join(ROOT, "eval", "results", "per_source_test.csv"),
+              encoding="utf-8", newline="") as fh:
+        rows = {row["source"]: row for row in csv.DictReader(fh)}
+    assert set(keyed) == set(rows), (set(keyed) ^ set(rows))
+    for source, row in rows.items():
+        assert keyed[source]["n"] == int(row["n"]), source
+        assert abs(keyed[source]["recall"] - float(row["recall"])) < 1e-9, source
+
+
 def test_the_deployed_cutoff_is_the_integer_the_evaluator_uses():
     """The hub's label is "Deployed cutoff", so the figure has to be the cutoff the shipped
     verdict applies, not the model's float boundary."""

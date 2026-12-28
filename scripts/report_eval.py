@@ -145,6 +145,13 @@ def main() -> int:
         writer.writeheader()
         writer.writerows(sources)
     report["per_source_test"] = sources
+    # The same rows keyed by source, so a figure can cite one slice by name instead of by its
+    # position in a list. results/figures.json cites these: an index into a list that is built
+    # in corpus order is not a stable citation, and a citation that silently moves is worse
+    # than none.
+    with open(os.path.join(args.out_dir, "per_source.json"), "w", encoding="utf-8") as fh:
+        json.dump({row["source"]: row for row in sources}, fh, indent=1)
+        fh.write("\n")
     alt = model.get("alternative_threshold") or {}
     if alt.get("malicious"):
         report["fit"]["alternative_test"] = metrics_block(test, math.ceil(float(alt["malicious"])))

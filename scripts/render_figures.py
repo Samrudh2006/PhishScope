@@ -65,6 +65,41 @@ FIGURES = [
      "changed", "int", "of the held-out split, same weights, only scoring.py differs"),
     ("Phishing messages now benign under that rule", "eval/results/ceiling_change.json",
      "phishing_now_benign", "int", "all carry no evidence arguing for risk; below the flag cutoff either way"),
+
+    # Per-source recall, cited by name. eval/results/per_source.json is keyed by source, so a
+    # figure points at one slice instead of at a position in a list built in corpus order.
+    ("Recall, phishing_pot", "eval/results/per_source.json", "phishing_pot.recall", "rate3",
+     "the largest phishing slice, 1,721 messages"),
+    ("Recall, Nazario #0", "eval/results/per_source.json", "nazario_0.recall", "rate3", "91 messages"),
+    ("Recall, Nazario #1", "eval/results/per_source.json", "nazario_1.recall", "rate3", "124 messages"),
+    ("Recall, Nazario #2", "eval/results/per_source.json", "nazario_2.recall", "rate3", "457 messages"),
+    ("Recall, Nazario #3", "eval/results/per_source.json", "nazario_3.recall", "rate3", "693 messages"),
+    ("Recall, Nazario 2005", "eval/results/per_source.json", "nazario_2005.recall", "rate3",
+     "8 messages; its 95% interval is 0.215 to 0.785, so it is reported and not argued from"),
+    ("Ham flagged, easy_ham", "eval/results/per_source.json", "spamassassin_easy_ham.fp_rate", "pct2",
+     "751 messages"),
+    ("Ham flagged, easy_ham_2", "eval/results/per_source.json", "spamassassin_easy_ham_2.fp_rate",
+     "pct2", "463 messages"),
+    ("Ham flagged, hard_ham", "eval/results/per_source.json", "spamassassin_hard_ham.fp_rate", "pct2",
+     "70 deliberately spam-like newsletters; 9 of 70, the weakest slice"),
+    ("Ham flagged, modern_ham", "eval/results/per_source.json", "modern_ham.fp_rate", "pct2",
+     "191 held-out 2024-2026 list messages"),
+
+    # Campaign grouping, the two numbers the README's table quotes.
+    ("Campaigns in the committed gate pack", "eval/results/campaigns.json", "gate_pack.campaigns",
+     "int", "300 messages, 150 phishing and 150 ham"),
+    ("Messages in a gate-pack wave of two or more", "eval/results/campaigns.json",
+     "gate_pack.in_multi_message_campaigns", "int", "list threads group as waves, which is the cost side"),
+    ("Campaigns in 6,000 phishing_pot messages", "eval/results/campaigns.json",
+     "phishing_pot.campaigns", "int", "computed from each message's own evidence"),
+    ("Messages in a phishing_pot wave of two or more", "eval/results/campaigns.json",
+     "phishing_pot.in_multi_message_campaigns", "int", "of 6,000"),
+
+    # Cross-corpus F1, the two figures the README's comparison table quotes.
+    ("Cross-corpus F1, phishing_pot to Nazario", "eval/results/cross_corpus.json",
+     "pot_to_nazario.test.f1", "rate3", "the direction that keeps its ranking and loses its operating point"),
+    ("Cross-corpus F1, Nazario to phishing_pot", "eval/results/cross_corpus.json",
+     "nazario_to_pot.test.f1", "rate3", "the direction that loses its ranking"),
 ]
 
 
