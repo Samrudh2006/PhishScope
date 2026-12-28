@@ -19,10 +19,10 @@
     "source": "eval/results/predictions_test.csv",
     "what": "wall-clock milliseconds per message on the held-out split",
     "n": 5112,
-    "median_ms": 1.86,
-    "p95_ms": 19.79,
-    "p99_ms": 21.99,
-    "max_ms": 84.33,
+    "median_ms": 1.87,
+    "p95_ms": 19.75,
+    "p99_ms": 22.38,
+    "max_ms": 87.85,
     "slowest_tail_ratio": 10.6
   }
 }

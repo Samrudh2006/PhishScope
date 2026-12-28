@@ -61,6 +61,8 @@ def load_numbers(results_dir: str, manifest_path: str) -> dict:
     gate = json.load(open(gate_path)) if os.path.exists(gate_path) else None
     calib_path = os.path.join(results_dir, "calibration.json")
     calib = json.load(open(calib_path)) if os.path.exists(calib_path) else None
+    ceiling_path = os.path.join(results_dir, "ceiling_change.json")
+    ceiling = json.load(open(ceiling_path)) if os.path.exists(ceiling_path) else None
     browser_path = os.path.join(results_dir, "console_browser.json")
     browser = json.load(open(browser_path)) if os.path.exists(browser_path) else None
     url_cost_path = os.path.join(results_dir, "url_cost.json")
@@ -142,7 +144,7 @@ def load_numbers(results_dir: str, manifest_path: str) -> dict:
         "corpus": totals["messages"], "dev": totals["dev"], "test": totals["test"],
         "modern_fp": modern_fp, "modern_n": modern_n, "modern_rate": modern_rate,
         "hard_fp": hard_fp, "hard_n": hard_n, "hard_rate": hard_rate,
-        "speed": speed, "url_cost": url_cost, "browser": browser,
+        "speed": speed, "url_cost": url_cost, "browser": browser, "ceiling": ceiling,
         "pot": pot, "naz": naz, "external": external, "misp": misp, "campaigns": campaigns,
         "floors": floors, "gate": gate, "calib": calib,
         "per_source_rows": per_source_rows,
@@ -295,6 +297,7 @@ External URL check (fetched {n['external']['fetched'] if n.get('external') else 
 ## Limits
 - Modern mailing-list mail: {n['modern_fp']} of {n['modern_n']} held-out 2024-2026 messages flagged ({pct(n['modern_rate'])}). These are legitimate technical list posts whose only risk evidence is link volume and plain http.
 - hard_ham (deliberately spam-like newsletters from 2002-2003): {n['hard_fp']} of {n['hard_n']} flagged ({pct(n['hard_rate'])}).
+- A message with nothing that argues for risk is never called suspicious: the band comes from evidence, not from the corpus prior the fitted intercept carries. The cost of that rule is measured on the held-out split - {n['ceiling']['changed']} of {n['ceiling']['scored']:,} messages changed band, {n['ceiling']['ham_now_benign']} of them legitimate mail now benign, and {n['ceiling']['phishing_now_benign']} phishing messages now benign because they carry no evidence for risk either way. Those {n['ceiling']['phishing_now_benign']} were held by the prior alone and sat below the flag cutoff of 50, so the queue never saw them; they are named in `eval/results/ceiling_change.json` rather than left out.
 - The body is read up to {n['url_cost']['body_cap_chars']:,} characters per part, so a message carrying more links than fit in that is partly unread: of {n['url_cost']['body_cap_measured']['links_in_message']:,} links in a message built to be expensive, {n['url_cost']['body_cap_measured']['analysed_urls']:,} were analysed and {n['url_cost']['body_cap_measured']['links_not_read']:,} were never read. Cost grows with links rather than with the difficulty of the verdict, at about {n['url_cost']['ms_per_link_median']} ms per link in CPython, so a message with thousands of links costs seconds in the browser tab. No message in the held-out split is anywhere near that.
 - A slice's recall is quoted with its 95% interval (Wilson), because a rate from 8 messages and a rate from 1,721 are not the same kind of number. Two slices here have intervals wide enough to overlap their neighbours (nazario_2005, {n['per_source_n'].get('nazario_2005', 0)} messages, and hard_ham, {n['per_source_n'].get('spamassassin_hard_ham', 0)}); for those the point estimate is reported and no ordering against the other slices is claimed.
 - No public, licence-clear corpus of modern consumer mail (receipts, shipping, account alerts, brand marketing) exists, so precision on that kind of mail is not measured.

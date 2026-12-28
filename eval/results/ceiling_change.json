@@ -1,0 +1,116 @@
+{
+  "what": "held-out messages whose verdict band changed when the evidence ceiling stopped counting labels and exculpatory findings as evidence for risk. Same weights; only scoring.py differs.",
+  "scored": 5112,
+  "changed": 62,
+  "by_label": {
+    "phishing": 13,
+    "ham": 49
+  },
+  "transitions": {
+    "suspicious->benign": 61,
+    "malicious->suspicious": 1
+  },
+  "phishing_now_benign": 12,
+  "ham_now_benign": 49,
+  "examples": [
+    {
+      "id": "phishing_pot:sample-103.eml",
+      "label": "phishing",
+      "old": [
+        41,
+        "suspicious"
+      ],
+      "new": [
+        38,
+        "benign"
+      ]
+    },
+    {
+      "id": "phishing_pot:sample-11017.eml",
+      "label": "phishing",
+      "old": [
+        41,
+        "suspicious"
+      ],
+      "new": [
+        38,
+        "benign"
+      ]
+    },
+    {
+      "id": "phishing_pot:sample-11117.eml",
+      "label": "phishing",
+      "old": [
+        41,
+        "suspicious"
+      ],
+      "new": [
+        38,
+        "benign"
+      ]
+    },
+    {
+      "id": "phishing_pot:sample-11440.eml",
+      "label": "phishing",
+      "old": [
+        41,
+        "suspicious"
+      ],
+      "new": [
+        38,
+        "benign"
+      ]
+    },
+    {
+      "id": "phishing_pot:sample-11609.eml",
+      "label": "phishing",
+      "old": [
+        41,
+        "suspicious"
+      ],
+      "new": [
+        38,
+        "benign"
+      ]
+    },
+    {
+      "id": "phishing_pot:sample-1187.eml",
+      "label": "phishing",
+      "old": [
+        41,
+        "suspicious"
+      ],
+      "new": [
+        38,
+        "benign"
+      ]
+    },
+    {
+      "id": "phishing_pot:sample-11951.eml",
+      "label": "phishing",
+      "old": [
+        41,
+        "suspicious"
+      ],
+      "new": [
+        38,
+        "benign"
+      ]
+    },
+    {
+      "id": "phishing_pot:sample-12514.eml",
+      "label": "phishing",
+      "old": [
+        41,
+        "suspicious"
+      ],
+      "new": [
+        38,
+        "benign"
+      ]
+    }
+  ],
+  "cost_note": "every one of the phishing messages that moved down had no finding arguing for risk at all; they were held by the fitted intercept alone, and the flag cutoff (score 50) never saw them either way",
+  "engine_before": "scoring.py at efdfbc2^",
+  "engine_after": "scoring.py at efdfbc2"
+}

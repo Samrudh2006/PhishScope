@@ -257,6 +257,18 @@ def main(argv: list[str] | None = None) -> int:
             if want not in page:
                 failures.append(f"page does not state the browser check {want} from console_browser.json")
 
+    # The cost side of the evidence ceiling, from the measurement that counted it.
+    ceiling_file = os.path.join(ROOT, "eval", "results", "ceiling_change.json")
+    if not os.path.exists(ceiling_file):
+        failures.append("eval/results/ceiling_change.json is missing: the ceiling's cost is unmeasured")
+    else:
+        ceiling = json.load(open(ceiling_file, encoding="utf-8"))
+        for want in (f"{ceiling['changed']} of {ceiling['scored']:,}",
+                     f"{ceiling['phishing_now_benign']} phishing"):
+            checks += 1
+            if want not in page:
+                failures.append(f"page does not state the ceiling change {want!r} from ceiling_change.json")
+
     # The test count is collected by the build, not typed: scripts/test_count.py writes
     # eval/results/test_count.json and every "N tests" on the page must be that number.
     # Every occurrence, not one: a page that says 272 in one place and 270 in another
