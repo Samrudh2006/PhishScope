@@ -7,8 +7,8 @@ scored carries its own cost. The replay capture committed for the console holds 
 real messages with those timings, and nothing has ever read them: the page says the
 console runs the engine in your browser and never says what that costs.
 
-    python3 scripts/check_engine_speed.py            # write eval/results/engine_speed.json
-    python3 scripts/check_engine_speed.py --check    # fail if the file is stale
+    python3 scripts/check_engine_speed.py            # fail if the file is stale (the default)
+    python3 scripts/check_engine_speed.py --write    # regenerate eval/results/engine_speed.json
 
 The number is CPython on the machine that built the capture. The browser runs the same
 engine under WebAssembly, which is slower, so this is a floor and the page says so.
@@ -91,11 +91,18 @@ def summarise(capture_path: str) -> dict:
 
 def main() -> int:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--check", action="store_true")
+    # Checking is the default, and writing needs a flag. check_all runs every check_*.py
+    # with no arguments, so a script that regenerated its own input by default could never
+    # fail there: it would overwrite the committed file with whatever it just measured and
+    # then agree with itself.
+    parser.add_argument("--write", action="store_true",
+                        help="regenerate eval/results/engine_speed.json from the sources")
+    parser.add_argument("--check", action="store_true",
+                        help="the default: fail when the committed file has drifted")
     args = parser.parse_args()
 
     summary = summarise(CAPTURE)
-    if args.check:
+    if not args.write:
         if not os.path.exists(OUT):
             print(f"{OUT} is missing: run scripts/check_engine_speed.py")
             return 1
@@ -103,7 +110,7 @@ def main() -> int:
             committed = json.load(fh)
         if committed != summary:
             print("eval/results/engine_speed.json does not match the committed capture; "
-                  "run scripts/check_engine_speed.py")
+                  "run scripts/check_engine_speed.py --write")
             return 1
         held = summary["held_out"]
         print(f"ok  engine speed matches the capture: median {summary['median_ms']} ms, "

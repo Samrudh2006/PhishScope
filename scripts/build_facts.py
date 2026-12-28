@@ -61,6 +61,8 @@ def load_numbers(results_dir: str, manifest_path: str) -> dict:
     gate = json.load(open(gate_path)) if os.path.exists(gate_path) else None
     calib_path = os.path.join(results_dir, "calibration.json")
     calib = json.load(open(calib_path)) if os.path.exists(calib_path) else None
+    url_cost_path = os.path.join(results_dir, "url_cost.json")
+    url_cost = json.load(open(url_cost_path)) if os.path.exists(url_cost_path) else None
     speed_path = os.path.join(results_dir, "engine_speed.json")
     speed = json.load(open(speed_path)) if os.path.exists(speed_path) else None
     floors_path = os.path.join(results_dir, "weight_floors.json")
@@ -138,7 +140,7 @@ def load_numbers(results_dir: str, manifest_path: str) -> dict:
         "corpus": totals["messages"], "dev": totals["dev"], "test": totals["test"],
         "modern_fp": modern_fp, "modern_n": modern_n, "modern_rate": modern_rate,
         "hard_fp": hard_fp, "hard_n": hard_n, "hard_rate": hard_rate,
-        "speed": speed,
+        "speed": speed, "url_cost": url_cost,
         "pot": pot, "naz": naz, "external": external, "misp": misp, "campaigns": campaigns,
         "floors": floors, "gate": gate, "calib": calib,
         "per_source_rows": per_source_rows,
@@ -291,6 +293,7 @@ External URL check (fetched {n['external']['fetched'] if n.get('external') else 
 ## Limits
 - Modern mailing-list mail: {n['modern_fp']} of {n['modern_n']} held-out 2024-2026 messages flagged ({pct(n['modern_rate'])}). These are legitimate technical list posts whose only risk evidence is link volume and plain http.
 - hard_ham (deliberately spam-like newsletters from 2002-2003): {n['hard_fp']} of {n['hard_n']} flagged ({pct(n['hard_rate'])}).
+- The body is read up to {n['url_cost']['body_cap_chars']:,} characters per part, so a message carrying more links than fit in that is partly unread: of {n['url_cost']['body_cap_measured']['links_in_message']:,} links in a message built to be expensive, {n['url_cost']['body_cap_measured']['analysed_urls']:,} were analysed and {n['url_cost']['body_cap_measured']['links_not_read']:,} were never read. Cost grows with links rather than with the difficulty of the verdict, at about {n['url_cost']['ms_per_link_median']} ms per link in CPython, so a message with thousands of links costs seconds in the browser tab. No message in the held-out split is anywhere near that.
 - A slice's recall is quoted with its 95% interval (Wilson), because a rate from 8 messages and a rate from 1,721 are not the same kind of number. Two slices here have intervals wide enough to overlap their neighbours (nazario_2005, {n['per_source_n'].get('nazario_2005', 0)} messages, and hard_ham, {n['per_source_n'].get('spamassassin_hard_ham', 0)}); for those the point estimate is reported and no ordering against the other slices is claimed.
 - No public, licence-clear corpus of modern consumer mail (receipts, shipping, account alerts, brand marketing) exists, so precision on that kind of mail is not measured.
 - Header authentication is read from the message, not resolved live by default: PhishScope reports what the receiving server recorded.
@@ -442,7 +445,13 @@ def _facts_html(n: dict) -> str:
       <tr><td>{n['speed']['held_out']['n']:,}</td><td>{n['speed']['held_out']['median_ms']} ms</td><td>{n['speed']['held_out']['p95_ms']} ms</td><td>{n['speed']['held_out']['max_ms']} ms</td><td>CPython, whole held-out split</td></tr>
     </tbody>
   </table>
-  <p class="note">The second row is the population the metrics above are quoted on, not a demo set: {n['speed']['held_out']['n']:,} held-out messages with a median of {n['speed']['held_out']['median_ms']} ms, a 95th percentile of {n['speed']['held_out']['p95_ms']} ms (p99 {n['speed']['held_out']['p99_ms']} ms) and a slowest message of {n['speed']['held_out']['max_ms']} ms, so the tail is about {n['speed']['held_out']['slowest_tail_ratio']} times the median. A median alone would hide that. The analyser times itself with <code>perf_counter</code> around the whole analysis, so every scored message carries its own cost; these are the {n['speed']['n']} real messages in the committed console capture. The console runs the same engine under WebAssembly, which is slower, so treat this as a floor rather than as the console's speed: the console prints its own number after each scan, in the tab it ran in.</p>
+  <p class="note">Links are what a message can carry a lot of: the engine scores every one it
+  extracts, at about {n['url_cost']['ms_per_link_median']} ms per link in CPython, and the body is read up to
+  {n['url_cost']['body_cap_chars']:,} characters per part, so a message built with
+  {n['url_cost']['body_cap_measured']['links_in_message']:,} links had
+  {n['url_cost']['body_cap_measured']['analysed_urls']:,} analysed and
+  {n['url_cost']['body_cap_measured']['links_not_read']:,} never read. That is a limit of the tool, measured
+  in <code>eval/results/url_cost.json</code>, not a property of the mail it is given. The second row is the population the metrics above are quoted on, not a demo set: {n['speed']['held_out']['n']:,} held-out messages with a median of {n['speed']['held_out']['median_ms']} ms, a 95th percentile of {n['speed']['held_out']['p95_ms']} ms (p99 {n['speed']['held_out']['p99_ms']} ms) and a slowest message of {n['speed']['held_out']['max_ms']} ms, so the tail is about {n['speed']['held_out']['slowest_tail_ratio']} times the median. A median alone would hide that. The analyser times itself with <code>perf_counter</code> around the whole analysis, so every scored message carries its own cost; these are the {n['speed']['n']} real messages in the committed console capture. The console runs the same engine under WebAssembly, which is slower, so treat this as a floor rather than as the console's speed: the console prints its own number after each scan, in the tab it ran in.</p>
 
   <table>
     <caption>Campaigns found in real mail, computed from each message's own evidence</caption>

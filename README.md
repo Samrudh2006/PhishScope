@@ -17,7 +17,7 @@
 
 **PhishScope reads a raw `.eml` and returns an explained verdict**: what the mail server said about SPF, DKIM and DMARC, every link and attachment that carries risk, a 0-100 score built from named evidence, and the analyst action to take. It runs as a CLI, as JSON, and as a browser console that analyses your own message locally.
 
-**355 tests**, CI green - `python -m pytest` runs them on every push, and `scripts/check_test_count.py` fails when this line stops matching what the suite collects.
+**359 tests**, CI green - `python -m pytest` runs them on every push, and `scripts/check_test_count.py` fails when this line stops matching what the suite collects.
 
 | Precision | Ham false positives | Cross-corpus recall |
 | --- | --- | --- |
@@ -558,6 +558,7 @@ Read that table honestly: **the text baseline wins on this corpus.** PhishScope 
 - **It is not a spam filter.** Bulk advertising is not its target; the spam columns above show it.
 - **It does not replace a gateway.** It is a triage layer for a human or for a queue.
 - **Campaign grouping only groups what the evidence supports.** A message with no HTML body, no attachment and a generic subject is a campaign of one: 4,745 of the 6,000 phishing_pot messages measured are. Legitimate mailing-list mail groups into list threads rather than campaigns - 33 of 150 gate-pack ham messages land in a "wave" of two or more - which is why the ham-side number is published beside the phishing ones.
+- **It reads a body only up to 400,000 characters per part, and it scores every link it finds.** A message carrying more links than fit in that is partly unread: of 10,000 links in a message built to be expensive, 7,589 were analysed and 2,411 were never read. Cost grows with links at about 0.146 ms per link in CPython, so a message with thousands of links costs seconds in the browser tab rather than milliseconds. No message in the held-out split is near that (`eval/results/url_cost.json`).
 - **It has no modern ham corpus.** The negatives are 2002-2005 mail. That gap is why the cross-corpus rows are published next to the pooled ones.
 
 ---

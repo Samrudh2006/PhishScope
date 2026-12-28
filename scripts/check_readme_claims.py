@@ -21,6 +21,7 @@ import re
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, ROOT)
 
 
 def _readme() -> str:
@@ -115,6 +116,29 @@ def main() -> int:
                            (f"median is {speed['held_out']['median_ms']} ms", "the held-out median"),
                            (f"95th percentile is {speed['held_out']['p95_ms']} ms", "the held-out p95"),
                            (f"99th is {speed['held_out']['p99_ms']} ms", "the held-out p99")):
+            checks += 1
+            if want not in readme:
+                problems.append(f"README does not carry {what}: expected '{want}'")
+
+    # The per-link cost and the body cap are a limit of the tool, so they are guarded like
+    # one: the cap is read from the engine, not typed here or on the page.
+    url_cost_path = os.path.join(ROOT, "eval", "results", "url_cost.json")
+    if not os.path.exists(url_cost_path):
+        problems.append("eval/results/url_cost.json is missing: run scripts/check_url_cost.py")
+    else:
+        with open(url_cost_path, encoding="utf-8") as fh:
+            url_cost = json.load(fh)
+        from phishscope.eml import MAX_TEXT_CHARS
+        checks += 1
+        if url_cost["body_cap_chars"] != MAX_TEXT_CHARS:
+            problems.append(f"url_cost.json says the body cap is {url_cost['body_cap_chars']}, "
+                            f"phishscope.eml says {MAX_TEXT_CHARS}")
+        measured = url_cost["body_cap_measured"]
+        for want, what in ((f"{url_cost['body_cap_chars']:,} characters per part", "the body cap"),
+                           (f"{measured['links_in_message']:,} links", "the expensive message"),
+                           (f"{measured['analysed_urls']:,} were analysed", "the links read"),
+                           (f"{measured['links_not_read']:,} were never read", "the links not read"),
+                           (f"about {url_cost['ms_per_link_median']} ms per link", "the per-link cost")):
             checks += 1
             if want not in readme:
                 problems.append(f"README does not carry {what}: expected '{want}'")

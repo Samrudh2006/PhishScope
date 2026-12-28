@@ -142,7 +142,13 @@
       <tr><td>5,112</td><td>1.67 ms</td><td>18.72 ms</td><td>82.18 ms</td><td>CPython, whole held-out split</td></tr>
     </tbody>
   </table></div>
-  <p class="note">The second row is the population the metrics above are quoted on, not a demo set: 5,112 held-out messages with a median of 1.67 ms, a 95th percentile of 18.72 ms (p99 20.74 ms) and a slowest message of 82.18 ms, so the tail is about 11.2 times the median. A median alone would hide that. The analyser times itself with <code>perf_counter</code> around the whole analysis, so every scored message carries its own cost; these are the 92 real messages in the committed console capture. The console runs the same engine under WebAssembly, which is slower, so treat this as a floor rather than as the console's speed: the console prints its own number after each scan, in the tab it ran in.</p>
+  <p class="note">Links are what a message can carry a lot of: the engine scores every one it
+  extracts, at about 0.146 ms per link in CPython, and the body is read up to
+  400,000 characters per part, so a message built with
+  10,000 links had
+  7,589 analysed and
+  2,411 never read. That is a limit of the tool, measured
+  in <code>eval/results/url_cost.json</code>, not a property of the mail it is given. The second row is the population the metrics above are quoted on, not a demo set: 5,112 held-out messages with a median of 1.67 ms, a 95th percentile of 18.72 ms (p99 20.74 ms) and a slowest message of 82.18 ms, so the tail is about 11.2 times the median. A median alone would hide that. The analyser times itself with <code>perf_counter</code> around the whole analysis, so every scored message carries its own cost; these are the 92 real messages in the committed console capture. The console runs the same engine under WebAssembly, which is slower, so treat this as a floor rather than as the console's speed: the console prints its own number after each scan, in the tab it ran in.</p>
 
   <p class="tcap">Campaigns found in real mail, computed from each message's own evidence</p><div class="tscroll"><table>
     
