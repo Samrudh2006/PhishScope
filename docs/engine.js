@@ -251,8 +251,11 @@ def _phishscope_url(text):
     });
     // warm the runtime in the background so the first scan feels quick
     setTimeout(() => { init().catch(() => {}); }, 1200);
-    // ?sample=1 opens straight onto the sample message, for the suite hub's Try it link
-    if (new URLSearchParams(location.search).has("sample")) setTimeout(loadSample, 400);
+    // ?run=1 is the one-click path the landing page's Use now points at: load the bundled
+    // sample and analyse it, so a stranger's first click produces a verdict rather than a
+    // page that scrolls. ?sample is the older spelling of the same thing and still works.
+    const params = new URLSearchParams(location.search);
+    if (params.get("run") === "1" || params.has("sample")) setTimeout(loadSample, 200);
   }
 
   window.PhishScope = window.PhishScope || {};
