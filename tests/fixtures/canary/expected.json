@@ -1,0 +1,18 @@
+{
+  "_comment": "Two real held-out messages with known verdicts. flagged.eml must stay above the deployed cutoff; just-under.eml must stay below it. A score that moves is a review, not a bug: update this file on purpose.",
+  "_cutoff": 50,
+  "flagged.eml": {
+    "flagged": true,
+    "score": 75,
+    "verdict": "malicious",
+    "source_id": "phishing_pot:sample-10049.eml",
+    "note": "well inside the malicious band, carried by a risky URL and absent authentication"
+  },
+  "just-under.eml": {
+    "flagged": false,
+    "score": 45,
+    "verdict": "suspicious",
+    "source_id": "nazario_2:phishing2.mbox#425",
+    "note": "five points below the deployed cutoff, so it proves where the boundary is rather than only that something above it flags"
+  }
+}

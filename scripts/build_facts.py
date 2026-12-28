@@ -450,6 +450,12 @@ def _facts_html(n: dict) -> str:
       <tr><td>{n['speed']['held_out']['n']:,}</td><td>{n['speed']['held_out']['median_ms']} ms</td><td>{n['speed']['held_out']['p95_ms']} ms</td><td>{n['speed']['held_out']['max_ms']} ms</td><td>CPython, whole held-out split</td></tr>
     </tbody>
   </table>
+  <p class="note">The tool also has to keep saying the true thing, not only stop saying false ones: two real held-out
+  messages are committed as canaries. One scores 75 against a cutoff of 50 and must stay flagged, carried by a risky
+  URL and absent authentication; the other scores 45 and must stay below, so the boundary is proved where the policy
+  says it is rather than merely that something above it flags. A score that moves fails the check and has to be
+  looked at and re-recorded on purpose (<code>scripts/check_canary.py</code>).</p>
+
   <p class="note">"Nothing uploaded" is audited, not asserted: the console's own code makes five reads of
   its own files and two loads of the Python runtime from a CDN, sends no request body and opens no channel, so no
   message content can leave the tab. That audit reads the code (<code>scripts/check_no_uplink.py</code>) rather
