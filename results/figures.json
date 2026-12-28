@@ -1,0 +1,172 @@
+{
+ "_comment": "Every figure this tool publishes, with the file it lives in and the key inside it. A citation reads this file at HEAD; a commit is provenance, not the gate.",
+ "tool": "phishscope",
+ "version": "1.0.2",
+ "figures": [
+  {
+   "name": "Held-out messages",
+   "value": "5,112",
+   "file": "eval/results/metrics.json",
+   "keys": [
+    "test_pooled.n"
+   ],
+   "computed": 5112,
+   "note": "de-duplicated real messages, grouped so campaign variants cannot straddle the split",
+   "derivable": true
+  },
+  {
+   "name": "Precision",
+   "value": "0.953",
+   "file": "eval/results/metrics.json",
+   "keys": [
+    "test_pooled.precision"
+   ],
+   "computed": 0.953,
+   "note": "at the shipped cutoff of 50",
+   "derivable": true
+  },
+  {
+   "name": "Recall",
+   "value": "0.917",
+   "file": "eval/results/metrics.json",
+   "keys": [
+    "test_pooled.recall"
+   ],
+   "computed": 0.9173,
+   "note": "at the same cutoff",
+   "derivable": true
+  },
+  {
+   "name": "F1",
+   "value": "0.935",
+   "file": "eval/results/metrics.json",
+   "keys": [
+    "test_pooled.f1"
+   ],
+   "computed": 0.9348,
+   "note": "harmonic mean of the two above",
+   "derivable": true
+  },
+  {
+   "name": "ROC AUC",
+   "value": "0.975",
+   "file": "eval/results/metrics.json",
+   "keys": [
+    "test_pooled.roc_auc"
+   ],
+   "computed": 0.975,
+   "note": "ranking quality, independent of the cutoff",
+   "derivable": true
+  },
+  {
+   "name": "Ham flagged",
+   "value": "1.90%",
+   "file": "eval/results/metrics.json",
+   "keys": [
+    "test_pooled.ham_false_positive_rate"
+   ],
+   "computed": 0.019,
+   "note": "false-positive rate over ham only, not over all non-phishing mail",
+   "derivable": true
+  },
+  {
+   "name": "Tests",
+   "value": "427",
+   "file": "eval/results/test_count.json",
+   "keys": [
+    "count"
+   ],
+   "computed": 427,
+   "note": "collected by the build, run by CI",
+   "derivable": true
+  },
+  {
+   "name": "Cross-corpus AUC, phishing_pot to Nazario",
+   "value": "0.851",
+   "file": "eval/results/cross_corpus.json",
+   "keys": [
+    "pot_to_nazario.test_auc"
+   ],
+   "computed": 0.8507,
+   "note": "fit on one corpus, scored on the other",
+   "derivable": true
+  },
+  {
+   "name": "Cross-corpus AUC, Nazario to phishing_pot",
+   "value": "0.649",
+   "file": "eval/results/cross_corpus.json",
+   "keys": [
+    "nazario_to_pot.test_auc"
+   ],
+   "computed": 0.6489,
+   "note": "the direction that loses its ranking",
+   "derivable": true
+  },
+  {
+   "name": "Analysis cost, median",
+   "value": "1.87 ms",
+   "file": "eval/results/engine_speed.json",
+   "keys": [
+    "held_out.median_ms"
+   ],
+   "computed": 1.87,
+   "note": "one message on the held-out split, CPython",
+   "derivable": true
+  },
+  {
+   "name": "Analysis cost, 95th percentile",
+   "value": "19.75 ms",
+   "file": "eval/results/engine_speed.json",
+   "keys": [
+    "held_out.p95_ms"
+   ],
+   "computed": 19.75,
+   "note": "the tail a queue feels",
+   "derivable": true
+  },
+  {
+   "name": "First analysis in a browser, cold",
+   "value": "11,318 ms",
+   "file": "eval/results/console_browser.json",
+   "keys": [
+    "cold_load.analysis_ms"
+   ],
+   "computed": 11318,
+   "note": "runtime fetch included, measured from one click",
+   "derivable": true
+  },
+  {
+   "name": "Cost per link",
+   "value": "0.163 ms",
+   "file": "eval/results/url_cost.json",
+   "keys": [
+    "ms_per_link_median"
+   ],
+   "computed": 0.163,
+   "note": "CPython, flat across 100 to 10,000 links",
+   "derivable": true
+  },
+  {
+   "name": "Messages that changed band when the verdict rule changed",
+   "value": "62",
+   "file": "eval/results/ceiling_change.json",
+   "keys": [
+    "changed"
+   ],
+   "computed": 62,
+   "note": "of the held-out split, same weights, only scoring.py differs",
+   "derivable": true
+  },
+  {
+   "name": "Phishing messages now benign under that rule",
+   "value": "12",
+   "file": "eval/results/ceiling_change.json",
+   "keys": [
+    "phishing_now_benign"
+   ],
+   "computed": 12,
+   "note": "all carry no evidence arguing for risk; below the flag cutoff either way",
+   "derivable": true
+  }
+ ]
+}
