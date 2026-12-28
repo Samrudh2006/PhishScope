@@ -17,6 +17,7 @@ engine under WebAssembly, which is slower, so this is a floor and the page says 
 from __future__ import annotations
 
 import argparse
+import csv
 import json
 import os
 import statistics
@@ -24,34 +25,33 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CAPTURE = os.path.join(ROOT, "web", "static", "data", "replay.json")
-CACHE = os.path.join(ROOT, "eval", "results", "scores.jsonl")
+PREDICTIONS = os.path.join(ROOT, "eval", "results", "predictions_test.csv")
 OUT = os.path.join(ROOT, "eval", "results", "engine_speed.json")
 
 
-def held_out_cost(cache_path: str) -> dict:
+def held_out_cost(predictions_path: str) -> dict:
     """What a message costs across the whole held-out split, not the demo capture.
 
-    The capture is 92 messages chosen to show the console off. The score cache holds a
-    timing for every message the evaluator ever scored, so the same figure can be taken
-    over all 5,112 held-out messages, which is the population the metrics are quoted on.
-    A median alone would hide the tail a triage queue actually feels, so the percentiles
-    are reported together.
+    The capture is 92 messages chosen to show the console off. The evaluator writes one
+    row per held-out message to predictions_test.csv, timing included, and that file is
+    committed: the score cache it comes from is 13 MB and gitignored, so a figure derived
+    from the cache could not be reproduced from a clone. A median alone would hide the
+    tail a triage queue actually feels, so the percentiles are reported together.
     """
     timings: list[float] = []
-    with open(cache_path, encoding="utf-8") as fh:
-        for line in fh:
-            row = json.loads(line)
-            if row.get("split") == "test" and row.get("verdict") != "error":
+    with open(predictions_path, encoding="utf-8", newline="") as fh:
+        for row in csv.DictReader(fh):
+            if row.get("verdict") != "error":
                 timings.append(float(row.get("elapsed_ms") or 0.0))
     if not timings:
-        raise SystemExit("the score cache holds no held-out rows")
+        raise SystemExit("predictions_test.csv holds no timed rows")
     timings.sort()
 
     def at(q: float) -> float:
         return round(timings[min(len(timings) - 1, int(round(q * (len(timings) - 1))))], 2)
 
     return {
-        "source": "eval/results/scores.jsonl",
+        "source": "eval/results/predictions_test.csv",
         "what": "wall-clock milliseconds per message on the held-out split",
         "n": len(timings),
         "median_ms": round(statistics.median(timings), 2),
@@ -85,7 +85,7 @@ def summarise(capture_path: str) -> dict:
         "total_ms": round(sum(timings), 2),
         "by_verdict": by_verdict,
         "caveat": "WebAssembly in the browser is slower than this; this is a floor, not the console's speed.",
-        "held_out": held_out_cost(CACHE),
+        "held_out": held_out_cost(PREDICTIONS),
     }
 
 

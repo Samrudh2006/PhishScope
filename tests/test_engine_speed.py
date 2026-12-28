@@ -9,6 +9,7 @@ benchmark.
 
 from __future__ import annotations
 
+import csv
 import json
 import os
 
@@ -50,11 +51,11 @@ def test_the_held_out_split_is_the_population_and_its_tail_is_reported():
     assert held["n"] > summary["n"], "the held-out summary must cover more than the capture"
     assert 0 < held["median_ms"] <= held["p95_ms"] <= held["p99_ms"] <= held["max_ms"]
     assert held["slowest_tail_ratio"] >= 1.0
-    cache = os.path.join(ROOT, "eval", "results", "scores.jsonl")
-    with open(cache, encoding="utf-8") as fh:
-        rows = [json.loads(line) for line in fh]
-    assert held["n"] == sum(1 for r in rows
-                            if r.get("split") == "test" and r.get("verdict") != "error")
+    predictions = os.path.join(ROOT, "eval", "results", "predictions_test.csv")
+    with open(predictions, encoding="utf-8", newline="") as fh:
+        rows = [row for row in csv.DictReader(fh) if row.get("verdict") != "error"]
+    assert held["n"] == len(rows)
+    assert "elapsed_ms" in rows[0], "predictions_test.csv must carry the timing it is summarised from"
 
 
 def test_the_figure_says_it_is_a_floor_and_not_the_console_speed():

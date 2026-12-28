@@ -16,7 +16,7 @@
   },
   "caveat": "WebAssembly in the browser is slower than this; this is a floor, not the console's speed.",
   "held_out": {
-    "source": "eval/results/scores.jsonl",
+    "source": "eval/results/predictions_test.csv",
     "what": "wall-clock milliseconds per message on the held-out split",
     "n": 5112,
     "median_ms": 1.67,
