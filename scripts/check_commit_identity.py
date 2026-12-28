@@ -13,6 +13,13 @@ that has `git config core.hooksPath .githooks`.
     python scripts/check_commit_identity.py                  # the whole history
     python scripts/check_commit_identity.py --limit 50       # just the recent ones
     python scripts/check_commit_identity.py --staged-identity # what a commit would use now
+    python scripts/check_commit_identity.py --unpushed       # what has not left this clone yet
+
+`--unpushed` is the one to run before a push. The history check reads commits that are
+already published, which is the wrong moment to find out: a bad identity is public and
+permanent by then, and the only remaining fix rewrites history. A clone with no local
+identity set is the failure this catches - git falls back to whatever the environment
+offers, and that fallback is what put a tool name on the author line the first time.
 """
 from __future__ import annotations
 
@@ -82,7 +89,17 @@ def identity_problems(name: str, email: str, role: str, ref: str = "") -> List[s
     return problems
 
 
-def history(limit: int = 0) -> List[Tuple[str, str, str, str, str]]:
+def unpushed_range(repo: str) -> Tuple[str, str]:
+    """The commit range that has not left this clone, or an empty string and a reason."""
+    for ref in ("@{u}", "origin/main", "origin/master"):
+        probe = subprocess.run(["git", "-C", repo, "rev-parse", "--verify", "--quiet", ref],
+                               capture_output=True, text=True)
+        if probe.returncode == 0:
+            return "%s..HEAD" % ref, ref
+    return "", ""
+
+
+def history(limit: int = 0, repo: str = ROOT, rev_range: str = "") -> List[Tuple[str, str, str, str, str]]:
     """(ref, author name, author email, committer name, committer email) per commit.
 
     ``limit`` 0 means the whole history, which is the default. A window is the wrong
@@ -90,11 +107,14 @@ def history(limit: int = 0) -> List[Tuple[str, str, str, str, str]]:
     the ones a 50-commit window stops reading, so a bad identity older than the window
     passes every run while the guard reports clean.
     """
-    if limit:
-        command = ["git", "-C", ROOT, "log", "-n", str(limit),
+    if rev_range:
+        command = ["git", "-C", repo, "log", rev_range,
+                   "--format=%h%x00%an%x00%ae%x00%cn%x00%ce"]
+    elif limit:
+        command = ["git", "-C", repo, "log", "-n", str(limit),
                    "--format=%h%x00%an%x00%ae%x00%cn%x00%ce"]
     else:
-        command = ["git", "-C", ROOT, "log", "--format=%h%x00%an%x00%ae%x00%cn%x00%ce"]
+        command = ["git", "-C", repo, "log", "--format=%h%x00%an%x00%ae%x00%cn%x00%ce"]
     out = subprocess.run(command, capture_output=True, text=True)
     if out.returncode != 0:
         return []
@@ -106,9 +126,9 @@ def history(limit: int = 0) -> List[Tuple[str, str, str, str, str]]:
     return commits
 
 
-def check_history(limit: int = 0) -> List[str]:
+def check_history(limit: int = 0, repo: str = ROOT, rev_range: str = "") -> List[str]:
     problems: List[str] = []
-    commits = history(limit)
+    commits = history(limit, repo, rev_range)
     if not commits:
         return problems
     for ref, an, ae, cn, ce in commits:
@@ -117,7 +137,7 @@ def check_history(limit: int = 0) -> List[str]:
     return problems
 
 
-def staged_identity() -> List[str]:
+def staged_identity(repo: str = ROOT) -> List[str]:
     """What the next commit would record, before it is made.
 
     A clone where git cannot resolve an identity at all is the case that produced
@@ -128,7 +148,7 @@ def staged_identity() -> List[str]:
     """
     problems = []
     for role, var in (("author", "GIT_AUTHOR_IDENT"), ("committer", "GIT_COMMITTER_IDENT")):
-        out = subprocess.run(["git", "-C", ROOT, "var", var], capture_output=True, text=True)
+        out = subprocess.run(["git", "-C", repo, "var", var], capture_output=True, text=True)
         if out.returncode != 0:
             problems.append(
                 "%s identity: git cannot resolve one in this clone, so a commit here would "
@@ -149,9 +169,23 @@ def main(argv=None) -> int:
     parser.add_argument("--limit", type=int, default=0,
                         help="how many commits back to read; 0, the default, reads the whole history")
     parser.add_argument("--staged-identity", action="store_true")
+    parser.add_argument("--unpushed", action="store_true",
+                        help="read only the commits that are not on the upstream yet")
+    parser.add_argument("--repo", default=ROOT, help="read a different clone (used by the tests)")
     args = parser.parse_args(argv)
 
-    problems = staged_identity() if args.staged_identity else check_history(args.limit)
+    rev_range = ""
+    if args.unpushed:
+        rev_range, ref = unpushed_range(args.repo)
+        if not rev_range:
+            print("FAIL: no upstream and no origin/main in this clone, so nothing can be "
+                  "called unpushed; set a remote before trusting this check", file=sys.stderr)
+            return 1
+        problems = check_history(0, args.repo, rev_range)
+    elif args.staged_identity:
+        problems = staged_identity(args.repo)
+    else:
+        problems = check_history(args.limit, args.repo)
     if problems:
         for problem in problems:
             print("FAIL: %s" % problem, file=sys.stderr)
@@ -161,10 +195,13 @@ def main(argv=None) -> int:
         return 1
     if args.staged_identity:
         print("identity ok: %s <%s>" % (NAME, EMAIL))
+    elif args.unpushed:
+        print("every unpushed commit (%s) has %s <%s> as author and committer"
+              % (rev_range, NAME, EMAIL))
     else:
         read = len(history(args.limit))
         scope = "the whole history (%d commits)" % read if not args.limit else "the last %d commits" % read
-        print("every commit in %s is %s <%s> as author or committer" % (scope, NAME, EMAIL))
+        print("every commit in %s has %s <%s> as author and committer" % (scope, NAME, EMAIL))
     return 0
 
 
