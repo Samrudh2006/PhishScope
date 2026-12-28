@@ -94,6 +94,18 @@
     </tbody>
   </table></div>
 
+  <p class="tcap">Every slice in the held-out split, with its 95% interval (Wilson)</p><div class="tscroll"><table>
+    
+    <thead><tr><th>Source</th><th>Messages</th><th>Phishing</th><th>Recall [95% CI]</th><th>Ham flagged [95% CI]</th></tr></thead>
+    <tbody><tr><td>phishing_pot</td><td>1,721</td><td>1,721</td><td>0.955 [0.944&ndash;0.964]</td><td>&mdash;</td></tr><tr><td>nazario_0</td><td>91</td><td>91</td><td>0.835 [0.746&ndash;0.897]</td><td>&mdash;</td></tr><tr><td>nazario_1</td><td>124</td><td>124</td><td>0.847 [0.773&ndash;0.900]</td><td>&mdash;</td></tr><tr><td>nazario_2</td><td>457</td><td>457</td><td>0.821 [0.783&ndash;0.853]</td><td>&mdash;</td></tr><tr><td>nazario_3</td><td>693</td><td>693</td><td>0.916 [0.893&ndash;0.935]</td><td>&mdash;</td></tr><tr><td>nazario_2005</td><td>8</td><td>8</td><td>0.500 [0.215&ndash;0.785]</td><td>&mdash;</td></tr><tr><td>spamassassin_easy_ham</td><td>751</td><td>0</td><td>&mdash;</td><td>1.33% [0.720&ndash;2.430%]</td></tr><tr><td>spamassassin_easy_ham_2</td><td>463</td><td>0</td><td>&mdash;</td><td>0.86% [0.340&ndash;2.200%]</td></tr><tr><td>spamassassin_hard_ham</td><td>70</td><td>0</td><td>&mdash;</td><td>12.86% [6.910&ndash;22.660%]</td></tr><tr><td>modern_ham</td><td>191</td><td>0</td><td>&mdash;</td><td>2.62% [1.120&ndash;5.980%]</td></tr><tr><td>spamassassin_spam</td><td>145</td><td>0</td><td>&mdash;</td><td>21.38% [15.490&ndash;28.750%]</td></tr><tr><td>spamassassin_spam_2</td><td>398</td><td>0</td><td>&mdash;</td><td>20.35% [16.690&ndash;24.580%]</td></tr></tbody>
+  </table></div>
+  <p class="note">The interval is part of the measurement, not a decoration on it. The smallest slice
+  is nazario_2005 at 8 messages: its recall of 0.500 is
+  consistent with anything from 0.215 to 0.785, so no claim is made from that slice beyond the
+  direction. Where two slices' intervals overlap, the gap between their point estimates is not a
+  finding. A dash marks a slice that holds no message of that class, so there is no rate to
+  state. The pooled figure above is the number to quote for the corpus as a whole.</p>
+
   <p class="tcap">Cross-corpus: fit on one corpus, score the other</p><div class="tscroll"><table>
     
     <thead><tr><th>Direction</th><th>Precision</th><th>Recall</th><th>F1</th><th>ROC AUC</th></tr></thead>

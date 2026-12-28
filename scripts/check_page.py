@@ -217,6 +217,19 @@ def main(argv: list[str] | None = None) -> int:
             if f"({row['fp']} of {row['n']})" not in cell:
                 failures.append(f"ham row does not carry {row['fp']} of {row['n']} for {label}")
 
+    # The interval is part of the measurement. A page that quotes 0.500 without saying it
+    # came from 8 messages lets a reader take a coin flip for a settled number, and the
+    # interval is in the same file as the point estimate, so it is checked the same way.
+    smallest = per_source["nazario_2005"]
+    for want in (f"{float(smallest['recall_ci_low']):.3f}",
+                 f"{float(smallest['recall_ci_high']):.3f}",
+                 f"{int(smallest['n'])} messages"):
+        checks += 1
+        if want not in page:
+            failures.append(f"page does not state nazario_2005's {want} "
+                            f"(its 95% interval and slice size)")
+
+
     # The test count is collected by the build, not typed: scripts/test_count.py writes
     # eval/results/test_count.json and every "N tests" on the page must be that number.
     # Every occurrence, not one: a page that says 272 in one place and 270 in another

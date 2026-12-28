@@ -14,6 +14,7 @@ files.
 
 from __future__ import annotations
 
+import csv
 import json
 import os
 import re
@@ -99,6 +100,59 @@ def main() -> int:
             if got.replace("**", "") != expect:
                 problems.append(f"{label}: column {index + 1} reads {got}, measured {expect}")
 
+    # The per-source paragraph is typed by hand and quotes twelve rates from a CSV, with
+    # nothing comparing the two: a re-run that moved a slice would leave the README
+    # stating the old figure in the first thing a reader sees. The intervals go with the
+    # rates, because the smallest slice is the one a reader is most likely to over-read.
+    csv_path = os.path.join(ROOT, "eval", "results", "per_source_test.csv")
+    with open(csv_path, encoding="utf-8", newline="") as fh:
+        sources = {row["source"]: row for row in csv.DictReader(fh)}
+    match = re.search(r"\*\*Per-source recall\*\*.*?(?=\n\n)", readme, re.S)
+    if not match:
+        problems.append("README has no 'Per-source recall' paragraph")
+    else:
+        paragraph = match.group(0)
+        # The list is checked on its own, with a tight window, so the value beside a label
+        # is the label's own value and not the same figure quoted again later in the
+        # paragraph: a loose window lets a stale number hide behind a correct one.
+        listing = paragraph.split("Each of those")[0]
+        for label, key in (("phishing_pot", "phishing_pot"), ("Nazario #0", "nazario_0"),
+                           ("#1", "nazario_1"), ("#2", "nazario_2"), ("#3", "nazario_3"),
+                           ("2005", "nazario_2005")):
+            checks += 1
+            want = f"{float(sources[key]['recall']):.3f}"
+            if not re.search(re.escape(label) + r"(?![\w])\s*" + re.escape(want), listing):
+                problems.append(f"per-source paragraph does not state {label} {want}")
+        for label, key in (("easy_ham_2", "spamassassin_easy_ham_2"),
+                           ("easy_ham", "spamassassin_easy_ham"),
+                           ("modern_ham", "modern_ham"),
+                           ("hard_ham", "spamassassin_hard_ham")):
+            checks += 1
+            value = 100 * float(sources[key]["fp_rate"])
+            allowed = {f"{value:.1f}%", f"{value:.2f}%",
+                       f"{value:.2f}".rstrip("0").rstrip(".") + "%"}
+            found = re.search(re.escape(label) + r"(?![\w]).{0,40}?(\d+(?:\.\d+)?%)", paragraph)
+            if not found or found.group(1) not in allowed:
+                problems.append(f"per-source paragraph reads {label} "
+                                f"{found.group(1) if found else None}, measured one of {sorted(allowed)}")
+        smallest = sources["nazario_2005"]
+        checks += 1
+        if f"nazario_2005's {float(smallest['recall']):.3f}" not in paragraph:
+            problems.append(f"the paragraph's discussion of the smallest slice does not state "
+                            f"recall {float(smallest['recall']):.3f}")
+        for want in (f"{float(smallest['recall_ci_low']):.3f}",
+                     f"{float(smallest['recall_ci_high']):.3f}",
+                     f"{int(smallest['n'])} messages"):
+            checks += 1
+            if want not in paragraph:
+                problems.append(f"per-source paragraph does not state nazario_2005's {want}")
+        hardest = sources["spamassassin_hard_ham"]
+        for want in (f"{100 * float(hardest['fp_rate_ci_low']):.1f}%",
+                     f"{100 * float(hardest['fp_rate_ci_high']):.1f}%"):
+            checks += 1
+            if want not in paragraph:
+                problems.append(f"per-source paragraph does not state hard_ham's interval {want}")
+
     # the limits section quotes the same two measurements in prose
     pot = campaigns["phishing_pot"]
     ham = campaigns["gate_pack"]["ham_only"]
@@ -117,7 +171,8 @@ def main() -> int:
             print(f"FAIL {problem}")
         print(f"{len(problems)} README figure(s) do not match the committed measurement")
         return 1
-    print(f"ok {checks} README tables match eval/results/campaigns.json and dom_templates.json")
+    print(f"ok {checks} README figures match eval/results/campaigns.json, dom_templates.json "
+          f"and per_source_test.csv")
     return 0
 
 

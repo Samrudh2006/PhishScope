@@ -77,6 +77,37 @@ def load_numbers(results_dir: str, manifest_path: str) -> dict:
     modern_fp, modern_n, modern_rate = fp_rate("modern_ham")
     hard_fp, hard_n, hard_rate = fp_rate("spamassassin_hard_ham")
 
+    # Every rate here is a proportion over a slice, and the slices differ in size by two
+    # orders of magnitude: 1,721 messages in phishing_pot, 8 in nazario_2005. A bare point
+    # estimate invites a comparison the data cannot support, so the interval is rendered
+    # from the file beside it and never typed.
+    def ci(row: dict, key: str, scale: float = 1.0) -> str:
+        low, high = row.get(f"{key}_ci_low") or "", row.get(f"{key}_ci_high") or ""
+        if not low or not high:
+            return "&mdash;"
+        return f"{scale * float(low):.3f}&ndash;{scale * float(high):.3f}"
+
+    def rate_cell(row: dict, key: str, total: int) -> str:
+        if not total:
+            return "&mdash;"
+        return f"{100 * float(row[key]):.2f}% [{ci(row, key, 100)}%]"
+
+    per_source_order = ["phishing_pot", "nazario_0", "nazario_1", "nazario_2", "nazario_3",
+                        "nazario_2005", "spamassassin_easy_ham", "spamassassin_easy_ham_2",
+                        "spamassassin_hard_ham", "modern_ham", "spamassassin_spam",
+                        "spamassassin_spam_2"]
+    def recall_cell(row: dict) -> str:
+        if not int(row["positives"]):
+            return "&mdash;"
+        return f"{float(row['recall']):.3f} [{ci(row, 'recall')}]"
+
+    per_source_rows = "".join(
+        "<tr><td>%s</td><td>%s</td><td>%s</td><td>%s</td><td>%s</td></tr>"
+        % (name, f"{int(per_source[name]['n']):,}", f"{int(per_source[name]['positives']):,}",
+           recall_cell(per_source[name]),
+           rate_cell(per_source[name], "fp_rate", int(per_source[name]["negatives"])))
+        for name in per_source_order if name in per_source)
+
     def direction(key):
         block = cross.get(key, {})
         test = dict(block.get("test", {}))
@@ -97,6 +128,9 @@ def load_numbers(results_dir: str, manifest_path: str) -> dict:
         "hard_fp": hard_fp, "hard_n": hard_n, "hard_rate": hard_rate,
         "pot": pot, "naz": naz, "external": external, "misp": misp, "campaigns": campaigns,
         "floors": floors, "gate": gate, "calib": calib,
+        "per_source_rows": per_source_rows,
+        "per_source_n": {name: int(per_source[name]["n"]) for name in per_source_order
+                         if name in per_source},
     }
 
 
@@ -239,6 +273,7 @@ External URL check (fetched {n['external']['fetched'] if n.get('external') else 
 ## Limits
 - Modern mailing-list mail: {n['modern_fp']} of {n['modern_n']} held-out 2024-2026 messages flagged ({pct(n['modern_rate'])}). These are legitimate technical list posts whose only risk evidence is link volume and plain http.
 - hard_ham (deliberately spam-like newsletters from 2002-2003): {n['hard_fp']} of {n['hard_n']} flagged ({pct(n['hard_rate'])}).
+- A slice's recall is quoted with its 95% interval (Wilson), because a rate from 8 messages and a rate from 1,721 are not the same kind of number. Two slices here have intervals wide enough to overlap their neighbours (nazario_2005, {n['per_source_n'].get('nazario_2005', 0)} messages, and hard_ham, {n['per_source_n'].get('spamassassin_hard_ham', 0)}); for those the point estimate is reported and no ordering against the other slices is claimed.
 - No public, licence-clear corpus of modern consumer mail (receipts, shipping, account alerts, brand marketing) exists, so precision on that kind of mail is not measured.
 - Header authentication is read from the message, not resolved live by default: PhishScope reports what the receiving server recorded.
 - It is not a spam filter; bulk advertising is out of scope.
@@ -340,6 +375,18 @@ def _facts_html(n: dict) -> str:
       <tr><th>Spam caught at the phishing cutoff</th><td>{pct(n['spam_rate'])}</td></tr>
     </tbody>
   </table>
+
+  <table>
+    <caption>Every slice in the held-out split, with its 95% interval (Wilson)</caption>
+    <thead><tr><th>Source</th><th>Messages</th><th>Phishing</th><th>Recall [95% CI]</th><th>Ham flagged [95% CI]</th></tr></thead>
+    <tbody>{n['per_source_rows']}</tbody>
+  </table>
+  <p class="note">The interval is part of the measurement, not a decoration on it. The smallest slice
+  is nazario_2005 at {n['per_source_n'].get('nazario_2005', 0)} messages: its recall of 0.500 is
+  consistent with anything from 0.215 to 0.785, so no claim is made from that slice beyond the
+  direction. Where two slices' intervals overlap, the gap between their point estimates is not a
+  finding. A dash marks a slice that holds no message of that class, so there is no rate to
+  state. The pooled figure above is the number to quote for the corpus as a whole.</p>
 
   <table>
     <caption>Cross-corpus: fit on one corpus, score the other</caption>

@@ -10,6 +10,7 @@ import csv
 import hashlib
 import importlib
 import json
+import math
 import os
 from collections import Counter, defaultdict
 
@@ -317,6 +318,24 @@ def sweep(rows: list[dict], thresholds: range | None = None) -> list[dict]:
     return out
 
 
+def wilson(successes: int, total: int, z: float = 1.96) -> tuple[float, float] | None:
+    """The 95% interval around a proportion, Wilson rather than the textbook one.
+
+    A recall of 0.500 reads the same whether it came from 8 messages or 8,000, and this
+    page quotes both: nazario_2005 has 8 messages in the held-out split. The Wilson
+    interval is used because the normal approximation collapses to a zero-width interval
+    at 0 and at 1, which is exactly where a small slice tends to land, and it stays
+    inside [0, 1] where the estimate is close to a boundary.
+    """
+    if total <= 0:
+        return None
+    p = successes / total
+    denominator = 1.0 + z * z / total
+    centre = (p + z * z / (2 * total)) / denominator
+    spread = z * math.sqrt(p * (1 - p) / total + z * z / (4 * total * total)) / denominator
+    return (max(0.0, centre - spread), min(1.0, centre + spread))
+
+
 def per_source(rows: list[dict], threshold: int) -> list[dict]:
     grouped: dict[str, list[dict]] = defaultdict(list)
     for row in rows:
@@ -327,6 +346,11 @@ def per_source(rows: list[dict], threshold: int) -> list[dict]:
         precision, recall, f1 = prf(counts["tp"], counts["fp"], counts["fn"])
         positives = sum(1 for r in items if r["label"] == POSITIVE)
         negatives = len(items) - positives
+        # Every rate here is a proportion over a slice, and the slices differ in size by
+        # two orders of magnitude: nazario_2005 has 8 messages and phishing_pot has 1,721.
+        # The interval is part of the measurement, not a decoration on it.
+        recall_ci = wilson(counts["tp"], counts["tp"] + counts["fn"])
+        fp_ci = wilson(counts["fp"], negatives)
         out.append(
             {
                 "source": source,
@@ -335,8 +359,12 @@ def per_source(rows: list[dict], threshold: int) -> list[dict]:
                 "negatives": negatives,
                 "precision": round(precision, 4),
                 "recall": round(recall, 4),
+                "recall_ci_low": round(recall_ci[0], 4) if recall_ci else None,
+                "recall_ci_high": round(recall_ci[1], 4) if recall_ci else None,
                 "f1": round(f1, 4),
                 "fp_rate": round(counts["fp"] / negatives, 4) if negatives else None,
+                "fp_rate_ci_low": round(fp_ci[0], 4) if fp_ci else None,
+                "fp_rate_ci_high": round(fp_ci[1], 4) if fp_ci else None,
                 "tp": counts["tp"],
                 "fp": counts["fp"],
                 "tn": counts["tn"],

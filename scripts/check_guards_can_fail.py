@@ -49,6 +49,10 @@ CASES = [
      ["pot_to_nazario.recall_at_fpr_1pct"]),
     ("eval/results/test_count.json", ["scripts/check_page.py"], ["count"]),
     ("eval/results/per_source_test.csv", ["scripts/check_page.py"], "csv:phishing_pot:recall"),
+    # The interval is a measurement, so it gets its own case: a check that read only the
+    # point estimate would let the page quote an interval nothing produces.
+    ("eval/results/per_source_test.csv", ["scripts/check_page.py"], "csv:nazario_2005:recall_ci_low"),
+    ("eval/results/per_source_test.csv", ["scripts/check_readme_claims.py"], "csv:nazario_2005:recall"),
     ("eval/results/campaigns.json", ["scripts/check_readme_claims.py"],
      ["phishing_pot.campaigns", "gate_pack.campaigns"]),
     ("eval/results/dom_templates.json", ["scripts/check_readme_claims.py"],
