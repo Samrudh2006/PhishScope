@@ -1,0 +1,9 @@
+{
+  "not_detection_figures": {
+    "[phishing_pot](https://github.com/rf-peixoto/phishing_pot)": "how many messages the upstream corpus holds, not a detection figure; the per-message manifest that counts them is generated (eval/corpus_manifest.json) and is 4.8 MB, so it is not committed and no committed file carries this count",
+    "[nazario phishing corpus](https://monkey.org/~jose/phishing/)": "corpus size from the upstream archive; see the manifest note on the phishing_pot row",
+    "[spamassassin public corpus](https://spamassassin.apache.org/old/publiccorpus/) - easy_ham, easy_ham_2, hard_ham": "corpus size from the upstream archive; see the manifest note on the phishing_pot row",
+    "[apache public list archives](https://www.apache.org/foundation/public-archives) - 2024-2026 mailing-list mail, `modern_ham`": "corpus size from the upstream archive; see the manifest note on the phishing_pot row",
+    "spamassassin public corpus - spam, spam_2": "corpus size from the upstream archive; see the manifest note on the phishing_pot row"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "docs/img/PhishScope-header.svg": [
+    "Precision",
+    "Held-out messages",
+    "Held-out ham messages",
+    "Ham flagged",
+    "Ham flagged, count",
+    "Cross-corpus AUC, Nazario to phishing_pot",
+    "Cross-corpus AUC, phishing_pot to Nazario"
+  ],
+  "docs/img/header.svg": [
+    "Held-out messages"
+  ]
+}

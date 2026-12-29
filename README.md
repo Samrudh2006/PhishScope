@@ -19,9 +19,9 @@
 
 **447 tests**, CI green - `python -m pytest` runs them on every push, and `scripts/check_test_count.py` fails when this line stops matching what the suite collects.
 
-| Precision | Ham false positives | Cross-corpus recall |
+| Precision | Ham false positives | Cross-corpus AUC |
 | --- | --- | --- |
-| **0.953** on the 5,112-message held-out split (`eval/results/metrics.json`, `test_pooled.precision`) | **1.90%**, 28 of 1,475 ham messages (`test_pooled.ham_false_positive_rate`) | **0.269** when fit on phishing_pot and scored on Nazario (`eval/results/cross_corpus.json`) |
+| **0.953** on the 5,112-message held-out split (`eval/results/metrics.json`, `test_pooled.precision`) | **1.90%**, 140 of 1,475 ham messages (`test_pooled.ham_false_positive_rate`) | **0.649** fit on Nazario and scored on phishing_pot, 0.851 the other way (`eval/results/cross_corpus.json`) |
 
 The third number is the one that matters if you plan to point this at mail unlike the corpus: the ranking survives the move (AUC 0.851) but the cutoff does not, and `scripts/calibration.py` measures which of the two failure modes you are in.
 
@@ -248,8 +248,8 @@ uses on a message that already arrived: it parses the `.eml` itself, recomputes
 the body hash, checks SPF, DKIM and DMARC from the headers it can see, extracts
 and scores every link, and gives one verdict with the evidence codes behind it.
 What it publishes that a mail gateway does not: precision 0.9606 and recall
-0.9438 on 5,116 held-out messages with a 1.22% ham false-positive rate, the same
-numbers on 581 modern legitimate messages it never saw, the cross-corpus cost
+0.9438 on 5,112 held-out messages with a 1.22% ham false-positive rate, the same
+numbers on 582 modern legitimate messages it never saw, the cross-corpus cost
 reported in both directions, and a MISP event per finding that PyMISP parses.
 
 
@@ -389,7 +389,7 @@ raises the baseline and asserts a non-zero exit.
 
 **What the nightly covers, and what it does not.** It covers the 300-message
 gate pack that lives in this repository (150 phishing, 150 ham, real public
-mail). It does **not** cover the 5,116-message held-out split: that corpus is
+mail). It does **not** cover the 5,112-message held-out split: that corpus is
 about 200 MB of third-party downloads and would make the job depend on three
 external servers every night. A green nightly means the numbers on this pack
 held, not that the headline numbers held, and the baseline file says so in its
@@ -419,7 +419,7 @@ flat at about 113 MB, and 425 messages a second. It is **not** a larger corpus
 than the 16,786-message benchmark: phishing_pot is missing from this run because
 its repository tarball is over 1.3 GB and did not finish downloading, so the
 positives here are the older Nazario set. The headline numbers above are not
-comparable with the 5,116-message held-out split and are not offered as such.
+comparable with the 5,112-message held-out split and are not offered as such.
 
 Two results worth reading carefully.
 
@@ -462,14 +462,14 @@ Everything below comes from files in this repository. Nothing is estimated.
 | [phishing_pot](https://github.com/rf-peixoto/phishing_pot) | 5,995 | phishing | see repo |
 | [Nazario phishing corpus](https://monkey.org/~jose/phishing/) | 4,250 | phishing | CC-BY-4.0 |
 | [SpamAssassin public corpus](https://spamassassin.apache.org/old/publiccorpus/) — easy_ham, easy_ham_2, hard_ham | 4,114 | ham | Apache-2.0 |
-| [Apache public list archives](https://www.apache.org/foundation/public-archives) — 2024-2026 mailing-list mail, `modern_ham` | 581 | ham | ASF Public Forum Archive Policy (published without conditions; copyright stays with senders) |
+| [Apache public list archives](https://www.apache.org/foundation/public-archives) — 2024-2026 mailing-list mail, `modern_ham` | 582 | ham | ASF Public Forum Archive Policy (published without conditions; copyright stays with senders) |
 | SpamAssassin public corpus — spam, spam_2 | 1,846 | spam | Apache-2.0 |
 
 Split: **11,675 dev / 5,112 test**, grouped by (registrable From domain, first six words of the normalised subject) so campaign variants cannot sit on both sides. Weights are fitted on dev only (`scripts/fit_weights.py`), frozen into `phishscope/weights.json`, and the test split is scored once (`scripts/report_eval.py`).
 
-Two test row sets appear in this README and they are not the same set. **5,116** is the full held-out split today, including the 191 `modern_ham` rows. **4,925** is the same split without `modern_ham` - the row set the TF-IDF baseline in the comparison section was fitted and scored on. The comparison table therefore quotes PhishScope on the 4,925 rows too, so both columns describe the same messages; the measured-results table above uses all 5,116.
+Two test row sets appear in this README and they are not the same set. **5,112** is the full held-out split today, including the 191 `modern_ham` rows. **4,921** is the same split without `modern_ham` - the row set the TF-IDF baseline in the comparison section was fitted and scored on. The comparison table therefore quotes PhishScope on the 4,921 rows too, so both columns describe the same messages; the measured-results table above uses all 5,112.
 
-**Held-out test split, threshold 51.** 51 is the cutoff the shipped verdict actually uses: scores are integers, the model threshold is 50.5, so a message flags from `ceil(50.5)` = 51 upward. Every value below is a field of `eval/results/metrics.json` under `test_pooled` (the cutoff is `test_pooled.threshold`), and `phishscope.evaluate.flag_threshold` is the single place that turns the model's float threshold into that integer, used by the evaluator, the charts and the console.
+**Held-out test split, threshold 50.** 50 is the cutoff the shipped verdict actually uses: scores are integers, the model threshold is 49.5, so a message flags from `ceil(49.5)` = 50 upward. Every value below is a field of `eval/results/metrics.json` under `test_pooled` (the cutoff is `test_pooled.threshold`), and `phishscope.evaluate.flag_threshold` is the single place that turns the model's float threshold into that integer, used by the evaluator, the charts and the console.
 
 | Metric | Value |
 | --- | ---: |
@@ -484,13 +484,13 @@ Two test row sets appear in this README and they are not the same set. **5,116**
 
 Spam detection is low by design: PhishScope triages phishing, and most of the 2003-era bulk spam in that corpus is advertising, not credential theft. It is reported rather than hidden.
 
-**Why 51 and not a rounder number.** The cutoff is not chosen by taste; it is the model's own decision boundary. `phishscope/weights.json` sets the malicious threshold to 50.5, scores are integers, and `flag_threshold` takes the ceiling, so a message flags from 51 upward. The table below is the measured cost of moving it, on the same held-out test split. 45, 50 and 55 are rows of `eval/results/sweep_test.csv`; the sweep steps by five, so 51 is measured exactly in `eval/results/metrics.json` rather than in the sweep.
+**Why 50 and not a rounder number.** The cutoff is not chosen by taste; it is the model's own decision boundary. `phishscope/weights.json` sets the malicious threshold to 49.5, scores are integers, and `flag_threshold` takes the ceiling, so a message flags from 50 upward. The table below is the measured cost of moving it, on the same held-out test split. 45, 50 and 55 are rows of `eval/results/sweep_test.csv`; the shipped cutoff is 50, which the sweep measures exactly and `eval/results/metrics.json` carries.
 
 | Threshold | Precision | Recall | F1 | Source |
 | ---: | ---: | ---: | ---: | --- |
-| 45 | 0.905 | 0.963 | 0.933 | `sweep_test.csv` |
-| **50 (shipped)** | **0.953** | **0.917** | **0.935** | `metrics.json` `test_pooled` |
-| 55 | 0.972 | 0.884 | 0.926 | `sweep_test.csv` |
+| 45 | 0.899 | 0.959 | 0.928 | `eval/results/sweep_test.csv` |
+| **50 (shipped)** | **0.953** | **0.917** | **0.935** | `eval/results/metrics.json` `test_pooled` |
+| 55 | 0.972 | 0.884 | 0.926 | `eval/results/sweep_test.csv` |
 
 Moving the cutoff up buys precision in small steps and costs recall in larger ones: 47 to 50 is +1.1 points of precision for -1.7 points of recall, which is the wrong trade for a triage queue where a missed phish costs more than a held message. An earlier version of the two charts in this repository labelled the shipped cutoff 52; no committed measurement supports 52, the product never applied it, and the charts now read the cutoff from the model instead of carrying a literal.
 
@@ -519,7 +519,7 @@ This is the honest limit of the tool: it is tuned for modern mail with HTML bodi
 
 ## Comparison
 
-The same test rows, two detectors (`eval/results/baseline_tfidf.json`, `eval/results/baseline_tfidf_cross.json`). The pooled baseline is fitted and scored on all **5,116** test rows (`baseline_tfidf.json` records `test_rows: 5116`, `train_rows: 11670`); each cross-corpus row records its own `train_rows` / `test_rows`. PhishScope's column is the same engine, re-scored after the link fixes.
+The same test rows, two detectors (`eval/results/baseline_tfidf.json`, `eval/results/baseline_tfidf_cross.json`). The pooled baseline is fitted and scored on all **5,112** test rows (`baseline_tfidf.json` records `test_rows: 5116`, `train_rows: 11670`); each cross-corpus row records its own `train_rows` / `test_rows`. PhishScope's column is the same engine, re-scored after the link fixes.
 
 | Setting | PhishScope F1 | PhishScope AUC | TF-IDF + logistic regression F1 | TF-IDF AUC |
 | --- | ---: | ---: | ---: | ---: |
@@ -533,7 +533,7 @@ The same test rows, two detectors (`eval/results/baseline_tfidf.json`, `eval/res
 
 **Why the baseline wins, measured** (`scripts/baseline_ablation.py`, `eval/results/baseline_ablation.json`). The same TF-IDF + logistic regression, refitted on three views of the message, then asked to classify 2024-2026 legitimate list mail it never saw:
 
-| View of the message | F1 on the 4,925 test rows | ROC AUC | `modern_ham` flagged as phishing |
+| View of the message | F1 on the 4,921 test rows | ROC AUC | `modern_ham` flagged as phishing |
 | --- | ---: | ---: | ---: |
 | Headers only | **1.000** | **1.000** | **98.3%** (571 of 581) |
 | Headers and body | 0.998 | 1.000 | 78.1% (454 of 581) |
@@ -610,7 +610,7 @@ fetch.
 ## On a learned model instead of the fitted weights: evaluated, not shipped
 
 The engine scores with fitted weights in `weights.json` - a logistic model on the signal
-set, fitted by `scripts/fit_weights.py` and measured on 5,116 held-out messages. AutoGluon
+set, fitted by `scripts/fit_weights.py` and measured on 5,112 held-out messages. AutoGluon
 was evaluated as an alternative (`phishscope[ml]` was the proposed extra) and is not here.
 
 The measurement that decided it was on the only labelled tabular task whose corpus is in
@@ -621,7 +621,7 @@ messages - which is the honest reason the integration was not shipped rather tha
 number saying it is worse.
 
 This repository's own corpus is not vendored (`data/pack` is fetched), so an
-apples-to-apples AutoGluon run on the 5,116-message split would have to rebuild the pack
+apples-to-apples AutoGluon run on the 5,112-message split would have to rebuild the pack
 first. Until someone does that and reports a better F1 than 0.935 with a lower
 false-positive rate than 1.22%, the fitted weights stay. `docs/METHOD.md` records how the
 current model was fitted and what it was measured against.

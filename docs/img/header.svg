@@ -19,5 +19,5 @@
     <text class="typed" x="108" y="66" font-family="DejaVu Sans Mono, Menlo, monospace" font-size="34" font-weight="700" fill="#101b2d">PhishScope - phishing triage console</text>
   </g>
   <rect class="cursor" x="668" y="38" width="3" height="30" fill="#b42318"/>
-  <text class="sub" x="110" y="104" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="15" fill="#5b6a80">SPF / DKIM / DMARC, IOC extraction, risk score, analyst verdict - measured on 16,205 real messages.</text>
+  <text class="sub" x="110" y="104" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="15" fill="#5b6a80">SPF / DKIM / DMARC, IOC extraction, risk score, analyst verdict - measured on a 5,112-message held-out split.</text>
 </svg>

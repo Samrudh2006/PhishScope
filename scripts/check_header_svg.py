@@ -74,6 +74,10 @@ def main() -> int:
         drawn = texts_of(fh.read())
     with open(README, encoding="utf-8") as fh:
         readme = fh.read()
+    # The alt text specifically, not the whole README: a figure stated in the table below the
+    # image is not a substitute for telling a reader who cannot see the image what it draws.
+    alts = re.findall(r'<img[^>]*alt="([^"]*)"[^>]*>', readme)
+    header_alt = " ".join(alt for alt in alts if "PhishScope" in alt)
 
     problems = []
     expected = []
@@ -101,7 +105,7 @@ def main() -> int:
         value = figures.get(name)
         if value is None:
             problems.append(f"figures.json has no entry named {name!r}, which the alt text has to state")
-        elif value not in readme:
+        elif value not in header_alt:
             problems.append(f"the README alt text does not state {value!r} ({name}), so a reader who "
                             f"cannot see the image is told an older number or none")
 
