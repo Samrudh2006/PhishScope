@@ -1,0 +1,226 @@
+#!/usr/bin/env python3
+"""Draw the landing page's charts from the committed result files.
+
+Every figure on the page has to be a real measurement, and a picture is a figure: these are
+generated, never hand-drawn, so a number cannot drift away from the file that owns it. Each
+chart's caption on the page names the file it came from, and scripts/check_landing_figures.py
+fails if a chart is missing, if a caption's number stops matching its file, or if a section is
+left without one.
+
+    python3 scripts/build_landing_charts.py
+
+Writes docs/img/chart-*.svg. One hue (#E2542B) with ink (#141826) and a muted grey, on the
+page's cream ground, so the charts belong to the page rather than to a charting library.
+"""
+
+from __future__ import annotations
+
+import csv
+import json
+import os
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+OUT = os.path.join(ROOT, "docs", "img")
+sys.path.insert(0, ROOT)
+
+INK = "#141826"
+ACCENT = "#E2542B"
+MUTED = "#6B6B70"
+RULE = "#DCD6C8"
+GROUND = "#FFFFFF"
+
+FONT = "'JetBrains Mono',ui-monospace,Menlo,monospace"
+SANS = "'Archivo',system-ui,-apple-system,'Segoe UI',sans-serif"
+
+
+def load(path: str):
+    with open(os.path.join(ROOT, path), encoding="utf-8") as fh:
+        return json.load(fh)
+
+
+def svg(width: int, height: int, body: str) -> str:
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {height}" '
+            f'width="{width}" height="{height}" role="img">\n'
+            f'  <rect width="{width}" height="{height}" fill="{GROUND}"/>\n{body}</svg>\n')
+
+
+def text(x, y, value, size=12, fill=INK, anchor="start", family=FONT, weight="400"):
+    return (f'  <text x="{x}" y="{y}" font-family="{family}" font-size="{size}" fill="{fill}" '
+            f'text-anchor="{anchor}" font-weight="{weight}">{value}</text>\n')
+
+
+def per_source_chart() -> str:
+    """Recall by corpus, with the Wilson interval drawn as a whisker."""
+    data = load("eval/results/per_source.json")
+    # Ham corpora have no positives, so their recall is a structural zero; drawing it beside a
+    # phishing corpus's recall would invite the wrong comparison. Only corpora with positives.
+    rows = [(name, row) for name, row in data.items()
+            if row.get("recall") is not None and row.get("positives")]
+    rows.sort(key=lambda item: item[1]["recall"])
+    width, height = 720, 40 + 30 * len(rows)
+    left, right = 210, 660
+    body = text(left, 22, "RECALL BY CORPUS, WITH THE 95% WILSON INTERVAL", 11, MUTED)
+    for i, (name, row) in enumerate(rows):
+        y = 44 + i * 30
+        lo = row.get("recall_ci_low") or row["recall"]
+        hi = row.get("recall_ci_high") or row["recall"]
+        x0, x1 = left + (right - left) * lo, left + (right - left) * hi
+        xm = left + (right - left) * row["recall"]
+        body += text(left - 10, y + 4, name.replace("nazario_", "Nazario "), 10.5, INK, "end")
+        body += f'  <line x1="{x0:.1f}" y1="{y}" x2="{x1:.1f}" y2="{y}" stroke="{MUTED}" stroke-width="1"/>\n'
+        body += f'  <circle cx="{xm:.1f}" cy="{y}" r="4" fill="{ACCENT}"/>\n'
+        body += text(x1 + 8, y + 4, f'{row["recall"]:.3f}', 11, INK)
+    for tick in (0, 0.25, 0.5, 0.75, 1.0):
+        x = left + (right - left) * tick
+        body += f'  <line x1="{x:.1f}" y1="30" x2="{x:.1f}" y2="{height - 18}" stroke="{RULE}" stroke-width="1"/>\n'
+        body += text(x, height - 6, f"{tick:.2f}", 10, MUTED, "middle")
+    body += text(left, height - 6, "", 10, MUTED)
+    return svg(width, height, body)
+
+
+def score_histogram() -> str:
+    """Where ham and phishing actually score, at the shipped cutoff."""
+    with open(os.path.join(ROOT, "eval/results/predictions_test.csv"), newline="", encoding="utf-8") as fh:
+        rows = list(csv.DictReader(fh))
+    cutoff = 50
+    buckets = 20
+    ham = [0] * buckets
+    phish = [0] * buckets
+    for row in rows:
+        index = min(buckets - 1, int(row["score"]) * buckets // 100)
+        (phish if row["label"] == "phishing" else ham)[index] += 1
+    peak = max(max(ham), max(phish))
+    width, height = 720, 320
+    left, right, top, bottom = 48, 700, 28, 240
+    body = text(left, 18, "SCORE DISTRIBUTION, MESSAGES PER 5-POINT BUCKET", 11, MUTED)
+    for i in range(buckets):
+        x = left + (right - left) * i / buckets
+        w = (right - left) / buckets - 2
+        hp = (top + (bottom - top) / 2 - 6) - (phish[i] / peak) * 90
+        hh = (top + (bottom - top) / 2 + 6)
+        body += f'  <rect x="{x:.1f}" y="{hp:.1f}" width="{w:.1f}" height="{top + (bottom - top) / 2 - 6 - hp:.1f}" fill="{ACCENT}" opacity="0.85"/>\n'
+        body += f'  <rect x="{x:.1f}" y="{hh:.1f}" width="{w:.1f}" height="{(ham[i] / peak) * 90:.1f}" fill="{INK}" opacity="0.25"/>\n'
+    cx = left + (right - left) * cutoff / 100
+    body += f'  <line x1="{cx:.1f}" y1="{top - 6}" x2="{cx:.1f}" y2="{bottom + 12}" stroke="{INK}" stroke-width="1.5" stroke-dasharray="4 3"/>\n'
+    body += text(cx + 6, top + 2, f"cutoff {cutoff}", 10, INK)
+    body += text(left, bottom + 44, "phishing, above the line", 10, ACCENT)
+    body += text(left + 200, bottom + 44, "ham, below the line", 10, MUTED)
+    for tick in (0, 25, 50, 75, 100):
+        x = left + (right - left) * tick / 100
+        body += text(x, bottom + 14, str(tick), 10, MUTED, "middle")
+    return svg(width, height, body)
+
+
+def cross_corpus_chart() -> str:
+    """The ranking survives a corpus change; the cutoff does not."""
+    metrics = load("eval/results/metrics.json")
+    cross = load("eval/results/cross_corpus.json")
+    points = [
+        ("same corpus", metrics["test_pooled"]["roc_auc"], None),
+        ("phishing_pot to Nazario", cross["pot_to_nazario"]["test_auc"],
+         tuple(cross["pot_to_nazario"]["bootstrap"]["auc"])),
+        ("Nazario to phishing_pot", cross["nazario_to_pot"]["test_auc"],
+         tuple(cross["nazario_to_pot"]["bootstrap"]["auc"])),
+    ]
+    width, height = 720, 170
+    left, right = 200, 690
+    body = text(left, 22, "ROC AUC, IN CORPUS AND ACROSS CORPORA", 11, MUTED)
+    for i, (name, value, band) in enumerate(points):
+        y = 50 + i * 36
+        body += text(left - 12, y + 4, name, 11, INK, "end")
+        body += f'  <line x1="{left}" y1="{y}" x2="{right}" y2="{y}" stroke="{RULE}" stroke-width="1"/>\n'
+        x = left + (right - left) * value
+        if band:
+            body += (f'  <line x1="{left + (right - left) * band[0]:.1f}" y1="{y}" '
+                     f'x2="{left + (right - left) * band[1]:.1f}" y2="{y}" stroke="{ACCENT}" '
+                     f'stroke-width="6" stroke-linecap="round" opacity="0.25"/>\n')
+        body += f'  <circle cx="{x:.1f}" cy="{y}" r="5" fill="{ACCENT}"/>\n'
+        if x > right - 60:
+            body += text(x - 12, y + 4, f"{value:.3f}", 11, INK, "end")
+        else:
+            body += text(x + 10, y + 4, f"{value:.3f}", 11, INK)
+    for tick in (0.5, 0.75, 1.0):
+        x = left + (right - left) * tick
+        body += text(x, height - 8, f"{tick:.2f}", 10, MUTED, "middle")
+    return svg(width, height, body)
+
+
+def trade_curve_chart() -> str:
+    """What moving the cutoff costs: precision and recall across the sweep, shipped point marked.
+
+    A single operating point invites the question "why there", and the answer is the shape of
+    this curve - precision bought in small steps, recall paid in large ones.
+    """
+    with open(os.path.join(ROOT, "eval/results/sweep_test.csv"), newline="", encoding="utf-8") as fh:
+        rows = [{"threshold": int(r["threshold"]), "precision": float(r["precision"]),
+                 "recall": float(r["recall"])} for r in csv.DictReader(fh)]
+    shipped = load("eval/results/metrics.json")["test_pooled"]["threshold"]
+    width, height = 720, 300
+    left, right, top, bottom = 56, 700, 34, 236
+
+    def x_of(threshold: int) -> float:
+        return left + (right - left) * threshold / 100
+
+    def y_of(value: float) -> float:
+        return bottom - (bottom - top) * value
+
+    body = text(left, 20, "PRECISION AND RECALL AS THE CUTOFF MOVES", 11, MUTED)
+    for tick in (0.0, 0.25, 0.5, 0.75, 1.0):
+        body += f'  <line x1="{left}" y1="{y_of(tick):.1f}" x2="{right}" y2="{y_of(tick):.1f}" stroke="{RULE}"/>\n'
+        body += text(left - 8, y_of(tick) + 4, f"{tick:.2f}", 10, MUTED, "end")
+    for series, colour, name in (("precision", ACCENT, "precision"), ("recall", INK, "recall")):
+        points = " ".join(f"{x_of(r['threshold']):.1f},{y_of(r[series]):.1f}" for r in rows)
+        body += f'  <polyline points="{points}" fill="none" stroke="{colour}" stroke-width="2" opacity="0.9"/>\n'
+        anchor_row = min(rows, key=lambda r: abs(r["threshold"] - (20 if series == "precision" else 82)))
+        dy = -8 if series == "precision" else 16
+        body += text(x_of(anchor_row["threshold"]) + 4, y_of(anchor_row[series]) + dy, name, 10, colour)
+    sx = x_of(shipped)
+    body += f'  <line x1="{sx:.1f}" y1="{top - 6}" x2="{sx:.1f}" y2="{bottom}" stroke="{INK}" stroke-width="1.5" stroke-dasharray="4 3"/>\n'
+    body += text(sx - 8, bottom - 10, f"shipped cutoff {shipped}", 10, INK, "end")
+    for tick in (0, 25, 50, 75, 100):
+        body += text(x_of(tick), bottom + 16, str(tick), 10, MUTED, "middle")
+    body += text(left, height - 8, "cutoff", 10, MUTED)
+    return svg(width, height, body)
+
+
+def cost_chart() -> str:
+    """What it costs to analyse one message, and what a cold browser load costs."""
+    speed = load("eval/results/engine_speed.json")["held_out"]
+    browser = load("eval/results/console_browser.json")
+    cold = browser["cold_load"].get("analysis_ms") or browser["cold_load"].get("ms")
+    rows = [("one message, median", speed["median_ms"]),
+            ("one message, p95", speed["p95_ms"]),
+            ("first analysis in a browser", cold)]
+    width, height = 720, 150
+    left, right = 230, 660
+    body = text(left, 22, "COST PER ANALYSIS, MILLISECONDS", 11, MUTED)
+    peak = max(value for _, value in rows)
+    for i, (name, value) in enumerate(rows):
+        y = 48 + i * 30
+        body += text(left - 12, y + 4, name, 11, INK, "end")
+        w = (right - left) * (value / peak)
+        body += f'  <rect x="{left}" y="{y - 9}" width="{max(2, w):.1f}" height="16" fill="{ACCENT}" opacity="{0.85 - i * 0.2:.2f}"/>\n'
+        body += text(left + max(2, w) + 8, y + 4, f"{value:,.0f} ms" if value >= 10 else f"{value:g} ms", 11, INK)
+    return svg(width, height, body)
+
+
+def main() -> int:
+    os.makedirs(OUT, exist_ok=True)
+    charts = {
+        "chart-per-source.svg": per_source_chart,
+        "chart-score-histogram.svg": score_histogram,
+        "chart-cross-corpus.svg": cross_corpus_chart,
+        "chart-trade-curve.svg": trade_curve_chart,
+        "chart-cost.svg": cost_chart,
+    }
+    for name, build in charts.items():
+        path = os.path.join(OUT, name)
+        with open(path, "w", encoding="utf-8") as fh:
+            fh.write(build())
+        print(f"wrote docs/img/{name} ({os.path.getsize(path)} bytes)")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
