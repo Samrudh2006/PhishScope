@@ -323,6 +323,7 @@ written licence.
 
     python3 scripts/external_ham_links.py
     python3 scripts/slice_transfer.py --out eval/results/slice_transfer.json
+    python3 scripts/measure_relay_rewrite.py --out eval/results/relay_rewrite.json
 
     python3 scripts/measure_escalated_evidence.py \
         --ceas /tmp/ceas.csv --nigerian /tmp/ng.csv \
@@ -391,3 +392,45 @@ rather than a transfer.
 Licence: phishing_pot is CC BY-NC 4.0, used for measurement only and not
 redistributed here; the Apache list archives are published under the ASF Public
 Forum Archive Policy.
+
+
+## What the list-relay rewrite costs, and what fixing it would buy
+
+The slice section ends on a mechanism rather than a rate: 10 of the 11 benign
+messages that cross the line carry `return_path_mismatch`. A mailing-list relay
+rewrites the envelope sender to its own bounce address, so a reply that arrived
+through `users.flink.apache.org` has a Return-Path on the list's domain and a From
+on the poster's, which the engine reads as identity spoofing. The engine already
+knows a list's own domains - `phishscope/eml.py` reads them from List-Id and
+List-Post and `analyzer` already treats them as a sender of record for link
+scoring. The two identity findings do not use them.
+
+`scripts/measure_relay_rewrite.py` measures what would change if they did: drop
+`return_path_mismatch` (5 points) when the Return-Path domain is the registrable
+domain of a list the message names, and `reply_to_mismatch` (7 points) when
+Reply-To points at that same list. It runs on the held-out split with the shipped
+scores, so the rule is chosen here and scored there.
+
+| Held-out split, shipped cutoff 50 | ham flagged | ham rate | spam flagged | phishing flagged | recall |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| as shipped | 28 of 1,475 | 1.90% | 112 of 543 | 2,831 of 3,094 | 0.9150 |
+| with the relay exemption | 17 of 1,475 | 1.15% | 103 of 543 | 2,831 of 3,094 | 0.9150 |
+
+On the modern slice, the number the README calls its weakest, the same change takes
+the false positives from 5 of 150 to 0. Of the 5,112 held-out messages, 1,229 carry
+a list header; the rule moves 20 of them below the line and moves no phishing
+message at all.
+
+The cost is on the other side and it is not zero. 54 phishing messages in the split
+carry list headers and 21 of them would take the exemption, losing 5 to 12 points
+each. None of the 21 crosses the line today, so the trade is 20 false positives for
+nothing measurable in recall - but those 21 lose margin, and a phish that sets From
+to a brand and both Return-Path and List-Id to its own domain would buy the
+exemption outright. The stricter variant closes that: require the list's domain to
+appear in a Received header as well, which a real relay leaves and a forged header
+does not. It removes nothing from the gain (the same 20 saved, the same 0 lost),
+because every message this rule exempts in this corpus has the relay hop.
+
+The rule is measured, not shipped. Shipping it changes scores, which moves the
+engine fingerprint, which needs a refit and a recompute of every number on this
+page; that is its own change and it is not in this one.

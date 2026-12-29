@@ -193,6 +193,10 @@ def main() -> int:
         "saved_false_positives": [{"id": r["id"], "source": r["source"], "score": r["score"],
                                    "new_score": r["new_score"], "codes": r["codes"]} for r in saved],
         "messages_with_list_headers": sum(1 for r in rows if r["relay"]["list"]),
+        "by_label": {label: {"before": confusion([r for r in rows if r["label"] == label], "score"),
+                             "after": confusion([r for r in rows if r["label"] == label], "new_score"),
+                             "strict_after": confusion([r for r in rows if r["label"] == label], "strict_score")}
+                     for label in sorted({r["label"] for r in rows})},
         "by_source": by_source,
     }
     with open(args.out, "w", encoding="utf-8") as fh:
@@ -209,6 +213,10 @@ def main() -> int:
           f"phishing that would be exempt {len(phishing_exemptible)}")
     print(f"lost true positives {len(lost)}, saved false positives {len(saved)}, "
           f"messages carrying list headers {result['messages_with_list_headers']}")
+    for label, blocks in result["by_label"].items():
+        print("  %s: before %d flagged of %d, after %d"
+              % (label, blocks["before"]["flagged"],
+                 blocks["before"]["pos"] + blocks["before"]["neg"], blocks["after"]["flagged"]))
     print(f"modern slice before {result['modern_slice']['before']}")
     print(f"modern slice after  {result['modern_slice']['after']}")
     for item in lost:

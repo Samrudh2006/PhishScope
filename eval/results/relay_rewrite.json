@@ -1,0 +1,755 @@
+{
+ "after": {
+  "flagged": 2951,
+  "fp": 120,
+  "fpr": 0.0595,
+  "neg": 2018,
+  "pos": 3094,
+  "recall": 0.915,
+  "tp": 2831
+ },
+ "before": {
+  "flagged": 2971,
+  "fp": 140,
+  "fpr": 0.0694,
+  "neg": 2018,
+  "pos": 3094,
+  "recall": 0.915,
+  "tp": 2831
+ },
+ "by_label": {
+  "ham": {
+   "after": {
+    "flagged": 17,
+    "fp": 17,
+    "fpr": 0.0115,
+    "neg": 1475,
+    "pos": 0,
+    "recall": null,
+    "tp": 0
+   },
+   "before": {
+    "flagged": 28,
+    "fp": 28,
+    "fpr": 0.019,
+    "neg": 1475,
+    "pos": 0,
+    "recall": null,
+    "tp": 0
+   },
+   "strict_after": {
+    "flagged": 17,
+    "fp": 17,
+    "fpr": 0.0115,
+    "neg": 1475,
+    "pos": 0,
+    "recall": null,
+    "tp": 0
+   }
+  },
+  "phishing": {
+   "after": {
+    "flagged": 2831,
+    "fp": 0,
+    "fpr": null,
+    "neg": 0,
+    "pos": 3094,
+    "recall": 0.915,
+    "tp": 2831
+   },
+   "before": {
+    "flagged": 2831,
+    "fp": 0,
+    "fpr": null,
+    "neg": 0,
+    "pos": 3094,
+    "recall": 0.915,
+    "tp": 2831
+   },
+   "strict_after": {
+    "flagged": 2831,
+    "fp": 0,
+    "fpr": null,
+    "neg": 0,
+    "pos": 3094,
+    "recall": 0.915,
+    "tp": 2831
+   }
+  },
+  "spam": {
+   "after": {
+    "flagged": 103,
+    "fp": 103,
+    "fpr": 0.1897,
+    "neg": 543,
+    "pos": 0,
+    "recall": null,
+    "tp": 0
+   },
+   "before": {
+    "flagged": 112,
+    "fp": 112,
+    "fpr": 0.2063,
+    "neg": 543,
+    "pos": 0,
+    "recall": null,
+    "tp": 0
+   },
+   "strict_after": {
+    "flagged": 103,
+    "fp": 103,
+    "fpr": 0.1897,
+    "neg": 543,
+    "pos": 0,
+    "recall": null,
+    "tp": 0
+   }
+  }
+ },
+ "by_source": {
+  "modern_ham": {
+   "after": {
+    "flagged": 0,
+    "fp": 0,
+    "fpr": 0.0,
+    "neg": 191,
+    "pos": 0,
+    "recall": null,
+    "tp": 0
+   },
+   "before": {
+    "flagged": 5,
+    "fp": 5,
+    "fpr": 0.0262,
+    "neg": 191,
+    "pos": 0,
+    "recall": null,
+    "tp": 0
+   },
+   "relay_points_applied": 191
+  },
+  "nazario_0": {
+   "after": {
+    "flagged": 76,
+    "fp": 0,
+    "fpr": null,
+    "neg": 0,
+    "pos": 91,
+    "recall": 0.8352,
+    "tp": 76
+   },
+   "before": {
+    "flagged": 76,
+    "fp": 0,
+    "fpr": null,
+    "neg": 0,
+    "pos": 91,
+    "recall": 0.8352,
+    "tp": 76
+   },
+   "relay_points_applied": 0
+  },
+  "nazario_1": {
+   "after": {
+    "flagged": 105,
+    "fp": 0,
+    "fpr": null,
+    "neg": 0,
+    "pos": 124,
+    "recall": 0.8468,
+    "tp": 105
+   },
+   "before": {
+    "flagged": 105,
+    "fp": 0,
+    "fpr": null,
+    "neg": 0,
+    "pos": 124,
+    "recall": 0.8468,
+    "tp": 105
+   },
+   "relay_points_applied": 0
+  },
+  "nazario_2": {
+   "after": {
+    "flagged": 371,
+    "fp": 0,
+    "fpr": null,
+    "neg": 0,
+    "pos": 457,
+    "recall": 0.8118,
+    "tp": 371
+   },
+   "before": {
+    "flagged": 371,
+    "fp": 0,
+    "fpr": null,
+    "neg": 0,
+    "pos": 457,
+    "recall": 0.8118,
+    "tp": 371
+   },
+   "relay_points_applied": 0
+  },
+  "nazario_2005": {
+   "after": {
+    "flagged": 4,
+    "fp": 0,
+    "fpr": null,
+    "neg": 0,
+    "pos": 8,
+    "recall": 0.5,
+    "tp": 4
+   },
+   "before": {
+    "flagged": 4,
+    "fp": 0,
+    "fpr": null,
+    "neg": 0,
+    "pos": 8,
+    "recall": 0.5,
+    "tp": 4
+   },
+   "relay_points_applied": 0
+  },
+  "nazario_3": {
+   "after": {
+    "flagged": 634,
+    "fp": 0,
+    "fpr": null,
+    "neg": 0,
+    "pos": 693,
+    "recall": 0.9149,
+    "tp": 634
+   },
+   "before": {
+    "flagged": 634,
+    "fp": 0,
+    "fpr": null,
+    "neg": 0,
+    "pos": 693,
+    "recall": 0.9149,
+    "tp": 634
+   },
+   "relay_points_applied": 0
+  },
+  "phishing_pot": {
+   "after": {
+    "flagged": 1641,
+    "fp": 0,
+    "fpr": null,
+    "neg": 0,
+    "pos": 1721,
+    "recall": 0.9535,
+    "tp": 1641
+   },
+   "before": {
+    "flagged": 1641,
+    "fp": 0,
+    "fpr": null,
+    "neg": 0,
+    "pos": 1721,
+    "recall": 0.9535,
+    "tp": 1641
+   },
+   "relay_points_applied": 21
+  },
+  "spamassassin_easy_ham": {
+   "after": {
+    "flagged": 7,
+    "fp": 7,
+    "fpr": 0.0093,
+    "neg": 751,
+    "pos": 0,
+    "recall": null,
+    "tp": 0
+   },
+   "before": {
+    "flagged": 10,
+    "fp": 10,
+    "fpr": 0.0133,
+    "neg": 751,
+    "pos": 0,
+    "recall": null,
+    "tp": 0
+   },
+   "relay_points_applied": 475
+  },
+  "spamassassin_easy_ham_2": {
+   "after": {
+    "flagged": 1,
+    "fp": 1,
+    "fpr": 0.0022,
+    "neg": 463,
+    "pos": 0,
+    "recall": null,
+    "tp": 0
+   },
+   "before": {
+    "flagged": 4,
+    "fp": 4,
+    "fpr": 0.0086,
+    "neg": 463,
+    "pos": 0,
+    "recall": null,
+    "tp": 0
+   },
+   "relay_points_applied": 433
+  },
+  "spamassassin_hard_ham": {
+   "after": {
+    "flagged": 9,
+    "fp": 9,
+    "fpr": 0.1286,
+    "neg": 70,
+    "pos": 0,
+    "recall": null,
+    "tp": 0
+   },
+   "before": {
+    "flagged": 9,
+    "fp": 9,
+    "fpr": 0.1286,
+    "neg": 70,
+    "pos": 0,
+    "recall": null,
+    "tp": 0
+   },
+   "relay_points_applied": 2
+  },
+  "spamassassin_spam": {
+   "after": {
+    "flagged": 27,
+    "fp": 27,
+    "fpr": 0.1862,
+    "neg": 145,
+    "pos": 0,
+    "recall": null,
+    "tp": 0
+   },
+   "before": {
+    "flagged": 31,
+    "fp": 31,
+    "fpr": 0.2138,
+    "neg": 145,
+    "pos": 0,
+    "recall": null,
+    "tp": 0
+   },
+   "relay_points_applied": 22
+  },
+  "spamassassin_spam_2": {
+   "after": {
+    "flagged": 76,
+    "fp": 76,
+    "fpr": 0.191,
+    "neg": 398,
+    "pos": 0,
+    "recall": null,
+    "tp": 0
+   },
+   "before": {
+    "flagged": 81,
+    "fp": 81,
+    "fpr": 0.2035,
+    "neg": 398,
+    "pos": 0,
+    "recall": null,
+    "tp": 0
+   },
+   "relay_points_applied": 46
+  }
+ },
+ "generated_by": "scripts/measure_relay_rewrite.py",
+ "line": 50,
+ "lost_true_positives": [],
+ "messages_with_list_headers": 1229,
+ "modern_slice": {
+  "after": {
+   "flagged": 1647,
+   "fp": 0,
+   "fpr": 0.0,
+   "neg": 150,
+   "pos": 1727,
+   "recall": 0.9537,
+   "tp": 1647
+  },
+  "before": {
+   "flagged": 1652,
+   "fp": 5,
+   "fpr": 0.0333,
+   "neg": 150,
+   "pos": 1727,
+   "recall": 0.9537,
+   "tp": 1647
+  },
+  "strict_after": {
+   "flagged": 1647,
+   "fp": 0,
+   "fpr": 0.0,
+   "neg": 150,
+   "pos": 1727,
+   "recall": 0.9537,
+   "tp": 1647
+  }
+ },
+ "n": 5112,
+ "phishing_exemptible": [
+  {
+   "id": "phishing_pot:sample-12028.eml",
+   "score": 100,
+   "source": "phishing_pot"
+  },
+  {
+   "id": "phishing_pot:sample-10651.eml",
+   "score": 92,
+   "source": "phishing_pot"
+  },
+  {
+   "id": "phishing_pot:sample-10662.eml",
+   "score": 92,
+   "source": "phishing_pot"
+  },
+  {
+   "id": "phishing_pot:sample-10684.eml",
+   "score": 92,
+   "source": "phishing_pot"
+  },
+  {
+   "id": "phishing_pot:sample-10751.eml",
+   "score": 92,
+   "source": "phishing_pot"
+  },
+  {
+   "id": "phishing_pot:sample-10829.eml",
+   "score": 92,
+   "source": "phishing_pot"
+  },
+  {
+   "id": "phishing_pot:sample-10962.eml",
+   "score": 92,
+   "source": "phishing_pot"
+  },
+  {
+   "id": "phishing_pot:sample-11607.eml",
+   "score": 92,
+   "source": "phishing_pot"
+  },
+  {
+   "id": "phishing_pot:sample-10484.eml",
+   "score": 91,
+   "source": "phishing_pot"
+  },
+  {
+   "id": "phishing_pot:sample-1736.eml",
+   "score": 90,
+   "source": "phishing_pot"
+  },
+  {
+   "id": "phishing_pot:sample-10771.eml",
+   "score": 48,
+   "source": "phishing_pot"
+  },
+  {
+   "id": "phishing_pot:sample-10900.eml",
+   "score": 48,
+   "source": "phishing_pot"
+  },
+  {
+   "id": "phishing_pot:sample-12148.eml",
+   "score": 48,
+   "source": "phishing_pot"
+  },
+  {
+   "id": "phishing_pot:sample-13218.eml",
+   "score": 48,
+   "source": "phishing_pot"
+  },
+  {
+   "id": "phishing_pot:sample-199.eml",
+   "score": 48,
+   "source": "phishing_pot"
+  },
+  {
+   "id": "phishing_pot:sample-13159.eml",
+   "score": 44,
+   "source": "phishing_pot"
+  },
+  {
+   "id": "phishing_pot:sample-13161.eml",
+   "score": 44,
+   "source": "phishing_pot"
+  },
+  {
+   "id": "phishing_pot:sample-13138.eml",
+   "score": 38,
+   "source": "phishing_pot"
+  },
+  {
+   "id": "phishing_pot:sample-13156.eml",
+   "score": 33,
+   "source": "phishing_pot"
+  },
+  {
+   "id": "phishing_pot:sample-13162.eml",
+   "score": 33,
+   "source": "phishing_pot"
+  },
+  {
+   "id": "phishing_pot:sample-13164.eml",
+   "score": 33,
+   "source": "phishing_pot"
+  }
+ ],
+ "phishing_with_list_headers": 54,
+ "rule": "drop return_path_mismatch (5) when Return-Path is a listed list's registrable domain; drop reply_to_mismatch (7) when Reply-To is that list",
+ "saved_false_positives": [
+  {
+   "codes": [
+    "spf_unaligned",
+    "return_path_mismatch",
+    "reply_to_mismatch",
+    "urgency_language"
+   ],
+   "id": "modern_ham:kafka-users-2024-05-f4566df69ebf.eml",
+   "new_score": 48,
+   "score": 60,
+   "source": "modern_ham"
+  },
+  {
+   "codes": [
+    "risky_url",
+    "empty_body",
+    "return_path_mismatch",
+    "reply_to_mismatch",
+    "many_link_domains",
+    "html_only",
+    "link_only_body"
+   ],
+   "id": "spamassassin_spam_2:00215.0378888fa9823523e61a6b922a4e3b55",
+   "new_score": 47,
+   "score": 59,
+   "source": "spamassassin_spam_2"
+  },
+  {
+   "codes": [
+    "risky_url",
+    "dkim_unsigned",
+    "return_path_mismatch",
+    "reply_to_mismatch"
+   ],
+   "id": "modern_ham:kafka-users-2025-06-10175fe80cfe.eml",
+   "new_score": 44,
+   "score": 56,
+   "source": "modern_ham"
+  },
+  {
+   "codes": [
+    "hidden_text",
+    "return_path_mismatch"
+   ],
+   "id": "modern_ham:flink-user-2025-06-eddaebf35f47.eml",
+   "new_score": 49,
+   "score": 54,
+   "source": "modern_ham"
+  },
+  {
+   "codes": [
+    "risky_url",
+    "high_risk_link",
+    "return_path_mismatch",
+    "html_only",
+    "multiple_risky_urls"
+   ],
+   "id": "spamassassin_spam_2:01163.1c25ecdd147c3f4eef84b13fa6061c9b",
+   "new_score": 48,
+   "score": 53,
+   "source": "spamassassin_spam_2"
+  },
+  {
+   "codes": [
+    "risky_url",
+    "reply_to_mismatch",
+    "dmarc_none",
+    "threat_language"
+   ],
+   "id": "modern_ham:flink-user-2024-05-1ccf6cc0ae69.eml",
+   "new_score": 47,
+   "score": 52,
+   "source": "modern_ham"
+  },
+  {
+   "codes": [
+    "reward_language",
+    "return_path_mismatch",
+    "suspicious_vocabulary"
+   ],
+   "id": "spamassassin_easy_ham:00409.6219d28fb4f2ca0173e3f76acbbec8ce",
+   "new_score": 46,
+   "score": 51,
+   "source": "spamassassin_easy_ham"
+  },
+  {
+   "codes": [
+    "reward_language",
+    "return_path_mismatch",
+    "suspicious_vocabulary"
+   ],
+   "id": "spamassassin_spam:00228.cf58326ab05a757c7e759acc8d6b360d",
+   "new_score": 46,
+   "score": 51,
+   "source": "spamassassin_spam"
+  },
+  {
+   "codes": [
+    "reward_language",
+    "return_path_mismatch"
+   ],
+   "id": "spamassassin_easy_ham:00688.b05bdac7f180a6947d701b974b413dec",
+   "new_score": 45,
+   "score": 50,
+   "source": "spamassassin_easy_ham"
+  },
+  {
+   "codes": [
+    "reward_language",
+    "return_path_mismatch"
+   ],
+   "id": "spamassassin_easy_ham:00706.a5e10c660dcdf09e6e760d87c0589b9b",
+   "new_score": 45,
+   "score": 50,
+   "source": "spamassassin_easy_ham"
+  },
+  {
+   "codes": [
+    "reward_language",
+    "return_path_mismatch"
+   ],
+   "id": "spamassassin_easy_ham_2:00842.9eb56fa231a7aa2555c7993d0c226b68",
+   "new_score": 45,
+   "score": 50,
+   "source": "spamassassin_easy_ham_2"
+  },
+  {
+   "codes": [
+    "reward_language",
+    "return_path_mismatch"
+   ],
+   "id": "spamassassin_easy_ham_2:00860.1c589ac98a09bd68145855672377c36f",
+   "new_score": 45,
+   "score": 50,
+   "source": "spamassassin_easy_ham_2"
+  },
+  {
+   "codes": [
+    "reward_language",
+    "return_path_mismatch"
+   ],
+   "id": "spamassassin_easy_ham_2:01038.38efccc7258387ba2ae5a6549a2d5f67",
+   "new_score": 45,
+   "score": 50,
+   "source": "spamassassin_easy_ham_2"
+  },
+  {
+   "codes": [
+    "reward_language",
+    "return_path_mismatch"
+   ],
+   "id": "spamassassin_spam:00002.d94f1b97e48ed3b553b3508d116e6a09",
+   "new_score": 45,
+   "score": 50,
+   "source": "spamassassin_spam"
+  },
+  {
+   "codes": [
+    "reward_language",
+    "return_path_mismatch"
+   ],
+   "id": "spamassassin_spam:00032.7b07a09236ce9feb12d80197144d3206",
+   "new_score": 45,
+   "score": 50,
+   "source": "spamassassin_spam"
+  },
+  {
+   "codes": [
+    "reward_language",
+    "return_path_mismatch",
+    "subject_caps",
+    "urgency_language",
+    "suspicious_vocabulary"
+   ],
+   "id": "spamassassin_spam:00362.be7a346be8746732d4dc27bc549d7441",
+   "new_score": 45,
+   "score": 50,
+   "source": "spamassassin_spam"
+  },
+  {
+   "codes": [
+    "reward_language",
+    "return_path_mismatch",
+    "html_only",
+    "subject_caps"
+   ],
+   "id": "spamassassin_spam_2:00905.8dcb590481d3e3c04d03506100c59497",
+   "new_score": 45,
+   "score": 50,
+   "source": "spamassassin_spam_2"
+  },
+  {
+   "codes": [
+    "risky_url",
+    "high_risk_link",
+    "return_path_mismatch",
+    "multiple_risky_urls",
+    "html_only",
+    "suspicious_vocabulary"
+   ],
+   "id": "spamassassin_spam_2:01040.24856bbcaedd4d7b28eae47d8f89a62f",
+   "new_score": 45,
+   "score": 50,
+   "source": "spamassassin_spam_2"
+  },
+  {
+   "codes": [
+    "risky_url",
+    "high_risk_link",
+    "return_path_mismatch",
+    "multiple_risky_urls",
+    "html_only",
+    "suspicious_vocabulary"
+   ],
+   "id": "spamassassin_spam_2:01111.75bdbd4d859574b9e095f9f7b81ed106",
+   "new_score": 45,
+   "score": 50,
+   "source": "spamassassin_spam_2"
+  },
+  {
+   "codes": [
+    "risky_url",
+    "high_risk_link",
+    "return_path_mismatch",
+    "reply_to_mismatch",
+    "dmarc_none"
+   ],
+   "id": "modern_ham:tomcat-users-2025-06-9a9b9878d2a5.eml",
+   "new_score": 38,
+   "score": 50,
+   "source": "modern_ham"
+  }
+ ],
+ "split": "test",
+ "strict_variant": {
+  "after": {
+   "flagged": 2951,
+   "fp": 120,
+   "fpr": 0.0595,
+   "neg": 2018,
+   "pos": 3094,
+   "recall": 0.915,
+   "tp": 2831
+  },
+  "lost_true_positives": 0,
+  "rule": "same, but the list domain must also appear in a Received header",
+  "saved_false_positives": 20
+ }
+}
