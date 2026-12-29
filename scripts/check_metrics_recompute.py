@@ -17,9 +17,10 @@ The method, stated so it can be repeated by hand:
   per source  the same arithmetic within each corpus, with Wilson intervals on the proportions;
   AUC         rank based (Mann-Whitney), ties counted as half.
 
-What this cannot recompute, and therefore does not claim: the modern slice, which needs the
-per-message authentication evidence that the committed predictions do not carry. The guard
-prints that gap rather than quietly leaving it out.
+The modern slice recomputes too, from the `modern_slice` column that
+`scripts/mark_modern_slice.py` derives from each message's authentication evidence and that
+`scripts/report_eval.py` emits. Without that column the slice's numbers were published but
+uncheckable, which is worse than a wrong number: it is a number nobody can verify.
 
     python3 scripts/check_metrics_recompute.py
 """
@@ -46,7 +47,8 @@ def load_rows(path: str = PREDICTIONS) -> list[dict]:
     with open(path, newline="", encoding="utf-8") as fh:
         for record in csv.DictReader(fh):
             rows.append({"label": record["label"], "score": int(record["score"]),
-                         "source": record["source"], "id": record["id"]})
+                         "source": record["source"], "id": record["id"],
+                         "modern_slice": record.get("modern_slice")})
     return rows
 
 
@@ -105,14 +107,30 @@ def main() -> int:
         if all(row.get(k) == want.get(k) for k in ("n", "tp", "fp", "recall", "fp_rate")):
             print(f"  ok  {row['source']:22s} n={row['n']:>5} recall={row['recall']} fp_rate={row['fp_rate']}")
 
-    print(f"  not recomputable from this file: {', '.join(sorted(set(committed) - {'test_pooled', 'per_source_test'}))}"
-          f" - the modern slice needs per-message authentication evidence the predictions do not carry")
+    # the modern slice, from the committed column
+    if rows and rows[0].get("modern_slice") in (None, ""):
+        problems.append("predictions_test.csv has no modern_slice column, so the modern slice "
+                        "cannot be recomputed - run scripts/mark_modern_slice.py")
+    else:
+        slice_rows = [row for row in rows if str(row.get("modern_slice")) == "1"]
+        mine_slice = pooled(slice_rows, cutoff)
+        theirs_slice = committed["test_modern_slice"]
+        for key in ("n", "phishing", "ham", "tp", "fp", "fn", "precision", "recall", "f1",
+                    "ham_false_positive_rate"):
+            got, want = mine_slice[key], theirs_slice.get(key)
+            if got != want:
+                problems.append(f"modern slice {key}: recomputed {got}, committed {want}")
+            else:
+                print(f"  ok  modern slice {key:22s} {got}")
+
+    print(f"  not recomputable from this file: {', '.join(sorted(set(committed) - {'test_pooled', 'per_source_test', 'test_modern_slice'}))}"
+          f" - the dev split, the fit and the alternative model come from a run on data that is not committed")
     if problems:
         for problem in problems:
             print(f"FAIL {problem}", file=sys.stderr)
         return 1
-    print(f"ok  the pooled block and all {len(committed_sources)} per-source rows recompute exactly from "
-          f"the committed predictions")
+    print(f"ok  the pooled block, the modern slice and all {len(committed_sources)} per-source rows "
+          f"recompute exactly from the committed predictions")
     return 0
 
 

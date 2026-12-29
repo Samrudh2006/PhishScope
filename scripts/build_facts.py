@@ -458,10 +458,13 @@ def _facts_html(n: dict) -> str:
 
   <p class="note">The headline numbers are recomputable from the repository alone, with no corpus and no model run:
   <code>eval/results/predictions_test.csv</code> is committed, one row per held-out message with its true label and
-  the score the shipped engine gave it, and <code>scripts/check_metrics_recompute.py</code> recomputes the pooled block
-  and all 12 per-source rows from those two columns plus the cutoff, then compares them to the committed table. Move a
-  single row's score and it goes red naming the number that moved. What it cannot recompute, it says out loud: the
-  modern slice needs per-message authentication evidence the predictions do not carry.</p>
+  the score the shipped engine gave it, and <code>scripts/check_metrics_recompute.py</code> recomputes the pooled block,
+  the modern slice and all 12 per-source rows from those columns plus the cutoff, then compares them to the committed
+  table. Move a single row's score and it goes red naming the number that moved. The modern slice is in there because
+  the predictions now carry its membership as a column derived from each message's authentication evidence, so it is a
+  number a clone can check rather than one only the machine that made it can. What remains outside the set is the dev
+  split, the fit and the alternative model, which come from a run on data that is not committed - and the guard prints
+  that rather than leaving it implied.</p>
 
   <p class="note">Each of the 23 scoring mechanisms that can carry a verdict also has one committed held-out message it
   carried, and the check requires that mechanism to still fire, still weigh about the same, and still be the biggest

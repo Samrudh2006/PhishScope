@@ -156,6 +156,9 @@ def main() -> int:
     if alt.get("malicious"):
         report["fit"]["alternative_test"] = metrics_block(test, math.ceil(float(alt["malicious"])))
 
+    # The modern slice's membership is published in the predictions, so its numbers are
+    # recomputable from a clone instead of being a figure nobody can check.
+    modern_ids = {row["id"] for row in modern_slice(test)}
     with open(os.path.join(args.out_dir, "predictions_test.csv"), "w", encoding="utf-8", newline="") as fh:
         writer = csv.writer(fh)
         # elapsed_ms is here because it is the only per-message cost that survives into a
@@ -163,10 +166,11 @@ def main() -> int:
         # it cannot be reproduced from a clone, and a guard that only works on the machine
         # that made it is not a guard.
         writer.writerow(["id", "source", "label", "score", "verdict", "from_domain", "subject",
-                         "elapsed_ms"])
+                         "elapsed_ms", "modern_slice"])
         for row in sorted(test, key=lambda r: -r["score"]):
             writer.writerow([row["id"], row["source"], row["label"], row["score"], row["verdict"],
-                             row["from_domain"], row["subject"], row.get("elapsed_ms", 0)])
+                             row["from_domain"], row["subject"], row.get("elapsed_ms", 0),
+                             1 if row["id"] in modern_ids else 0])
 
     with open(os.path.join(args.out_dir, "errors_test.md"), "w", encoding="utf-8") as fh:
         fh.write(errors_markdown(test, threshold))

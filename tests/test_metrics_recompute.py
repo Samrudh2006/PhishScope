@@ -70,8 +70,18 @@ def test_a_ham_row_pushed_over_the_cutoff_fails(tmp_path):
 
 
 def test_the_guard_states_what_it_cannot_recompute():
-    """The modern slice needs authentication evidence the predictions do not carry, and the
-    output has to say so rather than leave a reader assuming full coverage."""
+    """The dev split, the fit and the alternative model come from data that is not committed, and
+    the output has to name them rather than leave a reader assuming full coverage."""
     result = _run()
     assert "not recomputable from this file" in result.stdout
-    assert "test_modern_slice" in result.stdout
+    assert "dev_pooled" in result.stdout
+
+
+def test_the_modern_slice_recomputes():
+    """It used to be the one published number nobody could check; the predictions carry its
+    membership now, so the guard has to cover it."""
+    result = _run()
+    assert result.returncode == 0, result.stdout + result.stderr
+    for key in ("n", "precision", "recall", "ham_false_positive_rate"):
+        assert "modern slice " + key in result.stdout, key
+    assert "test_modern_slice" not in result.stdout.split("not recomputable")[-1]
