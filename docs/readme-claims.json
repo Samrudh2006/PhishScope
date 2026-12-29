@@ -4,6 +4,9 @@
     "[nazario phishing corpus](https://monkey.org/~jose/phishing/)": "corpus size from the upstream archive; see the manifest note on the phishing_pot row",
     "[spamassassin public corpus](https://spamassassin.apache.org/old/publiccorpus/) - easy_ham, easy_ham_2, hard_ham": "corpus size from the upstream archive; see the manifest note on the phishing_pot row",
     "[apache public list archives](https://www.apache.org/foundation/public-archives) - 2024-2026 mailing-list mail, `modern_ham`": "corpus size from the upstream archive; see the manifest note on the phishing_pot row",
-    "spamassassin public corpus - spam, spam_2": "corpus size from the upstream archive; see the manifest note on the phishing_pot row"
+    "spamassassin public corpus - spam, spam_2": "corpus size from the upstream archive; see the manifest note on the phishing_pot row",
+    "[spamassassin public corpus](https://spamassassin.apache.org/old/publiccorpus/) \u2014 easy_ham, easy_ham_2, hard_ham": "corpus size from the upstream archive, not a detection figure; the manifest that counts them (eval/corpus_manifest.json) is generated, 4.8 MB, and not committed, so no committed file carries this count",
+    "[apache public list archives](https://www.apache.org/foundation/public-archives) \u2014 2024-2026 mailing-list mail, `modern_ham`": "corpus size from the upstream archive, not a detection figure; the manifest that counts them (eval/corpus_manifest.json) is generated, 4.8 MB, and not committed, so no committed file carries this count",
+    "spamassassin public corpus \u2014 spam, spam_2": "corpus size from the upstream archive, not a detection figure; the manifest that counts them (eval/corpus_manifest.json) is generated, 4.8 MB, and not committed, so no committed file carries this count"
   }
 }
