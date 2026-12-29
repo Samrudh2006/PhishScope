@@ -4,15 +4,15 @@
   "runtime": "CPython, on the machine that built the capture",
   "engine_version": "1.0.2",
   "n": 92,
-  "median_ms": 1.59,
-  "p95_ms": 3.38,
-  "max_ms": 8.41,
-  "mean_ms": 1.85,
-  "total_ms": 170.05,
+  "median_ms": 1.5,
+  "p95_ms": 3.27,
+  "max_ms": 8.22,
+  "mean_ms": 1.76,
+  "total_ms": 161.63,
   "by_verdict": {
     "malicious": 53,
-    "suspicious": 17,
-    "benign": 22
+    "suspicious": 15,
+    "benign": 24
   },
   "caveat": "WebAssembly in the browser is slower than this; this is a floor, not the console's speed.",
   "held_out": {

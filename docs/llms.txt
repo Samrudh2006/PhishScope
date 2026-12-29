@@ -25,7 +25,7 @@ Corpus: 16,787 de-duplicated real messages from the Apache SpamAssassin public c
 
 Cross-corpus (fit on one corpus, score another): phishing_pot -> Nazario F1 0.413, ROC AUC 0.851 [0.837&ndash;0.865]; Nazario -> phishing_pot F1 0.259, ROC AUC 0.649 [0.630&ndash;0.667]. Intervals are a seeded bootstrap of the test set; the two do not overlap.
 
-Cost, measured (`eval/results/engine_speed.json`): the analyser times itself on every run, and the 92 real messages in the committed console capture took a median of 1.59 ms each (p95 3.38 ms, slowest 8.41 ms, 170.05 ms for all 92). That is CPython on the machine that built the capture. The console runs the same engine under WebAssembly in your tab, which is slower, so this is a floor and not the console's speed; the console prints its own per-message time after every scan.
+Cost, measured (`eval/results/engine_speed.json`): the analyser times itself on every run, and the 92 real messages in the committed console capture took a median of 1.5 ms each (p95 3.27 ms, slowest 8.22 ms, 161.63 ms for all 92). That is CPython on the machine that built the capture. The console runs the same engine under WebAssembly in your tab, which is slower, so this is a floor and not the console's speed; the console prints its own per-message time after every scan.
 
 Campaign grouping, measured on real mail (`eval/results/campaigns.json`): the committed 300-message gate pack gives 271 campaigns with 46 messages (15.33%) in a wave of two or more, largest 9; 6,000 real phishing_pot messages give 5,235 campaigns with 1,255 (20.92%) in a wave, largest 29. 0 of 271 gate-pack campaigns hold both a phishing and a ham message.
 

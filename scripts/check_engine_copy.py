@@ -43,24 +43,36 @@ def main() -> int:
         return 1
     problems = []
     checked = 0
+    # Two copies of the engine are committed: the one the console loads
+    # (docs/engine/) and the one scripts/build_site.py writes (web/static/engine/).
+    # The second is not loaded by a page, which is exactly why it drifted: it was
+    # three modules behind (campaign, dom, redact) and could not import. Both are
+    # held to the package here.
+    copy_dirs = [COPY_DIR]
+    site_copy = os.path.join(ROOT, "web", "static", "engine")
+    if os.path.isdir(site_copy):
+        copy_dirs.append(site_copy)
     for name in names:
+        for directory in copy_dirs:
+            shipped = os.path.join(directory, f"{name}.py")
+            rel = os.path.relpath(directory, ROOT)
+            package = os.path.join(PACKAGE_DIR, f"{name}.py")
+            if not os.path.exists(shipped):
+                problems.append(f"{name}.py is in the page's module list and not in {rel}/")
+                continue
+            if not os.path.exists(package):
+                problems.append(f"{name}.py is in the page's module list and not in phishscope/")
+                continue
+            checked += 1
+            with open(shipped, "rb") as fh:
+                left = fh.read()
+            with open(package, "rb") as fh:
+                right = fh.read()
+            if left != right:
+                problems.append(
+                    f"{name}.py differs: {rel}/ is {len(left)} bytes, phishscope/ is {len(right)}"
+                )
         shipped = os.path.join(COPY_DIR, f"{name}.py")
-        package = os.path.join(PACKAGE_DIR, f"{name}.py")
-        if not os.path.exists(shipped):
-            problems.append(f"{name}.py is in the page's module list and not in docs/engine/")
-            continue
-        if not os.path.exists(package):
-            problems.append(f"{name}.py is in the page's module list and not in phishscope/")
-            continue
-        checked += 1
-        with open(shipped, "rb") as fh:
-            left = fh.read()
-        with open(package, "rb") as fh:
-            right = fh.read()
-        if left != right:
-            problems.append(
-                f"{name}.py differs: docs/engine/ is {len(left)} bytes, phishscope/ is {len(right)}"
-            )
     if problems:
         for problem in problems:
             print(f"FAIL {problem}")

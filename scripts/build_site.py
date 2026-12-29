@@ -17,11 +17,20 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from phishscope.analyzer import analyze_bytes
 from phishscope.eml import parse_date
 
-# `explain` is vendored with the rest because the hub console offers the same
-# paragraph the CLI prints: a page that shows a verdict and no explanation would
-# be the console-shaped version of the bug explain.py exists to prevent.
-MODULES = ["__init__", "analyzer", "auth", "content", "eml", "htmlscan",
-           "intel", "urls", "attachments", "scoring", "report", "dnsq", "explain"]
+# The module list is read from docs/engine.js, which is what the page actually loads.
+# It used to be a second list kept here by hand, and it fell three modules behind
+# (campaign, dom, redact): the copy this script wrote could not import, because
+# report.py imports redact and analyzer imports campaign. One list, one owner.
+def page_modules() -> list[str]:
+    import re
+    source = open("docs/engine.js", encoding="utf-8").read()
+    match = re.search(r"const MODULES = \[(.*?)\]", source, re.S)
+    if not match:
+        raise SystemExit("no MODULES list in docs/engine.js")
+    return re.findall(r'"([^"]+)"', match.group(1))
+
+
+MODULES = page_modules()
 
 TARGETS = {"phishing": 56, "ham": 24, "spam": 12}
 MAX_BYTES = 120_000
@@ -48,6 +57,10 @@ def main() -> int:
     os.makedirs(engine_dir, exist_ok=True)
     for name in MODULES:
         shutil.copyfile(f"phishscope/{name}.py", os.path.join(engine_dir, f"{name}.py"))
+    # A module left behind by an older list is a copy of the engine nothing loads.
+    for stale in sorted(os.listdir(engine_dir)):
+        if stale.endswith(".py") and stale[: -len(".py")] not in MODULES:
+            os.remove(os.path.join(engine_dir, stale))
     shutil.copyfile("phishscope/weights.json", os.path.join(engine_dir, "weights.json"))
 
     summary = json.load(open(os.path.join(args.pack, "summary.json")))
