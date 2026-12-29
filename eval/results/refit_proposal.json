@@ -1,0 +1,193 @@
+{
+ "engine_changes": [
+  "phishscope/auth.py: list-relay exemption, stricter form (List-Id or List-Post domain must also appear in a Received header); writes a zero-point list_relay_exempt finding",
+  "phishscope/evaluate.py: evidence_ceiling applied in apply_model, so a re-derived score cannot call a message malicious when the engine calls it suspicious"
+ ],
+ "escalated_evidence": {
+  "ceas_ham": {
+   "at_no_model_constant": {
+    "count": 28,
+    "line": 70.0,
+    "share": 0.0016
+   },
+   "escalated": 960,
+   "no_link_share": 0.3187,
+   "shares": {
+    "credential_request": 0.0417,
+    "fake_reply": 0.1812,
+    "generic_greeting": 0.0073,
+    "high_risk_link": 0.2042,
+    "reward_language": 0.376,
+    "risky_url": 0.6813,
+    "subject_caps": 0.0052,
+    "suspicious_vocabulary": 0.2677,
+    "urgency_language": 0.0646
+   }
+  },
+  "ceas_spam": {
+   "at_no_model_constant": {
+    "count": 0,
+    "line": 70.0,
+    "share": 0.0
+   },
+   "escalated": 405,
+   "no_link_share": 0.679,
+   "shares": {
+    "credential_request": 0.5136,
+    "fake_reply": 0.0593,
+    "generic_greeting": 0.0099,
+    "high_risk_link": 0.0025,
+    "reward_language": 0.1679,
+    "risky_url": 0.321,
+    "subject_caps": 0.0099,
+    "suspicious_vocabulary": 0.6296,
+    "urgency_language": 0.5309
+   }
+  },
+  "nigerian_fraud": {
+   "at_no_model_constant": {
+    "count": 24,
+    "line": 70.0,
+    "share": 0.0072
+   },
+   "escalated": 1866,
+   "no_link_share": 0.9287,
+   "shares": {
+    "credential_request": 0.0054,
+    "fake_reply": 0.0145,
+    "generic_greeting": 0.0938,
+    "high_risk_link": 0.0123,
+    "reward_language": 0.9855,
+    "risky_url": 0.0713,
+    "subject_caps": 0.4475,
+    "suspicious_vocabulary": 0.8698,
+    "urgency_language": 0.4491
+   }
+  }
+ },
+ "external_messages_at_the_new_line": {
+  "cutoffs": {
+   "malicious": 46.5,
+   "source": "phishscope/weights.json",
+   "suspicious": 36.5
+  },
+  "sets": {
+   "ceas_ham": {
+    "max_score": 85,
+    "median_score": 32.0,
+    "messages": 17312,
+    "rate_malicious": 0.0555,
+    "rate_suspicious": 0.2163,
+    "scored_malicious": 960,
+    "scored_suspicious_or_worse": 3744
+   },
+   "ceas_spam": {
+    "max_score": 68,
+    "median_score": 37.0,
+    "messages": 21842,
+    "rate_malicious": 0.0185,
+    "rate_suspicious": 0.5309,
+    "scored_malicious": 405,
+    "scored_suspicious_or_worse": 11597
+   },
+   "nigerian_fraud": {
+    "max_score": 86,
+    "median_score": 51.0,
+    "messages": 3332,
+    "rate_malicious": 0.56,
+    "rate_suspicious": 0.7794,
+    "scored_malicious": 1866,
+    "scored_suspicious_or_worse": 2597
+   }
+  }
+ },
+ "fit": {
+  "note": "refit on the dev split with the relay exemption in the features",
+  "thresholds": {
+   "malicious": 46.5,
+   "suspicious": 36.5
+  },
+  "weights_digest_codes": 45
+ },
+ "generated_by": "hand-assembled from the measured runs; see scripts/README-landing.md",
+ "held_out": {
+  "after": {
+   "f1": 0.9431,
+   "fp": 149,
+   "ham_false_positive_rate": 0.0149,
+   "ham_flagged": 22,
+   "precision": 0.951,
+   "recall": 0.9354,
+   "roc_auc": 0.972,
+   "threshold": 47,
+   "tp": 2894
+  },
+  "before": {
+   "f1": 0.9336,
+   "fp": 140,
+   "ham_false_positive_rate": 0.019,
+   "ham_flagged": 28,
+   "precision": 0.9529,
+   "recall": 0.915,
+   "roc_auc": 0.9751,
+   "threshold": 50,
+   "tp": 2831
+  }
+ },
+ "measured_on": "2026-12-30",
+ "modern_slice": {
+  "after": {
+   "f1": 0.976,
+   "ham_false_positive_rate": 0.02,
+   "precision": 0.9982,
+   "recall": 0.9548
+  },
+  "before": {
+   "f1": 0.9748,
+   "ham_false_positive_rate": 0.0333,
+   "precision": 0.997,
+   "recall": 0.9537
+  }
+ },
+ "relay_exemption_on_top_of_shipped": {
+  "lost_true_positives": 0,
+  "note": "small because the rule is already in the engine in this proposal",
+  "saved_false_positives": 4
+ },
+ "reproduced_twice": true,
+ "slice_transfer": {
+  "benign_n": 581,
+  "excluded": {
+   "benign_flagged": 6,
+   "benign_fpr": 0.0103,
+   "benign_n": 581,
+   "flagged": 183,
+   "line": 46.5,
+   "median_benign_score": 36,
+   "median_phishing_score": 92.5,
+   "missed": 17,
+   "phishing_n": 200,
+   "recall": 0.915
+  },
+  "packed": {
+   "benign_flagged": 6,
+   "benign_fpr": 0.0103,
+   "benign_n": 581,
+   "flagged": 195,
+   "line": 46.5,
+   "median_benign_score": 36,
+   "median_phishing_score": 91.0,
+   "missed": 5,
+   "phishing_n": 200,
+   "recall": 0.975
+  }
+ },
+ "status": "measured, NOT shipped",
+ "what_still_blocks_landing": [
+  "docs/EXTERNAL.md: relay section rewritten as shipped, slice prose numbers, the message-level table and the slice table re-measured at 46.5/36.5",
+  "README.md and docs/index.html: precision 0.9529 -> 0.951, recall 0.9150 -> 0.9354, F1 0.9336 -> 0.9431, ham 1.90% -> 1.49% (28 -> 22 of 1,475), AUC 0.9751 -> 0.972, modern-slice ham 3.33% -> 2.00%, per-source recalls and ham-slice rates",
+  "results/figures.json, docs/img/PhishScope-header.svg, docs/facts.html, llms.txt, ATTACK-MATRIX.md, charts, and the weight table's negative-weight count (15 -> 14)",
+  "tests/fixtures/canary expected.json: the cutoff moves 50 -> 47 and two mechanism canaries need re-recording (dkim_fail no longer flags at 47; spf_neutral is overtaken)"
+ ],
+ "why_committed": "so the next run inherits these measurements instead of re-deriving them, and any difference from them is visible rather than rediscovered"
+}
