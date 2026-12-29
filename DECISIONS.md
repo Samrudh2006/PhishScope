@@ -11,6 +11,11 @@ Cite an entry as **PS-4**, for example in a review comment.
 
 ## PS-1 — The shipped cutoff is 47, because that is the model's own boundary
 
+> **Superseded 29 December 2026.** The model was refitted; `phishscope/weights.json` now sets
+> the malicious threshold to 49.5, so the shipped cutoff is 50 and the entry below describes
+> the decision as it stood. The reasoning is unchanged - one function converts the model's
+> float boundary into the integer the verdict uses - only the number moved.
+
 **Decision.** `phishscope/weights.json` sets the malicious threshold to 46.5;
 scores are integers; `flag_threshold` takes the ceiling, so a message flags from
 47 upward. That one function is the only place the conversion happens, and the

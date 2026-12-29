@@ -247,8 +247,8 @@ this does not replace any of them. PhishScope is the triage layer an analyst
 uses on a message that already arrived: it parses the `.eml` itself, recomputes
 the body hash, checks SPF, DKIM and DMARC from the headers it can see, extracts
 and scores every link, and gives one verdict with the evidence codes behind it.
-What it publishes that a mail gateway does not: precision 0.9606 and recall
-0.9438 on 5,112 held-out messages with a 1.22% ham false-positive rate, the same
+What it publishes that a mail gateway does not: precision 0.953 and recall
+0.9173 on 5,112 held-out messages with a 1.90% ham false-positive rate, the same
 numbers on 582 modern legitimate messages it never saw, the cross-corpus cost
 reported in both directions, and a MISP event per finding that PyMISP parses.
 
@@ -623,7 +623,7 @@ number saying it is worse.
 This repository's own corpus is not vendored (`data/pack` is fetched), so an
 apples-to-apples AutoGluon run on the 5,112-message split would have to rebuild the pack
 first. Until someone does that and reports a better F1 than 0.935 with a lower
-false-positive rate than 1.22%, the fitted weights stay. `docs/METHOD.md` records how the
+false-positive rate than 1.90%, the fitted weights stay. `docs/METHOD.md` records how the
 current model was fitted and what it was measured against.
 
 ## ATT&CK coverage, including what it does not cover

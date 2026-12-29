@@ -141,10 +141,10 @@ rank it at all. `scripts/calibration.py` separates them
 (recall at a fixed false-positive rate); the operating point is then varied
 five ways.
 
-| Direction | AUC | Recall @1% FPR | Recall @5% FPR | Median score, train -> test |
-| --- | ---: | ---: | ---: | --- |
-| phishing_pot -> Nazario | 0.927 | 48.4% | 75.5% | 46 -> 38 |
-| Nazario -> phishing_pot | 0.652 | 6.3% | 16.3% | 41 -> 40 |
+| Direction | AUC (95% bootstrap) | Recall @1% FPR | Recall at the fitted cutoff | F1 |
+| --- | ---: | ---: | ---: | ---: |
+| phishing_pot -> Nazario | 0.851 (0.837-0.865) | 10.4-19.1% | 26.9% | 0.413 |
+| Nazario -> phishing_pot | 0.649 (0.630-0.667) | 2.1-4.6% | 15.9% | 0.259 |
 
 Operating points on the test corpus, for the same fitted weights:
 
@@ -157,9 +157,9 @@ Operating points on the test corpus, for the same fitted weights:
 | `test_oracle` (oracle: best F1 on the test corpus) | 0.816 / 0.842 / 0.829 | 0.481 / 0.979 / 0.645 |
 
 **pot -> Nazario is an operating-point failure, not a ranking failure.** The
-ranking is strong (AUC 0.927, 48.4% recall at 1% FPR) but the Nazario scores sit
-8 points lower at the median, so a cutoff fitted on phishing_pot lands too high
-and recall collapses to 44.7%. Matching the batch's quantile recovers it to
+ranking survives (AUC 0.851, 10.4-19.1% recall at 1% FPR) but the Nazario scores sit
+lower at the same cutoff, so a threshold fitted on phishing_pot lands too high there and
+recall at it is 26.9% - the number in the table above, not an estimate. Matching the batch's quantile recovers it to
 88.9% recall, and the oracle ceiling is 0.829 F1, so almost nothing is lost to
 ranking. The quantile fix is still not the default: precision falls to 0.755
 because it moves the cutoff with the batch's base rate, and a mail stream's
@@ -189,7 +189,7 @@ can.
 
 ## Fitting
 
-- Rows: 11,670 dev messages (7,147 phishing, 4,523 ham/spam). The held-out split is 5,116 test rows; 191 of those are the `modern_ham` slice, so any figure measured before that slice landed describes 4,925 rows. Both row sets are labelled where they appear in the README.
+- Rows: 11,670 dev messages (7,147 phishing, 4,523 ham/spam). The held-out split is 5,112 test rows; 191 of those are the `modern_ham` slice, so any figure measured before that slice landed describes 4,921 rows. Both row sets are labelled where they appear in the README.
 - Features: 33 evidence codes, L2 = 2.0.
 - Solver: Newton/IRLS in numpy (`scripts/fit_weights.py`).
 - Excluded from the model: era-proxy codes (`no_auth_headers`, `spf_absent`,
