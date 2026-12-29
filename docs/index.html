@@ -127,9 +127,10 @@ footer{padding:26px 0 40px;border-top:1px solid var(--line);color:var(--muted);f
 .hero-band .stmt .cta{justify-content:center}
 .hero-band .stmt .note{margin-left:auto;margin-right:auto}
 .hero-band .inset{position:relative;margin:0 auto;max-width:1020px;padding:0 32px 60px}
-.hero-mark{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:56px;align-items:center;
+.hero-mark{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:56px;align-items:stretch;
  padding:64px 0 56px}
 .hero-mark .markbox{border:1px solid var(--rule2);border-radius:3px;padding:34px 28px;background:var(--bg2)}
+.hero-mark .markbox{display:flex;flex-direction:column;justify-content:space-between;height:100%}
 .hero-mark .markbox .glyph{font:600 64px/1 var(--display);letter-spacing:-.04em;color:var(--accent)}
 .hero-mark .markbox .te{display:block;font-size:34px;line-height:1.2;margin-top:10px;color:var(--soft)}
 .hero-mark .markbox .sub{display:block;margin-top:18px;font-family:var(--mono);font-size:10.5px;
@@ -351,7 +352,8 @@ footer{padding:26px 0 40px;border-top:1px solid var(--line);color:var(--muted);f
         <pre>pip install phishscope
 phishscope analyse message.eml
 phishscope analyse message.eml --format json</pre>
-        <p style="margin-top:10px">Python 3.10+. MIT.</p></div>
+        <p style="margin-top:10px">Python 3.10+. MIT. The JSON this prints is the ticket the console exports, field for field.</p>
+        <p>The console needs no install at all: open it and the engine loads in the tab.</p></div>
       <div class="card"><h3>Rebuild the measurement</h3>
         <pre>git clone https://github.com/Samrudh2006/PhishScope
 cd PhishScope &amp;&amp; pip install -e .
