@@ -148,6 +148,13 @@
   says it is rather than merely that something above it flags. A score that moves fails the check and has to be
   looked at and re-recorded on purpose (<code>scripts/check_canary.py</code>).</p>
 
+  <p class="note">The headline numbers are recomputable from the repository alone, with no corpus and no model run:
+  <code>eval/results/predictions_test.csv</code> is committed, one row per held-out message with its true label and
+  the score the shipped engine gave it, and <code>scripts/check_metrics_recompute.py</code> recomputes the pooled block
+  and all 12 per-source rows from those two columns plus the cutoff, then compares them to the committed table. Move a
+  single row's score and it goes red naming the number that moved. What it cannot recompute, it says out loud: the
+  modern slice needs per-message authentication evidence the predictions do not carry.</p>
+
   <p class="note">Each of the 23 scoring mechanisms that can carry a verdict also has one committed held-out message it
   carried, and the check requires that mechanism to still fire, still weigh about the same, and still be the biggest
   reason that message is flagged. Zeroing a single weight turns exactly that one line red and names it, so a detector
