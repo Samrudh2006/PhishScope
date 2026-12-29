@@ -15,6 +15,13 @@ own output afterwards.
 
 The commit identity is pinned to the repository owner inside this script, so a
 commit made through it cannot be authored by an agent or by the box's git config.
+
+The staged-tree check also lives here rather than only in `.githooks/pre-commit`.
+This environment runs every git command with `core.hooksPath=/dev/null` on the
+command line, and command-line config beats `.git/config`, so the hook has never
+run in this box. Proved, not read: a hook that wrote a marker file was installed,
+an empty commit was made, the marker was absent and the commit landed. Anything a
+hook is the only enforcer of is enforced by nothing.
 """
 
 from __future__ import annotations
@@ -48,7 +55,8 @@ def main() -> int:
         if gate.returncode != 0:
             # Three guards cannot pass before a commit exists, by their nature:
             #   check_staged / check_worktree_matches_index  want the changes staged,
-            #       and land.py stages only after this gate passes
+            #       and land.py stages only after this gate passes; check_staged is
+            #       then run again below in --intends-all mode, which is stricter
             #   check_live  compares the served page with the local one, so it is red
             #       until the push deploys; it is re-run after the push below
             # Every other failure refuses the commit, and these three are named
@@ -87,6 +95,16 @@ def main() -> int:
     if staged.returncode != 0:
         print(staged.stderr)
         return staged.returncode
+
+    # Staged, now ask the question the hook was supposed to ask: is every file the
+    # commit intends to change actually in the index with a different blob? A restored
+    # file with an older mtime is skipped by `git add` silently and `git status` calls
+    # the tree clean, so this cannot be read off the status output.
+    staged_check = run([sys.executable, "scripts/check_staged.py", "--intends-all"])
+    if staged_check.returncode != 0:
+        print("REFUSING: the index does not carry every file this commit intends to change.")
+        print((staged_check.stderr or staged_check.stdout or "").strip())
+        return staged_check.returncode
 
     commit = run(["git", "commit", "-F", args.message_file], env=env)
     print((commit.stdout or "").strip() or (commit.stderr or "").strip())
