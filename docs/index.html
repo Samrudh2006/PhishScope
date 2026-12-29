@@ -365,6 +365,7 @@ make eval</pre>
 
 </main>
 <footer><div class="wrap" style="display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap">
+  <span class="build">build <a id="build-commit" href="https://github.com/Samrudh2006/PhishScope/commits/main">see /build.json</a></span>
   <p style="margin:0">PhishScope 1.0.2 &middot; MIT &middot; Python 3.10+ &middot; eval/results/metrics.json</p>
   <p style="margin:0"><a href="https://github.com/Samrudh2006/PhishScope">github.com/Samrudh2006/PhishScope</a> &middot;
     <a href="./console.html">console</a> &middot; <a href="https://pypi.org/project/phishscope/">pypi</a></p>
@@ -408,5 +409,17 @@ make eval</pre>
 <script>/* An in-page jump has to clear the sticky header. Measure it rather than assume a
    number: several of these pages wrap the header to two rows on a narrow screen. */
 (function(){function f(){var b=0;document.querySelectorAll("body *").forEach(function(el){var c=getComputedStyle(el);if((c.position==="sticky"||c.position==="fixed")&&el.getBoundingClientRect().top<=2){var r=el.getBoundingClientRect();if(r.height>10&&r.bottom>b)b=r.bottom;}});document.documentElement.style.scrollPaddingTop=Math.round(b+12)+"px";}f();addEventListener("load",f);addEventListener("resize",f);})();</script>
+
+<script>
+// The page names its own build, so a checker (or a reader) can tell which deploy this is without
+// guessing from a cache header. If the fetch fails the static text stays, which is why it already
+// points at /build.json rather than showing nothing.
+fetch('./build.json', {cache: 'no-store'}).then(function(r){ return r.json(); }).then(function(b){
+  var el = document.getElementById('build-commit');
+  if (!el || !b || !b.short) return;
+  el.textContent = b.short;
+  el.title = 'commit ' + b.commit + ', stamped ' + b.stamped_at;
+}).catch(function(){});
+</script>
 </body>
 </html>
