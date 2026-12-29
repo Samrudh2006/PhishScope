@@ -22,29 +22,29 @@
    "keys": [
     "test_pooled.precision"
    ],
-   "computed": 0.953,
+   "computed": 0.9529,
    "note": "at the shipped cutoff of 50",
    "derivable": true
   },
   {
    "name": "Recall",
-   "value": "0.917",
+   "value": "0.915",
    "file": "eval/results/metrics.json",
    "keys": [
     "test_pooled.recall"
    ],
-   "computed": 0.9173,
+   "computed": 0.915,
    "note": "at the same cutoff",
    "derivable": true
   },
   {
    "name": "F1",
-   "value": "0.935",
+   "value": "0.934",
    "file": "eval/results/metrics.json",
    "keys": [
     "test_pooled.f1"
    ],
-   "computed": 0.9348,
+   "computed": 0.9336,
    "note": "harmonic mean of the two above",
    "derivable": true
   },
@@ -55,7 +55,7 @@
    "keys": [
     "test_pooled.roc_auc"
    ],
-   "computed": 0.975,
+   "computed": 0.9751,
    "note": "ranking quality, independent of the cutoff",
    "derivable": true
   },
@@ -206,12 +206,12 @@
   },
   {
    "name": "Recall, phishing_pot",
-   "value": "0.955",
+   "value": "0.954",
    "file": "eval/results/per_source.json",
    "keys": [
     "phishing_pot.recall"
    ],
-   "computed": 0.9547,
+   "computed": 0.9535,
    "note": "the largest phishing slice, 1,721 messages",
    "derivable": true
   },
@@ -239,23 +239,23 @@
   },
   {
    "name": "Recall, Nazario #2",
-   "value": "0.821",
+   "value": "0.812",
    "file": "eval/results/per_source.json",
    "keys": [
     "nazario_2.recall"
    ],
-   "computed": 0.8206,
+   "computed": 0.8118,
    "note": "457 messages",
    "derivable": true
   },
   {
    "name": "Recall, Nazario #3",
-   "value": "0.916",
+   "value": "0.915",
    "file": "eval/results/per_source.json",
    "keys": [
     "nazario_3.recall"
    ],
-   "computed": 0.9163,
+   "computed": 0.9149,
    "note": "693 messages",
    "derivable": true
   },

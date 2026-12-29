@@ -248,7 +248,7 @@ uses on a message that already arrived: it parses the `.eml` itself, recomputes
 the body hash, checks SPF, DKIM and DMARC from the headers it can see, extracts
 and scores every link, and gives one verdict with the evidence codes behind it.
 What it publishes that a mail gateway does not: precision 0.953 and recall
-0.9173 on 5,112 held-out messages with a 1.90% ham false-positive rate, the same
+0.9150 on 5,112 held-out messages with a 1.90% ham false-positive rate, the same
 numbers on 582 modern legitimate messages it never saw, the cross-corpus cost
 reported in both directions, and a MISP event per finding that PyMISP parses.
 
@@ -476,7 +476,7 @@ Two test row sets appear in this README and they are not the same set. **5,112**
 | Messages (`test_pooled.n`) | 5,112 (3,094 phishing, 1,475 ham, 543 spam) |
 | Precision (`test_pooled.precision`) | 0.953 |
 | Recall (`test_pooled.recall`) | 0.917 |
-| F1 (`test_pooled.f1`) | 0.935 |
+| F1 (`test_pooled.f1`) | 0.934 |
 | Accuracy (`test_pooled.accuracy`) | 0.923 |
 | ROC AUC (`test_pooled.roc_auc`) | 0.975 |
 | Ham false-positive rate (`test_pooled.ham_false_positive_rate`) | 1.90% (28 of 1,475) |
@@ -489,7 +489,7 @@ Spam detection is low by design: PhishScope triages phishing, and most of the 20
 | Threshold | Precision | Recall | F1 | Source |
 | ---: | ---: | ---: | ---: | --- |
 | 45 | 0.899 | 0.959 | 0.928 | `eval/results/sweep_test.csv` |
-| **50 (shipped)** | **0.953** | **0.917** | **0.935** | `eval/results/metrics.json` `test_pooled` |
+| **50 (shipped)** | **0.953** | **0.915** | **0.934** | `eval/results/metrics.json` `test_pooled` |
 | 55 | 0.971 | 0.883 | 0.925 | `eval/results/sweep_test.csv` |
 
 Moving the cutoff up buys precision in small steps and costs recall in larger ones: 47 to 50 is +1.1 points of precision for -1.7 points of recall, which is the wrong trade for a triage queue where a missed phish costs more than a held message. An earlier version of the two charts in this repository labelled the shipped cutoff 52; no committed measurement supports 52, the product never applied it, and the charts now read the cutoff from the model instead of carrying a literal.
@@ -500,7 +500,7 @@ Moving the cutoff up buys precision in small steps and costs recall in larger on
 
 ![Score distribution](https://raw.githubusercontent.com/Samrudh2006/PhishScope/main/docs/img/chart-scores.png)
 
-**Per-source recall** (`eval/results/per_source_test.csv`): phishing_pot 0.955, Nazario #0 0.835, #1 0.847, #2 0.821, #3 0.916, 2005 0.500. Each of those is a proportion over its own slice, and the slices run from 1,721 messages to 8, so the 95% interval (Wilson) sits beside every one on the facts page and in the CSV. The smallest is the one to distrust: nazario_2005's 0.500 is 4 of 8 messages, 95% CI 0.215 to 0.785, which is reported and not argued from. On the ham side: `easy_ham` 1.3%, `easy_ham_2` 0.86%, `modern_ham` 2.6% (5 of 191 held-out 2024-2026 list messages), `hard_ham` 12.9% (95% CI 6.9% to 22.7%, 9 of 70). The `modern_ham` slice is real modern mail, but it is mailing-list mail: no public, licence-clear corpus of modern *consumer* mail (receipts, shipping, account alerts, brand marketing) exists, so that slice cannot be measured yet. The `hard_ham` slice is still the weakest: 9 of 70 messages (12.9%) score above the malicious line, down from 42.9% once the modern slice was in training. That is a **rule problem, not a threshold choice**: those messages are pre-TLS newsletters whose only risk evidence is link volume and plain `http://`, and the engine has no signal that says "bulk marketing". Raising the threshold would not separate them without also losing phishing recall. The planned fix is an era-aware link score plus a newsletter classifier, listed in the roadmap; it is not fixed here because every attempt so far traded recall for it.
+**Per-source recall** (`eval/results/per_source_test.csv`): phishing_pot 0.954, Nazario #0 0.835, #1 0.847, #2 0.812, #3 0.915, 2005 0.500. Each of those is a proportion over its own slice, and the slices run from 1,721 messages to 8, so the 95% interval (Wilson) sits beside every one on the facts page and in the CSV. The smallest is the one to distrust: nazario_2005's 0.500 is 4 of 8 messages, 95% CI 0.215 to 0.785, which is reported and not argued from. On the ham side: `easy_ham` 1.3%, `easy_ham_2` 0.86%, `modern_ham` 2.6% (5 of 191 held-out 2024-2026 list messages), `hard_ham` 12.9% (95% CI 6.9% to 22.7%, 9 of 70). The `modern_ham` slice is real modern mail, but it is mailing-list mail: no public, licence-clear corpus of modern *consumer* mail (receipts, shipping, account alerts, brand marketing) exists, so that slice cannot be measured yet. The `hard_ham` slice is still the weakest: 9 of 70 messages (12.9%) score above the malicious line, down from 42.9% once the modern slice was in training. That is a **rule problem, not a threshold choice**: those messages are pre-TLS newsletters whose only risk evidence is link volume and plain `http://`, and the engine has no signal that says "bulk marketing". Raising the threshold would not separate them without also losing phishing recall. The planned fix is an era-aware link score plus a newsletter classifier, listed in the roadmap; it is not fixed here because every attempt so far traded recall for it.
 
 **Cross-corpus check** (`eval/results/cross_corpus.json`) — fit on one corpus, score another:
 

@@ -46,6 +46,8 @@ def metrics_block(rows: list[dict], threshold: int) -> dict:
         "accuracy": round((counts["tp"] + counts["tn"]) / len(rows), 4) if rows else 0.0,
         "roc_auc": round(roc_auc(rows), 4),
         "ham_false_positive_rate": round(ham_fp / len(ham), 4) if ham else None,
+
+        "ham_flagged": sum(1 for r in rows if r["label"] == "ham" and r["score"] >= threshold),
         "spam_detection_rate": round(sum(1 for r in spam if r["score"] >= threshold) / len(spam), 4) if spam else None,
     }
 
@@ -88,7 +90,12 @@ def main() -> int:
         model = json.load(fh)
     threshold = flag_threshold(model["thresholds"])
 
-    scored = apply_model(rows, model)
+    # The shipped numbers are the engine's own: every row in the cache carries the
+    # score and verdict analyze_bytes produced, at the engine fingerprint this run
+    # checks. apply_model re-derives a score from cached features, which is what an
+    # alternative model needs, but it does not apply scoring.evidence_ceiling, so
+    # using it here published recall 0.9173 for a set the engine calls 0.9150.
+    scored = rows
     test = [r for r in scored if r["split"] == "test"]
     dev = [r for r in scored if r["split"] == "dev"]
     test_modern = modern_slice(test)

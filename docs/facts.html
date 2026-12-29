@@ -25,7 +25,7 @@
     "price": "0",
     "priceCurrency": "USD"
   },
-  "description": "PhishScope is an open source phishing email analyzer for .eml phishing triage. It checks the SPF, DKIM and DMARC results recorded in the message, extracts and scores URLs and attachments, and returns an explainable phishing verdict from 0 to 100 with every point attached to named evidence. Measured on a held-out split of 5,112 real messages at the shipped cutoff of 50: precision 0.953, recall 0.917, F1 0.935, ROC AUC 0.975, ham false positives 1.90%. Limits: it flags 2.62% of held-out 2024-2026 mailing-list mail, and it is not a spam filter.",
+  "description": "PhishScope is an open source phishing email analyzer for .eml phishing triage. It checks the SPF, DKIM and DMARC results recorded in the message, extracts and scores URLs and attachments, and returns an explainable phishing verdict from 0 to 100 with every point attached to named evidence. Measured on a held-out split of 5,112 real messages at the shipped cutoff of 50: precision 0.953, recall 0.915, F1 0.934, ROC AUC 0.975, ham false positives 1.90%. Limits: it flags 2.62% of held-out 2024-2026 mailing-list mail, and it is not a spam filter.",
   "featureList": [
     "SPF, DKIM and DMARC header authentication checks with alignment",
     "URL extraction and per-link risk scoring",
@@ -85,9 +85,9 @@
     <tbody>
       <tr><th>Messages</th><td>5,112 (3,094 phishing, 1,475 ham, 543 spam)</td></tr>
       <tr><th>Precision</th><td>0.953</td></tr>
-      <tr><th>Recall</th><td>0.917</td></tr>
-      <tr><th>F1</th><td>0.935</td></tr>
-      <tr><th>Accuracy</th><td>0.922</td></tr>
+      <tr><th>Recall</th><td>0.915</td></tr>
+      <tr><th>F1</th><td>0.934</td></tr>
+      <tr><th>Accuracy</th><td>0.921</td></tr>
       <tr><th>ROC AUC</th><td>0.975</td></tr>
       <tr><th>Ham false positives</th><td>1.90% (28 of 1,475)</td></tr>
       <tr><th>Spam caught at the phishing cutoff</th><td>20.63%</td></tr>
@@ -97,7 +97,7 @@
   <p class="tcap">Every slice in the held-out split, with its 95% interval (Wilson)</p><div class="tscroll"><table>
     
     <thead><tr><th>Source</th><th>Messages</th><th>Phishing</th><th>Recall [95% CI]</th><th>Ham flagged [95% CI]</th></tr></thead>
-    <tbody><tr><td>phishing_pot</td><td>1,721</td><td>1,721</td><td>0.955 [0.944&ndash;0.964]</td><td>&mdash;</td></tr><tr><td>nazario_0</td><td>91</td><td>91</td><td>0.835 [0.746&ndash;0.897]</td><td>&mdash;</td></tr><tr><td>nazario_1</td><td>124</td><td>124</td><td>0.847 [0.773&ndash;0.900]</td><td>&mdash;</td></tr><tr><td>nazario_2</td><td>457</td><td>457</td><td>0.821 [0.783&ndash;0.853]</td><td>&mdash;</td></tr><tr><td>nazario_3</td><td>693</td><td>693</td><td>0.916 [0.893&ndash;0.935]</td><td>&mdash;</td></tr><tr><td>nazario_2005</td><td>8</td><td>8</td><td>0.500 [0.215&ndash;0.785]</td><td>&mdash;</td></tr><tr><td>spamassassin_easy_ham</td><td>751</td><td>0</td><td>&mdash;</td><td>1.33% [0.72&ndash;2.43%]</td></tr><tr><td>spamassassin_easy_ham_2</td><td>463</td><td>0</td><td>&mdash;</td><td>0.86% [0.34&ndash;2.20%]</td></tr><tr><td>spamassassin_hard_ham</td><td>70</td><td>0</td><td>&mdash;</td><td>12.86% [6.91&ndash;22.66%]</td></tr><tr><td>modern_ham</td><td>191</td><td>0</td><td>&mdash;</td><td>2.62% [1.12&ndash;5.98%]</td></tr><tr><td>spamassassin_spam</td><td>145</td><td>0</td><td>&mdash;</td><td>21.38% [15.49&ndash;28.75%]</td></tr><tr><td>spamassassin_spam_2</td><td>398</td><td>0</td><td>&mdash;</td><td>20.35% [16.69&ndash;24.58%]</td></tr></tbody>
+    <tbody><tr><td>phishing_pot</td><td>1,721</td><td>1,721</td><td>0.954 [0.943&ndash;0.963]</td><td>&mdash;</td></tr><tr><td>nazario_0</td><td>91</td><td>91</td><td>0.835 [0.746&ndash;0.897]</td><td>&mdash;</td></tr><tr><td>nazario_1</td><td>124</td><td>124</td><td>0.847 [0.773&ndash;0.900]</td><td>&mdash;</td></tr><tr><td>nazario_2</td><td>457</td><td>457</td><td>0.812 [0.773&ndash;0.845]</td><td>&mdash;</td></tr><tr><td>nazario_3</td><td>693</td><td>693</td><td>0.915 [0.892&ndash;0.933]</td><td>&mdash;</td></tr><tr><td>nazario_2005</td><td>8</td><td>8</td><td>0.500 [0.215&ndash;0.785]</td><td>&mdash;</td></tr><tr><td>spamassassin_easy_ham</td><td>751</td><td>0</td><td>&mdash;</td><td>1.33% [0.72&ndash;2.43%]</td></tr><tr><td>spamassassin_easy_ham_2</td><td>463</td><td>0</td><td>&mdash;</td><td>0.86% [0.34&ndash;2.20%]</td></tr><tr><td>spamassassin_hard_ham</td><td>70</td><td>0</td><td>&mdash;</td><td>12.86% [6.91&ndash;22.66%]</td></tr><tr><td>modern_ham</td><td>191</td><td>0</td><td>&mdash;</td><td>2.62% [1.12&ndash;5.98%]</td></tr><tr><td>spamassassin_spam</td><td>145</td><td>0</td><td>&mdash;</td><td>21.38% [15.49&ndash;28.75%]</td></tr><tr><td>spamassassin_spam_2</td><td>398</td><td>0</td><td>&mdash;</td><td>20.35% [16.69&ndash;24.58%]</td></tr></tbody>
   </table></div>
   <p class="note">The interval is part of the measurement, not a decoration on it. The smallest slice
   is nazario_2005 at 8 messages: its recall of 0.500 is
@@ -233,7 +233,7 @@
   sorted by id before fitting, so the same data gives the same weights, the same cutoff and the same
   numbers on every run. The move that produced is the size of the order dependence the published
   figures used to carry: the malicious line went from 51 to 50, pooled precision
-  0.959 to 0.953, recall 0.912 to 0.9173, ham false positives 1.36% to
+  0.959 to 0.953, recall 0.912 to 0.9150, ham false positives 1.36% to
   1.90%. A published figure that changes when you sort the input was not reproducible,
   and it is better to say so than to keep quoting it.</p>
 

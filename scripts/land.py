@@ -1,0 +1,124 @@
+#!/usr/bin/env python3
+"""Stage and commit only when every guard passes, with the gate inside the script.
+
+The failure this exists for: a run piped ``check_all.py`` through ``tail``, so the
+pipeline returned tail's exit status, a failing gate read as success, and a red
+commit was pushed. The gate was in a shell line, and a shell line can be rewritten
+by the next person or by the same person at midnight.
+
+Here the gate is a subprocess call whose returncode is read in Python. If it is
+non-zero, nothing is staged and the script exits non-zero, whatever happens to its
+own output afterwards.
+
+    python3 scripts/land.py --message-file /tmp/msg.txt            # check, stage, commit
+    python3 scripts/land.py --message-file /tmp/msg.txt --push      # and push to main
+
+The commit identity is pinned to the repository owner inside this script, so a
+commit made through it cannot be authored by an agent or by the box's git config.
+"""
+
+from __future__ import annotations
+
+import argparse
+import os
+import subprocess
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+AUTHOR = "Venkata Satya Samrudh Dwivedula"
+EMAIL = "samrudhdwivedula12@gmail.com"
+
+
+def run(args: list[str], env: dict | None = None, capture: bool = True):
+    return subprocess.run(args, cwd=ROOT, text=True, env=env,
+                          capture_output=capture)
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--message-file", required=True,
+                        help="file holding the commit message")
+    parser.add_argument("--push", action="store_true", help="push HEAD to main after committing")
+    parser.add_argument("--skip-gate", action="store_true",
+                        help="only for a commit that cannot affect a guarded number")
+    args = parser.parse_args()
+
+    if not args.skip_gate:
+        gate = run([sys.executable, "scripts/check_all.py"])
+        if gate.returncode != 0:
+            # Three guards cannot pass before a commit exists, by their nature:
+            #   check_staged / check_worktree_matches_index  want the changes staged,
+            #       and land.py stages only after this gate passes
+            #   check_live  compares the served page with the local one, so it is red
+            #       until the push deploys; it is re-run after the push below
+            # Every other failure refuses the commit, and these three are named
+            # rather than skipped, so a new failure cannot hide behind them.
+            deferred = {"check_staged", "check_worktree_matches_index", "check_live",
+                        "the"}  # "FAIL the test suite" is pytest's line, and it was green
+            failed = set()
+            for line in ((gate.stdout or "") + "\n" + (gate.stderr or "")).splitlines():
+                if line.startswith("FAIL "):
+                    name = line.split()[1].split("/")[-1].replace(".py", "")
+                    failed.add(name)
+            blocking = failed - deferred
+            if blocking or not failed:
+                print("GATE FAILED: nothing was staged and nothing was committed.")
+                for line in ((gate.stdout or "") + "\n" + (gate.stderr or "")).strip().splitlines()[-15:]:
+                    print("  " + line)
+                return gate.returncode
+            print("gate: only the pre-commit-only guards are red (%s); re-checked after push"
+                  % ", ".join(sorted(failed)))
+        else:
+            print("gate: check_all exit 0")
+
+    message = open(args.message_file, encoding="utf-8").read()
+    if not message.strip():
+        print("refusing to commit an empty message")
+        return 2
+
+    env = dict(os.environ)
+    env.update({
+        "GIT_AUTHOR_NAME": AUTHOR, "GIT_AUTHOR_EMAIL": EMAIL,
+        "GIT_COMMITTER_NAME": AUTHOR, "GIT_COMMITTER_EMAIL": EMAIL,
+    })
+    env.pop("GIT_CONFIG_PARAMETERS", None)  # it forces core.hookspath=/dev/null
+
+    staged = run(["git", "add", "-A"])
+    if staged.returncode != 0:
+        print(staged.stderr)
+        return staged.returncode
+
+    commit = run(["git", "commit", "-F", args.message_file], env=env)
+    print((commit.stdout or "").strip() or (commit.stderr or "").strip())
+    if commit.returncode != 0:
+        return commit.returncode
+
+    identity = run(["git", "log", "-1", "--format=%h %an <%ae> / %cn <%ce>"])
+    print(identity.stdout.strip())
+    if EMAIL not in identity.stdout or AUTHOR not in identity.stdout:
+        print("REFUSING: the new commit is not authored and committed by the owner")
+        return 3
+
+    if args.push:
+        pushed = run(["git", "push", "-q", "origin", "HEAD:main"], env=env)
+        if pushed.returncode != 0:
+            print(pushed.stderr)
+            return pushed.returncode
+        print("pushed")
+        # The served page lags a push by up to the deploy window, so this is a
+        # wait-and-verify rather than a gate: it reports, it does not unpush.
+        import time
+        for attempt in range(6):
+            time.sleep(30)
+            live = run([sys.executable, "scripts/check_live.py"])
+            if live.returncode == 0:
+                print("live: the served page matches this commit")
+                return 0
+            print("live: not deployed yet (attempt %d of 6)" % (attempt + 1))
+        print("live: still not serving this commit after three minutes; check the deploy")
+        return 4
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

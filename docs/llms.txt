@@ -17,7 +17,7 @@ Docs: https://github.com/Samrudh2006/PhishScope#readme (README), https://github.
 
 ## What it measured, and on what
 Held-out test split of 5,112 messages (3,094 phishing, 1,475 ham, 543 spam), at the shipped cutoff of 50:
-- precision 0.953, recall 0.917, F1 0.935, accuracy 0.922, ROC AUC 0.975
+- precision 0.953, recall 0.915, F1 0.934, accuracy 0.921, ROC AUC 0.975
 - ham false positives 1.90% (28 of 1,475)
 - spam caught at the phishing cutoff: 20.63% (it is not a spam filter)
 
@@ -46,7 +46,7 @@ External URL check (fetched 2026-12-23): 300 OpenPhish phishing URLs and 300 Tra
 - Header authentication is read from the message, not resolved live by default: PhishScope reports what the receiving server recorded.
 - It is not a spam filter; bulk advertising is out of scope.
 - Campaign grouping only groups what the evidence supports: a message with no HTML body, no attachment and a generic subject lands in a campaign of one (4,745 of 6,000 phishing_pot messages do), and legitimate mailing-list traffic groups into "campaigns" of list threads (33 of 150 gate-pack ham messages).
-- A bag-of-words baseline beats it on this corpus (F1 0.998 versus 0.935), because the corpus's ham is 2002-2005 mail and its phishing is modern. On 581 modern legitimate messages that same baseline flags 78% as phishing; PhishScope flags 2.62%.
+- A bag-of-words baseline beats it on this corpus (F1 0.998 versus 0.934), because the corpus's ham is 2002-2005 mail and its phishing is modern. On 581 modern legitimate messages that same baseline flags 78% as phishing; PhishScope flags 2.62%.
 
 ## How to reproduce
     git clone https://github.com/Samrudh2006/PhishScope
