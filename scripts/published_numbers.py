@@ -127,6 +127,8 @@ def values():
         v[key + "_pct"] = FORMATS["pct2"](row["fp_rate"])
         v[key + "_fp"] = FORMATS["int"](row["fp"])
         v[key + "_n"] = FORMATS["int"](row["n"])
+    tests = _read("eval/results/test_count.json")
+    v["tests_count"] = FORMATS["count"](_field(tests, "count", "test_count.json"))
     v["ham_hard_lo"] = FORMATS["pct1"](sources["spamassassin_hard_ham"]["fp_rate_ci_low"])
     v["ham_hard_hi"] = FORMATS["pct1"](sources["spamassassin_hard_ham"]["fp_rate_ci_high"])
     return v
@@ -170,6 +172,24 @@ CELLS = [
      "precision <b>{precision3}</b>, recall <b>{recall3}</b>, F1 {f13}, ROC AUC {auc3}"),
     ("docs/index.html", r"precision <b>0\.\d+</b>, recall <b>0\.\d+</b>, ham flagged \d+\.\d+%",
      "precision <b>{modern_precision3}</b>, recall <b>{modern_recall3}</b>, ham flagged {modern_ham_pct}"),
+    ("docs/index.html",
+     r"\d+ tests\. Measured on a held-out split of 5,112 real messages: precision 0\.\d+, recall 0\.\d+, \d+\.\d+% of ham flagged\.",
+     "{tests_count} tests. Measured on a held-out split of 5,112 real messages: precision {precision3}, "
+     "recall {recall3}, {ham_pct} of ham flagged."),
+    ("docs/index.html", r"<b>\d+</b><span>tests, collected by the build</span>",
+     "<b>{tests_count}</b><span>tests, collected by the build</span>"),
+    ("docs/index.html", r"<b>0\.\d+</b><span>precision at the shipped cutoff</span>",
+     "<b>{precision3}</b><span>precision at the shipped cutoff</span>"),
+    ("docs/index.html", r"<b>\d+\.\d+%</b><span>of ham flagged</span>",
+     "<b>{ham_pct}</b><span>of ham flagged</span>"),
+    ("docs/index.html", r"<span>Precision</span><b>0\.\d+</b>",
+     "<span>Precision</span><b>{precision3}</b>"),
+    ("docs/index.html", r"<span>Recall</span><b>0\.\d+</b>",
+     "<span>Recall</span><b>{recall3}</b>"),
+    ("docs/index.html", r"<span>Ham flagged</span><b>\d+\.\d+%</b>",
+     "<span>Ham flagged</span><b>{ham_pct}</b>"),
+    ("docs/index.html", r"<span>Cutoff</span><b>\d+</b>",
+     "<span>Cutoff</span><b>{threshold}</b>"),
     ("docs/index.html",
      r"phishing_pot 0\.\d+, Nazario #0 0\.\d+, #1 0\.\d+, #2 0\.\d+, #3 0\.\d+, 2005 0\.\d+",
      "phishing_pot {ps_pot}, Nazario #0 {ps_0}, #1 {ps_1}, #2 {ps_2}, #3 {ps_3}, 2005 {ps_2005}"),

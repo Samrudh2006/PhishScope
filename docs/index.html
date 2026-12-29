@@ -19,7 +19,7 @@
    11, 11.5, 12, 12.5, 13, 13.5, 14, 15, 15.5, 16, 18, 20, 21, 22, 24, 25, 26, 27, 29, 30, 33, 34,
    46, 48, 50, 64 - and half of them sat inside font: shorthands, where a reader of the stylesheet never
    sees them. Steps are named by position, not by role. */
---fs-1:var(--fs-1);--fs-2:11.5px;--fs-3:13px;--fs-4:15.5px;--fs-5:18.5px;--fs-6:22px;
+--fs-1:10px;--fs-2:11.5px;--fs-3:13px;--fs-4:15.5px;--fs-5:18.5px;--fs-6:22px;
 --fs-7:26px;--fs-8:31px;--fs-9:37px;--fs-10:48px;--fs-11:62px;
 
 }
@@ -45,9 +45,20 @@ nav .src{border:1px solid var(--line2);padding:6px 13px;color:var(--ink)}
 .hero h1 em{font-style:normal;color:var(--accent)}
 .lede{color:var(--soft);font-size:var(--fs-4);max-width:46ch;margin:0 0 22px}
 .btns{display:flex;gap:10px;flex-wrap:wrap}
-.btn{display:inline-block;background:var(--ink);color:#fdf7e8;padding:11px 18px;font:500 var(--fs-3)/1 var(--sans);border:1px solid var(--ink)}
+.btn{display:inline-block;background:var(--ink);color:#fdf7e8;padding:11px 18px;font:500 var(--fs-3)/1 var(--sans);border:1px solid var(--ink);
+ transition:filter .16s ease,transform .16s ease,background-color .16s ease,color .16s ease,border-color .16s ease}
 .btn.alt{background:transparent;color:var(--ink);border:1px solid var(--line2)}
-.btn:hover{text-decoration:none}
+/* .btn:hover existed only to cancel the underline a:hover adds, so it painted nothing. */
+.btn:hover{text-decoration:none;filter:brightness(1.15);transform:translateY(-1px)}
+.btn:active{filter:brightness(.92);transform:translateY(0)}
+/* The secondary answers by filling: outlined at rest, the primary's own fill on hover and press.
+   .btn.alt:hover is 0,3,0 and .btn:active is 0,2,0, so the press needs its own 0,3,0 rule after it. */
+.btn.alt:hover{text-decoration:none;background:var(--ink);color:#fdf7e8;border-color:var(--ink);transform:translateY(-1px)}
+.btn.alt:active{background:var(--ink);color:#fdf7e8;filter:brightness(.92);transform:translateY(0)}
+/* The page had no focus style at all; one idiom in its own accent. */
+.btn:focus-visible,.btn.alt:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+/* The lift is decoration; the fill and the brightness carry the feedback. */
+@media (prefers-reduced-motion:reduce){.btn:hover,.btn:active,.btn.alt:hover,.btn.alt:active{transform:none}}
 .inst{margin-top:20px;border:1px solid var(--line);background:var(--card);padding:12px 14px;font:var(--fs-2)/1.9 var(--mono);color:var(--soft)}
 .panel{border:1px solid var(--line2);background:var(--card)}
 .pbar{display:flex;align-items:center;gap:8px;padding:9px 13px;border-bottom:1px solid var(--line);font:var(--fs-2)/1 var(--mono);color:var(--muted);letter-spacing:.04em}
@@ -277,15 +288,15 @@ footer{padding:26px 0 40px;border-top:1px solid var(--line);color:var(--muted);f
 </div></div>
 <main id="top">
 <div class="wrap"><div class="hero-mark">
-  <div class="markbox"><span class="glyph">0&ndash;100</span><span class="te" style="font-family:var(--serif);font-style:normal">one verdict</span><span class="sub">every point names its evidence</span><div class="row" style="margin-top:18px"><span>Precision</span><b>0.953</b></div><div class="row"><span>Recall</span><b>0.917</b></div><div class="row"><span>Ham flagged</span><b>1.90%</b></div><div class="row"><span>Cutoff</span><b>50</b></div><p style="margin:12px 0 0;font:var(--fs-2)/1.6 var(--mono);color:var(--muted)">eval/results/metrics.json &middot; test_pooled &middot; n = 5,112</p></div>
+  <div class="markbox"><span class="glyph">0&ndash;100</span><span class="te" style="font-family:var(--serif);font-style:normal">one verdict</span><span class="sub">every point names its evidence</span><div class="row" style="margin-top:18px"><span>Precision</span><b>0.953</b></div><div class="row"><span>Recall</span><b>0.915</b></div><div class="row"><span>Ham flagged</span><b>1.90%</b></div><div class="row"><span>Cutoff</span><b>50</b></div><p style="margin:12px 0 0;font:var(--fs-2)/1.6 var(--mono);color:var(--muted)">eval/results/metrics.json &middot; test_pooled &middot; n = 5,112</p></div>
   <div>
     <p class="k">phishing triage &middot; runs in the tab</p>
     <h1>A verdict with<br>the evidence<br><em>attached.</em></h1>
     <p class="lede">PhishScope reads a raw <span class="mono">.eml</span> and returns what the receiving server said about SPF, DKIM and DMARC, every link and attachment that carries risk, a 0&ndash;100 score built from named evidence, and the analyst action to take. Command line, JSON, and a console that analyses your message without uploading it.</p>
     <div class="cta"><a class="btn" href="./console.html?run=1">Use now</a><a class="btn alt" href="https://github.com/Samrudh2006/PhishScope">Read the source</a></div>
-    <p class="note" style="margin-top:14px">454 tests. Measured on a held-out split of 5,112 real messages: precision 0.953, recall 0.917, 1.90% of ham flagged.</p>
+    <p class="note" style="margin-top:14px">457 tests. Measured on a held-out split of 5,112 real messages: precision 0.953, recall 0.915, 1.90% of ham flagged.</p>
   </div>
-</div></div><div class="wrap"><div class="strip"><div><b>454</b><span>tests, collected by the build</span></div><div><b>5,112</b><span>held-out messages</span></div><div><b>0.953</b><span>precision at the shipped cutoff</span></div><div><b>1.90%</b><span>of ham flagged</span></div></div></div><figure class="fig hero-fig"><picture><source media="(max-width:640px)" srcset="./img/console-live-390.png" width="390" height="900"><img src="./img/console-live.png" width="1504" height="764" alt="The console mid-analysis: a Huntington Bank message scored 100 MALICIOUS, with SPF, DKIM and DMARC each none, and the evidence line naming the riskiest link."></picture><figcaption><b>The console, analysing a real message in the tab.</b> Nothing is uploaded: the engine runs in the page, and the ticket it exports is the ticket the command line produces.</figcaption></figure>
+</div></div><div class="wrap"><div class="strip"><div><b>457</b><span>tests, collected by the build</span></div><div><b>5,112</b><span>held-out messages</span></div><div><b>0.953</b><span>precision at the shipped cutoff</span></div><div><b>1.90%</b><span>of ham flagged</span></div></div></div><figure class="fig hero-fig"><picture><source media="(max-width:640px)" srcset="./img/console-live-390.png" width="390" height="900"><img src="./img/console-live.png" width="1504" height="764" alt="The console mid-analysis: a Huntington Bank message scored 100 MALICIOUS, with SPF, DKIM and DMARC each none, and the evidence line naming the riskiest link."></picture><figcaption><b>The console, analysing a real message in the tab.</b> Nothing is uploaded: the engine runs in the page, and the ticket it exports is the ticket the command line produces.</figcaption></figure>
 <section id="mechanisms"><div class="wrap">
   <p class="kicker">six mechanisms, each doing one thing</p>
   <div class="mech-hud" id="mech-hud">

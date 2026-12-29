@@ -37,7 +37,7 @@ FIXTURE = {
     "ham_easy2_pct": "0.86%", "ham_easy2_fp": "4", "ham_easy2_n": "463",
     "ham_modern_pct": "2.62%", "ham_modern_fp": "5", "ham_modern_n": "191",
     "ham_hard_pct": "12.86%", "ham_hard_fp": "9", "ham_hard_n": "70",
-    "ham_hard_lo": "6.9%", "ham_hard_hi": "22.7%",
+    "ham_hard_lo": "6.9%", "ham_hard_hi": "22.7%", "tests_count": "457",
 }
 
 SAMPLES = [
