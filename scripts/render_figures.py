@@ -45,6 +45,10 @@ FIGURES = [
     ("Ham flagged", "eval/results/metrics.json", "test_pooled.ham_false_positive_rate", "pct2",
      "false-positive rate over ham only, not over all non-phishing mail",
      "Ham false positive rate"),
+    ("Held-out ham messages", "eval/results/metrics.json", "test_pooled.ham", "int",
+     "the denominator the ham false-positive rate is taken over"),
+    ("Ham flagged, count", "eval/results/metrics.json", "test_pooled.fp", "int",
+     "non-phishing mail flagged at the shipped cutoff, the numerator of that rate"),
     ("Deployed cutoff", "eval/results/metrics.json", "test_pooled.threshold", "int",
      "the integer cutoff the shipped verdict uses; the model's own boundary is 49.5 and scores "
      "are integers, so the two agree at 50", "Deployed cutoff"),

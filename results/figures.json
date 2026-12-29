@@ -72,6 +72,28 @@
    "hub_name": "Ham false positive rate"
   },
   {
+   "name": "Held-out ham messages",
+   "value": "1,475",
+   "file": "eval/results/metrics.json",
+   "keys": [
+    "test_pooled.ham"
+   ],
+   "computed": 1475,
+   "note": "the denominator the ham false-positive rate is taken over",
+   "derivable": true
+  },
+  {
+   "name": "Ham flagged, count",
+   "value": "140",
+   "file": "eval/results/metrics.json",
+   "keys": [
+    "test_pooled.fp"
+   ],
+   "computed": 140,
+   "note": "non-phishing mail flagged at the shipped cutoff, the numerator of that rate",
+   "derivable": true
+  },
+  {
    "name": "Deployed cutoff",
    "value": "50",
    "file": "eval/results/metrics.json",
@@ -85,12 +107,12 @@
   },
   {
    "name": "Tests",
-   "value": "443",
+   "value": "447",
    "file": "eval/results/test_count.json",
    "keys": [
     "count"
    ],
-   "computed": 443,
+   "computed": 447,
    "note": "collected by the build, run by CI",
    "derivable": true
   },
