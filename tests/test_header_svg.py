@@ -49,5 +49,19 @@ def test_a_drawn_number_with_no_owner_fails(monkeypatch, tmp_path):
 
 
 def test_stale_alt_text_fails(monkeypatch, tmp_path):
-    stale = open(README, encoding="utf-8").read().replace("(140 of 1,475)", "(18 of 1,475)")
+    # Read the pair the header currently states instead of hardcoding it. A fixed
+    # string here goes stale the moment the count is corrected, and a replace that
+    # matches nothing makes this test pass without testing anything - which is what
+    # happened when the ham count was fixed from 140 to 28.
+    import json
+
+    figures = {f["name"]: f["value"]
+               for f in json.load(open(FIGURES, encoding="utf-8"))["figures"]}
+    current = "(%s of %s)" % (figures["Ham flagged, count"], figures["Held-out ham messages"])
+    wrong = int(figures["Ham flagged, count"].replace(",", "")) + 1
+    stale_pair = "(%d of %s)" % (wrong, figures["Held-out ham messages"])
+    readme = open(README, encoding="utf-8").read()
+    assert current in readme, "the alt text no longer states %r" % current
+    stale = readme.replace(current, stale_pair)
+    assert stale != readme
     assert _run(monkeypatch, tmp_path, readme_text=stale) == 1

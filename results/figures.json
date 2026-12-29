@@ -84,13 +84,13 @@
   },
   {
    "name": "Ham flagged, count",
-   "value": "140",
+   "value": "28",
    "file": "eval/results/metrics.json",
    "keys": [
-    "test_pooled.fp"
+    "test_pooled.ham_flagged"
    ],
-   "computed": 140,
-   "note": "non-phishing mail flagged at the shipped cutoff, the numerator of that rate",
+   "computed": 28,
+   "note": "ham messages flagged at the shipped cutoff, the numerator of the rate above; not the pooled false-positive count, which also carries spam",
    "derivable": true
   },
   {

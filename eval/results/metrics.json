@@ -66,6 +66,7 @@
     "accuracy": 0.9225,
     "roc_auc": 0.975,
     "ham_false_positive_rate": 0.019,
+    "ham_flagged": 28,
     "spam_detection_rate": 0.2063
   },
   "test_modern_slice": {
