@@ -322,6 +322,8 @@ written licence.
     python3 scripts/external_urls.py --phishing /tmp/openphish.txt --benign /tmp/tranco.csv
 
     python3 scripts/external_ham_links.py
+    python3 scripts/slice_transfer.py --out eval/results/slice_transfer.json
+
     python3 scripts/measure_escalated_evidence.py \
         --ceas /tmp/ceas.csv --nigerian /tmp/ng.csv \
         --out eval/results/escalated_evidence.json
@@ -341,35 +343,41 @@ legitimate mail, which is where path and label heuristics show their cost).
 
 ## The slice the corpus cap left out
 
-The corpus pack takes the first 6,000 phishing_pot files in repository order
-(phishscope/corpus.py, max_files). At pack time the repository held 10,166 files,
-so 4,171 were never scored; today 8,182 more exist. scripts/transfer_messages.py
-scores 200 of them, drawn from the excluded tail, through the shipped engine with
-its shipped weights and thresholds.
+The corpus pack takes the first 6,000 phishing_pot messages in repository order
+(`phishscope/corpus.py`, `max_files`). At pack time the repository held 10,166
+files, so 4,171 were never scored; at the commit pinned below it holds 14,182, so
+8,182 sit past the cap. `scripts/slice_transfer.py` rebuilds both sides of this
+test and records the sha256 of every message it scores: 200 drawn from the pack
+itself (what the product was scored on) and 200 drawn from the tail past the cap
+at commit `9b76669a`, dropping any whose bytes are already in the pack (none
+were). The benign side is every message in the modern ham set this project built.
 
-| slice | phishing scored | flagged at 46.5 (pre-refit line) | recall | benign scored | flagged | benign FPR |
-|---|---|---|---|---|---|---|
-| packed slice, first 6,000 files | 200 | 193 | 0.965 | 933 | 6 | 0.0064 |
-| excluded slice, the files the cap left out | 200 | 185 | 0.925 | 933 | 6 | 0.0064 |
+| slice | phishing scored | flagged at 49.5 | recall | benign scored | flagged | benign FPR |
+| --- | --- | --- | --- | --- | --- | --- |
+| packed slice, the first 6,000 packed messages | 200 | 194 | 0.970 | 581 | 11 | 0.0189 |
+| excluded slice, past the cap at 9b76669a | 200 | 183 | 0.915 | 581 | 11 | 0.0189 |
 
-At the module constant of 70 the same two slices read 0.925 and 0.815, with no
-benign message flagged. The threshold used above was the fitted model threshold at
-the time of that run, 46.5. **This table has not been re-measured since the model
-was refit** and the tool now ships 49.5; the slice corpora are not committed, so
-re-running it needs the phishing_pot files and the Apache mbox fetched again
-(`scripts/transfer_messages.py`). Treat the two recall figures as measured at the
-old line until that run is redone.
+At the module constant of 70 the same two slices read 0.725 and 0.740, with no
+benign message flagged. Both rows use the shipped model's line, 49.5, read from
+`phishscope/weights.json` at run time.
 
 Read it as a slice test, not a transfer: same source, different slice. Recall drops
-from the published 0.972 on the packed slice to 0.925 on the slice the pack never
-saw, and the 15 misses are the same shape as before - a message whose only content
-is a link, scoring 45 against the line then in force (46.5).
+from the published 0.972 on the packed slice to 0.915 on the slice the pack never
+saw. The misses are not scattered: 16 of the 17 sit at 41 to 48, just under the
+line, and the median phishing score is 92 in the packed slice and 94 in the
+excluded one. The tool is not failing to see these messages, it is stopping a
+point or two short of calling them.
 
-The benign side is 933 messages from public Apache list archives (commons dev and
-kafka dev), 26 November to 24 December 2026. That is public mailing-list mail, not
-an enterprise inbox, and the repo own modern_ham is the same family of lists. The
-six false positives are all mailing-list replies, five of them on one announcement
-thread at 47.
+The benign side is 581 messages from public Apache list archives, the same set the
+modern-slice number in the README is measured on. Eleven cross the line (1.89%),
+the highest at 60, and the codes say why: 10 of the 11 carry
+`return_path_mismatch`, 7 `risky_url`, 5 `reply_to_mismatch` and 4 `hidden_text`.
+A list relay rewrites the envelope sender, so a reply that arrived through the list
+has a return path that does not match its From domain - evidence the engine reads
+as identity spoofing, and on list mail it is the relay, not the sender. That is
+the same family of defect the README's modern slice reports at 3.33%: mailing-list
+mail is the weakest negative class this project has, and the page says so rather
+than moving the line to hide it.
 
 This is a reproducibility check as much as a measurement: it regenerates the
 packed-slice figures in about four seconds, which is worth having on its own.

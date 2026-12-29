@@ -1,5 +1,12 @@
 """Score complete .eml files through the shipped engine, unchanged.
 
+Superseded by ``scripts/slice_transfer.py``, which builds its own inputs (the
+packed slice from the committed pack, the tail from a pinned upstream commit) and
+records the sha256 of every message it scores. This script still works, but it
+needs three directories built by hand, which is why the table it produced could
+not be re-run; it is kept only for an ad-hoc comparison against a directory of
+messages you already have.
+
 This is a reproducibility check with one held-out slice attached. Both corpora
 are sources this project already measures, so agreement with the published
 figures is the expected result and not a finding; the held-out slice is the
