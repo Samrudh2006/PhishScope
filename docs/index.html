@@ -234,6 +234,10 @@ footer{padding:26px 0 40px;border-top:1px solid var(--line);color:var(--muted);f
 <style>/* shared motion */
 @media (prefers-reduced-motion: no-preference){
 
+
+  /* the tool column needs a gutter: without one the name and the description read as one run */
+  #compare table td:first-child,#compare table th:first-child{padding-right:22px}
+  #compare table td:nth-child(2),#compare table th:nth-child(2){padding-right:22px}
   .fig{margin:22px 0 0;border:1px solid var(--line);background:#fff;padding:10px 10px 8px}
   .fig img{display:block;width:100%;height:auto}
   .fig figcaption{margin-top:8px;font:400 12px/1.45 var(--mono);color:var(--muted)}
