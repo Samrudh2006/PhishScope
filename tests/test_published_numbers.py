@@ -1,0 +1,89 @@
+"""The published-number renderer: formatting is pinned here, not by the page guards.
+
+The page guards check the rendered numbers against the results files, which catches a
+wrong cell. They do not catch a renderer that computes the right value and formats it
+wrongly - "0.9" where the page needs "0.935", or "1.9%" where it needs "1.90%". So
+this file fixes a small values dict and asserts the exact strings that come out, which
+makes a formatting or rounding change show up as a diff instead of as a page that
+still looks plausible.
+
+The second test covers the other failure the renderer must not have: a template that
+needs a field the results file does not carry has to stop the run and name the field,
+never write an empty string or a zero.
+"""
+
+from __future__ import annotations
+
+import os
+import sys
+import unittest
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, ROOT)
+
+from scripts.published_numbers import CELLS, _field  # noqa: E402
+from scripts.render_published_numbers import apply_cells  # noqa: E402
+
+FIXTURE = {
+    "precision3": "0.951", "recall3": "0.935", "recall4": "0.9354", "f13": "0.943",
+    "auc3": "0.972", "threshold": "47", "ham_pct": "1.49%", "ham_count": "22",
+    "ham_total": "1,475", "modern_precision3": "0.998", "modern_recall3": "0.955",
+    "modern_ham_pct": "2.00%", "capture_median": "1.5 ms", "capture_p95": "3.27 ms",
+    "capture_max": "8.22 ms", "held_median": "1.87 ms", "held_p95": "19.75 ms",
+    "held_p99": "22.38 ms", "ps_pot": "0.954", "ps_0": "0.835", "ps_1": "0.847",
+    "ps_2": "0.812", "ps_3": "0.915", "ps_2005": "0.500", "ps_max_n": "1,721",
+    "ps_min_n": "8", "ps2005_flag": "4", "ps2005_n": "8", "ps2005_lo": "0.215",
+    "ps2005_hi": "0.785", "ham_easy_pct": "1.33%", "ham_easy_fp": "10", "ham_easy_n": "751",
+    "ham_easy2_pct": "0.86%", "ham_easy2_fp": "4", "ham_easy2_n": "463",
+    "ham_modern_pct": "2.62%", "ham_modern_fp": "5", "ham_modern_n": "191",
+    "ham_hard_pct": "12.86%", "ham_hard_fp": "9", "ham_hard_n": "70",
+    "ham_hard_lo": "6.9%", "ham_hard_hi": "22.7%",
+}
+
+SAMPLES = [
+    ("README.md", "| **0.961** on the 5,112-message held-out split",
+     "| **0.951** on the 5,112-message held-out split"),
+    ("README.md", "| **1.22%**, 18 of 1,475 ham messages",
+     "| **1.49%**, 22 of 1,475 ham messages"),
+    ("README.md", "0.9173 on 5,112 held-out messages with a 1.90% ham false-positive rate",
+     "0.9354 on 5,112 held-out messages with a 1.49% ham false-positive rate"),
+    ("README.md", "| **50 (shipped)** | **0.953** | **0.915** | **0.934** |",
+     "| **47 (shipped)** | **0.951** | **0.935** | **0.943** |"),
+    ("README.md", "| F1 (`test_pooled.f1`) | 0.935 |", "| F1 (`test_pooled.f1`) | 0.943 |"),
+    ("README.md", "the slices run from 1,721 messages to 8, so the 95% interval",
+     "the slices run from 1,721 messages to 8, so the 95% interval"),
+    ("README.md", "a median of 1.59 ms each (p95 3.38 ms, slowest 8.41 ms)",
+     "a median of 1.5 ms each (p95 3.27 ms, slowest 8.22 ms)"),
+    ("docs/index.html", "precision <b>0.953</b>, recall <b>0.915</b>, F1 0.934, ROC AUC 0.975",
+     "precision <b>0.951</b>, recall <b>0.935</b>, F1 0.943, ROC AUC 0.972"),
+    ("docs/index.html", "precision <b>0.997</b>, recall <b>0.954</b>, ham flagged 3.33%",
+     "precision <b>0.998</b>, recall <b>0.955</b>, ham flagged 2.00%"),
+]
+
+
+class RendererFormatting(unittest.TestCase):
+    def test_the_rendered_strings_are_exactly_what_the_page_needs(self):
+        for path, before, expected in SAMPLES:
+            rendered = apply_cells(before, path, FIXTURE, [])
+            self.assertEqual(rendered, expected, "%s: %r" % (path, before))
+
+    def test_every_cell_is_covered_by_the_fixture(self):
+        used = set()
+        for _path, _pattern, template in CELLS:
+            for name in __import__("re").findall(r"\{(\w+)\}", template):
+                used.add(name)
+        missing = sorted(used - set(FIXTURE))
+        self.assertEqual(missing, [], "the fixture does not exercise: %s" % missing)
+
+
+class MissingFieldStopsTheRun(unittest.TestCase):
+    def test_a_missing_field_names_itself_and_writes_nothing(self):
+        with self.assertRaises(SystemExit) as caught:
+            _field({"test_pooled": {"precision": 0.95}}, "test_pooled.ham_flagged", "metrics.json")
+        message = str(caught.exception)
+        self.assertIn("ham_flagged", message)
+        self.assertIn("metrics.json", message)
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1,0 +1,176 @@
+"""Every published number that a refit moves, with the results field it comes from.
+
+The failure this exists for: a refit moves twenty numbers across README.md and
+docs/index.html, nothing can produce the new ones, and the only way to land it is to
+hand-edit each cell until the guards stop complaining. That loop is where tonight's
+wrong numbers came from - a truncated paragraph, a "None ms", a count that belonged
+to a different denominator.
+
+So each cell is defined once, here: the file it lives in, a pattern that matches the
+rendered text whatever it currently says, and a template filled from the results
+files. `scripts/render_published_numbers.py` applies them.
+
+Two rules, both learned the hard way:
+
+* a missing field raises, naming the field and the file. A generator that writes an
+  empty string or a zero is worse than a hand edit, because nobody re-reads generated
+  text.
+* the formatting lives in FORMATS, not in the templates, so one place decides that a
+  recall is three decimals and a rate is two with a percent sign. tests/
+  test_published_numbers.py pins the rendering of a fixed fixture, which is the only
+  way a formatting change shows up as a diff instead of as a plausible page.
+"""
+
+from __future__ import annotations
+
+import csv
+import json
+import os
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+
+def _read(rel):
+    path = os.path.join(ROOT, rel)
+    if not os.path.exists(path):
+        raise SystemExit("published_numbers: %s is missing" % rel)
+    with open(path, encoding="utf-8") as fh:
+        return json.load(fh)
+
+
+def _field(document, dotted, source):
+    node = document
+    for part in dotted.split("."):
+        if isinstance(node, list):
+            node = node[int(part)]
+        elif isinstance(node, dict) and part in node:
+            node = node[part]
+        else:
+            raise SystemExit(
+                "published_numbers: %s has no field %r - the template needs it, so "
+                "nothing was written" % (source, dotted))
+    return node
+
+
+def _per_source():
+    path = os.path.join(ROOT, "eval", "results", "per_source_test.csv")
+    with open(path, newline="", encoding="utf-8") as fh:
+        return {row["source"]: row for row in csv.DictReader(fh)}
+
+
+FORMATS = {
+    "rate3": lambda v: "%.3f" % float(v),
+    "rate4": lambda v: "%.4f" % float(v),
+    "pct1": lambda v: "%.1f%%" % (100 * float(v)),
+    "pct2": lambda v: "%.2f%%" % (100 * float(v)),
+    # Trailing zeros are dropped, so a capture median of 1.50 reads "1.5 ms" - the
+    # form scripts/check_readme_claims.py derives from the same file. Two guards
+    # disagreeing about a string is a formatting decision, and it belongs here.
+    "ms2": lambda v: ("%.2f" % float(v)).rstrip("0").rstrip(".") + " ms",
+    "count": lambda v: "{:,}".format(int(v)),
+    "int": lambda v: "%d" % int(v),
+}
+
+
+def values():
+    """Every name a template may use, formatted, from the committed results files."""
+    metrics = _read("eval/results/metrics.json")
+    speed = _read("eval/results/engine_speed.json")
+    sources = _per_source()
+
+    pooled = metrics["test_pooled"]
+    modern = metrics["test_modern_slice"]
+    held = speed["held_out"]
+    captured = speed
+
+    v = {
+        "precision3": FORMATS["rate3"](_field(metrics, "test_pooled.precision", "metrics.json")),
+        "recall3": FORMATS["rate3"](_field(metrics, "test_pooled.recall", "metrics.json")),
+        "recall4": FORMATS["rate4"](_field(metrics, "test_pooled.recall", "metrics.json")),
+        "f13": FORMATS["rate3"](_field(metrics, "test_pooled.f1", "metrics.json")),
+        "auc3": FORMATS["rate3"](_field(metrics, "test_pooled.roc_auc", "metrics.json")),
+        "threshold": FORMATS["int"](_field(metrics, "test_pooled.threshold", "metrics.json")),
+        "ham_pct": FORMATS["pct2"](pooled["ham_false_positive_rate"]),
+        "ham_count": FORMATS["count"](pooled.get("ham_flagged") if pooled.get("ham_flagged") is not None
+                                      else _missing("metrics.json", "test_pooled.ham_flagged")),
+        "ham_total": FORMATS["count"](_field(metrics, "test_pooled.ham", "metrics.json")),
+        "modern_precision3": FORMATS["rate3"](modern["precision"]),
+        "modern_recall3": FORMATS["rate3"](modern["recall"]),
+        "modern_ham_pct": FORMATS["pct2"](modern["ham_false_positive_rate"]),
+        "capture_median": FORMATS["ms2"](captured["median_ms"]),
+        "capture_p95": FORMATS["ms2"](captured["p95_ms"]),
+        "capture_max": FORMATS["ms2"](captured["max_ms"]),
+        "held_median": FORMATS["ms2"](held["median_ms"]),
+        "held_p95": FORMATS["ms2"](held["p95_ms"]),
+        "held_p99": FORMATS["ms2"](held["p99_ms"]),
+    }
+
+    for source, key in (("phishing_pot", "ps_pot"), ("nazario_0", "ps_0"), ("nazario_1", "ps_1"),
+                        ("nazario_2", "ps_2"), ("nazario_3", "ps_3"), ("nazario_2005", "ps_2005")):
+        if source not in sources:
+            raise SystemExit("published_numbers: per_source_test.csv has no row for %r" % source)
+        v[key] = FORMATS["rate3"](sources[source]["recall"])
+
+    counts = [int(row["n"]) for row in sources.values()]
+    v["ps_max_n"] = FORMATS["count"](max(counts))
+    v["ps_min_n"] = FORMATS["count"](min(counts))
+
+    small = sources["nazario_2005"]
+    v["ps2005_flag"] = FORMATS["int"](small["tp"])
+    v["ps2005_n"] = FORMATS["int"](small["n"])
+    v["ps2005_lo"] = FORMATS["rate3"](small["recall_ci_low"])
+    v["ps2005_hi"] = FORMATS["rate3"](small["recall_ci_high"])
+
+    for source, key in (("spamassassin_easy_ham", "ham_easy"), ("spamassassin_easy_ham_2", "ham_easy2"),
+                        ("modern_ham", "ham_modern"), ("spamassassin_hard_ham", "ham_hard")):
+        row = sources[source]
+        v[key + "_pct"] = FORMATS["pct2"](row["fp_rate"])
+        v[key + "_fp"] = FORMATS["int"](row["fp"])
+        v[key + "_n"] = FORMATS["int"](row["n"])
+    v["ham_hard_lo"] = FORMATS["pct1"](sources["spamassassin_hard_ham"]["fp_rate_ci_low"])
+    v["ham_hard_hi"] = FORMATS["pct1"](sources["spamassassin_hard_ham"]["fp_rate_ci_high"])
+    return v
+
+
+def _missing(source, field):
+    raise SystemExit("published_numbers: %s has no field %r - the template needs it, so "
+                     "nothing was written" % (source, field))
+
+
+# (file, pattern, template). The pattern matches the rendered text whatever it says,
+# so the same cell can be re-rendered after any refit.
+CELLS = [
+    ("README.md", r"\| \*\*0\.\d+\*\* on the 5,112-message held-out split",
+     "| **{precision3}** on the 5,112-message held-out split"),
+    ("README.md", r"\| \*\*\d+\.\d+%\*\*, [\d,]+ of [\d,]+ ham messages",
+     "| **{ham_pct}**, {ham_count} of {ham_total} ham messages"),
+    ("README.md", r"\d\.\d{4} on 5,112 held-out messages with a \d+\.\d+% ham false-positive rate",
+     "{recall4} on 5,112 held-out messages with a {ham_pct} ham false-positive rate"),
+    ("README.md", r"\| \*\*\d+ \(shipped\)\*\* \| \*\*0\.\d+\*\* \| \*\*0\.\d+\*\* \| \*\*0\.\d+\*\* \|",
+     "| **{threshold} (shipped)** | **{precision3}** | **{recall3}** | **{f13}** |"),
+    ("README.md", r"\| F1 \(`test_pooled\.f1`\) \| \d\.\d+ \|", "| F1 (`test_pooled.f1`) | {f13} |"),
+    ("README.md",
+     r"phishing_pot 0\.\d+, Nazario #0 0\.\d+, #1 0\.\d+, #2 0\.\d+, #3 0\.\d+, 2005 0\.\d+\.",
+     "phishing_pot {ps_pot}, Nazario #0 {ps_0}, #1 {ps_1}, #2 {ps_2}, #3 {ps_3}, 2005 {ps_2005}."),
+    ("README.md", r"the slices run from [\d,]+ messages to [\d,]+(?:, so| so)",
+     "the slices run from {ps_max_n} messages to {ps_min_n}, so"),
+    ("README.md",
+     r"nazario_2005's 0\.\d+ is \d+ of \d+ messages, 95% CI 0\.\d+ to 0\.\d+",
+     "nazario_2005's {ps_2005} is {ps2005_flag} of {ps2005_n} messages, 95% CI {ps2005_lo} to {ps2005_hi}"),
+    ("README.md",
+     r"`easy_ham` \d+\.\d+%, `easy_ham_2` \d+\.\d+%, `modern_ham` \d+\.\d+% \(\d+ of \d+ held-out 2024-2026 list messages\), `hard_ham` \d+\.\d+% \(95% CI \d+\.\d+% to \d+\.\d+%, \d+ of \d+\)",
+     "`easy_ham` {ham_easy_pct}, `easy_ham_2` {ham_easy2_pct}, `modern_ham` {ham_modern_pct} "
+     "({ham_modern_fp} of {ham_modern_n} held-out 2024-2026 list messages), `hard_ham` "
+     "{ham_hard_pct} (95% CI {ham_hard_lo} to {ham_hard_hi}, {ham_hard_fp} of {ham_hard_n})"),
+    ("README.md", r"a median of [\d.]+ ms each \(p95 [\d.]+ ms, slowest [\d.]+ ms\)",
+     "a median of {capture_median} each (p95 {capture_p95}, slowest {capture_max})"),
+    ("README.md", r"the median is [\d.]+ ms, the 95th percentile is [\d.]+ ms, the 99th is [\d.]+ ms",
+     "the median is {held_median}, the 95th percentile is {held_p95}, the 99th is {held_p99}"),
+    ("docs/index.html", r"precision <b>0\.\d+</b>, recall <b>0\.\d+</b>, F1 \d\.\d+, ROC AUC \d\.\d+",
+     "precision <b>{precision3}</b>, recall <b>{recall3}</b>, F1 {f13}, ROC AUC {auc3}"),
+    ("docs/index.html", r"precision <b>0\.\d+</b>, recall <b>0\.\d+</b>, ham flagged \d+\.\d+%",
+     "precision <b>{modern_precision3}</b>, recall <b>{modern_recall3}</b>, ham flagged {modern_ham_pct}"),
+    ("docs/index.html",
+     r"phishing_pot 0\.\d+, Nazario #0 0\.\d+, #1 0\.\d+, #2 0\.\d+, #3 0\.\d+, 2005 0\.\d+",
+     "phishing_pot {ps_pot}, Nazario #0 {ps_0}, #1 {ps_1}, #2 {ps_2}, #3 {ps_3}, 2005 {ps_2005}"),
+]
