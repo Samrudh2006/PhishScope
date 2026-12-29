@@ -14,5 +14,169 @@
     "verdict": "suspicious",
     "source_id": "nazario_2:phishing2.mbox#425",
     "note": "five points below the deployed cutoff, so it proves where the boundary is rather than only that something above it flags"
+  },
+  "_mechanisms_comment": "One real held-out message per scoring mechanism, chosen because that mechanism is the single biggest reason the message was flagged. The check requires the mechanism to still fire, still carry about the same points, and still be the top carrier - so a weight that is quietly zeroed, or a mechanism that stops matching, goes red by name.",
+  "_mechanisms": {
+    "brand_from_freemail": {
+      "fixture": "mechanisms/brand_from_freemail.eml",
+      "score": 57,
+      "points": 10,
+      "source_id": "nazario_0:phishing0.mbox#285",
+      "corpus_messages_with_it_on_top": 1
+    },
+    "compauth_fail": {
+      "fixture": "mechanisms/compauth_fail.eml",
+      "score": 95,
+      "points": 10,
+      "source_id": "phishing_pot:sample-12017.eml",
+      "corpus_messages_with_it_on_top": 859
+    },
+    "credential_request": {
+      "fixture": "mechanisms/credential_request.eml",
+      "score": 64,
+      "points": 7,
+      "source_id": "nazario_0:phishing0.mbox#9",
+      "corpus_messages_with_it_on_top": 7
+    },
+    "display_name_brand_spoof": {
+      "fixture": "mechanisms/display_name_brand_spoof.eml",
+      "score": 93,
+      "points": 14,
+      "source_id": "nazario_3:phishing3.mbox#2122",
+      "corpus_messages_with_it_on_top": 42
+    },
+    "display_name_email_mismatch": {
+      "fixture": "mechanisms/display_name_email_mismatch.eml",
+      "score": 67,
+      "points": 12,
+      "source_id": "nazario_2:phishing2.mbox#582",
+      "corpus_messages_with_it_on_top": 29
+    },
+    "dkim_fail": {
+      "fixture": "mechanisms/dkim_fail.eml",
+      "score": 50,
+      "points": 8,
+      "source_id": "phishing_pot:sample-1831.eml",
+      "corpus_messages_with_it_on_top": 12
+    },
+    "dkim_unsigned": {
+      "fixture": "mechanisms/dkim_unsigned.eml",
+      "score": 58,
+      "points": 2,
+      "source_id": "phishing_pot:sample-2550.eml",
+      "corpus_messages_with_it_on_top": 4
+    },
+    "dmarc_fail": {
+      "fixture": "mechanisms/dmarc_fail.eml",
+      "score": 66,
+      "points": 20,
+      "source_id": "phishing_pot:sample-14180.eml",
+      "corpus_messages_with_it_on_top": 176
+    },
+    "empty_body": {
+      "fixture": "mechanisms/empty_body.eml",
+      "score": 59,
+      "points": 3,
+      "source_id": "nazario_0:phishing0.mbox#259",
+      "corpus_messages_with_it_on_top": 5
+    },
+    "hidden_text": {
+      "fixture": "mechanisms/hidden_text.eml",
+      "score": 61,
+      "points": 6,
+      "source_id": "phishing_pot:sample-10385.eml",
+      "corpus_messages_with_it_on_top": 431
+    },
+    "link_only_body": {
+      "fixture": "mechanisms/link_only_body.eml",
+      "score": 61,
+      "points": 4,
+      "source_id": "nazario_3:phishing3.mbox#712",
+      "corpus_messages_with_it_on_top": 99
+    },
+    "reply_to_freemail": {
+      "fixture": "mechanisms/reply_to_freemail.eml",
+      "score": 66,
+      "points": 9,
+      "source_id": "phishing_pot:sample-14181.eml",
+      "corpus_messages_with_it_on_top": 21
+    },
+    "reward_language": {
+      "fixture": "mechanisms/reward_language.eml",
+      "score": 63,
+      "points": 5,
+      "source_id": "nazario_3:phishing3.mbox#1108",
+      "corpus_messages_with_it_on_top": 945
+    },
+    "risky_attachment": {
+      "fixture": "mechanisms/risky_attachment.eml",
+      "score": 100,
+      "points": 18,
+      "source_id": "phishing_pot:sample-2571.eml",
+      "corpus_messages_with_it_on_top": 17
+    },
+    "risky_url": {
+      "fixture": "mechanisms/risky_url.eml",
+      "score": 100,
+      "points": 30,
+      "source_id": "nazario_2:phishing2.mbox#269",
+      "corpus_messages_with_it_on_top": 4460
+    },
+    "spf_fail": {
+      "fixture": "mechanisms/spf_fail.eml",
+      "score": 100,
+      "points": 9,
+      "source_id": "phishing_pot:sample-11455.eml",
+      "corpus_messages_with_it_on_top": 1401
+    },
+    "spf_neutral": {
+      "fixture": "mechanisms/spf_neutral.eml",
+      "score": 60,
+      "points": 3,
+      "source_id": "phishing_pot:sample-2399.eml",
+      "corpus_messages_with_it_on_top": 2
+    },
+    "spf_none": {
+      "fixture": "mechanisms/spf_none.eml",
+      "score": 72,
+      "points": 2,
+      "source_id": "phishing_pot:sample-10256.eml",
+      "corpus_messages_with_it_on_top": 9
+    },
+    "spf_softfail": {
+      "fixture": "mechanisms/spf_softfail.eml",
+      "score": 82,
+      "points": 6,
+      "source_id": "phishing_pot:sample-1586.eml",
+      "corpus_messages_with_it_on_top": 4
+    },
+    "spf_unaligned": {
+      "fixture": "mechanisms/spf_unaligned.eml",
+      "score": 98,
+      "points": 6,
+      "source_id": "phishing_pot:sample-2591.eml",
+      "corpus_messages_with_it_on_top": 34
+    },
+    "suspicious_vocabulary": {
+      "fixture": "mechanisms/suspicious_vocabulary.eml",
+      "score": 71,
+      "points": 10,
+      "source_id": "nazario_2:phishing2.mbox#408",
+      "corpus_messages_with_it_on_top": 847
+    },
+    "urgency_language": {
+      "fixture": "mechanisms/urgency_language.eml",
+      "score": 71,
+      "points": 4,
+      "source_id": "phishing_pot:sample-1889.eml",
+      "corpus_messages_with_it_on_top": 2
+    },
+    "zero_width": {
+      "fixture": "mechanisms/zero_width.eml",
+      "score": 53,
+      "points": 5,
+      "source_id": "phishing_pot:sample-12228.eml",
+      "corpus_messages_with_it_on_top": 2
+    }
   }
 }

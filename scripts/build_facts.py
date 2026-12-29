@@ -456,6 +456,13 @@ def _facts_html(n: dict) -> str:
   says it is rather than merely that something above it flags. A score that moves fails the check and has to be
   looked at and re-recorded on purpose (<code>scripts/check_canary.py</code>).</p>
 
+  <p class="note">Each of the 23 scoring mechanisms that can carry a verdict also has one committed held-out message it
+  carried, and the check requires that mechanism to still fire, still weigh about the same, and still be the biggest
+  reason that message is flagged. Zeroing a single weight turns exactly that one line red and names it, so a detector
+  that quietly stops matching cannot hide behind the others passing. The thinnest of these are real thin:
+  <code>brand_from_freemail</code> carried the verdict on 1 message in the held-out set, <code>spf_neutral</code>,
+  <code>zero_width</code> and <code>urgency_language</code> on 2 each.</p>
+
   <p class="note">"Nothing uploaded" is audited, not asserted: the console's own code makes five reads of
   its own files and two loads of the Python runtime from a CDN, sends no request body and opens no channel, so no
   message content can leave the tab. That audit reads the code (<code>scripts/check_no_uplink.py</code>) rather

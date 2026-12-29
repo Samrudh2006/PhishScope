@@ -60,6 +60,46 @@ def carriers(analysis) -> list[str]:
     return [f"{f.code} ({f.points:+g})" for f in for_risk[:3]]
 
 
+def check_mechanisms(expected: dict, cutoff: int) -> list[str]:
+    """One real message per scoring mechanism, each chosen because that mechanism carried it.
+
+    This is what makes a broken mechanism visible by name: a weight zeroed, a detector that
+    stops matching, or a message that quietly stops parsing all read as that mechanism going
+    red, while the other twenty-odd stay green.
+    """
+    problems = []
+    mechanisms = expected.get("_mechanisms", {})
+    for code, want in sorted(mechanisms.items()):
+        path = os.path.join(FIXTURES, want["fixture"])
+        with open(path, "rb") as fh:
+            analysis = analyze_bytes(fh.read(), source=want["fixture"])
+        for_risk = sorted([f for f in analysis.findings if f.direction == "for"],
+                          key=lambda f: -f.points)
+        mine = [f for f in for_risk if f.code == code]
+        if analysis.score < cutoff:
+            problems.append(f"{code}: the message scores {analysis.score}, below the cutoff {cutoff} "
+                            f"- it no longer flags at all")
+            continue
+        if not mine:
+            problems.append(f"{code}: the message still scores {analysis.score} but this mechanism no "
+                            f"longer fires on it; the findings that do are "
+                            f"{', '.join(f.code for f in for_risk[:3]) or 'none'}")
+            continue
+        points = mine[0].points
+        if abs(points - want["points"]) > TOLERANCE:
+            problems.append(f"{code}: its weight moved from {want['points']:+g} to {points:+g} points "
+                            f"on the message that used to carry it")
+            continue
+        if for_risk[0].code != code:
+            problems.append(f"{code}: it still fires at {points:+g} but {for_risk[0].code} "
+                            f"({for_risk[0].points:+g}) now carries the message more, so the mechanism "
+                            f"has been overtaken and this canary no longer proves it decides anything")
+            continue
+        print(f"ok  {code}: {points:+g} points, score {analysis.score}, cutoff {cutoff}, top carrier "
+              f"on {want['corpus_messages_with_it_on_top']} held-out phishing messages")
+    return problems
+
+
 def main() -> int:
     if not os.path.exists(EXPECTED):
         print("tests/fixtures/canary/expected.json is missing: the canary has no expectation",
@@ -102,13 +142,16 @@ def main() -> int:
             problems.append(f"{summary} - nothing names why it is in this band")
             continue
         print(f"ok  {summary}")
+    problems.extend(check_mechanisms(expected, cutoff))
     if problems:
         for problem in problems:
             print(f"FAIL {problem}", file=sys.stderr)
         return 1
     messages = [name for name in expected if not name.startswith("_")]
+    mechanisms = expected.get("_mechanisms", {})
     print(f"ok  {len(messages)} canary message(s) still land where they are expected, "
-          f"and the boundary is at {cutoff}")
+          f"the boundary is at {cutoff}, and {len(mechanisms)} mechanism(s) still fire and still "
+          f"carry their messages")
     return 0
 
 

@@ -63,3 +63,30 @@ def test_a_canary_that_stops_being_flagged_fails():
     finally:
         with open(EXPECTED, "w", encoding="utf-8") as fh:
             fh.write(original)
+
+
+def test_every_scoring_mechanism_has_a_canary():
+    """One known-positive per mechanism, so a zeroed weight or a detector that stops matching
+    goes red by name instead of leaving a green suite behind."""
+    with open(EXPECTED, encoding="utf-8") as fh:
+        mechanisms = json.load(fh)["_mechanisms"]
+    assert len(mechanisms) >= 20, f"only {len(mechanisms)} mechanisms have a canary"
+    for code, want in mechanisms.items():
+        assert os.path.exists(os.path.join(ROOT, "tests", "fixtures", "canary", want["fixture"])), code
+        assert want["points"] > 0, code
+
+
+def test_a_mechanism_that_is_overtaken_is_named():
+    """The overtake branch: the mechanism still fires, but something else now carries the
+    message more, so the canary no longer proves the mechanism decides anything."""
+    sys.path.insert(0, os.path.join(ROOT, "scripts"))
+    import check_canary
+
+    with open(EXPECTED, encoding="utf-8") as fh:
+        expected = json.load(fh)
+    # html_only fires at +2 on the link_only_body message, where link_only_body carries +4,
+    # so recording html_only as the mechanism under test exercises exactly the overtake case.
+    entry = dict(expected["_mechanisms"]["link_only_body"])
+    problems = check_canary.check_mechanisms({"_mechanisms": {"html_only": entry}}, 50)
+    assert problems, "an overtaken mechanism was not reported"
+    assert "html_only" in problems[0] and "link_only_body" in problems[0], problems[0]
