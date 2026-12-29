@@ -65,13 +65,15 @@ def main(argv: list[str] | None = None) -> int:
 
     intended = list(args.intends)
     if args.intends_all:
-        changed = git("diff", "--name-only").splitlines()
+        # Everything a commit would carry, staged or not. `git diff --name-only` is the wrong
+        # base: once the work is staged it is empty, so a pre-commit hook built on it compares
+        # nothing and passes. That bug was in the shipped version of this file.
+        changed = git("diff", "HEAD", "--name-only").splitlines()
         intended.extend(p for p in changed if p not in intended)
-    if not intended:
-        # Bare invocation happens in the repo-wide check sweep. With no files named there is
-        # nothing a commit intends, so examine the whole index instead: every tracked file whose
-        # worktree blob differs from the blob git has staged. That is never zero files of work,
-        # and it catches the same stat-cache skip repo-wide rather than one commit at a time.
+    if not intended and not args.intends_all:
+        # Bare invocation happens in the repo-wide check sweep, where there is no commit to
+        # check. Rather than reporting nothing to do (the "0 checks, ok" failure mode), compare
+        # every tracked file against its index blob, which is never zero files of work.
         tracked = git("ls-files").splitlines()
         if not tracked:
             print("STAGING: examined no files at all - this is not a pass", file=sys.stderr)
@@ -79,18 +81,23 @@ def main(argv: list[str] | None = None) -> int:
         skipped = []
         for path in tracked:
             staged_blob = git("ls-files", "-s", "--", path).split()[1]
-            working = blob(path)
-            if working != staged_blob:
+            if blob(path) != staged_blob:
                 skipped.append(path)
-        if skipped:
-            for path in skipped[:20]:
-                print("STAGING: %s differs from the index; a commit now would not include it"
-                      % path, file=sys.stderr)
-            print("STAGING: %d of %d tracked file(s) differ from the index" % (len(skipped), len(tracked)),
+        for path in skipped[:20]:
+            print("STAGING: %s differs from the index; a commit now would not include it" % path,
                   file=sys.stderr)
+        if skipped:
+            print("STAGING: %d of %d tracked file(s) differ from the index"
+                  % (len(skipped), len(tracked)), file=sys.stderr)
             return 1
         print("%d tracked file(s) examined, each identical to its index blob" % len(tracked))
         return 0
+    if not intended:
+        # --intends-all with an empty list: the tree is identical to HEAD, so there is nothing to
+        # commit. Say so and fail, because a hook that passes here is a hook that never ran.
+        print("STAGING: --intends-all named no files: the tree matches HEAD, so there is nothing "
+              "to check and nothing to commit", file=sys.stderr)
+        return 1
 
     # core.checkStat=false is the setting that makes this environment dangerous: git stops
     # comparing file sizes when it looks at the stat cache, so a same-size edit is invisible to
