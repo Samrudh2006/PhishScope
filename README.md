@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="https://raw.githubusercontent.com/Samrudh2006/PhishScope/main/docs/img/PhishScope-header.svg" alt="PhishScope: precision 0.953 on 5,112 messages, 1.90% of ham flagged (140 of 1,475), cross-corpus AUC 0.649 one way and 0.851 the other, against 0.975 in-corpus" width="940">
+  <img src="https://raw.githubusercontent.com/Samrudh2006/PhishScope/main/docs/img/PhishScope-header.svg" alt="PhishScope: precision 0.953 on 5,112 messages, 1.90% of ham flagged (28 of 1,475), cross-corpus AUC 0.649 one way and 0.851 the other, against 0.975 in-corpus" width="940">
 </p>
 
 **[Live page: samrudh2006.github.io/PhishScope](https://samrudh2006.github.io/PhishScope/)** &nbsp;·&nbsp; runs in the browser, no install, no account, no key
@@ -21,7 +21,7 @@
 
 | Precision | Ham false positives | Cross-corpus AUC |
 | --- | --- | --- |
-| **0.953** on the 5,112-message held-out split (`eval/results/metrics.json`, `test_pooled.precision`) | **1.90%**, 140 of 1,475 ham messages (`test_pooled.ham_false_positive_rate`) | **0.649** fit on Nazario and scored on phishing_pot, 0.851 the other way (`eval/results/cross_corpus.json`) |
+| **0.953** on the 5,112-message held-out split (`eval/results/metrics.json`, `test_pooled.precision`) | **1.90%**, 28 of 1,475 ham messages (`test_pooled.ham_false_positive_rate`) | **0.649** fit on Nazario and scored on phishing_pot, 0.851 the other way (`eval/results/cross_corpus.json`) |
 
 The third number is the one that matters if you plan to point this at mail unlike the corpus: the ranking survives the move (AUC 0.851) but the cutoff does not, and `scripts/calibration.py` measures which of the two failure modes you are in.
 
