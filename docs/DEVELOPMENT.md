@@ -2,6 +2,27 @@
 
 The dated record of what was built and measured. The README keeps the current state of the tool; this file keeps the history.
 
+## Measuring the landing page (29 December 2026)
+
+The page's faults this month were not visible in the CSS: a hero column that ended 146px above its
+neighbour, an install card painting 85px of empty box, and a desktop capture rendered at 0.22
+scale on a phone so its console text arrived at about 3px. Each passed every check we had.
+
+    python3 scripts/measure_landing_layout.py            # 1440 and 390, local build
+    python3 scripts/measure_landing_layout.py --width 390
+
+It waits for every image to report complete with a non-zero naturalWidth before measuring, so a
+lazy attribute added later cannot make it pass on a page that has not loaded. It reports blank
+bands over 120px (painted elements only), column imbalance and painted trailing emptiness within
+each row of a grid, image scale below 0.6 for raster captures, and anything wider than the
+viewport. Run it before a deploy; it needs google-chrome and is deliberately not a check_ guard,
+because a repository without a browser should not fail its build over it.
+
+A raster capture of text - a console, a terminal, a code block - needs a phone-sized capture, not
+a downscale. docs/img/console-live-390.png was taken by loading the console at 390 and running
+?run=1; <picture> serves it below 640px. Vector charts are exempt: nothing is resampled, so their
+scale factor says nothing about legibility.
+
 ## Filing a verdict in a case queue (26 December 2026)
 
 A verdict is only evidence once an analyst's queue has it. `scan --post <url>` sends the
