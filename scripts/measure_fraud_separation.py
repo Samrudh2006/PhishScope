@@ -1,8 +1,9 @@
 """Can advance-fee fraud be separated from legitimate mail by this tool's evidence?
 
-docs/EXTERNAL.md reports that 419 / advance-fee fraud almost never reaches the
-malicious line: 0.12% of 3,332 messages, while 64.6% sit in the suspicious band.
-The open question was whether that is a boundary or a gap. This measures it.
+docs/EXTERNAL.md reports that 54.4% of the 3,332-message 419 corpus reaches the
+engine's own malicious line and 80.0% sits at or above the suspicious line. The
+open question was whether the language evidence separates that fraud from
+legitimate mail better than the score does. This measures it.
 
 The tool already computes the language codes that describe 419 mail -
 ``reward_language``, ``urgency_language``, ``generic_greeting``, ``subject_caps``
@@ -39,8 +40,9 @@ from phishscope.analyzer import analyze_bytes
 from phishscope.scoring import load_model
 from scripts.external_messages import build_message, read_rows
 
-# The engine's own thresholds, not the module constants: weights.json ships 46.5
-# and 36.5, and a verdict measured at 70 is not one the tool ever gives.
+# The engine's own thresholds, not the module constants: weights.json ships a
+# half-point malicious line, and a verdict measured at 70 is not one the tool ever
+# gives.
 _MODEL = load_model()
 MALICIOUS = float((_MODEL or {}).get("thresholds", {}).get("malicious", 70))
 

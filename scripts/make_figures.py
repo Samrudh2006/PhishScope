@@ -50,7 +50,8 @@ OUT = "docs/img"
 # The cutoff the shipped verdict applies, read from the model rather than typed.
 # The chart labels said 52 for months, which is not a threshold this product
 # uses and is not a point any committed measurement supports: the model's
-# malicious cutoff is 46.5 and scores are integers, so the shipped cutoff is 47.
+# malicious cutoff is a half-point (49.5 in the current model) and scores are
+# integers, so the shipped cutoff is its ceiling.
 SHIPPED_THRESHOLD = flag_threshold((load_model() or {}).get("thresholds", {}))
 
 

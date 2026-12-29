@@ -143,18 +143,25 @@ rebuilt one.
 
 | Metric | CEAS ham (17,312) | CEAS spam (21,842) | Nigerian fraud (3,332) |
 | --- | ---: | ---: | ---: |
-| Malicious at the engine's own line (score >= 46.5) | 6.16% (1,067) | 5.81% (1,269) | **14.4% (480)** |
-| Suspicious or worse (score >= 36.5) | 20.2% | 47.9% | **87.4%** |
-| Malicious at the 70 constant (no model loaded) | 0.03% (5) | 0.00% (0) | 0.12% (4) |
-| Median score | 32 | 36 | 41 |
-| Highest score seen | 78 | 68 | 76 |
+| Malicious at the engine's own line (score >= 49.5) | 6.33% (1,095) | 1.87% (408) | **54.4% (1,813)** |
+| Suspicious or worse (score >= 39.5) | 22.0% (3,805) | 53.2% (11,618) | **80.0% (2,666)** |
+| Malicious at the 70 constant (no model loaded) | 0.21% (37) | 0.96% (209) | 0.78% (26) |
+| Median score | 35 | 41 | 52 |
+| Highest score seen | 88 | 73 | 88 |
 
 **Read the line, not the score.** The engine ships a fitted model
-(`phishscope/weights.json`) whose thresholds are 46.5 for malicious and 36.5 for
+(`phishscope/weights.json`) whose thresholds are 49.5 for malicious and 39.5 for
 suspicious; 70 and 40 are the constants used only when no model is loaded. An
 earlier version of this page reported the 70 line alone and drew the wrong
 conclusion from it - that advance-fee fraud never escalates. At the threshold the
-tool actually ships, 14.4% of the 419 corpus is called malicious.
+tool actually ships, 54.4% of the 419 corpus is called malicious.
+
+The whole table was re-measured on 29 Dec 2026 after the model was refit, which
+moved both lines (46.5/36.5 before). The earlier revision of this page reported
+6.16% ham, 5.81% spam and 14.4% fraud at the old line; none of those numbers
+holds now, and every figure in this section comes from
+`eval/results/external_messages.json` and `eval/results/escalated_evidence.json`
+as committed. Same corpora, same sha256 prefixes as the Data table above.
 
 Run: `python3 scripts/external_messages.py --ceas ... --nigerian ...`. Output:
 `eval/results/external_messages.json`. No engine change was made in response to
@@ -163,56 +170,57 @@ any of these numbers.
 ### What it says
 
 **Advance-fee fraud is escalated, and so is too much ordinary mail.** At the
-engine's own line 480 of 3,332 (14.4%) reach a malicious verdict - the tool does
-escalate a message whose only evidence is language - but 1,067 of the 17,312
-CEAS ham messages (6.16%) reach it too, so on these two sets the malicious
-verdict has a precision of 0.31. The gap is not reach, it is discrimination. The
+engine's own line 1,813 of 3,332 (54.4%) reach a malicious verdict - the tool
+does escalate a message whose only evidence is language - but 1,095 of the 17,312
+CEAS ham messages (6.33%) reach it too, so on these two sets the malicious
+verdict has a precision of 0.62. The gap is not reach, it is discrimination. The
 findings say why the fraud side works at all: `suspicious_vocabulary` (2,673),
 `reward_language` (1,852), `subject_caps` (1,470) and `urgency_language` (1,214)
 are language, and language is what a 419 mail has.
 
-**Bulk spam lands in the same band as ham, not above it.** 5.81% of 21,842 spam
-messages reach the engine's malicious line against 6.16% of ham - a spam filter
-and this tool disagree, and they are supposed to. The spam that does score is the
+**Bulk spam lands below ham, not above it.** 1.87% of 21,842 spam messages reach
+the engine's malicious line against 6.33% of ham - a spam filter and this tool
+disagree, and they are supposed to. The spam that does score is the
 "your payment failed, update your details" shape, which is genuinely adjacent to
 phishing.
 
-**The ham false-positive rate at the engine's line is 6.16%** - 1,067 of 17,312,
-against a message-level corpus false-positive rate of 1.22% on the project's own
-held-out ham. CEAS ham is 2008 list mail rebuilt without its header chain, which
-is the era the project already names as its weakest case, and this is what that
-weakness looks like on mail it was not built for. At the 70 constant only 5
-messages (0.03%) cross. The five are 2008 IT-webcast and newsletter mail: the highest,
-score 78, is `First Glance Webcasts: Solving the Top Five IT Security Audit
-Issues`, flagged on `risky_url` (16), `credential_request` (7), `high_risk_link`
-(4) and `suspicious_vocabulary` (7). Security-audit marketing reads like a
-phishing lure because it uses the same words, and nothing in a headerless rebuild
-tells them apart.
+**The ham false-positive rate at the engine's line is 6.33%** - 1,095 of 17,312,
+against a message-level false-positive rate of 1.90% on the project's own
+held-out ham (`eval/results/metrics.json`, test_pooled). CEAS ham is 2008 list
+mail rebuilt without its header chain, which is the era the project already names
+as its weakest case, and this is what that weakness looks like on mail it was not
+built for. At the 70 constant 37 messages (0.21%) cross. The highest-scoring ham
+in the set, at 88, is `Subscription Receipt for Monthly subscription`, flagged on
+`suspicious_vocabulary` (10), `credential_request` (7), `reward_language` (5) and
+`urgency_language` (4): a billing receipt written in the same words a phish uses.
+Nothing in a headerless rebuild tells the two apart.
 
-**The suspicious band is where the cost shows.** 20.2% of ordinary 2008 ham sits
+**The suspicious band is where the cost shows.** 22.0% of ordinary 2008 ham sits
 at or above the engine's suspicious line, and the single largest contributor is
 `fake_reply`, which fires on 9,561 of the 17,312 - 55%. Most of that is an
 artefact of this measurement, not of the engine: the rebuild has no `In-Reply-To`
 or `References` header, so a genuine reply is indistinguishable from a forged
 one. Subtracting exactly the `fake_reply` points (`without_fake_reply` in the
-JSON) moves the ham suspicious rate from 20.2% to 19.4%. Anyone triaging era-old
+JSON) moves the ham suspicious rate from 22.0% to 21.3%. Anyone triaging era-old
 list mail should expect to clear about one message in five.
 
 ## Why the escalated ham is escalated, and why no threshold fixes it
 
 The two populations the malicious verdict catches look nothing alike. Among the
-1,067 CEAS ham messages the engine calls malicious at its own line, 95.1% carry
-`risky_url` and 97.0% carry a link at all, while only 7.5% carry `reward_language`.
-Among the 480 escalated 419 messages it is the other way round: 95.4% carry
-`suspicious_vocabulary`, 91.0% `reward_language`, 67.5% `urgency_language`, and
-60.8% carry no link at all. Ham escalates on link evidence; advance-fee fraud
-escalates on language evidence.
+1,095 CEAS ham messages the engine calls malicious at its own line, 72.7% carry
+`risky_url` and the same 72.7% carry a link at all, while 31.9% carry
+`reward_language`. Among the 1,813 escalated 419 messages it is the other way
+round: 86.4% carry `suspicious_vocabulary`, 98.0% `reward_language`, 43.9%
+`urgency_language`, and 92.4% carry no link at all. Ham escalates on link
+evidence; advance-fee fraud escalates on language evidence. Both columns are
+recomputed by `scripts/measure_escalated_evidence.py` into
+`eval/results/escalated_evidence.json`.
 
 That suggests an obvious rule - hold back a message whose only evidence is
 URL-side - so it was measured against the corpus this project is scored on, on the
 held-out split, using the committed scores and features:
 
-| Population (test split, malicious line 46.5) | flagged | URL-only evidence |
+| Population (test split, measured at the 46.5 line before the refit) | flagged | URL-only evidence |
 | --- | ---: | ---: |
 | ham | 18 | 2 (11.1% of flagged) |
 | phishing | 2,518 | 297 (11.8% of flagged) |
@@ -252,20 +260,20 @@ choosing anything.
 | 3 of 4 | 17.0% | 0.02% | 0.993 | 14.6% | 0.00% | 1.000 | 0 of 251 |
 
 Two of four holds on the half the rule was not fitted on and fires on nothing
-modern. Compare that with the engine's own verdict on the same two sets: 14.4%
-of the fraud corpus and 6.16% of the ham, a precision of 0.31. The markers are a
+modern. Compare that with the engine's own verdict on the same two sets: 54.4%
+of the fraud corpus and 6.33% of the ham, a precision of 0.62. The markers are a
 better discriminator than the score is, at 0.961.
 
 What that argues for is a name, not a bigger number. A 419 message already
 reaches the malicious band; what an analyst cannot see is that it is
 advance-fee fraud rather than a security newsletter, and what the tool cannot do
-is hold back the 6.16% of era-old ham it also calls malicious. So the change is a
+is hold back the 6.33% of era-old ham it also calls malicious. So the change is a
 zero-point finding: `advance_fee_fraud`, added when two of the four markers fire,
 naming the markers it saw. The score and the verdict are untouched - verified by
 re-scoring 800 messages of the project's own corpus before and after, 800
 identical scores and 0 verdict changes, 19 of them named.
 
-The remaining gap is the other direction: the 6.16% of era-old ham the engine
+The remaining gap is the other direction: the 6.33% of era-old ham the engine
 calls malicious. That is a precision problem on 2002-2008 list mail, it is
 documented in the section above, and nothing here pretends to fix it.
 
@@ -314,6 +322,17 @@ written licence.
     python3 scripts/external_urls.py --phishing /tmp/openphish.txt --benign /tmp/tranco.csv
 
     python3 scripts/external_ham_links.py
+    python3 scripts/measure_escalated_evidence.py \
+        --ceas /tmp/ceas.csv --nigerian /tmp/ng.csv \
+        --out eval/results/escalated_evidence.json
+
+The message-level section reproduces with:
+
+    python3 scripts/external_messages.py --ceas /tmp/ceas.csv --nigerian /tmp/ng.csv \
+        --ham 0 --spam 0 --out eval/results/external_messages.json
+
+Both corpora are fetched from the mirror named in the Data table; the sha256
+prefixes printed by the script must match it before a number from the run counts.
 
 Output: `eval/results/external_urls.json`, `eval/results/external_urls_rows.json`
 (per-URL scores, so a rule change can be compared on the same URLs) and
@@ -328,19 +347,23 @@ so 4,171 were never scored; today 8,182 more exist. scripts/transfer_messages.py
 scores 200 of them, drawn from the excluded tail, through the shipped engine with
 its shipped weights and thresholds.
 
-| slice | phishing scored | flagged at 46.5 | recall | benign scored | flagged | benign FPR |
+| slice | phishing scored | flagged at 46.5 (pre-refit line) | recall | benign scored | flagged | benign FPR |
 |---|---|---|---|---|---|---|
 | packed slice, first 6,000 files | 200 | 193 | 0.965 | 933 | 6 | 0.0064 |
 | excluded slice, the files the cap left out | 200 | 185 | 0.925 | 933 | 6 | 0.0064 |
 
 At the module constant of 70 the same two slices read 0.925 and 0.815, with no
-benign message flagged. The threshold used above is the fitted model threshold of
-46.5, which is what the tool ships and runs.
+benign message flagged. The threshold used above was the fitted model threshold at
+the time of that run, 46.5. **This table has not been re-measured since the model
+was refit** and the tool now ships 49.5; the slice corpora are not committed, so
+re-running it needs the phishing_pot files and the Apache mbox fetched again
+(`scripts/transfer_messages.py`). Treat the two recall figures as measured at the
+old line until that run is redone.
 
 Read it as a slice test, not a transfer: same source, different slice. Recall drops
 from the published 0.972 on the packed slice to 0.925 on the slice the pack never
 saw, and the 15 misses are the same shape as before - a message whose only content
-is a link, scoring 45 against the 46.5 line.
+is a link, scoring 45 against the line then in force (46.5).
 
 The benign side is 933 messages from public Apache list archives (commons dev and
 kafka dev), 26 November to 24 December 2026. That is public mailing-list mail, not

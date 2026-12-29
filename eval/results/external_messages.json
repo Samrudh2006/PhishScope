@@ -4,9 +4,9 @@
   "sha256": "22375e7d5f5a8229dbe987914ee9b3705656c590038662a7df6054629b376074"
  },
  "cutoffs": {
-  "malicious": 46.5,
+  "malicious": 49.5,
   "source": "phishscope/weights.json",
-  "suspicious": 36.5
+  "suspicious": 39.5
  },
  "cutoffs_at_constants": {
   "malicious": 70,
@@ -26,44 +26,43 @@
    "highest_scoring": [
     {
      "codes": [
-      "risky_url(16)",
       "credential_request(7)",
-      "high_risk_link(4)",
-      "suspicious_vocabulary(7)"
-     ],
-     "score": 78,
-     "subject": "First Glance Webcasts: Solving the Top Five IT Security Audit Issues and more"
-    },
-    {
-     "codes": [
-      "credential_request(7)",
-      "risky_url(7)",
+      "reward_language(5)",
       "urgency_language(4)",
-      "many_link_domains(3)"
+      "suspicious_vocabulary(10)"
      ],
-     "score": 75,
-     "subject": "[RISKS] Risks Digest 25.06"
+     "score": 88,
+     "subject": "Subscription Receipt for Monthly subscription"
     },
     {
      "codes": [
-      "risky_url(16)",
       "credential_request(7)",
-      "high_risk_link(4)",
-      "brand_in_body_offdomain(8)"
+      "reward_language(5)",
+      "suspicious_vocabulary(10)",
+      "subject_brand(4)"
      ],
-     "score": 72,
-     "subject": "Expert Webcast: Combining log and threat management for PCI compliance"
+     "score": 86,
+     "subject": "Receipt for Your Payment to GoDaddy.com, Inc."
+    },
+    {
+     "codes": [
+      "credential_request(7)",
+      "reward_language(5)",
+      "suspicious_vocabulary(10)"
+     ],
+     "score": 85,
+     "subject": "Important Product Notification"
     }
    ],
    "label": "ceas_ham",
-   "max_score": 78,
-   "mean_score": 34.34,
-   "median_score": 32.0,
+   "max_score": 88,
+   "mean_score": 38.27,
+   "median_score": 35.0,
    "messages": 17312,
-   "rate_malicious": 0.0616,
-   "rate_suspicious": 0.2022,
-   "scored_malicious": 1067,
-   "scored_suspicious_or_worse": 3501,
+   "rate_malicious": 0.0633,
+   "rate_suspicious": 0.2198,
+   "scored_malicious": 1095,
+   "scored_suspicious_or_worse": 3805,
    "top_positive_findings": [
     [
      "fake_reply",
@@ -79,7 +78,7 @@
     ],
     [
      "risky_url",
-     2244
+     1744
     ],
     [
      "many_link_domains",
@@ -91,7 +90,7 @@
     ],
     [
      "high_risk_link",
-     486
+     468
     ],
     [
      "reward_language",
@@ -99,10 +98,10 @@
     ]
    ],
    "without_fake_reply": {
-    "median_score": 29.0,
+    "median_score": 32.0,
     "note": "score minus the fake_reply points, which the headerless rebuild provokes on any Re: subject",
-    "rate_malicious": 0.0594,
-    "rate_suspicious": 0.194
+    "rate_malicious": 0.0564,
+    "rate_suspicious": 0.2127
    }
   },
   "ceas_spam": {
@@ -112,40 +111,40 @@
     {
      "codes": [
       "credential_request(7)",
-      "suspicious_vocabulary(10)",
-      "urgency_language(4)"
+      "urgency_language(4)",
+      "suspicious_vocabulary(10)"
      ],
-     "score": 68,
+     "score": 73,
      "subject": "Update your payment information."
     },
     {
      "codes": [
       "credential_request(7)",
-      "suspicious_vocabulary(10)",
-      "urgency_language(4)"
+      "urgency_language(4)",
+      "suspicious_vocabulary(10)"
      ],
-     "score": 68,
+     "score": 73,
      "subject": "You have one or more alerts."
     },
     {
      "codes": [
       "credential_request(7)",
-      "suspicious_vocabulary(10)",
-      "urgency_language(4)"
+      "urgency_language(4)",
+      "suspicious_vocabulary(10)"
      ],
-     "score": 68,
+     "score": 73,
      "subject": "Your ads have been suspended."
     }
    ],
    "label": "ceas_spam",
-   "max_score": 68,
-   "mean_score": 37.64,
-   "median_score": 36.0,
+   "max_score": 73,
+   "mean_score": 40.75,
+   "median_score": 41.0,
    "messages": 21842,
-   "rate_malicious": 0.0581,
-   "rate_suspicious": 0.4788,
-   "scored_malicious": 1268,
-   "scored_suspicious_or_worse": 10458,
+   "rate_malicious": 0.0187,
+   "rate_suspicious": 0.5319,
+   "scored_malicious": 408,
+   "scored_suspicious_or_worse": 11618,
    "top_positive_findings": [
     [
      "link_only_body",
@@ -158,10 +157,6 @@
     [
      "threat_language",
      2199
-    ],
-    [
-     "risky_url",
-     1135
     ],
     [
      "fake_reply",
@@ -178,13 +173,17 @@
     [
      "links_off_sender_domain",
      182
+    ],
+    [
+     "risky_url",
+     156
     ]
    ],
    "without_fake_reply": {
-    "median_score": 36.0,
+    "median_score": 41.0,
     "note": "score minus the fake_reply points, which the headerless rebuild provokes on any Re: subject",
-    "rate_malicious": 0.0581,
-    "rate_suspicious": 0.4788
+    "rate_malicious": 0.0176,
+    "rate_suspicious": 0.5319
    }
   },
   "nigerian_fraud": {
@@ -193,44 +192,43 @@
    "highest_scoring": [
     {
      "codes": [
-      "credential_request(7)",
-      "display_name_email_mismatch(12)",
-      "urgency_language(4)",
-      "suspicious_vocabulary(7)"
-     ],
-     "score": 76,
-     "subject": "GOOD DAY"
-    },
-    {
-     "codes": [
       "risky_url(19)",
       "high_risk_link(4)",
-      "generic_greeting(3)",
-      "urgency_language(4)"
+      "reward_language(5)",
+      "generic_greeting(3)"
      ],
-     "score": 75,
+     "score": 88,
      "subject": "From Mr.Ctibor Pilna/Reply. "
     },
     {
      "codes": [
-      "credential_request(7)",
-      "risky_url(5)",
-      "suspicious_vocabulary(10)",
-      "threat_language(3)"
+      "risky_url(22)",
+      "high_risk_link(4)",
+      "reward_language(5)",
+      "suspicious_vocabulary(10)"
      ],
-     "score": 73,
-     "subject": "U.S. BankX Fraud Verification Process"
+     "score": 86,
+     "subject": "Attn My Dear....."
+    },
+    {
+     "codes": [
+      "credential_request(7)",
+      "reward_language(5)",
+      "suspicious_vocabulary(7)"
+     ],
+     "score": 85,
+     "subject": "Assistance From You."
     }
    ],
    "label": "nigerian_fraud",
-   "max_score": 76,
-   "mean_score": 41.58,
-   "median_score": 41.0,
+   "max_score": 88,
+   "mean_score": 49.71,
+   "median_score": 52.0,
    "messages": 3332,
-   "rate_malicious": 0.1441,
-   "rate_suspicious": 0.8739,
-   "scored_malicious": 480,
-   "scored_suspicious_or_worse": 2912,
+   "rate_malicious": 0.5441,
+   "rate_suspicious": 0.8001,
+   "scored_malicious": 1813,
+   "scored_suspicious_or_worse": 2666,
    "top_positive_findings": [
     [
      "suspicious_vocabulary",
@@ -266,10 +264,10 @@
     ]
    ],
    "without_fake_reply": {
-    "median_score": 41.0,
+    "median_score": 52.0,
     "note": "score minus the fake_reply points, which the headerless rebuild provokes on any Re: subject",
-    "rate_malicious": 0.1438,
-    "rate_suspicious": 0.87
+    "rate_malicious": 0.5408,
+    "rate_suspicious": 0.7995
    }
   }
  }

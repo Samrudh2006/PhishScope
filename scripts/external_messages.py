@@ -44,8 +44,8 @@ from phishscope.analyzer import analyze_bytes
 from phishscope.scoring import VERDICT_MALICIOUS, VERDICT_SUSPICIOUS, load_model
 
 # The engine ships a fitted model whose thresholds are not the module constants:
-# weights.json sets 46.5 for malicious and 36.5 for suspicious, and 70/40 apply
-# only when no model loads. Measuring at the constants reported a rate the tool
+# weights.json sets a half-point line for each (49.5 malicious, 39.5 suspicious in
+# the current model), and 70/40 apply only when no model loads. Measuring at the constants reported a rate the tool
 # never actually produces, so the model's thresholds win when there is one.
 _MODEL = load_model()
 THRESHOLDS = dict(_MODEL.get("thresholds", {})) if _MODEL else {}
