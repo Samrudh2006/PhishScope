@@ -260,7 +260,7 @@ footer{padding:26px 0 40px;border-top:1px solid var(--line);color:var(--muted);f
 <body>
 <div class="topbar"><div class="wrap">
   <a class="brand" href="#top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 3l7 3v6c0 4.2-2.9 7.4-7 9-4.1-1.6-7-4.8-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg><b>PhishScope</b></a>
-  <nav><a href="./console.html?run=1">use now</a><a href="#measured">measured</a><a href="#honest">limits</a><a href="#install">install</a><a class="src" href="https://github.com/Samrudh2006/PhishScope">github</a></nav>
+  <nav><a href="./console.html?run=1">use now</a><a href="#measured">measured</a><a href="#compare">compare</a><a href="#honest">limits</a><a href="#install">install</a><a class="src" href="https://github.com/Samrudh2006/PhishScope">github</a></nav>
 </div></div>
 <main id="top">
 <div class="wrap"><div class="hero-mark">
@@ -317,6 +317,24 @@ footer{padding:26px 0 40px;border-top:1px solid var(--line);color:var(--muted);f
     The smallest is the one to distrust: nazario_2005's 0.500 is 4 of 8 messages, 95% CI 0.215 to 0.785,
     which is reported and not argued from.</p>
 </div></section>
+<section id="compare"><div class="wrap">
+  <div class="shead"><div><p class="kicker">how it compares</p><h2>What the free tools do, and where this differs</h2></div>
+    <div><p>A verdict on its own is not the interesting part; several tools give one. What is worth
+      comparing is what each of them hands back, and what it costs to ask.</p></div></div>
+  <div class="tscroll"><table><thead><tr><th>tool</th><th>what it gives you</th><th>what it needs from you</th></tr></thead><tbody>
+    <tr><td data-label="tool"><a href="https://developers.google.com/safe-browsing/v4/get-started">Google Safe Browsing</a></td><td data-label="what it gives you">a reputation answer for a <em>URL</em>, from Google&#39;s list</td><td data-label="what it needs from you">a Google account, a Developer Console project and an API key</td></tr>
+    <tr><td data-label="tool"><a href="https://phishtank.org/api_info.php">PhishTank</a></td><td data-label="what it gives you">whether a <em>URL</em> has been reported to its community database</td><td data-label="what it needs from you">an HTTP call per URL; it answers about the link, not the message</td></tr>
+    <tr><td data-label="tool"><a href="https://spamassassin.apache.org/">SpamAssassin</a></td><td data-label="what it gives you">a spam score for a message, with the rules that fired</td><td data-label="what it needs from you">a mail server to run it on; the score answers &ldquo;is this spam&rdquo;</td></tr>
+    <tr><td data-label="tool"><a href="https://www.virustotal.com/">VirusTotal</a></td><td data-label="what it gives you">reputation for a file or a URL across many engines</td><td data-label="what it needs from you">an account and an API key for programmatic use; the artifact leaves your machine</td></tr>
+    <tr><td data-label="tool"><b>PhishScope</b></td><td data-label="what it gives you">a 0&ndash;100 verdict on a whole <em>message</em>, with the SPF, DKIM and DMARC results as recorded, every risky link and attachment, and one line per point of the score</td><td data-label="what it needs from you">nothing: no install, no account, no key, and no upload &mdash; the engine runs in the tab</td></tr>
+  </tbody></table></div>
+  <figure class="fig"><img src="./img/chart-pipeline.svg" alt="Seven stages left to right - parse, auth, links, attachments, content, score, ticket - each labelled with the module that implements it."><figcaption><b>What a message passes through before it gets a number.</b> Each stage is a module in <span class="mono">phishscope/</span>, and every point of the score names the stage it came from.</figcaption></figure>
+  <p class="note">The difference that matters for a triage queue is not that this flags a message; it is that
+    every point can be pointed at, and the ticket exports as the ticket the command line produces. It is also
+    the difference that makes it weaker in one way: those services keep lists and feeds this does not, so a
+    brand-new URL that no list has seen is judged only by what the message itself shows.</p>
+</div></section>
+
 <section id="honest"><div class="wrap">
   <div class="shead"><div><p class="kicker">the honest part</p><h2>What it gets wrong</h2></div>
     <div><figure class="fig"><img src="./img/chart-cross-corpus.svg" alt="ROC AUC as three points: 0.975 in corpus, 0.851 phishing_pot to Nazario, 0.649 Nazario to phishing_pot, with bootstrap intervals." loading="lazy"><figcaption><b>The ranking survives a corpus change; the cutoff does not.</b> <span class="mono">eval/results/metrics.json</span> and <span class="mono">eval/results/cross_corpus.json</span>.</figcaption></figure>

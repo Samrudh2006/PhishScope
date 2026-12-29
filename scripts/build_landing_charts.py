@@ -205,6 +205,51 @@ def cost_chart() -> str:
     return svg(width, height, body)
 
 
+def pipeline_diagram() -> str:
+    """The analysis path, drawn from the modules that implement it.
+
+    A reader comparing tools wants to know what a message actually passes through, and a diagram
+    of the real stages answers that better than a paragraph. Each box names the module that does
+    the work, so the picture and the code cannot drift apart silently.
+    """
+    stages = [
+        ("parse", "eml.py", "headers unfolded, MIME walked"),
+        ("auth", "auth.py", "SPF, DKIM, DMARC as recorded"),
+        ("links", "urls.py", "every URL, scored on what it shows"),
+        ("attachments", "attachments.py", "magic bytes, macros, archives"),
+        ("content", "content.py", "urgency, credential wording"),
+        ("score", "scoring.py", "one cutoff, one function"),
+        ("ticket", "report.py", "the verdict and its evidence"),
+    ]
+    width, height = 720, 196
+    box_w, box_h, gap = 92, 70, 8
+    left, top = 12, 56
+    out = text(left, 22, "WHAT A MESSAGE PASSES THROUGH BEFORE IT GETS A NUMBER", 11, MUTED)
+    for i, (name, module, what) in enumerate(stages):
+        x = left + i * (box_w + gap)
+        fill = "#FFFFFF" if i < len(stages) - 1 else "#FFF1EC"
+        stroke = RULE if i < len(stages) - 1 else ACCENT
+        out += '  <rect x="%d" y="%d" width="%d" height="%d" fill="%s" stroke="%s"/>' % (
+            x, top, box_w, box_h, fill, stroke) + chr(10)
+        out += text(x + 8, top + 22, name, 11, INK)
+        out += text(x + 8, top + 40, module, 9, MUTED)
+        if i < len(stages) - 1:
+            out += '  <line x1="%d" y1="%d" x2="%d" y2="%d" stroke="%s"/>' % (
+                x + box_w, top + box_h // 2, x + box_w + gap, top + box_h // 2, MUTED) + chr(10)
+        words, line, rows = what.split(), "", []
+        for word in words:
+            if len(line) + len(word) + 1 > 16:
+                rows.append(line)
+                line = word
+            else:
+                line = (line + " " + word).strip()
+        rows.append(line)
+        for j, row in enumerate(rows[:3]):
+            out += text(x, top + box_h + 16 + j * 12, row, 8.5, MUTED)
+    out += text(left, height - 8, "each stage is a module in phishscope/, and every point of the score names the stage it came from", 9, MUTED)
+    return svg(width, height, out)
+
+
 def main() -> int:
     os.makedirs(OUT, exist_ok=True)
     charts = {
@@ -213,6 +258,7 @@ def main() -> int:
         "chart-cross-corpus.svg": cross_corpus_chart,
         "chart-trade-curve.svg": trade_curve_chart,
         "chart-cost.svg": cost_chart,
+        "chart-pipeline.svg": pipeline_diagram,
     }
     for name, build in charts.items():
         path = os.path.join(OUT, name)
