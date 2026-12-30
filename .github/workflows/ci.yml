@@ -44,8 +44,20 @@ jobs:
       # The suite in CI, with the guards that cannot run here excluded by name and counted.
       # PyMISP is not installed yet at this point, so the export check skips honestly and is
       # verified by its own --require step below rather than being claimed here.
+      # The failure lines go to the step summary as well as the log: a red step whose reason
+      # lives only in a log nobody can open from outside the runner is a red with no diagnosis.
       - name: The whole guard suite, with the guards that cannot run in CI excluded by name
-        run: python scripts/check_all.py --profile ci
+        run: |
+          set +e
+          python scripts/check_all.py --profile ci 2>&1 | tee /tmp/check_all.log
+          code=${PIPESTATUS[0]}
+          {
+            echo "### Guard suite in CI"
+            echo '```'
+            grep -E "^(fail|skip) |guard\(s\) failed" /tmp/check_all.log | tail -40
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          exit "$code"
       - name: Every MISP event exports as something PyMISP parses and MISP's type matrix accepts
         run: |
           python -m pip install --disable-pip-version-check pymisp

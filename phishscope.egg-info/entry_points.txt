@@ -1,2 +1,0 @@
-[console_scripts]
-phishscope = phishscope.cli:main
