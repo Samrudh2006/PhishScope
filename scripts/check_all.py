@@ -129,6 +129,7 @@ def run_all(verbose: bool = True) -> int:
     # through a head, a tail or a summary someone pastes into a message - reads as green.
     failed: list[str] = []
     no_subject: list[str] = []
+    skipped: list[tuple[str, str]] = []
     before = _tree_state()
     for path, extra in guards():
         result = _run(path, *extra)
@@ -137,6 +138,15 @@ def run_all(verbose: bool = True) -> int:
             # a guard that needs a fixture or a run directory cannot be called
             # blind; say so instead of pretending it passed or failed
             print("skip %s  needs arguments of its own" % name)
+            continue
+        if result.returncode == 77:
+            line = ((result.stdout or "") + (result.stderr or "")).strip().splitlines()
+            declared = ""
+            for candidate in line:
+                if candidate.startswith("skip:"):
+                    declared = candidate.split()[1] if len(candidate.split()) > 1 else ""
+            skipped.append((name, declared))
+            print("skip %s  %s" % (name, declared or "no dependency named"))
             continue
         if result.returncode != 0:
             failures += 1
@@ -197,6 +207,17 @@ def run_all(verbose: bool = True) -> int:
         print("FAIL the test suite  pytest is not installed, and it is the runner CI uses; "
               "unittest collects %d of these tests and would report a pass on the rest"
               % unittest_count(), file=sys.stderr)
+    # A skip is honest where the dependency cannot exist in this environment and a failure
+    # where it should exist. The environment says which, so the same guard is a skip on a
+    # bare box and a red build in a job that installs the dependency.
+    expected_deps = set(os.environ.get("PHISHSCOPE_EXPECT", "").replace(",", " ").split())
+    expected_deps |= set((_config() or {}).get("expected_dependencies") or [])
+    for name, dependency in skipped:
+        if dependency and dependency in expected_deps:
+            failures += 1
+            failed.append(name)
+            print("FAIL %s  skipped on %r, which this environment is supposed to provide"
+                  % (name, dependency), file=sys.stderr)
     known = set((_config() or {}).get("no_subject_count") or [])
     for name in sorted(set(no_subject) - known):
         failures += 1
@@ -219,7 +240,8 @@ def run_all(verbose: bool = True) -> int:
         # detail above it can leave a reader with a green-looking summary.
         print("\n%d guard(s) failed: %s" % (failures, ", ".join(failed)), file=sys.stderr)
         return 1
-    print("\nall guards pass")
+    print("\nall guards pass, %d skipped, %d expected to run"
+          % (len(skipped), len([1 for _n, dep in skipped if dep and dep in expected_deps])))
     return 0
 
 

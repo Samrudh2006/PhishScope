@@ -109,8 +109,12 @@ def main() -> int:
         if args.require:
             print("PyMISP is not installed, so nothing was measured: %s" % exc)
             return 2
-        print("PyMISP is not installed; the MISP export check did not run")
-        return 0
+        # 77 is the runner's skip code: a guard that could not run is not a guard that
+        # passed, and the dependency is named so the runner can tell an honest skip (this
+        # box has no PyMISP and no install would give it one) from a dark guard (a CI job
+        # that installs PyMISP and the check did not run).
+        print("skip: pymisp  PyMISP is not installed, so the MISP export check did not run")
+        return 77
 
     matrix = json.load(open(os.path.join(os.path.dirname(pymisp.__file__), "data", "describeTypes.json"),
                             encoding="utf-8"))["result"]["category_type_mappings"]
