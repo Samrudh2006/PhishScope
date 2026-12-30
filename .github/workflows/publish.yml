@@ -48,6 +48,20 @@ jobs:
           python -m twine check dist/*
           ls -l dist
 
+      # A release that leaves the tracked tree dirty is a release whose provenance nobody can
+      # check. Build output lives in directories the build owns and git ignores, so an empty
+      # status here means the build stayed inside them; anything else means it rewrote source.
+      - name: The build left the tracked tree untouched
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ -n "$(git status --porcelain)" ]; then
+            git status --porcelain
+            echo "::error::the build rewrote tracked files"
+            exit 1
+          fi
+          python scripts/check_no_build_output.py
+
       - name: The wheel must install into a clean environment and run
         shell: bash
         run: |

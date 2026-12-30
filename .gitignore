@@ -11,3 +11,5 @@ eval/manifest_parts/
 
 # Build metadata: pip rewrites it on every install, so a committed copy is stale by design.
 *.egg-info/
+build/
+dist/
