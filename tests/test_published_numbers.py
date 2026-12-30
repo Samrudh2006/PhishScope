@@ -38,7 +38,8 @@ FIXTURE = {
     "ham_modern_pct": "2.62%", "ham_modern_fp": "5", "ham_modern_n": "191",
     "ham_hard_pct": "12.86%", "ham_hard_fp": "9", "ham_hard_n": "70",
     "ham_hard_lo": "6.9%", "ham_hard_hi": "22.7%", "tests_count": "459",
-    "fit_malicious": "47.5", "fit_suspicious": "37.5",
+    "fit_malicious": "47.5", "fit_suspicious": "37.5", "held_out": "5,112",
+    "xcorpus_nazario_to_pot": "0.649", "xcorpus_pot_to_nazario": "0.851",
 }
 
 SAMPLES = [
@@ -59,6 +60,11 @@ SAMPLES = [
      "precision <b>0.951</b>, recall <b>0.935</b>, F1 0.943, ROC AUC 0.972"),
     ("docs/index.html", "precision <b>0.997</b>, recall <b>0.954</b>, ham flagged 3.33%",
      "precision <b>0.998</b>, recall <b>0.955</b>, ham flagged 2.00%"),
+    ("README.md",
+     "alt=\"PhishScope: precision 0.961 on 5,116 messages, 1.22% of ham flagged (18 of 1,475), "
+     "cross-corpus AUC 0.700 one way and 0.800 the other, against 0.990 in-corpus\"",
+     "alt=\"PhishScope: precision 0.951 on 5,112 messages, 1.49% of ham flagged (22 of 1,475), "
+     "cross-corpus AUC 0.649 one way and 0.851 the other, against 0.972 in-corpus\""),
     # The fitted lines are the model's own numbers, not the integer cutoff the engine
     # compares against: a page that showed 47 for both would hide a threshold move.
     ("docs/METHOD.md", "Thresholds: malicious >= 50, suspicious >= 40.",

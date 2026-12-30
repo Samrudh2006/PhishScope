@@ -111,6 +111,11 @@ def values():
         "held_median": FORMATS["ms2"](held["median_ms"]),
         "held_p95": FORMATS["ms2"](held["p95_ms"]),
         "held_p99": FORMATS["ms2"](held["p99_ms"]),
+        "held_out": FORMATS["count"](_field(metrics, "test_pooled.n", "metrics.json")),
+        # The header's alt text states both cross-corpus directions, so they come from the
+        # file that measured them rather than from the sentence someone last typed.
+        "xcorpus_pot_to_nazario": FORMATS["rate3"](_read("eval/results/cross_corpus.json")["pot_to_nazario"]["test_auc"]),
+        "xcorpus_nazario_to_pot": FORMATS["rate3"](_read("eval/results/cross_corpus.json")["nazario_to_pot"]["test_auc"]),
     }
 
     for source, key in (("phishing_pot", "ps_pot"), ("nazario_0", "ps_0"), ("nazario_1", "ps_1"),
@@ -179,6 +184,16 @@ CELLS = [
     # The two places the page states the held-out cost. They were typed by hand before,
     # which is why a timing re-run left the page claiming 1.87 and 19.75 against a file
     # that said 1.57 and 17.86 - the exact drift a generator exists to prevent.
+    # The README alt text: the same seven figures the header draws, in a sentence a reader who
+    # cannot see the image is given instead. check_ham_fp_count reads the ham count and rate out
+    # of it, and check_header_svg requires the figures to be there, so it is a published table
+    # in prose form and belongs to the generator like the rest.
+    ("README.md",
+     r"precision \d\.\d+ on [\d,]+ messages, \d+\.\d+% of ham flagged \(\d[\d,]* of [\d,]+\), "
+     r"cross-corpus AUC \d\.\d+ one way and \d\.\d+ the other, against \d\.\d+ in-corpus",
+     "precision {precision3} on {held_out} messages, {ham_pct} of ham flagged ({ham_count} of "
+     "{ham_total}), cross-corpus AUC {xcorpus_nazario_to_pot} one way and "
+     "{xcorpus_pot_to_nazario} the other, against {auc3} in-corpus"),
     ("docs/METHOD.md", r"Thresholds: malicious >= \d+(?:\.\d+)?, suspicious >= \d+(?:\.\d+)?",
      "Thresholds: malicious >= {fit_malicious}, suspicious >= {fit_suspicious}"),
     ("docs/index.html", r"[\d.]+ ms median, [\d.]+ ms at p95",
