@@ -17,6 +17,8 @@ import csv
 import json
 import math
 import os
+import platform
+import statistics
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -176,16 +178,46 @@ def main() -> int:
     modern_ids = {row["id"] for row in modern_slice(test)}
     with open(os.path.join(args.out_dir, "predictions_test.csv"), "w", encoding="utf-8", newline="") as fh:
         writer = csv.writer(fh)
-        # elapsed_ms is here because it is the only per-message cost that survives into a
-        # committed file: the score cache is 13 MB and gitignored, so a figure derived from
-        # it cannot be reproduced from a clone, and a guard that only works on the machine
-        # that made it is not a guard.
+        # No elapsed_ms column. Wall-clock timing from one machine on one run is not
+        # reproducible, and one non-reproducible column makes the whole file non-reproducible:
+        # anyone who diffs it finds noise, learns to ignore the diff, and then ignores a real
+        # change hiding in it. The timing goes to eval/results/score_timing.json, where the
+        # machine, the run count and the percentiles are named as the measurement they are.
         writer.writerow(["id", "source", "label", "score", "verdict", "from_domain", "subject",
-                         "elapsed_ms", "modern_slice"])
+                         "modern_slice"])
         for row in sorted(test, key=lambda r: -r["score"]):
             writer.writerow([row["id"], row["source"], row["label"], row["score"], row["verdict"],
-                             row["from_domain"], row["subject"], row.get("elapsed_ms", 0),
+                             row["from_domain"], row["subject"],
                              1 if row["id"] in modern_ids else 0])
+
+    # The per-message cost, kept out of the predictions file and stated as what it is: one
+    # run, one machine, wall clock. Percentiles rather than a mean, because a triage queue
+    # feels the tail.
+    timings = sorted(float(row.get("elapsed_ms") or 0.0) for row in test
+                     if row.get("verdict") != "error")
+    if timings:
+        def at(q):
+            return round(timings[min(len(timings) - 1, int(round(q * (len(timings) - 1))))], 2)
+        timing = {
+            "source": "eval/results/scores.jsonl (the score cache this report was computed from)",
+            "what": "wall-clock milliseconds per held-out message, timed inside phishscope.analyzer",
+            "runtime": "CPython %s on %s" % (platform.python_version(), platform.platform()),
+            "engine": engine_fingerprint(),
+            "runs": 1,
+            "n": len(timings),
+            "median_ms": round(statistics.median(timings), 2),
+            "p90_ms": at(0.90),
+            "p95_ms": at(0.95),
+            "p99_ms": at(0.99),
+            "max_ms": round(timings[-1], 2),
+            "mean_ms": round(statistics.fmean(timings), 2),
+            "caveat": ("one run on one machine, so this number changes between runs. It is not in "
+                       "predictions_test.csv for that reason: a committed file that moves on every "
+                       "run teaches a reader to ignore its diff."),
+        }
+        with open(os.path.join(args.out_dir, "score_timing.json"), "w", encoding="utf-8") as fh:
+            json.dump(timing, fh, indent=2)
+            fh.write("\n")
 
     with open(os.path.join(args.out_dir, "errors_test.md"), "w", encoding="utf-8") as fh:
         fh.write(errors_markdown(test, threshold))

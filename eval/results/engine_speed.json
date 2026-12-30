@@ -16,13 +16,15 @@
   },
   "caveat": "WebAssembly in the browser is slower than this; this is a floor, not the console's speed.",
   "held_out": {
-    "source": "eval/results/predictions_test.csv",
-    "what": "wall-clock milliseconds per message on the held-out split",
+    "source": "eval/results/score_timing.json",
+    "what": "wall-clock milliseconds per held-out message, timed inside phishscope.analyzer",
+    "runtime": "CPython 3.10.12 on Linux-7.3.4-x86_64-with-glibc2.35",
+    "runs": 1,
     "n": 5112,
-    "median_ms": 1.87,
-    "p95_ms": 19.75,
-    "p99_ms": 22.38,
-    "max_ms": 87.85,
-    "slowest_tail_ratio": 10.6
+    "median_ms": 1.57,
+    "p95_ms": 17.86,
+    "p99_ms": 19.48,
+    "max_ms": 74.93,
+    "slowest_tail_ratio": 11.4
   }
 }

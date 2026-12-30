@@ -54,8 +54,14 @@ def test_the_held_out_split_is_the_population_and_its_tail_is_reported():
     predictions = os.path.join(ROOT, "eval", "results", "predictions_test.csv")
     with open(predictions, encoding="utf-8", newline="") as fh:
         rows = [row for row in csv.DictReader(fh) if row.get("verdict") != "error"]
-    assert held["n"] == len(rows)
-    assert "elapsed_ms" in rows[0], "predictions_test.csv must carry the timing it is summarised from"
+    assert held["n"] == len(rows), "the timing must cover exactly the population the metrics are quoted on"
+    # The timing is summarised from score_timing.json, not from the predictions file, and the
+    # predictions file must not carry it: a column that changes on every run makes the whole
+    # file non-reproducible, and a file whose diff is noise is a file whose diff gets ignored.
+    assert "elapsed_ms" not in rows[0], (
+        "predictions_test.csv must not carry wall-clock timing: it is the one column that is "
+        "not reproducible from a clone, and it lives in eval/results/score_timing.json")
+    assert held["runtime"], "the timing has to name the machine and the interpreter it came from"
 
 
 def test_the_figure_says_it_is_a_floor_and_not_the_console_speed():

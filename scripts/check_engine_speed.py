@@ -25,40 +25,37 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CAPTURE = os.path.join(ROOT, "web", "static", "data", "replay.json")
-PREDICTIONS = os.path.join(ROOT, "eval", "results", "predictions_test.csv")
+TIMING = os.path.join(ROOT, "eval", "results", "score_timing.json")
 OUT = os.path.join(ROOT, "eval", "results", "engine_speed.json")
 
 
-def held_out_cost(predictions_path: str) -> dict:
+def held_out_cost(timing_path: str) -> dict:
     """What a message costs across the whole held-out split, not the demo capture.
 
-    The capture is 92 messages chosen to show the console off. The evaluator writes one
-    row per held-out message to predictions_test.csv, timing included, and that file is
-    committed: the score cache it comes from is 13 MB and gitignored, so a figure derived
-    from the cache could not be reproduced from a clone. A median alone would hide the
-    tail a triage queue actually feels, so the percentiles are reported together.
+    The timing used to live as a column in predictions_test.csv, which made that file
+    different on every run: wall clock from one machine is not reproducible, and a
+    committed file whose diff is noise teaches a reader to ignore its diff. It lives here
+    instead, in a file that names its runtime and its run count, and the predictions file
+    is reproducible from a clone again.
     """
-    timings: list[float] = []
-    with open(predictions_path, encoding="utf-8", newline="") as fh:
-        for row in csv.DictReader(fh):
-            if row.get("verdict") != "error":
-                timings.append(float(row.get("elapsed_ms") or 0.0))
-    if not timings:
-        raise SystemExit("predictions_test.csv holds no timed rows")
-    timings.sort()
-
-    def at(q: float) -> float:
-        return round(timings[min(len(timings) - 1, int(round(q * (len(timings) - 1))))], 2)
-
+    if not os.path.exists(timing_path):
+        raise SystemExit("eval/results/score_timing.json is missing: run scripts/report_eval.py")
+    with open(timing_path, encoding="utf-8") as fh:
+        timing = json.load(fh)
+    for field in ("n", "median_ms", "p95_ms", "p99_ms", "max_ms"):
+        if field not in timing:
+            raise SystemExit("score_timing.json has no %s" % field)
     return {
-        "source": "eval/results/predictions_test.csv",
-        "what": "wall-clock milliseconds per message on the held-out split",
-        "n": len(timings),
-        "median_ms": round(statistics.median(timings), 2),
-        "p95_ms": at(0.95),
-        "p99_ms": at(0.99),
-        "max_ms": round(timings[-1], 2),
-        "slowest_tail_ratio": round(at(0.95) / statistics.median(timings), 1) if statistics.median(timings) else None,
+        "source": "eval/results/score_timing.json",
+        "what": timing.get("what"),
+        "runtime": timing.get("runtime"),
+        "runs": timing.get("runs"),
+        "n": timing["n"],
+        "median_ms": timing["median_ms"],
+        "p95_ms": timing["p95_ms"],
+        "p99_ms": timing["p99_ms"],
+        "max_ms": timing["max_ms"],
+        "slowest_tail_ratio": round(timing["p95_ms"] / timing["median_ms"], 1) if timing["median_ms"] else None,
     }
 
 
@@ -85,7 +82,7 @@ def summarise(capture_path: str) -> dict:
         "total_ms": round(sum(timings), 2),
         "by_verdict": by_verdict,
         "caveat": "WebAssembly in the browser is slower than this; this is a floor, not the console's speed.",
-        "held_out": held_out_cost(PREDICTIONS),
+        "held_out": held_out_cost(TIMING),
     }
 
 

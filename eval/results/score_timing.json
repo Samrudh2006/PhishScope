@@ -1,0 +1,15 @@
+{
+  "source": "eval/results/scores.jsonl (the score cache this report was computed from)",
+  "what": "wall-clock milliseconds per held-out message, timed inside phishscope.analyzer",
+  "runtime": "CPython 3.10.12 on Linux-7.3.4-x86_64-with-glibc2.35",
+  "engine": "2a0d0a94ce6f",
+  "runs": 1,
+  "n": 5112,
+  "median_ms": 1.57,
+  "p90_ms": 17.31,
+  "p95_ms": 17.86,
+  "p99_ms": 19.48,
+  "max_ms": 74.93,
+  "mean_ms": 4.18,
+  "caveat": "one run on one machine, so this number changes between runs. It is not in predictions_test.csv for that reason: a committed file that moves on every run teaches a reader to ignore its diff."
+}

@@ -168,6 +168,13 @@ CELLS = [
      "a median of {capture_median} each (p95 {capture_p95}, slowest {capture_max})"),
     ("README.md", r"the median is [\d.]+ ms, the 95th percentile is [\d.]+ ms, the 99th is [\d.]+ ms",
      "the median is {held_median}, the 95th percentile is {held_p95}, the 99th is {held_p99}"),
+    # The two places the page states the held-out cost. They were typed by hand before,
+    # which is why a timing re-run left the page claiming 1.87 and 19.75 against a file
+    # that said 1.57 and 17.86 - the exact drift a generator exists to prevent.
+    ("docs/index.html", r"[\d.]+ ms median, [\d.]+ ms at p95",
+     "{held_median} median, {held_p95} at p95"),
+    ("docs/index.html", r"the median is [\d.]+ ms with a slowest 5% of [\d.]+ ms",
+     "the median is {held_median} with a slowest 5% of {held_p95}"),
     ("docs/index.html", r"precision <b>0\.\d+</b>, recall <b>0\.\d+</b>, F1 \d\.\d+, ROC AUC \d\.\d+",
      "precision <b>{precision3}</b>, recall <b>{recall3}</b>, F1 {f13}, ROC AUC {auc3}"),
     ("docs/index.html", r"precision <b>0\.\d+</b>, recall <b>0\.\d+</b>, ham flagged \d+\.\d+%",
