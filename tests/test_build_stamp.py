@@ -56,7 +56,20 @@ def test_the_named_commit_is_the_last_one_that_changed_the_pages():
 
     shallow = subprocess.run(["git", "-C", ROOT, "rev-parse", "--is-shallow-repository"],
                              capture_output=True, text=True).stdout.strip()
+    # Three cases, and nothing else is a case:
+    #   deep history in CI      -> compute the claim and check it
+    #   shallow history in CI   -> fail: the workflow asks for fetch-depth 0, so a shallow
+    #                              checkout means the workflow lost it and the claim went blind
+    #   shallow history locally -> skip with the reason: a fresh --depth 1 clone is not a fault
+    # A skip in CI would keep the job green while the stamp went unchecked, which is the same
+    # "green while blind" the third answer exists to prevent, reached from the other side.
+    import os
+
+    in_ci = bool(os.environ.get("GITHUB_ACTIONS"))
     if shallow == "true":
+        if in_ci:
+            pytest.fail("shallow checkout in CI: the workflow asks for fetch-depth 0, so this "
+                        "job cannot check the stamp and must not report green")
         # A shallow clone answers HEAD for every path, so the claim cannot be computed here.
         # Saying so is the third answer: not "the stamp is right", not "the stamp is wrong", but
         # "this checkout cannot see the history that decides it".
