@@ -60,6 +60,25 @@ def carriers(analysis) -> list[str]:
     return [f"{f.code} ({f.points:+g})" for f in for_risk[:3]]
 
 
+def overtaken_by(for_risk, code: str):
+    """The finding that beats this code outright, or None.
+
+    A tie is not an overtaking. Two findings at the same points are both the reason the
+    message scores what it does, and which one lands first in a points-sorted list is the
+    sort's stability, not the model. This check used to require the code to be the strict
+    first element, so a canary went red the moment another finding tied with it - a test
+    measuring Python's sort rather than the mechanism. Only strictly more points counts.
+    """
+    mine = [f for f in for_risk if f.code == code]
+    if not mine:
+        return None
+    best = mine[0].points
+    for finding in for_risk:
+        if finding.code != code and finding.points > best:
+            return finding
+    return None
+
+
 def check_mechanisms(expected: dict, cutoff: int) -> list[str]:
     """One real message per scoring mechanism, each chosen because that mechanism carried it.
 
@@ -90,13 +109,17 @@ def check_mechanisms(expected: dict, cutoff: int) -> list[str]:
             problems.append(f"{code}: its weight moved from {want['points']:+g} to {points:+g} points "
                             f"on the message that used to carry it")
             continue
-        if for_risk[0].code != code:
-            problems.append(f"{code}: it still fires at {points:+g} but {for_risk[0].code} "
-                            f"({for_risk[0].points:+g}) now carries the message more, so the mechanism "
+        overtaken = overtaken_by(for_risk, code)
+        if overtaken:
+            problems.append(f"{code}: it still fires at {points:+g} but {overtaken.code} "
+                            f"({overtaken.points:+g}) now carries the message more, so the mechanism "
                             f"has been overtaken and this canary no longer proves it decides anything")
             continue
-        print(f"ok  {code}: {points:+g} points, score {analysis.score}, cutoff {cutoff}, top carrier "
-              f"on {want['corpus_messages_with_it_on_top']} held-out phishing messages")
+        tied = [f for f in for_risk if f.points == points and f.code != code]
+        tie_note = (f", tied with {', '.join(f'{f.code} ({f.points:+g})' for f in tied)}"
+                    if tied else "")
+        print(f"ok  {code}: {points:+g} points, score {analysis.score}, cutoff {cutoff}{tie_note}, "
+              f"top carrier on {want['corpus_messages_with_it_on_top']} held-out phishing messages")
     return problems
 
 

@@ -90,3 +90,27 @@ def test_a_mechanism_that_is_overtaken_is_named():
     problems = check_canary.check_mechanisms({"_mechanisms": {"html_only": entry}}, 50)
     assert problems, "an overtaken mechanism was not reported"
     assert "html_only" in problems[0] and "link_only_body" in problems[0], problems[0]
+
+
+def test_a_tie_is_not_an_overtaking():
+    """Two findings at the same points are both the reason the message scores what it does.
+    Which one lands first in a points-sorted list is the sort's stability, not the model, and
+    a canary that goes red on a tie is measuring Python rather than the mechanism. This was a
+    real red: dkim_unsigned at +2 tied with dmarc_none at +2 and the check called it overtaken.
+    """
+    sys.path.insert(0, os.path.join(ROOT, "scripts"))
+    import check_canary
+
+    class Finding:
+        def __init__(self, code, points):
+            self.code, self.points = code, points
+
+    tie = [Finding("other", 7), Finding("mine", 7)]
+    assert check_canary.overtaken_by(tie, "mine") is None, "a tie was reported as an overtaking"
+    # Order matters not: the tied finding first is the case the old check failed on.
+    assert check_canary.overtaken_by([Finding("mine", 7), Finding("other", 7)], "mine") is None
+
+    beaten = [Finding("other", 9), Finding("mine", 7)]
+    winner = check_canary.overtaken_by(beaten, "mine")
+    assert winner is not None and winner.code == "other", "a strict overtaking was not reported"
+    assert check_canary.overtaken_by([Finding("mine", 7)], "mine") is None
