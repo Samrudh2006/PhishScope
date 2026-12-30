@@ -91,6 +91,9 @@ CASES = [
      ["excluded_slice.at_line.recall", "packed_slice.at_line.recall"]),
     ("eval/results/external_messages.json", ["scripts/check_external_numbers.py"],
      ["cutoffs.malicious"]),
+    # The staged check guards the trap where git's stat cache skips an edit: a tracked file whose
+    # content differs from the index has to be reported, and the mutation is exactly that state.
+    ("README.md", ["scripts/check_staged.py", "--intends-all"], "text"),
 ]
 
 
@@ -229,7 +232,8 @@ def coverage_report(exercised: set | None = None) -> int:
         if name not in every:
             problems.append("%s is declared but is not a guard" % name)
     print("failure cases: %d of %d guard(s) have been shown to fail; %d declared as never "
-          "having failed" % (len(every & covered), len(every), len(declared)))
+          "having failed. Only a case that ran counts: a case that skipped proves as much as a "
+          "check that never failed." % (len(every & covered), len(every), len(declared)))
     if problems:
         for item in problems:
             print("  " + item)

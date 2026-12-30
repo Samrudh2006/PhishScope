@@ -5,6 +5,13 @@ trade is exactly the kind of claim that reads fine while being wrong. Every cell
 recomputed here from eval/results/relay_rewrite.json, including the cost side, and
 the figures from the earlier run are refused so a revert fails instead of passing.
 
+Two kinds of claim, checked two ways, and the difference is deliberate. A table row is a row:
+it is compared whole, built by the same helper the generator uses, so a number in the wrong row
+fails. A sentence is prose: the figure in it is checked for presence, because a sentence has no
+cells to put it in and demanding a position would mean pinning the words around it. Presence is
+the right tool for prose and the wrong one for a table, and this guard used it for both until a
+mutation showed the difference.
+
     python3 scripts/check_relay_numbers.py
 """
 
