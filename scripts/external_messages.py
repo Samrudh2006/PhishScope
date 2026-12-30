@@ -155,8 +155,10 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--ceas", help="CEAS 2008 CSV (sender,receiver,date,subject,body,label,urls)")
     parser.add_argument("--nigerian", help="Nigerian Fraud CSV (sender,receiver,date,subject,body,urls,label)")
-    parser.add_argument("--ham", type=int, default=1000, help="CEAS ham messages to score (0 = all)")
-    parser.add_argument("--spam", type=int, default=1000, help="CEAS bulk-spam messages to score (0 = all)")
+    parser.add_argument("--ham", type=int, default=0,
+                        help="CEAS ham messages to score (0 = all, the default: a sample must be asked for)")
+    parser.add_argument("--spam", type=int, default=0,
+                        help="CEAS bulk-spam messages to score (0 = all, the default)")
     parser.add_argument("--seed", type=int, default=SEED)
     parser.add_argument("--out", help="write the result as JSON here")
     args = parser.parse_args()

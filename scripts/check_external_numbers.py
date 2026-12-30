@@ -69,8 +69,11 @@ def main() -> int:
         "fraud at the no-model constant": cell(
             ev["nigerian_fraud"]["at_no_model_constant"]["count"],
             ev["nigerian_fraud"]["at_no_model_constant"]["share"]),
-        "fraud escalated count": f"{fraud['scored_malicious']:,} of 3,332",
-        "ham escalated count": f"{ham['scored_malicious']:,} of the 17,312",
+        # The denominator comes from the file, never from a constant here: a sample scored
+        # against a hardcoded corpus size publishes a true count with a false denominator,
+        # and no value check catches that because both numbers are real.
+        "fraud escalated count": f"{fraud['scored_malicious']:,} of {fraud['messages']:,}",
+        "ham escalated count": f"{ham['scored_malicious']:,} of the {ham['messages']:,}",
         "ham escalated risky_url share":
             pct(ev["ceas_ham"]["shares"]["risky_url"]) + " carry",
         "fraud escalated suspicious_vocabulary share":
