@@ -17,11 +17,17 @@ The commit identity is pinned to the repository owner inside this script, so a
 commit made through it cannot be authored by an agent or by the box's git config.
 
 The staged-tree check also lives here rather than only in `.githooks/pre-commit`.
-This environment runs every git command with `core.hooksPath=/dev/null` on the
-command line, and command-line config beats `.git/config`, so the hook has never
-run in this box. Proved, not read: a hook that wrote a marker file was installed,
-an empty commit was made, the marker was absent and the commit landed. Anything a
-hook is the only enforcer of is enforced by nothing.
+The mechanism, stated accurately: this environment injects `core.hooksPath=/dev/null`
+through GIT_CONFIG_PARAMETERS, and a later `-c` on the same command line beats it. So
+a hook runs only when the commit command re-enables it with its own `-c
+core.hooksPath=.githooks`; without that flag the hook is silently dead. That makes
+enforcement opt-in per command by a flag someone has to remember, which is not
+enforcement.
+
+What I measured in this clone, and how: installed a pre-commit hook that wrote a
+marker file, made an empty commit with plain `git commit`, and the marker was absent
+while the commit landed. Anything a hook is the only enforcer of is enforced by
+nothing on that path, so the check runs here instead.
 """
 
 from __future__ import annotations
