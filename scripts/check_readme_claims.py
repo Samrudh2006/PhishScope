@@ -21,6 +21,7 @@ import re
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(ROOT, "scripts"))
 sys.path.insert(0, ROOT)
 
 
@@ -108,14 +109,19 @@ def main() -> int:
     else:
         with open(speed_path, encoding="utf-8") as fh:
             speed = json.load(fh)
+        # One formatter, imported from the generator that writes these cells. Building the
+        # expected string with an f-string here meant this guard wanted "8.0 ms" while the
+        # generator wrote "8 ms" - two answers to the same question, which is the fifth
+        # guard/generator disagreement about a string rather than a value tonight.
+        from published_numbers import FORMATS as NUM
         for want, what in ((f"{speed['n']} real messages", "the number of timed messages"),
-                           (f"median of {speed['median_ms']} ms", "the median cost"),
-                           (f"p95 {speed['p95_ms']} ms", "the p95 cost"),
-                           (f"slowest {speed['max_ms']} ms", "the slowest message"),
+                           ("median of " + NUM["ms2"](speed["median_ms"]), "the median cost"),
+                           ("p95 " + NUM["ms2"](speed["p95_ms"]), "the p95 cost"),
+                           ("slowest " + NUM["ms1"](speed["max_ms"]), "the slowest message"),
                            (f"{speed['held_out']['n']:,} messages the metrics are quoted on", "the held-out population"),
-                           (f"median is {speed['held_out']['median_ms']} ms", "the held-out median"),
-                           (f"95th percentile is {speed['held_out']['p95_ms']} ms", "the held-out p95"),
-                           (f"99th is {speed['held_out']['p99_ms']} ms", "the held-out p99")):
+                           ("median is " + NUM["ms2"](speed["held_out"]["median_ms"]), "the held-out median"),
+                           ("95th percentile is " + NUM["ms2"](speed["held_out"]["p95_ms"]), "the held-out p95"),
+                           ("99th is " + NUM["ms2"](speed["held_out"]["p99_ms"]), "the held-out p99")):
             checks += 1
             if want not in readme:
                 problems.append(f"README does not carry {what}: expected '{want}'")
