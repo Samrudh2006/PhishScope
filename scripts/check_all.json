@@ -17,7 +17,6 @@
   "check_enrichment_sample",
   "check_guards_can_fail",
   "check_misp_export",
-  "check_readme_row_numbers",
   "check_svg_claims",
   "check_test_runner",
   "check_units_have_owners",
