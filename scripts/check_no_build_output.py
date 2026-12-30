@@ -16,6 +16,7 @@ because an untracked build directory is normal and ignored, and a tracked one is
 
 from __future__ import annotations
 
+import argparse
 import os
 import subprocess
 import sys
@@ -27,15 +28,21 @@ OWNED = ("build/", "dist/", ".eggs/")
 OWNED_SUFFIX = (".egg-info/",)
 
 
-def tracked() -> list[str]:
-    out = subprocess.run(["git", "-C", ROOT, "ls-files", "-z"], capture_output=True, text=True)
+def tracked(repo: str = ROOT) -> list[str]:
+    out = subprocess.run(["git", "-C", repo, "ls-files", "-z"], capture_output=True, text=True)
     if out.returncode != 0:
         raise SystemExit("git ls-files failed: " + out.stderr.strip())
     return [p for p in out.stdout.split("\0") if p]
 
 
 def main() -> int:
-    paths = tracked()
+    parser = argparse.ArgumentParser()
+    # --repo exists so a failure case can build a throwaway repository with one tracked build
+    # file in it, rather than staging into this one: an index restored wrong leaves a checkout
+    # that looks clean and is not.
+    parser.add_argument("--repo", default=ROOT)
+    args = parser.parse_args()
+    paths = tracked(args.repo)
     bad = [p for p in paths
            if p.startswith(OWNED) or any(part in p for part in OWNED_SUFFIX)]
     if bad:

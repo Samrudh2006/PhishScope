@@ -207,6 +207,32 @@ def _break(relative: str, spec) -> tuple[str | None, str]:
     return None, "none of %s holds a number" % ", ".join(spec)
 
 
+# Cases that need a repository of their own rather than a mutated file here. (command, files to
+# commit). The guard runs against the throwaway repo with --repo, so the real index is never
+# touched: an index restored wrong leaves a checkout that looks clean and is not.
+TEMP_REPO_CASES = [
+    (["scripts/check_no_build_output.py", "--repo", "{repo}"], ["build/lib/phishscope/planted.py"]),
+]
+
+
+def temp_repo(files: list[str]) -> str:
+    """A git repository with exactly these paths committed, in a temporary directory."""
+    import tempfile
+
+    root = tempfile.mkdtemp(prefix="guard-case-")
+    subprocess.run(["git", "init", "-q", root], check=True)
+    subprocess.run(["git", "-C", root, "config", "user.email", "case@example.invalid"], check=True)
+    subprocess.run(["git", "-C", root, "config", "user.name", "case"], check=True)
+    for relative in files:
+        full = os.path.join(root, relative)
+        os.makedirs(os.path.dirname(full), exist_ok=True)
+        with open(full, "w", encoding="utf-8") as handle:
+            handle.write("planted\n")
+    subprocess.run(["git", "-C", root, "add", "-f", "--"] + files, check=True)
+    subprocess.run(["git", "-C", root, "commit", "-q", "-m", "planted"], check=True)
+    return root
+
+
 def guards_with_a_case(exercised: set | None = None) -> set:
     """Guard names that a case here, or a test, has been shown to make fail.
 
@@ -251,7 +277,7 @@ def coverage_report(exercised: set | None = None) -> int:
     import check_all  # noqa: E402  - the runner enumerates the guards
 
     every = {os.path.basename(path)[:-3] for path, _extra in check_all.guards()}
-    covered = guards_with_a_case(exercised)
+    covered = guards_with_a_case(exercised) | (exercised or set())
     uncovered = sorted(every - covered)
     config = check_all._config() or {}
     declared = sorted(config.get("no_failure_case") or [])
@@ -323,6 +349,26 @@ def main() -> int:
                   file=sys.stderr)
         elif args.verbose:
             print("ok   %s rejected by %s (%s)" % (relative, " ".join(command), what))
+
+    for command, files in TEMP_REPO_CASES:
+        root = temp_repo(files)
+        try:
+            resolved = [part.format(repo=root) for part in command]
+            result = subprocess.run([sys.executable] + resolved, cwd=ROOT, capture_output=True,
+                                    text=True)
+        finally:
+            import shutil
+            shutil.rmtree(root, ignore_errors=True)
+        checked += 1
+        name = os.path.basename(command[0])[:-3]
+        if result.returncode == 0:
+            holes.append(command[0])
+            print("FAIL %s accepted a repository with %s tracked" % (command[0], files[0]),
+                  file=sys.stderr)
+        else:
+            exercised.add(name)
+            if args.verbose:
+                print("ok   %s rejected a repository with %s tracked" % (command[0], files[0]))
 
     if holes:
         print("\n%d of %d artefact checks accepted a broken artefact: the check does not read what "
