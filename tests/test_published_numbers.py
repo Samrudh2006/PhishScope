@@ -37,7 +37,8 @@ FIXTURE = {
     "ham_easy2_pct": "0.86%", "ham_easy2_fp": "4", "ham_easy2_n": "463",
     "ham_modern_pct": "2.62%", "ham_modern_fp": "5", "ham_modern_n": "191",
     "ham_hard_pct": "12.86%", "ham_hard_fp": "9", "ham_hard_n": "70",
-    "ham_hard_lo": "6.9%", "ham_hard_hi": "22.7%", "tests_count": "457",
+    "ham_hard_lo": "6.9%", "ham_hard_hi": "22.7%", "tests_count": "459",
+    "fit_malicious": "47.5", "fit_suspicious": "37.5",
 }
 
 SAMPLES = [
@@ -58,6 +59,10 @@ SAMPLES = [
      "precision <b>0.951</b>, recall <b>0.935</b>, F1 0.943, ROC AUC 0.972"),
     ("docs/index.html", "precision <b>0.997</b>, recall <b>0.954</b>, ham flagged 3.33%",
      "precision <b>0.998</b>, recall <b>0.955</b>, ham flagged 2.00%"),
+    # The fitted lines are the model's own numbers, not the integer cutoff the engine
+    # compares against: a page that showed 47 for both would hide a threshold move.
+    ("docs/METHOD.md", "Thresholds: malicious >= 50, suspicious >= 40.",
+     "Thresholds: malicious >= 47.5, suspicious >= 37.5."),
 ]
 
 

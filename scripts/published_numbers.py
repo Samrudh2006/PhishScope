@@ -69,6 +69,9 @@ FORMATS = {
     "ms2": lambda v: ("%.2f" % float(v)).rstrip("0").rstrip(".") + " ms",
     "count": lambda v: "{:,}".format(int(v)),
     "int": lambda v: "%d" % int(v),
+    # A fitted threshold as the model file holds it: 49.5, not the 50 the engine compares
+    # against. Trailing zeros dropped, so 47.0 reads 47.
+    "fit": lambda v: ("%.1f" % float(v)).rstrip("0").rstrip("."),
 }
 
 
@@ -90,6 +93,11 @@ def values():
         "f13": FORMATS["rate3"](_field(metrics, "test_pooled.f1", "metrics.json")),
         "auc3": FORMATS["rate3"](_field(metrics, "test_pooled.roc_auc", "metrics.json")),
         "threshold": FORMATS["int"](_field(metrics, "test_pooled.threshold", "metrics.json")),
+        # The fitted lines themselves, not the applied cutoff: docs/METHOD.md states the
+        # policy in the model's own numbers ("malicious >= 49.5") and the page states the
+        # integer the engine compares against. Two different numbers, one source.
+        "fit_malicious": FORMATS["fit"](_field(metrics, "model.thresholds.malicious", "metrics.json")),
+        "fit_suspicious": FORMATS["fit"](_field(metrics, "model.thresholds.suspicious", "metrics.json")),
         "ham_pct": FORMATS["pct2"](pooled["ham_false_positive_rate"]),
         "ham_count": FORMATS["count"](pooled.get("ham_flagged") if pooled.get("ham_flagged") is not None
                                       else _missing("metrics.json", "test_pooled.ham_flagged")),
@@ -171,6 +179,8 @@ CELLS = [
     # The two places the page states the held-out cost. They were typed by hand before,
     # which is why a timing re-run left the page claiming 1.87 and 19.75 against a file
     # that said 1.57 and 17.86 - the exact drift a generator exists to prevent.
+    ("docs/METHOD.md", r"Thresholds: malicious >= \d+(?:\.\d+)?, suspicious >= \d+(?:\.\d+)?",
+     "Thresholds: malicious >= {fit_malicious}, suspicious >= {fit_suspicious}"),
     ("docs/index.html", r"[\d.]+ ms median, [\d.]+ ms at p95",
      "{held_median} median, {held_p95} at p95"),
     ("docs/index.html", r"the median is [\d.]+ ms with a slowest 5% of [\d.]+ ms",
