@@ -478,7 +478,7 @@ Two test row sets appear in this README and they are not the same set. **5,112**
 | Recall (`test_pooled.recall`) | 0.919 |
 | F1 (`test_pooled.f1`) | 0.942 |
 | Accuracy (`test_pooled.accuracy`) | 0.931 |
-| ROC AUC (`test_pooled.roc_auc`) | 0.975 |
+| ROC AUC (`test_pooled.roc_auc`) | 0.971 |
 | Ham false-positive rate (`test_pooled.ham_false_positive_rate`) | 0.95% (14 of 1,475) |
 | Spam caught at the phishing threshold (`test_pooled.spam_detection_rate`) | 15.5% |
 
@@ -521,11 +521,11 @@ This is the honest limit of the tool: it is tuned for modern mail with HTML bodi
 
 The same test rows, two detectors (`eval/results/baseline_tfidf.json`, `eval/results/baseline_tfidf_cross.json`). The pooled baseline is fitted and scored on all **5,112** test rows (`baseline_tfidf.json` records `test_rows: 5116`, `train_rows: 11670`); each cross-corpus row records its own `train_rows` / `test_rows`. PhishScope's column is the same engine, re-scored after the link fixes.
 
-| Setting | PhishScope F1 | PhishScope AUC | TF-IDF + logistic regression F1 | TF-IDF AUC |
-| --- | ---: | ---: | ---: | ---: |
-| Pooled test rows (5,112) | 0.935 | 0.975 | **0.999** | **1.000** |
-| phishing_pot → Nazario | 0.413 | 0.851 | 0.003 | **0.989** |
-| Nazario → phishing_pot | 0.259 | 0.649 | **0.652** | **0.999** |
+| Setting | PhishScope F1 | PhishScope AUC | TF-IDF + logistic regression F1 | TF-IDF AUC | Source |
+| --- | ---: | ---: | ---: | ---: | --- |
+| Pooled test rows (5,112) | 0.942 | 0.971 | **0.999** | **1.000** | `eval/results/metrics.json` `test_pooled`; `eval/results/baseline_tfidf.json` |
+| phishing_pot → Nazario | 0.413 | 0.851 | 0.003 | **0.989** | `eval/results/cross_corpus.json`; `eval/results/baseline_tfidf_cross.json` |
+| Nazario → phishing_pot | 0.259 | 0.649 | **0.652** | **0.999** | `eval/results/cross_corpus.json`; `eval/results/baseline_tfidf_cross.json` |
 
 ![PhishScope vs baseline](https://raw.githubusercontent.com/Samrudh2006/PhishScope/main/docs/img/chart-comparison.png)
 
@@ -533,12 +533,14 @@ The same test rows, two detectors (`eval/results/baseline_tfidf.json`, `eval/res
 
 **Why the baseline wins, measured** (`scripts/baseline_ablation.py`, `eval/results/baseline_ablation.json`). The same TF-IDF + logistic regression, refitted on three views of the message, then asked to classify 2024-2026 legitimate list mail it never saw:
 
-| View of the message | F1 on the 4,921 test rows | ROC AUC | `modern_ham` flagged as phishing |
-| --- | ---: | ---: | ---: |
-| Headers only | **1.000** | **1.000** | **98.3%** (571 of 581) |
-| Headers and body | 0.998 | 1.000 | 0.95% (14 of 1,475) |
-| Body only | 0.988 | 0.998 | 0.95% (14 of 1,475) |
-| PhishScope (rules + fitted weights) | 0.935 | 0.975 | **1.05%** (2 of 191 held-out) |
+| View of the message | F1 | ROC AUC | `modern_ham` flagged as phishing | Source |
+| --- | ---: | ---: | ---: | --- |
+| Headers only | **1.000** | **1.000** | **98.3%** (571 of 581) | `eval/results/baseline_ablation.json` `views` |
+| Headers and body | 0.998 | 1.000 | 78.1% (454 of 581) | `eval/results/baseline_ablation.json` `views` |
+| Body only | 0.988 | 0.998 | 27.2% (158 of 581) | `eval/results/baseline_ablation.json` `views` |
+| PhishScope (rules + fitted weights) | 0.942 | 0.971 | **1.05%** (2 of 191 held-out) | `eval/results/metrics.json` `test_pooled` |
+
+The three baseline rows are measured on the row set the ablation was fitted and scored on, and PhishScope's row is the shipped model on the full 5,112-row split, so the F1 column compares models while the last column compares each one against the modern mail it was handed.
 
 The perfect score comes from the headers, not from understanding the message, and the tokens it leans on say why: its strongest ham features are `2002`, `jul 2002`, `spamassassin`, `taint`, `dogma`, `netnoteinc` - the dates and provenance of the 2002-2005 corpus - and its strongest phishing features are `example com`, `login`, `2005`, `2006`, `ms exchange`. It learned which decade a message came from. Handed real modern mail, the same model calls 78% of it phishing (98% if you give it only headers), while PhishScope flags 1.05% of held-out modern list mail. That is the difference the F1 column cannot show, and it is why the comparison is reported with this table rather than as a single number.
 

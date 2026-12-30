@@ -202,8 +202,16 @@ CELLS = [
     # Numbers stated twice on a page must come from one source or the two drift and only
     # one gets updated: the README's metrics rows, the page's spam sentence and its
     # ham-slice row.
-    ("README.md", r"\| \d+\.\d+% \(\d[\d,]* of [\d,]+\) \|",
-     "| {ham_pct} ({ham_count} of {ham_total}) |"),
+    # Anchored to the row it is for. Unanchored, this pattern matched every cell shaped
+    # "N.N% (X of Y)" on the page, so the comparison table's modern_ham cells - which belong to
+    # the ablation's 581-row slice - were rewritten with the pooled ham rate and count. The
+    # table then disagreed with the prose under it and with docs/METHOD.md, and a hand
+    # correction was undone by the next --write, which is how a generator hides a fault.
+    ("README.md",
+     r"\| Ham false-positive rate \(`test_pooled\.ham_false_positive_rate`\) \| "
+     r"\d+\.\d+% \(\d[\d,]* of [\d,]+\) \|",
+     "| Ham false-positive rate (`test_pooled.ham_false_positive_rate`) | "
+     "{ham_pct} ({ham_count} of {ham_total}) |"),
     ("README.md",
      r"\| Spam caught at the phishing threshold \(`test_pooled\.spam_detection_rate`\) \| \d+\.\d+% \|",
      "| Spam caught at the phishing threshold (`test_pooled.spam_detection_rate`) | {spam_pct} |"),

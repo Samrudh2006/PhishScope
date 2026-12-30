@@ -41,7 +41,11 @@ def test_the_committed_row_passes():
 def test_a_count_the_slice_does_not_carry_fails():
     line, total, count = _line_and_row()
     fp = guard.populations()[total][0][1]
-    wrong = line.replace(str(count), str(fp + 1), 1)
+    # Replace the matched count itself, not the first occurrence of the same digits: the line
+    # also carries figures like 0.942, and a string replace hits those first.
+    match = next(m for m in guard.COUNT.finditer(line)
+                 if int(m.group(2).replace(",", "")) == total)
+    wrong = line[:match.start(1)] + str(fp + 1) + line[match.end(1):]
     assert wrong != line, "the mutation did not change the line"
     problems, _checked, _slices = guard.scan([wrong], "README.md", 1475, 14, 0.0095,
                                              guard.populations())

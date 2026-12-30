@@ -86,6 +86,31 @@ def rounds_to(stated: str, known: set[str]) -> bool:
     return False
 
 
+def percent_rounds_to(stated: str, known: set[str]) -> bool:
+    """A page writes 78.1% where the results file stores 0.7814.
+
+    Percentages stored as fractions are the normal shape of a results file, so a row that
+    writes the percentage is not stating a number the file does not carry - it is stating the
+    same number in the units a reader wants. Without this, every rate on a page reads as stale
+    and the guard is switched off for being wrong.
+    """
+    try:
+        value = float(stated.replace(",", ""))
+    except ValueError:
+        return False
+    places = len(stated.split(".")[1]) if "." in stated else 0
+    if places == 0:
+        return False
+    for other in known:
+        try:
+            theirs = float(other)
+        except ValueError:
+            continue
+        if theirs and abs(round(theirs * 100, places) - value) < 1e-9:
+            return True
+    return False
+
+
 def scaled(stated: str, known: set[str]) -> tuple[float, str] | None:
     """A row in MB against a file in bytes, or the reverse."""
     try:
@@ -329,7 +354,7 @@ def check(repo: str, ref: str = WORKTREE) -> tuple[list[str], int, int]:
         name = names[0]
         for number in sorted(stated):
             checked += 1
-            if number in known or rounds_to(number, known):
+            if number in known or rounds_to(number, known) or percent_rounds_to(number, known):
                 continue
             # A small integer turns up in half the files on a page: 5 and 50 are not evidence
             # that a number sat under the wrong header. Only a distinctive number - three or
