@@ -27,7 +27,6 @@
   "check_misp_export",
   "check_no_agent_credit",
   "check_no_build_output",
-  "check_no_uplink",
   "check_orphan_pages",
   "check_predictions_match_engine",
   "check_promise",

@@ -94,6 +94,11 @@ CASES = [
     # The staged check guards the trap where git's stat cache skips an edit: a tracked file whose
     # content differs from the index has to be reported, and the mutation is exactly that state.
     ("README.md", ["scripts/check_staged.py", "--intends-all"], "text"),
+    # Absence checks need an added line rather than a changed one: a page script that calls
+    # fetch() is the thing the no-uplink guard refuses, and no edit to an existing line is the
+    # same claim.
+    ("docs/app.js", ["scripts/check_no_uplink.py"],
+     "insert:^\s*\"use strict\";|fetch('https://example.com/collect');"),
     # The test count the README states, against the suite it describes.
     ("README.md", ["scripts/check_test_count.py"],
      r"match:\*\*(\d+) tests\*\*, CI green"),
@@ -179,6 +184,19 @@ def _break(relative: str, spec) -> tuple[str | None, str]:
         bumped = _bump(float(group)) if "." in group else int(group) + 1
         broken = text[:match.start(1)] + str(bumped) + text[match.end(1):]
         return broken, "%r %s->%s" % (pattern, group, bumped)
+    if isinstance(spec, str) and spec.startswith("insert:"):
+        # A guard that checks for the absence of something cannot be broken by changing a line
+        # that is already there; it needs a line that was not. The text is inserted after the
+        # first line matching the anchor, so the mutation adds exactly the thing the guard
+        # refuses and touches nothing else.
+        anchor, addition = spec[len("insert:"):].split("|", 1)
+        match = re.search(anchor, text, re.M)
+        if not match:
+            return None, "no line matching %r" % anchor
+        end = text.find("\n", match.end())
+        end = len(text) if end == -1 else end
+        broken = text[:end] + "\n" + addition + text[end:]
+        return broken, "inserted %r" % addition[:40]
     payload = json.loads(text)
     for candidate in spec:
         current = _walk(payload, candidate)
