@@ -151,6 +151,12 @@ def run_all(verbose: bool = True) -> int:
             # subject and will go on passing forever. Two did exactly that today - a canary
             # test mutating a literal that no longer existed, and a unit guard whose word
             # boundary never matched a percentage followed by a space.
+            #
+            # This reads the guard's runtime output rather than its source on purpose. A
+            # regex over source was tried first and was wrong in both directions: it called
+            # two guards counted that were not, and it could not see a guard that prints a
+            # count on some paths only. Runtime output measures what happened; source
+            # measures what someone wrote.
             if not re.search(r"\d", last):
                 no_subject.append(name)
             if verbose:
