@@ -214,6 +214,10 @@ TEMP_REPO_CASES = [
     (["scripts/check_no_build_output.py", "--repo", "{repo}"], ["build/lib/phishscope/planted.py"]),
     # The identity guard reads history, so the only mutation that proves it is a commit by
     # somebody else. A throwaway repository can carry one; this checkout cannot.
+    # A published page nothing links to. Planting it here would mean publishing it, so the site
+    # it is planted in is a throwaway one.
+    (["scripts/check_orphan_pages.py", "--repo", "{repo}"],
+     ["docs/index.html", "docs/orphan.html"]),
     (["scripts/check_commit_identity.py", "--repo", "{repo}"], ["README.md"],
      {"GIT_AUTHOR_NAME": "Instinct Agent", "GIT_AUTHOR_EMAIL": "agent@example.invalid"}),
 ]

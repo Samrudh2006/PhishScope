@@ -14,17 +14,17 @@ least one other page in docs/, or by the README.
 
 from __future__ import annotations
 
+import argparse
 import os
 import re
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-DOCS = os.path.join(ROOT, "docs")
 ENTRY = "index.html"
 
 
-def pages() -> list[str]:
-    return sorted(name for name in os.listdir(DOCS) if name.endswith(".html"))
+def pages(docs: str) -> list[str]:
+    return sorted(name for name in os.listdir(docs) if name.endswith(".html"))
 
 
 def referenced(name: str, corpus: dict[str, str]) -> list[str]:
@@ -34,18 +34,25 @@ def referenced(name: str, corpus: dict[str, str]) -> list[str]:
 
 
 def main() -> int:
+    parser = argparse.ArgumentParser()
+    # --repo lets a failure case publish an orphan in a throwaway site rather than in this one:
+    # a page added here would have to be deleted again, and a deletion that misses leaves a
+    # published page nobody meant to ship.
+    parser.add_argument("--repo", default=ROOT)
+    args = parser.parse_args()
+    docs = os.path.join(args.repo, "docs")
     corpus = {}
-    for name in pages():
-        with open(os.path.join(DOCS, name), encoding="utf-8") as fh:
+    for name in pages(docs):
+        with open(os.path.join(docs, name), encoding="utf-8") as fh:
             corpus[name] = fh.read()
-    readme_path = os.path.join(ROOT, "README.md")
+    readme_path = os.path.join(args.repo, "README.md")
     if os.path.exists(readme_path):
         with open(readme_path, encoding="utf-8") as fh:
             corpus["README.md"] = fh.read()
 
     problems = []
     checked = 0
-    for name in pages():
+    for name in pages(docs):
         if name == ENTRY:
             continue
         checked += 1
