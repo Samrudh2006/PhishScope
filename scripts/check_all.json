@@ -34,7 +34,6 @@
   "check_readme_render",
   "check_readme_row_numbers",
   "check_svg_claims",
-  "check_test_count",
   "check_test_runner",
   "check_units_have_owners",
   "check_url_cost",

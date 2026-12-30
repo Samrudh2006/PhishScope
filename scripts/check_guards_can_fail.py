@@ -94,6 +94,9 @@ CASES = [
     # The staged check guards the trap where git's stat cache skips an edit: a tracked file whose
     # content differs from the index has to be reported, and the mutation is exactly that state.
     ("README.md", ["scripts/check_staged.py", "--intends-all"], "text"),
+    # The test count the README states, against the suite it describes.
+    ("README.md", ["scripts/check_test_count.py"],
+     r"match:\*\*(\d+) tests\*\*, CI green"),
 ]
 
 
@@ -164,6 +167,18 @@ def _break(relative: str, spec) -> tuple[str | None, str]:
                 writer.writerows(rows)
                 return buffer.getvalue(), "%s.%s" % (row_key, column)
         return None, "no row %s" % row_key
+    if isinstance(spec, str) and spec.startswith("match:"):
+        # A claim written in prose: the number inside the first group of a named pattern. A
+        # mutation aimed at "the first digit in the file" lands on a timestamp and proves
+        # nothing, which is the false confidence this whole script exists to remove.
+        pattern = spec[len("match:"):]
+        match = re.search(pattern, text, re.M)
+        if not match:
+            return None, "no match for %r" % pattern
+        group = match.group(1)
+        bumped = _bump(float(group)) if "." in group else int(group) + 1
+        broken = text[:match.start(1)] + str(bumped) + text[match.end(1):]
+        return broken, "%r %s->%s" % (pattern, group, bumped)
     payload = json.loads(text)
     for candidate in spec:
         current = _walk(payload, candidate)
