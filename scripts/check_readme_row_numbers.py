@@ -37,6 +37,8 @@ import re
 import subprocess
 import sys
 
+WORKTREE = "WORKTREE"
+
 NUMBER = re.compile(r"\d[\d,]*(?:\.\d+)?")
 SOURCE = re.compile(r"`?(?:([A-Za-z0-9_.-]+):)?`?`?([\w./-]+\.(?:json|csv|md|txt|html))`?"
                     r"(?:\s*(?:->|→)\s*`?([\w.\[\]]+)`?)?")
@@ -220,14 +222,29 @@ def rows_of(text: str):
         yield ("row", header, cells)
 
 
-def check(repo: str, ref: str = "origin/main") -> tuple[list[str], int, int]:
-    text = git(repo, "show", "%s:README.md" % ref)
+def _read(repo: str, ref: str, path: str) -> str:
+    """The file at ref, or the working tree when ref is WORKTREE.
+
+    The default is the working tree because this guard has to be able to gate the commit
+    that fixes a stale row: reading origin/main meant a corrective commit was red until it
+    was pushed and pushed only once it was green, so the only way through was --skip-gate.
+    Checking the pushed tree is a different question - has main drifted from what was
+    verified - and it is still available with --ref origin/main.
+    """
+    if ref == WORKTREE:
+        with open(os.path.join(repo, path), encoding="utf-8") as fh:
+            return fh.read()
+    return git(repo, "show", "%s:%s" % (ref, path))
+
+
+def check(repo: str, ref: str = WORKTREE) -> tuple[list[str], int, int]:
+    text = _read(repo, ref, "README.md")
     problems: list[str] = []
     cache: dict = {}
     notes: list[str] = []
     claims = {}
     try:
-        claims = json.loads(git(repo, "show", "%s:docs/readme-claims.json" % ref))
+        claims = json.loads(_read(repo, ref, "docs/readme-claims.json"))
     except (SystemExit, ValueError):
         claims = {}
     sections = {k.lower(): v for k, v in (claims.get("sections") or {}).items()}
@@ -355,7 +372,8 @@ def check(repo: str, ref: str = "origin/main") -> tuple[list[str], int, int]:
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--repo", default=".")
-    ap.add_argument("--ref", default="origin/main", help="git ref to read (default origin/main)")
+    ap.add_argument("--ref", default=WORKTREE,
+                    help="git ref to read, or %r for the working tree (the default)" % WORKTREE)
     args = ap.parse_args(argv)
     repo = os.path.abspath(args.repo)
     name = os.path.basename(repo.rstrip("/"))
