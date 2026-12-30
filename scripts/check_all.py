@@ -116,6 +116,10 @@ def _tree_state() -> str:
 
 def run_all(verbose: bool = True) -> int:
     failures = 0
+    # The names, not just the count: a verdict that says "3 guard(s) failed" tells a reader
+    # that something is wrong and nothing about what, and a count line read on its own -
+    # through a head, a tail or a summary someone pastes into a message - reads as green.
+    failed: list[str] = []
     before = _tree_state()
     for path, extra in guards():
         result = _run(path, *extra)
@@ -127,6 +131,7 @@ def run_all(verbose: bool = True) -> int:
             continue
         if result.returncode != 0:
             failures += 1
+            failed.append(name)
             print("FAIL %s" % name, file=sys.stderr)
             for line in (result.stdout + result.stderr).strip().splitlines()[-6:]:
                 print("     " + line, file=sys.stderr)
@@ -142,6 +147,7 @@ def run_all(verbose: bool = True) -> int:
     floor = _guard_floor()
     if ran < floor:
         failures += 1
+        failed.append("the guard floor")
         print("FAIL %d guard(s) ran, the floor is %d: a guard is missing from the repository"
               % (ran, floor), file=sys.stderr)
     elif verbose:
@@ -155,6 +161,7 @@ def run_all(verbose: bool = True) -> int:
                                cwd=ROOT, capture_output=True, text=True)
         if tests.returncode != 0:
             failures += 1
+            failed.append("the test suite")
             print("FAIL the test suite  %s tests (pytest)" % count, file=sys.stderr)
             for line in (tests.stdout or tests.stderr).strip().splitlines()[-8:]:
                 print("     " + line, file=sys.stderr)
@@ -163,6 +170,7 @@ def run_all(verbose: bool = True) -> int:
     else:
         # Not an ok-with-a-caveat: a suite that loses most of its tests is not green.
         failures += 1
+        failed.append("the test suite")
         print("FAIL the test suite  pytest is not installed, and it is the runner CI uses; "
               "unittest collects %d of these tests and would report a pass on the rest"
               % unittest_count(), file=sys.stderr)
@@ -173,7 +181,9 @@ def run_all(verbose: bool = True) -> int:
         print("\nnote: running the guards rewrote %d file(s): %s"
               % (len(changed), ", ".join(changed[:5])), file=sys.stderr)
     if failures:
-        print("\n%d guard(s) failed" % failures, file=sys.stderr)
+        # The verdict is the last line and it names what failed, so no truncation of the
+        # detail above it can leave a reader with a green-looking summary.
+        print("\n%d guard(s) failed: %s" % (failures, ", ".join(failed)), file=sys.stderr)
         return 1
     print("\nall guards pass")
     return 0
