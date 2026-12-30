@@ -13,7 +13,12 @@ jobs:
       matrix:
         python-version: ["3.10", "3.11", "3.12"]
     steps:
+      # Full history: the build-stamp test asks git which commit last changed a page, and a
+      # shallow checkout answers HEAD for every path - a check that passes because it cannot see
+      # what it is checking.
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python-version }}

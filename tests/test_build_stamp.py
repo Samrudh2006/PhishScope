@@ -52,6 +52,16 @@ def test_the_named_commit_is_the_last_one_that_changed_the_pages():
     """
     import subprocess
 
+    import pytest
+
+    shallow = subprocess.run(["git", "-C", ROOT, "rev-parse", "--is-shallow-repository"],
+                             capture_output=True, text=True).stdout.strip()
+    if shallow == "true":
+        # A shallow clone answers HEAD for every path, so the claim cannot be computed here.
+        # Saying so is the third answer: not "the stamp is right", not "the stamp is wrong", but
+        # "this checkout cannot see the history that decides it".
+        pytest.skip("shallow clone: the history this claim needs is not in this checkout")
+
     data = stamp()
     last = subprocess.run(
         ["git", "-C", ROOT, "log", "-1", "--format=%H", "--",

@@ -29,7 +29,11 @@ jobs:
   regression:
     runs-on: ubuntu-latest
     steps:
+      # Full history for the same reason as CI: a stamp claim that reads git log cannot be
+      # decided on a one-commit checkout.
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
