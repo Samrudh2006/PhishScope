@@ -22,6 +22,22 @@ RESULTS = os.path.join(ROOT, "eval", "results", "relay_rewrite.json")
 RETIRED = ["saved 24", "5 of 150 to 0 FPs", "0.9173"]
 
 
+def row(label: str, labels: dict, modern=None) -> str:
+    """One row of the relay table, from the measured blocks.
+
+    Shared with scripts/render_relay_table.py so the generator and this guard cannot
+    disagree about how a count or a rate is written.
+    """
+    ham, spam, phish = labels["ham"], labels["spam"], labels["phishing"]
+    return ("| %s | %s of %s | %.2f%% | %s of %s | %s of %s | %.4f |"
+            % (label,
+               "{:,}".format(ham["flagged"]), "{:,}".format(ham["pos"] + ham["neg"]),
+               100 * ham["fpr"],
+               "{:,}".format(spam["flagged"]), "{:,}".format(spam["pos"] + spam["neg"]),
+               "{:,}".format(phish["flagged"]), "{:,}".format(phish["pos"] + phish["neg"]),
+               phish["recall"]))
+
+
 def main() -> int:
     data = json.load(open(RESULTS, encoding="utf-8"))
     page = open(PAGE, encoding="utf-8").read()
