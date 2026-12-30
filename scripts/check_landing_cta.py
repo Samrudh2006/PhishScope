@@ -15,13 +15,13 @@ the claim: a call-to-action whose words promise a run must point at a page that 
 
 from __future__ import annotations
 
+import argparse
 import glob
 import os
 import re
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-DOCS = os.path.join(ROOT, "docs")
 
 # The words a visitor reads as "this will do something".
 CTA_WORDS = re.compile(r"use now|try it|try now|run it|scan a message|open the console", re.I)
@@ -29,9 +29,15 @@ ANCHOR = re.compile(r'<a\b[^>]*href="([^"]*)"[^>]*>(.*?)</a>', re.I | re.S)
 
 
 def main() -> int:
+    parser = argparse.ArgumentParser()
+    # --repo lets a failure case plant a page whose call to action runs nothing in a throwaway
+    # site, rather than adding that page to the site this repository publishes.
+    parser.add_argument("--repo", default=ROOT)
+    args = parser.parse_args()
+    docs = os.path.join(args.repo, "docs")
     problems = []
     checked = 0
-    for page in sorted(glob.glob(os.path.join(DOCS, "*.html"))):
+    for page in sorted(glob.glob(os.path.join(docs, "*.html"))):
         html = open(page, encoding="utf-8").read()
         for href, inner in ANCHOR.findall(html):
             text = re.sub(r"<[^>]+>", "", inner).strip()

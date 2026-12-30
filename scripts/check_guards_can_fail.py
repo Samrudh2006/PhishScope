@@ -218,12 +218,16 @@ TEMP_REPO_CASES = [
     # it is planted in is a throwaway one.
     (["scripts/check_orphan_pages.py", "--repo", "{repo}"],
      ["docs/index.html", "docs/orphan.html"]),
+    # A call to action that scrolls the page and runs nothing: the page has to be published for
+    # the guard to see it, so it is published in a throwaway site.
+    (["scripts/check_landing_cta.py", "--repo", "{repo}"],
+     {"docs/index.html": '<html><a href="#top">Try it now</a></html>\n'}),
     (["scripts/check_commit_identity.py", "--repo", "{repo}"], ["README.md"],
      {"GIT_AUTHOR_NAME": "Instinct Agent", "GIT_AUTHOR_EMAIL": "agent@example.invalid"}),
 ]
 
 
-def temp_repo(files: list[str], identity: dict | None = None) -> str:
+def temp_repo(files, identity: dict | None = None) -> str:
     """A git repository with exactly these paths committed, in a temporary directory."""
     import tempfile
 
@@ -231,12 +235,13 @@ def temp_repo(files: list[str], identity: dict | None = None) -> str:
     subprocess.run(["git", "init", "-q", root], check=True)
     subprocess.run(["git", "-C", root, "config", "user.email", "case@example.invalid"], check=True)
     subprocess.run(["git", "-C", root, "config", "user.name", "case"], check=True)
-    for relative in files:
+    contents = files if isinstance(files, dict) else {name: "planted\n" for name in files}
+    for relative, content in contents.items():
         full = os.path.join(root, relative)
-        os.makedirs(os.path.dirname(full), exist_ok=True)
+        os.makedirs(os.path.dirname(full) or root, exist_ok=True)
         with open(full, "w", encoding="utf-8") as handle:
-            handle.write("planted\n")
-    subprocess.run(["git", "-C", root, "add", "-f", "--"] + files, check=True)
+            handle.write(content)
+    subprocess.run(["git", "-C", root, "add", "-f", "--"] + list(contents), check=True)
     environment = dict(os.environ)
     environment.update(identity or {})
     subprocess.run(["git", "-C", root, "commit", "-q", "-m", "planted"], check=True,

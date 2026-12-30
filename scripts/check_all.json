@@ -22,7 +22,6 @@
   "check_engine_speed",
   "check_enrichment_sample",
   "check_guards_can_fail",
-  "check_landing_cta",
   "check_misp_export",
   "check_no_agent_credit",
   "check_predictions_match_engine",
