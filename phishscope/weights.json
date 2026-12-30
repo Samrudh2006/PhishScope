@@ -9,7 +9,7 @@
     "l2": 2.0,
     "source": "eval/results/scores.jsonl",
     "shape": "sign_lock",
-    "features_hash": "1b04e100c37d"
+    "features_hash": "f51421d717ba"
   },
   "dropped_codes": [],
   "drop_rounds": [],

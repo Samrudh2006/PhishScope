@@ -67,6 +67,9 @@ FORMATS = {
     # form scripts/check_readme_claims.py derives from the same file. Two guards
     # disagreeing about a string is a formatting decision, and it belongs here.
     "ms2": lambda v: ("%.2f" % float(v)).rstrip("0").rstrip(".") + " ms",
+    # check_readme_claims renders the slowest message as "8.0 ms", so the cell that states it
+    # has to use the same precision or the guard and the generator disagree about the string.
+    "ms1": lambda v: "%.1f ms" % float(v),
     "count": lambda v: "{:,}".format(int(v)),
     "int": lambda v: "%d" % int(v),
     # A fitted threshold as the model file holds it: 49.5, not the 50 the engine compares
@@ -107,7 +110,7 @@ def values():
         "modern_ham_pct": FORMATS["pct2"](modern["ham_false_positive_rate"]),
         "capture_median": FORMATS["ms2"](captured["median_ms"]),
         "capture_p95": FORMATS["ms2"](captured["p95_ms"]),
-        "capture_max": FORMATS["ms2"](captured["max_ms"]),
+        "capture_max": FORMATS["ms1"](captured["max_ms"]),
         "held_median": FORMATS["ms2"](held["median_ms"]),
         "held_p95": FORMATS["ms2"](held["p95_ms"]),
         "held_p99": FORMATS["ms2"](held["p99_ms"]),
@@ -225,6 +228,7 @@ CELLS = [
      "better F1 than {f13} with a lower\nfalse-positive rate than {ham_pct}"),
     ("docs/METHOD.md", r"Thresholds: malicious >= \d+(?:\.\d+)?, suspicious >= \d+(?:\.\d+)?",
      "Thresholds: malicious >= {fit_malicious}, suspicious >= {fit_suspicious}"),
+    ("docs/index.html", r"p95 [\d.]+ ms over the 92 real messages", "p95 {capture_p95} over the 92 real messages"),
     ("docs/index.html", r"[\d.]+ ms median, [\d.]+ ms at p95",
      "{held_median} median, {held_p95} at p95"),
     ("docs/index.html", r"the median is [\d.]+ ms with a slowest 5% of [\d.]+ ms",

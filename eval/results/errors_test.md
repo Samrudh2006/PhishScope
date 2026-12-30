@@ -13,11 +13,11 @@ False negatives: 252 of 3094
   - reward/lottery framing: usd
   - 3 phishing-associated words in 207 words (1.4 per 100)
 - `77` spamassassin_spam_2 `yahoo.com` The Government grants you $25,000!
-  - riskiest link 211.141.69.11: host is a bare IP address; non-standard port 10411
+  - riskiest link 211.141.69.11: bare IP host; non-standard port 10411
   - 1 high-risk link(s)
   - reward/lottery framing: claim your, million dollars
 - `74` spamassassin_spam_2 `consumerpackage.net` yyyy, claim the money you never knew you had
-  - riskiest link opt-out.consumerpackage.net: link text shows netnoteinc.com but points to consumerpackage.net
+  - riskiest link opt-out.consumerpackage.net: display text netnoteinc.com points elsewhere
   - 1 high-risk link(s)
   - reward/lottery framing: claim your, unclaimed
 - `73` spamassassin_spam_2 `yahoo.com` Hi Kathy, are you and your friend coming over?                   A
@@ -33,12 +33,12 @@ False negatives: 252 of 3094
   - 3 high-risk link(s)
   - reward/lottery framing: congratulations
 - `72` spamassassin_spam_2 `aol.com` Eliminate Back Taxes Forever! ybf
-  - riskiest link 66.231.133.72: host is a bare IP address
+  - riskiest link 66.231.133.72: bare IP host
   - 2 high-risk link(s)
   - hidden text in the body (e.g. 'IRS TAX 
               PROBLEMS?')
 - `68` spamassassin_hard_ham `lindows.com` Lindows.com: Michael's Minute: Do the Math...Dispel the Myths
-  - riskiest link www.lindows.com: path references 'walmart' on a non-walmart domain; link text shows walmart.com but points to lindows.com
+  - riskiest link www.lindows.com: path references 'walmart' on a non-walmart domain; display text walmart.com points elsewhere
   - 1 high-risk link(s)
   - 8 phishing-associated words in 643 words (1.2 per 100)
 - `68` spamassassin_spam_2 `saintmail.net` `*Mortgage Approved !!*`
@@ -50,14 +50,14 @@ False negatives: 252 of 3094
   - riskiest link www.2003marketing.com: domain label carries a long number '2003marketing'
   - HTML-only message with no plain-text part
 - `67` spamassassin_hard_ham `lindows.com` Lindows.com: Michael's Minute: Lindows.com Report Card
-  - riskiest link www.lindows.com: path references 'walmart' on a non-walmart domain; link text shows walmart.com but points to lindows.com
+  - riskiest link www.lindows.com: path references 'walmart' on a non-walmart domain; display text walmart.com points elsewhere
   - 1 high-risk link(s)
 - `67` spamassassin_spam `sendgreatoffers.com` FBI & IRS seized goods at 99% off! Police Auctions!
   - reward/lottery framing: unclaimed
   - HTML-only message with no plain-text part
   - Return-Path domain admanmail.com differs from From domain sendgreatoffers.com
 - `67` spamassassin_spam `freeuk.com` Congratualtions zzzz8969 ! !!
-  - riskiest link 202.108.221.18: host is a bare IP address
+  - riskiest link 202.108.221.18: bare IP host
   - 2 high-risk link(s)
   - reward/lottery framing: congratulations, claim your, prize
 - `64` spamassassin_spam `and.ie` ---> Undervalued Company
@@ -65,7 +65,7 @@ False negatives: 252 of 3094
   - HTML-only message with no plain-text part
   - urgency pressure: immediately
 - `64` spamassassin_spam_2 `hotmail.com` Do you need a second MORTGAGE?                    26828
-  - riskiest link 61.129.81.70: URL hides the real host behind an @ sign; host is a bare IP address
+  - riskiest link 61.129.81.70: URL hides the real host behind an @ sign; bare IP host
   - 4 high-risk link(s)
   - 4 links carry risk flags
 - `64` spamassassin_spam_2 `aol.com` Never pay eBay listing fees again!

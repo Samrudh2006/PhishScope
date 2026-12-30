@@ -186,7 +186,7 @@ def analyze_url(record: URLRecord, legacy_http: bool = False, own_domains: set[s
         record.add("userinfo", "URL hides the real host behind an @ sign", 12)
 
     if intel._looks_like_ip(host):
-        record.add("ip_literal", "host is a bare IP address", 12)
+        record.add("ip_literal", "bare IP host", 12)
 
     if host.startswith("xn--") or ".xn--" in host:
         record.add("punycode", "internationalised (punycode) hostname", 8)
@@ -312,7 +312,7 @@ def analyze_url(record: URLRecord, legacy_http: bool = False, own_domains: set[s
             if shown_dom and record.registrable and shown_dom != record.registrable:
                 record.add(
                     "display_mismatch",
-                    f"link text shows {shown_dom} but points to {record.registrable}",
+                    f"display text {shown_dom} points elsewhere",
                     14,
                 )
                 break
