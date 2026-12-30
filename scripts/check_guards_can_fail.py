@@ -327,6 +327,27 @@ def temp_repo(files, identity: dict | None = None) -> str:
     return root
 
 
+# Attempts that turned out to prove the guard right rather than wrong. This is the honest
+# denominator for the work: a guard that rejects a mutation aimed at something it does not read
+# is a guard doing its job, and the fault was in the mutation. Keeping the list makes that a fact
+# of the file rather than a memory of a conversation, and it is the number to quote beside the
+# coverage line - not as failures, as evidence about the guards.
+DROPPED = [
+    ("eval/results/metrics.json", "check_promise",
+     "raised precision to 1.0167: the promise is a floor, so raising the number satisfies it"),
+    ("results/figures.json", "check_svg_claims",
+     "changed a value the guard reads at HEAD, not in the working tree"),
+    ("README.md", "check_readme_row_numbers",
+     "changed the metrics table, which names no source file and is not a row the guard reads"),
+    ("docs/index.html", "check_units_have_owners",
+     "inserted one unowned figure into a page eleven under a cap of twenty"),
+    ("docs/data/enrichment-samples.json", "check_enrichment_sample",
+     "changed the registrar's tail; the guard compares only the first segment before the comma"),
+    ("README.md", "check_cited_sources",
+     "cited a file that does not exist; the guard checks the citations it knows, not every path"),
+]
+
+
 def guards_with_a_case(exercised: set | None = None) -> set:
     """Guard names that a case here, or a test, has been shown to make fail.
 
@@ -391,7 +412,8 @@ def coverage_report(exercised: set | None = None) -> int:
             problems.append("%s is declared but is not a guard" % name)
     print("failure cases: %d of %d guard(s) have been shown to fail; %d declared as never "
           "having failed. Only a case that ran counts: a case that skipped proves as much as a "
-          "check that never failed." % (len(every & covered), len(every), len(declared)))
+          "check that never failed. %d attempt(s) are recorded as having proved the guard right "
+          "rather than wrong." % (len(every & covered), len(every), len(declared), len(DROPPED)))
     if problems:
         for item in problems:
             print("  " + item)
