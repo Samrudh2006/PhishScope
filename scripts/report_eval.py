@@ -82,13 +82,19 @@ def main() -> int:
     parser.add_argument("--model", default="phishscope/weights.json")
     parser.add_argument("--noauth-model", default="eval/results/weights_noauth.json")
     parser.add_argument("--out-dir", default="eval/results")
+    parser.add_argument("--threshold", type=int, default=None,
+                        help="report at this cutoff instead of the model's fitted one. The model "
+                             "file keeps its own thresholds, so a change to the model can be "
+                             "measured with the operating point held fixed - two variables moving "
+                             "at once is two numbers nobody can attribute.")
     args = parser.parse_args()
 
     rows = load_cache(args.scores)
 
     with open(args.model, "r", encoding="utf-8") as fh:
         model = json.load(fh)
-    threshold = flag_threshold(model["thresholds"])
+    fitted = flag_threshold(model["thresholds"])
+    threshold = args.threshold if args.threshold is not None else fitted
 
     # The shipped numbers are the engine's own: every row in the cache carries the
     # score and verdict analyze_bytes produced, at the engine fingerprint this run
@@ -116,6 +122,8 @@ def main() -> int:
             "threshold_rule": model.get("threshold_rule"),
         },
         "model": {"file": args.model, "thresholds": model["thresholds"],
+                  "threshold_override": args.threshold,
+                  "fitted_threshold": fitted,
                   "trained_on": model.get("trained_on", {}), "dev_metrics": model.get("dev_metrics", {})},
         "test_pooled": metrics_block(test, threshold),
         "test_modern_slice": metrics_block(test_modern, threshold),

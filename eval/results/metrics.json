@@ -33,6 +33,8 @@
       "malicious": 49.5,
       "suspicious": 39.5
     },
+    "threshold_override": 50,
+    "fitted_threshold": 50,
     "trained_on": {
       "split": "dev",
       "rows": 11675,
