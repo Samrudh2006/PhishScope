@@ -36,6 +36,7 @@ from phishscope.analyzer import analyze_bytes  # noqa: E402
 from phishscope.evaluate import flag_threshold  # noqa: E402
 
 FIXTURES = os.path.join(ROOT, "tests", "fixtures", "canary")
+CARRIERS = os.path.join(ROOT, "eval", "results", "mechanism_carriers.json")
 EXPECTED = os.path.join(FIXTURES, "expected.json")
 
 # How far a score may drift before this fails. Small enough to catch a silent model change,
@@ -79,6 +80,33 @@ def overtaken_by(for_risk, code: str):
     return None
 
 
+def never_carrier_problem(code: str, marker: dict, carriers: dict, cutoff: int) -> str | None:
+    """Why a "never the top carrier" marker no longer holds, or None.
+
+    The marker is the declaration; eval/results/mechanism_carriers.json is the measurement.
+    This compares the two, so the marker cannot outlive the fact it was written for: if a
+    later run finds a held-out phishing message that this code carries and that flags, the
+    count is no longer zero and the marker is stale.
+    """
+    if not carriers:
+        return (f"{code}: marked never the top carrier at {marker.get('cutoff')} but "
+                f"eval/results/mechanism_carriers.json is missing, so the marker is a claim with "
+                f"no measurement behind it")
+    if carriers.get("cutoff") != cutoff:
+        return (f"{code}: the marker was written at cutoff {marker.get('cutoff')} and the deployed "
+                f"cutoff is {cutoff}; re-record it against the policy that is actually shipping")
+    entry = (carriers.get("codes") or {}).get(code)
+    if entry is None:
+        return (f"{code}: marked never the top carrier, but the carrier measurement does not "
+                f"mention it at all - the marker and the file disagree about which codes exist")
+    carrying = entry.get("top_group_and_flagged", 0)
+    if carrying:
+        return (f"{code}: marked never the top carrier at {cutoff}, but {carrying} held-out phishing "
+                f"message(s) now carry it and flag; the marker is stale and this mechanism decides "
+                f"something again")
+    return None
+
+
 def check_mechanisms(expected: dict, cutoff: int) -> list[str]:
     """One real message per scoring mechanism, each chosen because that mechanism carried it.
 
@@ -88,7 +116,21 @@ def check_mechanisms(expected: dict, cutoff: int) -> list[str]:
     """
     problems = []
     mechanisms = expected.get("_mechanisms", {})
+    carriers = {}
+    if os.path.exists(CARRIERS):
+        with open(CARRIERS, encoding="utf-8") as fh:
+            carriers = json.load(fh)
     for code, want in sorted(mechanisms.items()):
+        if "never_top_carrier" in want:
+            marker = want["never_top_carrier"]
+            problem = never_carrier_problem(code, marker, carriers, cutoff)
+            if problem:
+                problems.append(problem)
+                continue
+            print(f"ok  {code}: never the top carrier at {cutoff} - top group on "
+                  f"{marker['in_top_group']} of {marker['checked']} held-out phishing messages, "
+                  f"none of them flagged (eval/results/mechanism_carriers.json)")
+            continue
         path = os.path.join(FIXTURES, want["fixture"])
         with open(path, "rb") as fh:
             analysis = analyze_bytes(fh.read(), source=want["fixture"])

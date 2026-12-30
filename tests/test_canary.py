@@ -72,6 +72,14 @@ def test_every_scoring_mechanism_has_a_canary():
         mechanisms = json.load(fh)["_mechanisms"]
     assert len(mechanisms) >= 20, f"only {len(mechanisms)} mechanisms have a canary"
     for code, want in mechanisms.items():
+        if want.get("fixture") is None:
+            # A mechanism that never carries a verdict at the deployed cutoff has evidence
+            # instead of a fixture. The evidence has to name its cutoff and its population;
+            # never_carrier_problem is what checks it against the measurement.
+            marker = want.get("never_top_carrier")
+            assert marker, f"{code} has neither a fixture nor a marker"
+            assert marker["cutoff"] and marker["checked"] and marker["population"], code
+            continue
         assert os.path.exists(os.path.join(ROOT, "tests", "fixtures", "canary", want["fixture"])), code
         assert want["points"] > 0, code
 
@@ -114,3 +122,28 @@ def test_a_tie_is_not_an_overtaking():
     winner = check_canary.overtaken_by(beaten, "mine")
     assert winner is not None and winner.code == "other", "a strict overtaking was not reported"
     assert check_canary.overtaken_by([Finding("mine", 7)], "mine") is None
+
+
+def test_a_never_carrier_marker_is_falsifiable():
+    """The marker says "this code never carries a verdict at this cutoff". The carriers file is
+    the measurement. A guard that only ever explains a silence is a story; this one has to go
+    red when the fact changes, so both directions are pinned here."""
+    sys.path.insert(0, os.path.join(ROOT, "scripts"))
+    import check_canary
+
+    marker = {"cutoff": 47, "checked": 3094, "in_top_group": 0}
+    quiet = {"cutoff": 47, "codes": {"spf_neutral": {"top_group": 0, "top_group_and_flagged": 0}}}
+    assert check_canary.never_carrier_problem("spf_neutral", marker, quiet, 47) is None
+
+    # the direction that matters: a later run finds it carrying something
+    noisy = {"cutoff": 47, "codes": {"spf_neutral": {"top_group": 3, "top_group_and_flagged": 2}}}
+    problem = check_canary.never_carrier_problem("spf_neutral", marker, noisy, 47)
+    assert problem and "stale" in problem, problem
+
+    # a policy move makes the marker stale even if the counts are unchanged
+    moved = check_canary.never_carrier_problem("spf_neutral", marker, quiet, 50)
+    assert moved and "cutoff" in moved, moved
+
+    # and a marker with no measurement behind it is not a pass
+    absent = check_canary.never_carrier_problem("spf_neutral", marker, {}, 47)
+    assert absent and "no measurement" in absent, absent
