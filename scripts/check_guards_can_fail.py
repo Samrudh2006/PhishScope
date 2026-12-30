@@ -327,6 +327,14 @@ TEMP_REPO_CASES = [
     # The parity guard's subject is the distance between what CI runs and what the runner runs, so
     # its case is a repository where that distance exists: a workflow naming a check that no
     # runner, guard, test or declaration accounts for.
+    # The cited-sources guard's subject is a citation a reader cannot reach: a page names a
+    # result file and the repository does not track it. All three pages it reads are present, so
+    # the red comes from the citation rather than from a missing page.
+    (["scripts/check_cited_sources.py", "--root", "{repo}"], {
+        "docs/index.html": '<a href="eval/results/ghost.json">source</a>\n',
+        "README.md": "nothing cited here\n",
+        "docs/METHOD.md": "nothing cited here\n",
+    }),
     (["scripts/check_ci_parity.py", "--root", "{repo}"], {
         ".github/workflows/ci.yml": (
             "jobs:\n  guards:\n    steps:\n"
