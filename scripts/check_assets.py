@@ -29,6 +29,7 @@ coverage, so a page that stops being scanned shows up as a number.
 
 from __future__ import annotations
 
+import argparse
 import fnmatch
 import glob
 import json
@@ -43,7 +44,7 @@ REF = re.compile(r'(?:src|href)\s*=\s*"([^"]+)"')
 SKIP = ("http://", "https://", "//", "mailto:", "data:", "#", "javascript:", "file:")
 
 
-def _tracked() -> set:
+def _tracked(root: str = ROOT) -> set:
     """The files that ship: what git tracks, not what happens to be on disk.
 
     A working tree can hold a gitignored node_modules, a build directory or an
@@ -51,7 +52,7 @@ def _tracked() -> set:
     the site. The tracked set is the set that ships, so it is the set this checks.
     """
     try:
-        out = subprocess.run(["git", "ls-files"], cwd=ROOT, capture_output=True, text=True)
+        out = subprocess.run(["git", "ls-files"], cwd=root, capture_output=True, text=True)
     except OSError:
         return set()
     if out.returncode != 0:
@@ -59,23 +60,24 @@ def _tracked() -> set:
     return {line.strip() for line in out.stdout.splitlines() if line.strip()}
 
 
-def load_config() -> tuple[str, list[str]]:
-    if not os.path.exists(CONFIG):
-        return ROOT, []
+def load_config(root: str = ROOT) -> tuple[str, list[str]]:
+    config = os.path.join(root, "scripts", "check_assets.json")
+    if not os.path.exists(config):
+        return root, []
     try:
-        cfg = json.load(open(CONFIG, encoding="utf-8"))
+        cfg = json.load(open(config, encoding="utf-8"))
     except Exception as exc:
-        print("cannot read %s: %s" % (os.path.relpath(CONFIG, ROOT), exc))
+        print("cannot read %s: %s" % (os.path.relpath(config, root), exc))
         sys.exit(1)
-    publish = os.path.normpath(os.path.join(ROOT, cfg.get("publish_root", ".")))
+    publish = os.path.normpath(os.path.join(root, cfg.get("publish_root", ".")))
     return publish, list(cfg.get("exclude", []))
 
 
-def pages(publish: str, exclude: list[str]) -> list[str]:
+def pages(publish: str, exclude: list[str], root: str = ROOT) -> list[str]:
     out = []
-    tracked = _tracked()
+    tracked = _tracked(root)
     for path in glob.glob(os.path.join(publish, "**", "*.html"), recursive=True):
-        rel = os.path.relpath(path, ROOT)
+        rel = os.path.relpath(path, root)
         if tracked and rel.replace(os.sep, "/") not in tracked:
             continue
         if any(fnmatch.fnmatch(rel, pat) or fnmatch.fnmatch(rel, pat.rstrip("/") + "/*")
@@ -85,14 +87,20 @@ def pages(publish: str, exclude: list[str]) -> list[str]:
     return sorted(out)
 
 
-def main() -> int:
-    publish, exclude = load_config()
-    scanned = pages(publish, exclude)
+def main(argv=None) -> int:
+    parser = argparse.ArgumentParser()
+    # --repo lets a failure case publish a page whose asset is missing in a throwaway site,
+    # rather than removing an asset from the site this repository serves.
+    parser.add_argument("--repo", default=ROOT)
+    args = parser.parse_args(argv)
+    root = args.repo
+    publish, exclude = load_config(root)
+    scanned = pages(publish, exclude, root)
     if not scanned:
         print("no pages found under %s: the check would pass on nothing"
-              % os.path.relpath(publish, ROOT))
+              % os.path.relpath(publish, root))
         return 1
-    repo_name = os.path.basename(ROOT)
+    repo_name = os.path.basename(root)
     missing: list[str] = []
     refs = 0
     for path in scanned:

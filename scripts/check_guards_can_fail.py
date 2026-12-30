@@ -260,6 +260,10 @@ TEMP_REPO_CASES = [
     # A README that points at an image the repository does not carry: the page renders with a
     # broken image, which is the failure this guard exists for and which cannot be planted in
     # the real README without shipping it.
+    # A published page that points at an asset the repository does not carry: the site serves a
+    # broken image, and the asset cannot be removed from the real site to prove it.
+    (["scripts/check_assets.py", "--repo", "{repo}"],
+     {"docs/index.html": '<html><img src="img/missing.svg"></html>\n'}),
     (["scripts/check_readme_render.py", "--offline", "--repo", "{repo}"],
      {"README.md": "![x](docs/img/missing.svg)\n\n<a href=\"https://example.com\">live</a>\n"}),
     (["scripts/check_landing_cta.py", "--repo", "{repo}"],
@@ -423,12 +427,14 @@ def main(argv=None) -> int:
         name = os.path.basename(command[0])[:-3]
         if result.returncode == 0:
             holes.append(command[0])
-            print("FAIL %s accepted a repository with %s tracked" % (command[0], files[0]),
+            first = next(iter(files), "nothing")
+            print("FAIL %s accepted a repository with %s planted" % (command[0], first),
                   file=sys.stderr)
         else:
             exercised.add(name)
             if args.verbose:
-                print("ok   %s rejected a repository with %s tracked" % (command[0], files[0]))
+                print("ok   %s rejected a repository with %s planted"
+                      % (command[0], next(iter(files), "nothing")))
 
     if holes:
         print("\n%d of %d artefact checks accepted a broken artefact: the check does not read what "
