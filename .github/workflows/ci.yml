@@ -92,3 +92,26 @@ jobs:
           python scripts/check_assets.py
       - name: the numbers on the page match the committed results
         run: python scripts/check_page.py
+
+  # The served page is a deploy artefact, not a file in the tree: it lags the push that produced
+  # it, so no build-time guard can compare it. This job is the only check that ties what a
+  # visitor loads to this commit, and check_all.py excludes it by name from the build for that
+  # reason. It tolerates a deploy that has not finished yet (unverified, with both hashes) and
+  # fails only when a page older than the deploy window still disagrees.
+  live:
+    needs: [test, guards]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e .
+      - name: The page GitHub Pages serves matches this commit
+        run: python scripts/check_live.py

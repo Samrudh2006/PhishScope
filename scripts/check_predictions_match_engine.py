@@ -98,6 +98,7 @@ def main() -> int:
                    or "no positive finding"))
 
     fresh_checked = 0
+    fresh_skipped = False
     if os.path.isdir(PACK):
         sample = predictions[::SAMPLE_EVERY]
         raw_by_id = load_raw({row["id"] for row in sample})
@@ -126,6 +127,11 @@ def main() -> int:
             problems.append("fresh: %d of %d sampled messages flag in predictions_test.csv, "
                             "%d flag when scored now" % (flagged_committed, fresh_checked, flagged_fresh))
     else:
+        # Zero messages re-scored is not a pass: the half of this check that would catch the
+        # engine and the cache drifting apart did not run. It skips with the dependency named so
+        # the environment decides whether the absence is honest, and the cache comparison below
+        # still reports what it did examine.
+        fresh_skipped = True
         print("note: data/pack is not present, so the fresh-engine sample did not run")
 
     print(f"predictions checked against the cache: {cache_checked}, "
@@ -136,6 +142,10 @@ def main() -> int:
         return 1
     print("every committed prediction is the score the shipped engine produces: %d checked "
           "against the cache, %d re-scored through the engine" % (cache_checked, fresh_checked))
+    if fresh_skipped:
+        print("skip: data/pack  the fresh-engine sample needs the packed corpus, which is not "
+              "committed; %d cached predictions were still checked" % cache_checked)
+        return 77
     return 0
 
 

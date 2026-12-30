@@ -6,8 +6,6 @@
  "note_subject_count": "guards that do not yet print how many subjects they examined; removing a name is the fix, adding one is a regression",
  "expected_dependencies": [],
  "excluded_ci": {
-  "scripts/check_live.py": "the served page lags a push; this guard belongs in a post-deploy job, not in the build",
-  "scripts/check_predictions_match_engine.py": "re-scores through the engine and needs data/pack, which is fetched rather than vendored",
-  "scripts/check_fit_freshness.py": "reads the score cache, which is built from data/pack"
+  "scripts/check_live.py": "compares the page GitHub Pages serves, which lags the push; the live job in ci.yml runs it after the build instead"
  }
 }
