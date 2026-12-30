@@ -93,6 +93,27 @@ def main() -> int:
 
     rows = load_cache(args.scores)
 
+    # A partial cache must produce no verdict at all. A killed re-score once left 1,282 rows
+    # and this script printed "n=1,282, AUC 0.000" - absurd, so it was caught by eye. The
+    # dangerous version is a shortfall small enough to look plausible, and a number that
+    # exists gets quoted while a caveat does not travel with it. So the count is checked
+    # against the corpus manifest, and a shortfall stops the run before anything is written.
+    manifest_path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                                 "eval", "corpus_manifest.json")
+    if os.path.exists(manifest_path):
+        with open(manifest_path, encoding="utf-8") as fh:
+            expected = len(json.load(fh)["messages"])
+        if len(rows) != expected:
+            missing = expected - len(rows)
+            print("REFUSING: the score cache holds %d rows and the corpus manifest has %d "
+                  "(%s). A partial cache describes part of the corpus, so any metric computed "
+                  "from it would be a number with a denominator nobody can see. Re-run "
+                  "scripts/score_pack.py until it reports the full count."
+                  % (len(rows), expected,
+                     "missing %d" % missing if missing > 0 else "%d extra" % -missing),
+                  file=sys.stderr)
+            return 2
+
     with open(args.model, "r", encoding="utf-8") as fh:
         model = json.load(fh)
     fitted = flag_threshold(model["thresholds"])
