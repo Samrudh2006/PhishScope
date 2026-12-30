@@ -112,6 +112,7 @@ def values():
         "held_p95": FORMATS["ms2"](held["p95_ms"]),
         "held_p99": FORMATS["ms2"](held["p99_ms"]),
         "held_out": FORMATS["count"](_field(metrics, "test_pooled.n", "metrics.json")),
+        "accuracy3": FORMATS["rate3"](_field(metrics, "test_pooled.accuracy", "metrics.json")),
         "spam_pct": FORMATS["pct1"](_field(metrics, "test_pooled.spam_detection_rate", "metrics.json")),
         # The header's alt text states both cross-corpus directions, so they come from the
         # file that measured them rather than from the sentence someone last typed.
@@ -210,6 +211,18 @@ CELLS = [
      "easy_ham {ham_easy_pct}, easy_ham_2 {ham_easy2_pct}, modern_ham {ham_modern_pct} "
      "({ham_modern_fp} of {ham_modern_n}), <b>hard_ham {ham_hard_pct}</b> "
      "({ham_hard_fp} of {ham_hard_n})"),
+    # Present-tense claims about the shipped model. These read as facts a reader may act on,
+    # so they are generated like the tables: a number in prose that nothing produces is the
+    # class that let "precision 0.953" survive the cutoff move that made it 0.959.
+    ("README.md", r"precision \d\.\d+ and recall\n", "precision {precision3} and recall\n"),
+    ("README.md", r"\| Precision \(`test_pooled\.precision`\) \| \d\.\d+ \|",
+     "| Precision (`test_pooled.precision`) | {precision3} |"),
+    ("README.md", r"\| Recall \(`test_pooled\.recall`\) \| \d\.\d+ \|",
+     "| Recall (`test_pooled.recall`) | {recall3} |"),
+    ("README.md", r"\| Accuracy \(`test_pooled\.accuracy`\) \| \d\.\d+ \|",
+     "| Accuracy (`test_pooled.accuracy`) | {accuracy3} |"),
+    ("README.md", r"better F1 than \d\.\d+ with a lower\nfalse-positive rate than \d+\.\d+%",
+     "better F1 than {f13} with a lower\nfalse-positive rate than {ham_pct}"),
     ("docs/METHOD.md", r"Thresholds: malicious >= \d+(?:\.\d+)?, suspicious >= \d+(?:\.\d+)?",
      "Thresholds: malicious >= {fit_malicious}, suspicious >= {fit_suspicious}"),
     ("docs/index.html", r"[\d.]+ ms median, [\d.]+ ms at p95",

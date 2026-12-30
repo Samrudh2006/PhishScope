@@ -40,7 +40,7 @@ FIXTURE = {
     "ham_hard_lo": "6.9%", "ham_hard_hi": "22.7%", "tests_count": "459",
     "fit_malicious": "47.5", "fit_suspicious": "37.5", "held_out": "5,112",
     "xcorpus_nazario_to_pot": "0.649", "xcorpus_pot_to_nazario": "0.851",
-    "spam_pct": "18.4%",
+    "spam_pct": "18.4%", "accuracy3": "0.922",
 }
 
 SAMPLES = [

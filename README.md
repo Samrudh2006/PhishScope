@@ -247,7 +247,7 @@ this does not replace any of them. PhishScope is the triage layer an analyst
 uses on a message that already arrived: it parses the `.eml` itself, recomputes
 the body hash, checks SPF, DKIM and DMARC from the headers it can see, extracts
 and scores every link, and gives one verdict with the evidence codes behind it.
-What it publishes that a mail gateway does not: precision 0.953 and recall
+What it publishes that a mail gateway does not: precision 0.959 and recall
 0.9095 on 5,112 held-out messages with a 1.36% ham false-positive rate, the same
 numbers on 582 modern legitimate messages it never saw, the cross-corpus cost
 reported in both directions, and a MISP event per finding that PyMISP parses.
@@ -474,10 +474,10 @@ Two test row sets appear in this README and they are not the same set. **5,112**
 | Metric | Value |
 | --- | ---: |
 | Messages (`test_pooled.n`) | 5,112 (3,094 phishing, 1,475 ham, 543 spam) |
-| Precision (`test_pooled.precision`) | 0.953 |
-| Recall (`test_pooled.recall`) | 0.917 |
+| Precision (`test_pooled.precision`) | 0.959 |
+| Recall (`test_pooled.recall`) | 0.909 |
 | F1 (`test_pooled.f1`) | 0.934 |
-| Accuracy (`test_pooled.accuracy`) | 0.923 |
+| Accuracy (`test_pooled.accuracy`) | 0.922 |
 | ROC AUC (`test_pooled.roc_auc`) | 0.975 |
 | Ham false-positive rate (`test_pooled.ham_false_positive_rate`) | 1.36% (20 of 1,475) |
 | Spam caught at the phishing threshold (`test_pooled.spam_detection_rate`) | 18.4% |
@@ -622,8 +622,8 @@ number saying it is worse.
 
 This repository's own corpus is not vendored (`data/pack` is fetched), so an
 apples-to-apples AutoGluon run on the 5,112-message split would have to rebuild the pack
-first. Until someone does that and reports a better F1 than 0.935 with a lower
-false-positive rate than 1.90%, the fitted weights stay. `docs/METHOD.md` records how the
+first. Until someone does that and reports a better F1 than 0.934 with a lower
+false-positive rate than 1.36%, the fitted weights stay. `docs/METHOD.md` records how the
 current model was fitted and what it was measured against.
 
 ## ATT&CK coverage, including what it does not cover
