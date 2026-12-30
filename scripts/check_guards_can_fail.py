@@ -107,6 +107,11 @@ CASES = [
     # any for the mutation.
     ("eval/results/predictions_test.csv", ["scripts/check_predictions_match_engine.py"],
      "csvfirst:score"),
+    # Timing and cost figures: a page that quotes a speed or a per-link cost has to fail when the
+    # measurement behind it moves, or the number is a memory of a run.
+    ("eval/results/engine_speed.json", ["scripts/check_engine_speed.py"], ["median_ms"]),
+    ("eval/results/url_cost.json", ["scripts/check_url_cost.py"], ["ms_per_link_median"]),
+    ("eval/results/ceiling_change.json", ["scripts/check_ceiling_change.py"], ["changed"]),
     # The test count the README states, against the suite it describes.
     ("README.md", ["scripts/check_test_count.py"],
      r"match:\*\*(\d+) tests\*\*, CI green"),

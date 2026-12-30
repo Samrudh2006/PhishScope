@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import os
 import subprocess
 import sys
@@ -83,6 +84,11 @@ def score_with(root: str, dest: str) -> list:
         return json.load(fh)
 
 
+CEILING_SENTENCE = re.compile(
+    r"(\d[\d,]*) of ([\d,]+) messages changed band, (\d[\d,]*) of them legitimate mail"
+    r"[^.]*?(\d[\d,]*) phishing")
+
+
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--old", help="path to a worktree of the engine before the change")
@@ -94,8 +100,37 @@ def main(argv=None) -> int:
             print("eval/results/ceiling_change.json is missing: run with --write")
             return 1
         committed = json.load(open(OUT))
-        print(f"ok  ceiling change on record: {committed['changed']} of {committed['scored']} "
-              f"held-out messages moved band, {committed['phishing_now_benign']} phishing among them")
+        # The file on its own proves nothing: printing its numbers back is what a report does.
+        # The claim a reader meets is the sentence in the README, so that sentence is compared
+        # with the file - the count that moved, the split it moved from, and the split of the
+        # ones that are now benign, which is a different number from the ones that moved.
+        sentence = CEILING_SENTENCE.search(open(os.path.join(ROOT, "README.md"),
+                                                encoding="utf-8").read())
+        if not sentence:
+            print("README no longer carries the ceiling-change sentence: nothing to compare, "
+                  "so this guard examined nothing")
+            return 1
+        moved, scored, ham, phishing = (int(value.replace(",", "")) for value in sentence.groups())
+        problems = []
+        if moved != committed["changed"]:
+            problems.append("README says %d messages changed band; %s says %d"
+                            % (moved, os.path.relpath(OUT, ROOT), committed["changed"]))
+        if scored != committed["scored"]:
+            problems.append("README says %s messages were scored; the file says %s"
+                            % (sentence.group(2), committed["scored"]))
+        if ham != committed["by_label"]["ham"]:
+            problems.append("README says %d of them are legitimate mail; the file says %d"
+                            % (ham, committed["by_label"]["ham"]))
+        if phishing != committed["by_label"]["phishing"]:
+            problems.append("README says %d are phishing; the file says %d"
+                            % (phishing, committed["by_label"]["phishing"]))
+        if problems:
+            for problem in problems:
+                print("  " + problem)
+            return 1
+        print(f"ok  ceiling change on record and in the README: {committed['changed']} of "
+              f"{committed['scored']} moved band, {committed['by_label']['ham']} of them "
+              f"legitimate mail, {committed['by_label']['phishing']} phishing")
         return 0
 
     if not args.old:
