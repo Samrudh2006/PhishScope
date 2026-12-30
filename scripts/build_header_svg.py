@@ -30,6 +30,12 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "scripts"))
 
 from check_header_svg import ALT_FIGURES, TEMPLATES, carries_a_figure  # noqa: E402
+try:
+    from phishscope.atomic_io import write_text
+except ImportError:  # run from scripts/ with the package not yet on the path
+    import os as _os, sys as _sys
+    _sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
+    from phishscope.atomic_io import write_text
 
 SVG = os.path.join(ROOT, "docs", "img", "PhishScope-header.svg")
 FIGURES = os.path.join(ROOT, "results", "figures.json")
@@ -90,8 +96,7 @@ def main() -> int:
     if not changes:
         print("header: %d drawn figures already match results/figures.json" % len(TEMPLATES))
     if changes and args.write:
-        with open(SVG, "w", encoding="utf-8") as fh:
-            fh.write(redrawn)
+        write_text(SVG, redrawn)
         print("wrote docs/img/PhishScope-header.svg")
 
     alt_values = [(name, figures.get(name)) for name in ALT_FIGURES]

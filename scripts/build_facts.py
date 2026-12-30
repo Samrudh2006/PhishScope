@@ -18,6 +18,12 @@ import json
 import os
 import re
 import sys
+try:
+    from phishscope.atomic_io import write_text
+except ImportError:  # run from scripts/ with the package not yet on the path
+    import os as _os, sys as _sys
+    _sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
+    from phishscope.atomic_io import write_text
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -677,10 +683,8 @@ def main() -> int:
                   % (len(n), len([k for k in os.listdir(args.results) if k.endswith(".json")])))
         return 1 if stale else 0
     os.makedirs(args.site, exist_ok=True)
-    with open(os.path.join(args.site, "llms.txt"), "w", encoding="utf-8") as fh:
-        fh.write(llms_txt(n))
-    with open(os.path.join(args.site, "facts.html"), "w", encoding="utf-8") as fh:
-        fh.write(facts_html(n))
+    write_text(os.path.join(args.site, "llms.txt"), llms_txt(n))
+    write_text(os.path.join(args.site, "facts.html"), facts_html(n))
     index_path = os.path.join(args.site, "index.html")
     if os.path.exists(index_path):
         import re
@@ -690,7 +694,7 @@ def main() -> int:
             html = re.sub(r'<script type="application/ld\+json">.*?</script>', block, html, flags=re.S)
         else:
             html = html.replace('</head>', block + "\n</head>")
-        open(index_path, "w", encoding="utf-8").write(html)
+        write_text(index_path, html)
     print(f"wrote {args.site}/llms.txt, {args.site}/facts.html and the console JSON-LD "
           f"(precision {n['precision']:.3f}, F1 {n['f1']:.3f}, modern_ham {pct(n['modern_rate'])})")
     return 0

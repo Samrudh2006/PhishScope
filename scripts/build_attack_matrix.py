@@ -24,6 +24,12 @@ if ROOT not in sys.path:
     # path and not the repository root, so `import phishscope` fails in a clone that
     # has not been installed - which is exactly how CI runs it.
     sys.path.insert(0, ROOT)
+try:
+    from phishscope.atomic_io import write_text
+except ImportError:  # run from scripts/ with the package not yet on the path
+    import os as _os, sys as _sys
+    _sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
+    from phishscope.atomic_io import write_text
 
 MAPPING = os.path.join(ROOT, "docs", "attack-mapping.json")
 METRICS = os.path.join(ROOT, "eval", "results", "metrics.json")
@@ -192,8 +198,7 @@ def main() -> int:
               % len(mapping["rows"]))
         return 0
 
-    with open(OUT, "w", encoding="utf-8") as handle:
-        handle.write(page)
+    write_text(OUT, page)
     print("wrote %s (%d rows)" % (os.path.relpath(OUT, ROOT), len(mapping["rows"])))
     return 0
 

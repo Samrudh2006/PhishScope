@@ -27,6 +27,12 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "scripts"))
 
 from check_relay_numbers import row  # noqa: E402
+try:
+    from phishscope.atomic_io import write_text
+except ImportError:  # run from scripts/ with the package not yet on the path
+    import os as _os, sys as _sys
+    _sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
+    from phishscope.atomic_io import write_text
 
 PAGE = os.path.join(ROOT, "docs", "EXTERNAL.md")
 RESULTS = os.path.join(ROOT, "eval", "results", "relay_rewrite.json")
@@ -82,8 +88,7 @@ def main() -> int:
             if old != new:
                 print("  page:   %s\n  wanted: %s" % (old, new), file=sys.stderr)
         return 1
-    with open(PAGE, "w", encoding="utf-8") as fh:
-        fh.write(page[:found.start()] + wanted + page[found.end():])
+    write_text(PAGE, page[:found.start()] + wanted + page[found.end():])
     print("wrote the relay table in docs/EXTERNAL.md")
     return 0
 

@@ -16,6 +16,12 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from phishscope.analyzer import analyze_bytes
 from phishscope.eml import parse_date
+try:
+    from phishscope.atomic_io import write_text
+except ImportError:  # run from scripts/ with the package not yet on the path
+    import os as _os, sys as _sys
+    _sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
+    from phishscope.atomic_io import write_text
 
 # The module list is read from docs/engine.js, which is what the page actually loads.
 # It used to be a second list kept here by hand, and it fell three modules behind
@@ -106,8 +112,7 @@ def main() -> int:
     }
     out_dir = os.path.join(args.site, "data")
     os.makedirs(out_dir, exist_ok=True)
-    with open(os.path.join(out_dir, "replay.json"), "w", encoding="utf-8") as fh:
-        json.dump(payload, fh)
+    write_text(os.path.join(out_dir, "replay.json"), json.dumps(payload))
     print(f"replay capture: {len(items)} messages {payload['counts']}")
     return 0
 

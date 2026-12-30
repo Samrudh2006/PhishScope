@@ -23,6 +23,12 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "docs", "img")
 sys.path.insert(0, ROOT)
+try:
+    from phishscope.atomic_io import write_text
+except ImportError:  # run from scripts/ with the package not yet on the path
+    import os as _os, sys as _sys
+    _sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
+    from phishscope.atomic_io import write_text
 
 INK = "#141826"
 ACCENT = "#E2542B"
@@ -262,8 +268,7 @@ def main() -> int:
     }
     for name, build in charts.items():
         path = os.path.join(OUT, name)
-        with open(path, "w", encoding="utf-8") as fh:
-            fh.write(build())
+        write_text(path, build())
         print(f"wrote docs/img/{name} ({os.path.getsize(path)} bytes)")
     return 0
 

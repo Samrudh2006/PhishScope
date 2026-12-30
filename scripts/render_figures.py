@@ -26,6 +26,13 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "results", "figures.json")
 
+try:
+    from phishscope.atomic_io import write_text
+except ImportError:  # run from scripts/ with the package not yet on the path
+    import os as _os, sys as _sys
+    _sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
+    from phishscope.atomic_io import write_text
+
 # (name, file, key, kind, note[, hub_name]). The key is resolved inside the file; the kind
 # decides how the value is written for a reader, and the same function formats both sides of
 # the check, so a value cannot disagree with its file over rounding. hub_name is the label the
@@ -194,9 +201,7 @@ def main() -> int:
     if "--check" in sys.argv[1:]:
         return check()
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
-    with open(OUT, "w", encoding="utf-8") as handle:
-        json.dump(build(), handle, indent=1)
-        handle.write("\n")
+    write_text(OUT, json.dumps(build(), indent=1) + "\n")
     print("wrote results/figures.json (%d figures)" % len(FIGURES))
     return 0
 

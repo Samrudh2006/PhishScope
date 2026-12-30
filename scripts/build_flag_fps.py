@@ -19,6 +19,12 @@ import argparse
 import json
 import os
 import sys
+try:
+    from phishscope.atomic_io import write_text
+except ImportError:  # run from scripts/ with the package not yet on the path
+    import os as _os, sys as _sys
+    _sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
+    from phishscope.atomic_io import write_text
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ROWS = os.path.join(ROOT, "eval", "results", "external_urls_rows.json")
@@ -114,8 +120,7 @@ def main() -> int:
     text = build()
     if args.write:
         os.makedirs(os.path.dirname(OUT), exist_ok=True)
-        with open(OUT, "w", encoding="utf-8") as fh:
-            fh.write(text)
+        write_text(OUT, text)
         print("wrote %s" % os.path.relpath(OUT, ROOT))
         return 0
     try:

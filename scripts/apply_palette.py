@@ -8,6 +8,12 @@ of every pair a reader actually reads.
 """
 
 import re
+try:
+    from phishscope.atomic_io import write_text
+except ImportError:  # run from scripts/ with the package not yet on the path
+    import os as _os, sys as _sys
+    _sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
+    from phishscope.atomic_io import write_text
 
 # The palette. Ground, surface, ink, rule, accent, and one state colour per verdict.
 PALETTE = {
@@ -62,7 +68,7 @@ def rewrite_css(path: str) -> None:
     s = s.replace("background: var(--navy);\n  color: #f4f1ea;\n  border-bottom: 1px solid #0b1524;",
                   "background: var(--surface);\n  color: var(--ink);\n  border-bottom: 2px solid var(--mustard);")
     s = s.replace("background: var(--navy); color: #f4f1ea;", "background: var(--ink); color: var(--paper);")
-    open(path, "w").write(s)
+    write_text(path, s)
     print("rewrote", path)
 
 
@@ -71,7 +77,7 @@ def rewrite_html(path: str) -> None:
     for old, new in LITERALS.items():
         s = s.replace(old, new)
         s = s.replace(old.upper(), new)
-    open(path, "w").write(s)
+    write_text(path, s)
     print("rewrote", path)
 
 
