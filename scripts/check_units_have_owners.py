@@ -39,6 +39,16 @@ ALLOWED = {
     # table states the percentage, which no generator writes into the page.
     "75.2 %": "eval/results/baseline_ablation.json modern_ham_false_positive_rate.full 0.7522",
     "26.7 %": "eval/results/baseline_ablation.json modern_ham_false_positive_rate.body 0.2668",
+    # The cross-corpus row states the bootstrap interval and the point estimate in prose. Both
+    # are measured; neither is written by a generator into that cell, so they are named here.
+    "10.4 %": "eval/results/cross_corpus.json pot_to_nazario.bootstrap.recall_at_fpr_1pct[0] 0.1043",
+    "19.1 %": "eval/results/cross_corpus.json pot_to_nazario.bootstrap.recall_at_fpr_1pct[1] 0.1913",
+    "2.1 %": "eval/results/cross_corpus.json nazario_to_pot.bootstrap.recall_at_fpr_1pct[0] 0.0212",
+    "4.6 %": "eval/results/cross_corpus.json nazario_to_pot.bootstrap.recall_at_fpr_1pct[1] 0.046",
+    "13.0 %": "eval/results/calibration.json pot_to_nazario.recall_at_fpr_1pct 0.1304",
+    "3.4 %": "eval/results/calibration.json nazario_to_pot.recall_at_fpr_1pct 0.0343",
+    # A confidence level, not a measurement: the page says which interval it is quoting.
+    "95 %": "a confidence level: 'the 95% Wilson interval' names the interval, not a figure",
 }
 
 UNITS = re.compile(r"(\d[\d,]*(?:\.\d+)?)\s?(ms|s|%|KB|MB)(?![\w])")
@@ -64,7 +74,10 @@ def prose(path: str) -> str:
 # rewritten; separating a record from a present-tense claim by regex is not something I can
 # do honestly, so the count is capped instead and lowering it is a commit.
 RATCHET = {
-    os.path.join(ROOT, "docs", "index.html"): 20,
+    # The served page is gated, not ratcheted: every number with a unit on it is either a value a
+    # generator renders or an entry in ALLOWED above. The cap is zero because the claim in the
+    # docstring is that the page is fully owned, and a cap of twenty made that claim false.
+    os.path.join(ROOT, "docs", "index.html"): 0,
     os.path.join(ROOT, "docs", "EXTERNAL.md"): 58,
     os.path.join(ROOT, "README.md"): 50,
 }
@@ -112,8 +125,15 @@ def main() -> int:
 
     problems = []
     for path, ceiling in RATCHET.items():
-        with open(path, encoding="utf-8") as fh:
-            text = fh.read()
+        if path.endswith(".html"):
+            # The page's raw text is mostly CSS and markup: "padding:0 28px" and a font-size list
+            # both read as numbers with a unit there. The page's prose is what the docstring
+            # claims is owned, so that is what the count reads - the same reading the guard
+            # already does above, rather than a second, looser one beside it.
+            text = prose(path)
+        else:
+            with open(path, encoding="utf-8") as fh:
+                text = fh.read()
         found = len(set(unowned_in(text, owned_numbers)))
         if found > ceiling:
             problems.append("%s: %d number(s) with a unit have no owner, the cap is %d - a new "

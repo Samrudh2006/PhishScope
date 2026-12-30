@@ -77,6 +77,14 @@ CASES = [
     ("scripts/check_all.py", ["scripts/check_test_runner.py"],
      {"replace": ('"-m", "pytest", "-q", "-p", "no:cacheprovider"',
                   '"-m", "unittest", "-q", "-p", "no:cacheprovider"')}),
+    # A typed figure in the served page's prose: the units guard's whole subject. The page is
+    # gated at zero unowned, so one typed number has to be red.
+    ("docs/index.html", ["scripts/check_units_have_owners.py"],
+     {"replace": ("modern_ham 1.05% &middot; 2 of 191", "modern_ham 3.31% &middot; 2 of 191")}),
+    # The ham count beside its rate: the guard now reads the page, so a count that disagrees with
+    # the committed row has to be red on the page as well as in the README.
+    ("docs/index.html", ["scripts/check_ham_fp_count.py"],
+     {"replace": ("modern_ham 1.05% &middot; 2 of 191", "modern_ham 1.05% &middot; 5 of 191")}),
     # The version token is a hash of the file it names, so the mutation is a token that is not
     # that hash. Anchored on the asset, because "?v=" alone matches every asset on the page.
     ("docs/console.html", ["scripts/check_asset_versions.py"],

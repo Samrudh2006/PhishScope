@@ -31,7 +31,11 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 # "28 of 1,475 ham", "(140 of 1,475)", "(5 of 191 held-out)". The total is what identifies the
 # population, so the count is read wherever it sits rather than only inside a bare parenthesis.
-COUNT = re.compile(r"(\d[\d,]*)\s+of\s+([\d,]{3,})")
+# Two digits is enough for a total: hard_ham has 70 rows, so "9 of 70" is a claim about a
+# measured population and a floor of three digits let it through unchecked. A total that is not
+# the pooled ham and not one of the slice sizes is skipped below, so a small total can only
+# match something this repository actually measures.
+COUNT = re.compile(r"(\d[\d,]*)\s+of\s+([\d,]{2,})")
 # A change row records a move ("13 -> 11 of 191") and is true forever, so it is not a claim
 # about today and is not checked against today's numbers.
 HISTORY = ("->", "\u2192")
@@ -82,6 +86,11 @@ def scan(lines, rel, ham, expected, rate, slices) -> tuple:
             before = line[:match.start()]
             nearest = list(RATE.finditer(before))
             rates = [nearest[-1].group(1)] if nearest else []
+            # "95% CI 4.0% to 17.5%, 6 of 70": the rate nearest the count is the top of an
+            # interval, not the rate beside it. A bound introduced by "to" or a dash is a bound,
+            # and comparing it with the committed rate would fail a line that is exactly right.
+            if rates and re.search(r"(?:\bto|[\u2013\u2014-])\s*$", before[:nearest[-1].start()]):
+                rates = []
             total = int(total_text.replace(",", ""))
             count = int(count_text.replace(",", ""))
             if total != ham and total in slices:
@@ -123,7 +132,9 @@ def main() -> int:
     rate = float(pooled["ham_false_positive_rate"])
     expected = round(rate * ham)
 
-    paths = [os.path.join(ROOT, "README.md")] + sorted(glob.glob(os.path.join(ROOT, "docs", "*.md")))
+    paths = ([os.path.join(ROOT, "README.md")]
+             + sorted(glob.glob(os.path.join(ROOT, "docs", "*.md")))
+             + [os.path.join(ROOT, "docs", "index.html")])
     slices = populations()
     problems = []
     checked = checked_slices = 0
