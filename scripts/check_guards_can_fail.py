@@ -78,6 +78,18 @@ CASES = [
     # A figure published from a results file: change the value and the renderer's --check has
     # to notice, or figures.json is a second copy of the numbers with nothing tying it back.
     ("results/figures.json", ["scripts/render_figures.py", "--check"], ["figures.0.computed"]),
+    # The prose claims that quote a threshold, a promise, or a cross-corpus number are guards
+    # too, and each one has to notice when the file it quotes moves.
+    ("phishscope/weights.json", ["scripts/check_threshold_claims.py"], ["thresholds.malicious"]),
+    ("eval/results/metrics.json", ["scripts/check_metrics_recompute.py"], ["test_pooled.f1"]),
+    # No case for check_relay_numbers yet: changing by_label.ham.after.flagged 13 -> 14 is
+    # accepted, because 14 is also the as-shipped cell in the same table, so the check finds the
+    # number somewhere and passes. That is worth investigating as a weakness in the check rather
+    # than papering over with a case that plants a number the page already carries.
+    ("eval/results/slice_transfer.json", ["scripts/check_slice_numbers.py"],
+     ["excluded_slice.at_line.recall", "packed_slice.at_line.recall"]),
+    ("eval/results/external_messages.json", ["scripts/check_external_numbers.py"],
+     ["cutoffs.malicious"]),
 ]
 
 
@@ -158,7 +170,7 @@ def _break(relative: str, spec) -> tuple[str | None, str]:
     return None, "none of %s holds a number" % ", ".join(spec)
 
 
-def guards_with_a_case() -> set:
+def guards_with_a_case(exercised: set | None = None) -> set:
     """Guard names that a case here, or a test, has been shown to make fail.
 
     A case in this file runs the guard against a broken artefact and requires a non-zero exit.
@@ -171,7 +183,11 @@ def guards_with_a_case() -> set:
         for part in command:
             base = os.path.basename(part)
             if base.startswith("check_") and base.endswith(".py"):
-                covered.add(base[:-3])
+                name = base[:-3]
+                # A case that skipped - because the artefact is absent, or because the field it
+                # names holds no number - has proved nothing, so it does not count as coverage.
+                if exercised is None or name in exercised:
+                    covered.add(name)
     tests = os.path.join(ROOT, "tests")
     for name in sorted(os.listdir(tests)) if os.path.isdir(tests) else []:
         if not name.endswith(".py"):
@@ -186,7 +202,7 @@ def guards_with_a_case() -> set:
     return covered
 
 
-def coverage_report() -> int:
+def coverage_report(exercised: set | None = None) -> int:
     """Which guards have never been shown to fail, against the list in check_all.json.
 
     A guard that has only ever passed has not had its failure path executed, and nobody knows
@@ -198,7 +214,7 @@ def coverage_report() -> int:
     import check_all  # noqa: E402  - the runner enumerates the guards
 
     every = {os.path.basename(path)[:-3] for path, _extra in check_all.guards()}
-    covered = guards_with_a_case()
+    covered = guards_with_a_case(exercised)
     uncovered = sorted(every - covered)
     config = check_all._config() or {}
     declared = sorted(config.get("no_failure_case") or [])
@@ -231,6 +247,7 @@ def main() -> int:
 
     checked = 0
     holes: list[str] = []
+    exercised: set = set()
     for relative, command, spec in CASES:
         path = os.path.join(ROOT, relative)
         if not os.path.exists(path):
@@ -257,6 +274,11 @@ def main() -> int:
             print("FAIL %s was not restored; the tree is dirty" % relative, file=sys.stderr)
             return 1
         checked += 1
+        if code != 0:
+            for part in command:
+                base = os.path.basename(part)
+                if base.startswith("check_") and base.endswith(".py"):
+                    exercised.add(base[:-3])
         if code == 0:
             holes.append(relative)
             print("FAIL %s: %s accepted a broken %s" % (relative, " ".join(command), what),
@@ -271,7 +293,7 @@ def main() -> int:
         print("every generator check rejects a broken artefact: %d of %d checked" % (checked, checked))
     # The case list proves the checks it covers can fail; the coverage line says how many guards
     # that is out of the whole suite, so the gap cannot quietly stop being mentioned.
-    coverage = coverage_report()
+    coverage = coverage_report(exercised)
     return 1 if (holes or coverage) else 0
 
 
