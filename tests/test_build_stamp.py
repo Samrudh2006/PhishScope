@@ -42,3 +42,22 @@ def test_the_page_shows_the_build_to_a_reader():
     with open(PAGE, encoding="utf-8") as fh:
         html = fh.read()
     assert "build.json" in html, "the page does not read its own build stamp"
+
+def test_the_named_commit_is_the_last_one_that_changed_the_pages():
+    """The stamp names a commit, and the claim is specific: the last one that touched a page.
+
+    A reader comparing it with the tip sees a commit that is many behind and concludes the
+    deploy is stale. It is not - the pages have not moved - and this test is what makes the
+    difference checkable rather than a matter of trust.
+    """
+    import subprocess
+
+    data = stamp()
+    last = subprocess.run(
+        ["git", "-C", ROOT, "log", "-1", "--format=%H", "--",
+         "docs/index.html", "docs/facts.html", "docs/console.html"],
+        capture_output=True, text=True).stdout.strip()
+    assert last, "git log found no commit that changed a page"
+    assert data["commit"] == last, (
+        "build.json names %s; the last commit that changed a page is %s"
+        % (data["commit"][:7], last[:7]))

@@ -39,15 +39,30 @@ def sha256(path: str) -> str:
         return hashlib.sha256(fh.read()).hexdigest()
 
 
-def head_commit() -> str:
-    result = subprocess.run(["git", "-C", ROOT, "rev-parse", "HEAD"], capture_output=True, text=True)
+def page_commit() -> str:
+    """The last commit that changed one of the published pages, not the commit at the tip.
+
+    The stamp used to name HEAD, which meant it went stale the moment anything else was
+    committed and then read as "the deploy is 41 commits behind" when the pages had not moved at
+    all. Naming the commit the pages came from is the claim a reader can check: the hashes beside
+    it are that commit's bytes.
+    """
+    result = subprocess.run(["git", "-C", ROOT, "log", "-1", "--format=%H", "--"] + list(PAGES),
+                            capture_output=True, text=True)
     if result.returncode != 0:
-        raise SystemExit("git rev-parse HEAD failed: " + result.stderr.strip())
-    return result.stdout.strip()
+        raise SystemExit("git log failed: " + result.stderr.strip())
+    commit = result.stdout.strip()
+    if commit:
+        return commit
+    head = subprocess.run(["git", "-C", ROOT, "rev-parse", "HEAD"],
+                          capture_output=True, text=True)
+    if head.returncode != 0:
+        raise SystemExit("git rev-parse HEAD failed: " + head.stderr.strip())
+    return head.stdout.strip()
 
 
 def main() -> int:
-    commit = head_commit()
+    commit = page_commit()
     stamp = {
         "commit": commit,
         "short": commit[:7],
@@ -56,6 +71,12 @@ def main() -> int:
         "files": {name: sha256(os.path.join(ROOT, name)) for name in PAGES
                   if os.path.exists(os.path.join(ROOT, name))},
         "how": "python3 scripts/stamp_build.py, run after the commit that changed the page",
+        # The field a reader needs and did not have: this names the last commit that changed
+        # these pages, not the commit at the tip. A site whose pages have not moved keeps its
+        # stamp while the branch moves on, which is correct and reads as stale unless the file
+        # says so. The pages themselves are checked against these hashes by check_live.
+        "means": ("the last commit that changed these pages; a branch that has moved without "
+                  "changing them keeps this stamp, so it is older than the tip by design"),
     }
     out = os.path.join(ROOT, "docs", "build.json")
     with open(out, "w", encoding="utf-8") as fh:
