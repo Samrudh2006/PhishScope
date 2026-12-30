@@ -37,8 +37,17 @@ DEFAULT_SOURCES = [
 ]
 
 
+# A message directory can hold a file that is not a message. The modern-mail fetch writes
+# MANIFEST.jsonl beside the .eml files it kept, and the packer took it as a message: it became
+# modern_ham:MANIFEST.jsonl in the pack, was scored as ham, and made the modern slice 582 rows
+# where the manifest says 581. A count disagreement that names itself in the row.
+NOT_A_MESSAGE = re.compile(r"(^MANIFEST\b|\.[jJ][sS][oO][nN][lL]?$)")
+
+
 def _iter_dir(path: str):
     for name in sorted(os.listdir(path)):
+        if NOT_A_MESSAGE.search(name):
+            continue
         full = os.path.join(path, name)
         if os.path.isfile(full):
             yield name, full
