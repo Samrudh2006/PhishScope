@@ -24,7 +24,6 @@
   "check_guards_can_fail",
   "check_misp_export",
   "check_no_agent_credit",
-  "check_predictions_match_engine",
   "check_promise",
   "check_readme_render",
   "check_readme_row_numbers",

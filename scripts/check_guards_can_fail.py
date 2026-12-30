@@ -99,6 +99,14 @@ CASES = [
     # same claim.
     ("docs/app.js", ["scripts/check_no_uplink.py"],
      "insert:^\s*\"use strict\";|fetch('https://example.com/collect');"),
+    # The provenance chain: a metrics file that records a different weights digest than the
+    # model on disk is a set of numbers describing a fit nobody can reproduce.
+    ("eval/results/metrics.json", ["scripts/check_fit_freshness.py"], ["fit.weights_digest"]),
+    # The predictions file against the engine: a score that is not what the engine produces for
+    # that message is the defect this guard exists for, and the first row is as good a row as
+    # any for the mutation.
+    ("eval/results/predictions_test.csv", ["scripts/check_predictions_match_engine.py"],
+     "csvfirst:score"),
     # The test count the README states, against the suite it describes.
     ("README.md", ["scripts/check_test_count.py"],
      r"match:\*\*(\d+) tests\*\*, CI green"),
@@ -158,6 +166,21 @@ def _break(relative: str, spec) -> tuple[str | None, str]:
         digit = text[index]
         broken = text[:index] + str((int(digit) + 1) % 10) + text[index + 1:]
         return broken, "digit %s at %d" % (digit, index)
+    if isinstance(spec, str) and spec.startswith("csvfirst:"):
+        # The first data row, without naming an id: a literal id in a case is a case that breaks
+        # when the corpus is rebuilt, and a broken case is worse than no case.
+        column = spec.split(":", 1)[1]
+        rows = list(csv.DictReader(io.StringIO(text)))
+        if not rows or column not in rows[0]:
+            return None, "no %s column" % column
+        header = list(rows[0].keys())
+        current = rows[0][column]
+        rows[0][column] = str(_bump(float(current))) if current else current
+        buffer = io.StringIO()
+        writer = csv.DictWriter(buffer, fieldnames=header)
+        writer.writeheader()
+        writer.writerows(rows)
+        return buffer.getvalue(), "first row %s %r" % (column, current)
     if isinstance(spec, str) and spec.startswith("csv:"):
         _, row_key, column = spec.split(":")
         rows = list(csv.DictReader(io.StringIO(text)))
@@ -200,7 +223,12 @@ def _break(relative: str, spec) -> tuple[str | None, str]:
     payload = json.loads(text)
     for candidate in spec:
         current = _walk(payload, candidate)
-        bumped = _bump(current)
+        if isinstance(current, str) and current:
+            # A digest or a fingerprint is a claim too: the freshness chain records which model
+            # and which feature set produced a number, so a changed character has to be caught.
+            bumped = current[:-1] + ("0" if current[-1] != "0" else "1")
+        else:
+            bumped = _bump(current)
         if bumped is not None:
             _set(payload, candidate, bumped)
             return json.dumps(payload, indent=2) + "\n", "%s %r->%r" % (candidate, current, bumped)
