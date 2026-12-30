@@ -73,8 +73,8 @@ def ci_checks() -> dict:
 
 
 def local_checks() -> set:
-    """Guards the runner executes itself."""
-    return {os.path.basename(path)[:-3] for path, _ in check_all.guards()}
+    """Guards the runner executes itself, in the repository being compared."""
+    return {os.path.basename(path)[:-3] for path, _ in check_all.guards(ROOT)}
 
 
 def mentions() -> dict:
@@ -146,7 +146,16 @@ def classify(ci: dict, local: set, declared: dict, seen: dict) -> dict:
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--json", action="store_true")
+    parser.add_argument("--root", default=None,
+                        help="compare a checkout other than this one, for the guard's own case")
     args = parser.parse_args(argv)
+    if args.root:
+        # Set once, before anything reads it, because every function below resolves ROOT at call
+        # time. A root that only some of them honoured would answer a plausible question about a
+        # mixture of two repositories.
+        global ROOT, CONFIG
+        ROOT = os.path.abspath(args.root)
+        CONFIG = os.path.join(ROOT, "scripts", "check_all.json")
 
     ci = ci_checks()
     # A workflow that invokes the runner runs every guard the runner enumerates, so the runner

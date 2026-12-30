@@ -316,6 +316,14 @@ def _break(relative: str, spec) -> tuple[str | None, str]:
 # commit). The guard runs against the throwaway repo with --repo, so the real index is never
 # touched: an index restored wrong leaves a checkout that looks clean and is not.
 TEMP_REPO_CASES = [
+    # The parity guard's subject is the distance between what CI runs and what the runner runs, so
+    # its case is a repository where that distance exists: a workflow naming a check that no
+    # runner, guard, test or declaration accounts for.
+    (["scripts/check_ci_parity.py", "--root", "{repo}"], {
+        ".github/workflows/ci.yml": (
+            "jobs:\n  guards:\n    steps:\n"
+            "      - run: python3 scripts/planted_check.py --check\n"),
+    }),
     (["scripts/check_no_build_output.py", "--repo", "{repo}"], ["build/lib/phishscope/planted.py"]),
     # The identity guard reads history, so the only mutation that proves it is a commit by
     # somebody else. A throwaway repository can carry one; this checkout cannot.

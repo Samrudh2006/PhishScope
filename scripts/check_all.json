@@ -10,7 +10,6 @@
   },
   "no_failure_case": [
     "build_sbom",
-    "check_ci_parity",
     "check_cited_sources",
     "check_console_browser",
     "check_guards_can_fail",

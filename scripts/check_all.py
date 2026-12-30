@@ -27,13 +27,21 @@ import tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CONFIG = os.path.join(ROOT, "scripts", "check_all.json")
-GUARD_DIRS = [d for d in ("scripts", "bench") if os.path.isdir(os.path.join(ROOT, d))]
+def _guard_dirs(root: str) -> list:
+    return [d for d in ("scripts", "bench") if os.path.isdir(os.path.join(root, d))]
 
 
-def _python_files(pattern: str) -> list:
+def _python_files(pattern: str, root: str | None = None) -> list:
+    """Files matching a pattern, in this checkout unless a root is named.
+
+    The root is a parameter because scripts/check_ci_parity.py has to be shown failing against a
+    repository that is not this one. It defaults to ROOT everywhere else, so a caller that does
+    not care cannot be given the wrong answer by forgetting to pass it.
+    """
+    base = root or ROOT
     found = []
-    for folder in GUARD_DIRS:
-        found += glob.glob(os.path.join(ROOT, folder, pattern))
+    for folder in _guard_dirs(base):
+        found += glob.glob(os.path.join(base, folder, pattern))
     return sorted(found)
 
 
@@ -50,7 +58,7 @@ def _supports(path: str, flag: str) -> bool:
         return False
 
 
-def guards() -> list:
+def guards(root: str | None = None) -> list:
     """Every check script, plus every renderer and builder that can verify without writing.
 
     The builders are here because CI runs four of them with --check and the runner used to
@@ -58,9 +66,9 @@ def guards() -> list:
     nothing about the SBOM CI was about to compare. A builder that answers --check is a check
     with a generator attached, and scripts/check_ci_parity.py fails when the two lists drift.
     """
-    found = [(p, []) for p in _python_files("check_*.py") if not p.endswith("check_all.py")]
+    found = [(p, []) for p in _python_files("check_*.py", root) if not p.endswith("check_all.py")]
     for pattern in ("render_*.py", "build_*.py"):
-        for path in _python_files(pattern):
+        for path in _python_files(pattern, root):
             if _supports(path, "--check"):
                 found.append((path, ["--check"]))
     return found
