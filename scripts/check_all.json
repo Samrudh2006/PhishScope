@@ -1,5 +1,20 @@
 {
  "self_test_floor": 5,
  "note": "the number of broken figures the self-test proves today; raising it is welcome, lowering it is a red build",
- "guard_floor": 49
+ "guard_floor": 49,
+ "no_subject_count": [
+  "scripts/build_facts.py",
+  "scripts/build_flag_fps.py",
+  "scripts/check_enrichment_sample.py",
+  "scripts/check_external_numbers.py",
+  "scripts/check_ham_fp_count.py",
+  "scripts/check_misp_export.py",
+  "scripts/check_predictions_match_engine.py",
+  "scripts/check_relay_numbers.py",
+  "scripts/check_slice_numbers.py",
+  "scripts/check_threshold_claims.py",
+  "scripts/render_relay_table.py",
+  "scripts/render_slice_table.py"
+ ],
+ "note_subject_count": "guards that do not yet print how many subjects they examined; removing a name is the fix, adding one is a regression"
 }

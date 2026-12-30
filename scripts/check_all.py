@@ -66,6 +66,14 @@ def guards() -> list:
     return found
 
 
+def _config() -> dict:
+    try:
+        with open(CONFIG, encoding="utf-8") as fh:
+            return json.load(fh)
+    except (OSError, ValueError):
+        return {}
+
+
 def _guard_floor() -> int:
     """How many guards must run. A glob finds a guard that is present; only a count
     notices one that has been deleted from the repository, which is the quieter
@@ -120,6 +128,7 @@ def run_all(verbose: bool = True) -> int:
     # that something is wrong and nothing about what, and a count line read on its own -
     # through a head, a tail or a summary someone pastes into a message - reads as green.
     failed: list[str] = []
+    no_subject: list[str] = []
     before = _tree_state()
     for path, extra in guards():
         result = _run(path, *extra)
@@ -135,9 +144,17 @@ def run_all(verbose: bool = True) -> int:
             print("FAIL %s" % name, file=sys.stderr)
             for line in (result.stdout + result.stderr).strip().splitlines()[-6:]:
                 print("     " + line, file=sys.stderr)
-        elif verbose:
+        else:
             tail = (result.stdout or result.stderr).strip().splitlines()
-            print("ok   %s%s" % (name, ("  " + tail[-1]) if tail else ""))
+            last = tail[-1] if tail else ""
+            # A guard that examined nothing is not a pass: it is a check that has lost its
+            # subject and will go on passing forever. Two did exactly that today - a canary
+            # test mutating a literal that no longer existed, and a unit guard whose word
+            # boundary never matched a percentage followed by a space.
+            if not re.search(r"\d", last):
+                no_subject.append(name)
+            if verbose:
+                print("ok   %s%s" % (name, ("  " + last) if tail else ""))
     # pytest, not unittest, because pytest is what CI runs and the two do not
     # collect the same tests: this suite has 292 pytest tests and unittest
     # discovers 44 of them, so a unittest run would have reported "44 tests" as a
@@ -174,6 +191,17 @@ def run_all(verbose: bool = True) -> int:
         print("FAIL the test suite  pytest is not installed, and it is the runner CI uses; "
               "unittest collects %d of these tests and would report a pass on the rest"
               % unittest_count(), file=sys.stderr)
+    known = set((_config() or {}).get("no_subject_count") or [])
+    for name in sorted(set(no_subject) - known):
+        failures += 1
+        failed.append(name)
+        print("FAIL %s  states no count of subjects examined, and it is not on the known list"
+              % name, file=sys.stderr)
+    for name in sorted(known - set(no_subject)):
+        failures += 1
+        failed.append(name)
+        print("FAIL %s  now states its subject count and is still on the known list - remove it, "
+              "so the list only ever shrinks" % name, file=sys.stderr)
     after = _tree_state()
     if after != before:
         changed = sorted({line[3:] for line in after.splitlines()} -
