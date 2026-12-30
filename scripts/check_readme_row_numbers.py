@@ -185,7 +185,13 @@ def source_numbers(repo: str, name: str, path: str, pointer: str, cache: dict) -
     if key in cache:
         return cache[key]
     target = repo
-    ref = "origin/main"
+    # A results file in this repository is read from the working tree, the same as the README:
+    # a commit that corrects a number and the file it cites have to be checkable together, and
+    # reading origin/main made that commit red until it was pushed and pushable only once it
+    # was green. Drift between main and the working tree is a different question and a
+    # different guard's job. A file in another repository is still read at this repository's
+    # pin for it, which is what the pin is for.
+    ref = WORKTREE
     # A lane that writes "phishscope/weights.json" inside phishscope means weights.json: the
     # path repeats the repository it is already in. Strip it rather than resolve a doubled path.
     own = os.path.basename(repo.rstrip("/"))
@@ -204,6 +210,15 @@ def source_numbers(repo: str, name: str, path: str, pointer: str, cache: dict) -
         ref = pin_of(repo, name) or "origin/main"
     raw = None
     for candidate in candidates:
+        if ref == WORKTREE:
+            # WORKTREE is not a git ref: the working tree is read from disk.
+            try:
+                with open(os.path.join(target, candidate), encoding="utf-8", errors="replace") as fh:
+                    raw = fh.read()
+                path = candidate
+                break
+            except OSError:
+                continue
         result = subprocess.run(["git", "-C", target, "show", "%s:%s" % (ref, candidate)],
                                 capture_output=True, text=True)
         if result.returncode == 0:

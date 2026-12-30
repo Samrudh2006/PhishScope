@@ -37,8 +37,8 @@ ALLOWED = {
     "3.3 s": "eval/results/console_browser.json engine_ready_ms 3285",
     # The ablation's modern_ham column is a rate per view, stored as a fraction; the comparison
     # table states the percentage, which no generator writes into the page.
-    "78.1 %": "eval/results/baseline_ablation.json modern_ham_false_positive_rate.full 0.7814",
-    "27.2 %": "eval/results/baseline_ablation.json modern_ham_false_positive_rate.body 0.2719",
+    "75.1 %": "eval/results/baseline_ablation.json modern_ham_false_positive_rate.full 0.7509",
+    "26.8 %": "eval/results/baseline_ablation.json modern_ham_false_positive_rate.body 0.268",
 }
 
 UNITS = re.compile(r"(\d[\d,]*(?:\.\d+)?)\s?(ms|s|%|KB|MB)(?![\w])")
@@ -70,8 +70,16 @@ RATCHET = {
 }
 
 
+# A change row records a move ("1.76% -> 1.63%") and is true forever; its numbers are history,
+# not claims about today, so they are not counted against the cap. The same rule the ham-count
+# check uses, for the same reason: a record must not be rewritten to keep a check green.
+HISTORY = ("->", "\u2192")
+
+
 def unowned_in(text: str, owned_numbers: set) -> list[str]:
     out = []
+    text = "\n".join(line for line in text.splitlines()
+                     if not any(mark in line for mark in HISTORY))
     for match in UNITS.finditer(text):
         hit = match.group(1) + " " + match.group(2)
         if hit in ALLOWED:

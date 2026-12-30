@@ -1,45 +1,65 @@
 {
  "cross_corpus": {
-  "pot_to_nazario": {
+  "nazario_to_pot": {
    "body": {
-    "f1": 0.0214,
-    "precision": 0.5769,
-    "recall": 0.0109,
-    "roc_auc": 0.4556
+    "f1": 0.0,
+    "precision": 0.0,
+    "recall": 0.0,
+    "roc_auc": 0.9562
    },
    "full": {
-    "f1": 0.0029,
+    "f1": 0.5087,
     "precision": 1.0,
-    "recall": 0.0015,
-    "roc_auc": 0.9922
+    "recall": 0.3411,
+    "roc_auc": 0.9974
+   },
+   "head": {
+    "f1": 0.0012,
+    "precision": 1.0,
+    "recall": 0.0006,
+    "roc_auc": 0.9998
+   }
+  },
+  "pot_to_nazario": {
+   "body": {
+    "f1": 0.02,
+    "precision": 0.56,
+    "recall": 0.0102,
+    "roc_auc": 0.4097
+   },
+   "full": {
+    "f1": 0.0015,
+    "precision": 1.0,
+    "recall": 0.0007,
+    "roc_auc": 0.9883
    },
    "head": {
     "f1": 0.0,
     "precision": 0.0,
     "recall": 0.0,
-    "roc_auc": 0.9966
+    "roc_auc": 0.9964
    }
   }
  },
  "modern_ham_false_positive_rate": {
   "body": {
-   "flagged": 158,
-   "n": 581,
-   "rate": 0.2719
+   "flagged": 156,
+   "n": 582,
+   "rate": 0.268
   },
   "full": {
-   "flagged": 454,
-   "n": 581,
-   "rate": 0.7814
+   "flagged": 437,
+   "n": 582,
+   "rate": 0.7509
   },
   "head": {
-   "flagged": 571,
-   "n": 581,
-   "rate": 0.9828
+   "flagged": 558,
+   "n": 582,
+   "rate": 0.9588
   }
  },
- "modern_rows": 581,
- "test_rows": 4925,
+ "modern_rows": 582,
+ "test_rows": 4921,
  "top_ham_tokens": [
   "2002",
   "localhost",
@@ -51,21 +71,21 @@
   "jul 2002",
   "taint",
   "taint org",
-  "sep 2002",
   "spamassassin",
+  "sep 2002",
   "spamassassin taint",
   "11 11",
-  "11",
-  "aug 2002",
   "dogma",
+  "slashnull",
   "dogma slashnull",
   "slashnull org",
-  "slashnull",
+  "11",
+  "aug 2002",
   "11 with",
   "list",
   "org",
-  "net",
-  "jmason"
+  "jmason",
+  "jmason org"
  ],
  "top_phishing_tokens": [
   "example com",
@@ -76,43 +96,43 @@
   "2006",
   "login example",
   "2005",
-  "account",
   "user",
-  "ms exchange",
+  "account",
   "user example",
   "for user",
-  "ms",
   "to user",
   "mail1",
+  "ms exchange",
   "domain com",
-  "example org",
   "2007",
-  "exchange",
+  "example org",
   "nobody",
-  "utf",
+  "ms",
+  "ebay",
+  "original to",
+  "your account",
   "paypal",
-  "outlook com",
-  "your account"
+  "bank"
  ],
- "train_rows": 11280,
+ "train_rows": 11284,
  "views": {
   "body": {
-   "f1": 0.9882,
-   "n": 4925,
-   "precision": 0.9881,
+   "f1": 0.988,
+   "n": 4921,
+   "precision": 0.9877,
    "recall": 0.9884,
    "roc_auc": 0.9975
   },
   "full": {
    "f1": 0.9984,
-   "n": 4925,
+   "n": 4921,
    "precision": 0.999,
    "recall": 0.9977,
    "roc_auc": 1.0
   },
   "head": {
    "f1": 1.0,
-   "n": 4925,
+   "n": 4921,
    "precision": 1.0,
    "recall": 1.0,
    "roc_auc": 1.0
