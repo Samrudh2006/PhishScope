@@ -134,6 +134,12 @@ CASES = [
     # - so the mutation has to exceed it rather than nudge it.
     ("docs/index.html", ["scripts/check_units_have_owners.py"],
      "insert:<body|<p>" + " ".join("%d KB" % n for n in range(40, 52)) + "</p>"),
+    # The README describes a committed capture of one live enrich run; change what the capture
+    # says and the description has to stop being true.
+    # The guard reads the registrar's first segment and the nameserver's domain, so the mutation
+    # has to land where it reads: a changed nameserver host changes the domain it compares.
+    ("docs/data/enrichment-samples.json", ["scripts/check_enrichment_sample.py"],
+     ["domains.0.sources.rdap.nameservers.0"]),
     # A promise is a floor, so the claim fails by going under it rather than over.
     ("phishscope/promise.json", ["scripts/check_promise.py"], ["down:precision_floor"]),
     # The test count the README states, against the suite it describes.

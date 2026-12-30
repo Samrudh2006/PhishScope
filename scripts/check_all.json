@@ -14,7 +14,6 @@
   "check_ci_parity",
   "check_cited_sources",
   "check_console_browser",
-  "check_enrichment_sample",
   "check_guards_can_fail",
   "check_misp_export",
   "check_svg_claims",
