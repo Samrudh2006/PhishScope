@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
 """The guards must run the test runner CI runs, and the count must be visible.
 
-unittest and pytest do not collect the same tests. This suite has 292 pytest
-tests; unittest discovers 44 of them, because most of the files are plain
-functions rather than TestCase classes. A "guards green" claim from a unittest
-run would have covered 15% of the suite, and its output ("44 tests") would have
+unittest and pytest do not collect the same tests. Most of the suite's files are
+plain functions rather than TestCase classes, so unittest discovers a fraction of
+what pytest collects: on the day this was written, 51 of 482. The ratio moves as
+the suite grows, so it is not quoted here as a fixed number - the guard prints the
+counts it measured on every run. A "guards green" claim from a unittest run would
+have covered about a tenth of the suite, and its output ("51 tests") would have
 looked like a pass.
 
 So: check_all must invoke pytest, and pytest must collect at least as many tests
