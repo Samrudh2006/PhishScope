@@ -80,15 +80,18 @@ it as a trade, not a free win.
 ## Why the text baseline wins on this corpus
 
 `scripts/baseline_ablation.py` refits the TF-IDF + logistic regression baseline
-on three views of the same messages and reports two things: its F1 on the 4,925
-held-out rows, and what it does to the 581 `modern_ham` messages it never saw.
+on three views of the same messages and reports two things: its F1 on the 4,921
+held-out rows, and what it does to the 582 `modern_ham` messages it never saw.
+Re-run on the current corpus (`eval/results/baseline_ablation.json`); the run scores 582
+modern rows where `eval/modern_ham_manifest.json` lists 581, and that one-row difference is
+recorded here rather than smoothed over.
 
 | View | F1 | ROC AUC | modern_ham flagged |
 | --- | ---: | ---: | ---: |
-| Headers only | 1.000 | 1.000 | 98.3% |
-| Headers and body | 0.998 | 1.000 | 78.1% |
-| Body only | 0.988 | 0.998 | 27.2% |
-| PhishScope | 0.954 | 0.987 | 4.1% |
+| Headers only | 1.000 | 1.000 | 95.9% |
+| Headers and body | 0.998 | 1.000 | 75.1% |
+| Body only | 0.988 | 0.998 | 26.8% |
+| PhishScope | 0.942 | 0.971 | 1.05% |
 
 Headers alone are enough for a perfect score, which means the separating signal
 is structural and era-specific rather than a judgement about the message. The
