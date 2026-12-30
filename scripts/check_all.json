@@ -1,27 +1,25 @@
 {
- "self_test_floor": 5,
- "note": "the number of broken figures the self-test proves today; raising it is welcome, lowering it is a red build",
- "guard_floor": 49,
- "no_subject_count": [],
- "note_subject_count": "guards that do not yet print how many subjects they examined; removing a name is the fix, adding one is a regression",
- "expected_dependencies": [],
- "excluded_ci": {
-  "scripts/check_live.py": "compares the page GitHub Pages serves, which lags the push; the live job in ci.yml runs it after the build instead"
- },
- "no_failure_case": [
-  "build_sbom",
-  "check_asset_versions",
-  "check_ci_parity",
-  "check_cited_sources",
-  "check_console_browser",
-  "check_guards_can_fail",
-  "check_misp_export",
-  "check_svg_claims",
-  "check_test_runner",
-  "render_external_table",
-  "render_published_numbers",
-  "render_relay_table",
-  "render_slice_table"
- ],
- "note_no_failure_case": "guards with no case that makes them fail yet; the list can only shrink, and a guard that gains a case must leave it in the same commit"
+  "self_test_floor": 5,
+  "note": "the number of broken figures the self-test proves today; raising it is welcome, lowering it is a red build",
+  "guard_floor": 49,
+  "no_subject_count": [],
+  "note_subject_count": "guards that do not yet print how many subjects they examined; removing a name is the fix, adding one is a regression",
+  "expected_dependencies": [],
+  "excluded_ci": {
+    "scripts/check_live.py": "compares the page GitHub Pages serves, which lags the push; the live job in ci.yml runs it after the build instead"
+  },
+  "no_failure_case": [
+    "build_sbom",
+    "check_ci_parity",
+    "check_cited_sources",
+    "check_console_browser",
+    "check_guards_can_fail",
+    "check_misp_export",
+    "check_svg_claims",
+    "render_external_table",
+    "render_published_numbers",
+    "render_relay_table",
+    "render_slice_table"
+  ],
+  "note_no_failure_case": "guards with no case that makes them fail yet; the list can only shrink, and a guard that gains a case must leave it in the same commit"
 }

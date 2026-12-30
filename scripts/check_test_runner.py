@@ -50,6 +50,19 @@ def main() -> int:
         runner = fh.read()
     if '"-m", "pytest"' not in runner:
         problems.append("scripts/check_all.py does not run pytest, so its green is not CI's green")
+    # A presence check cannot tell the suite run from a --version probe or a collect-only pass:
+    # the file holds three pytest invocations and any one of them keeps the string present. The
+    # line that runs the suite is the one with the cache plugin off, and that is the one to name.
+    # The collect-only pass turns the cache plugin off too, so the suite run is the line that has
+    # both the plugin flag and -q: one line, and the one a green claim comes from.
+    suite = [line for line in runner.splitlines()
+             if '"no:cacheprovider"' in line and '"-q"' in line]
+    if len(suite) != 1:
+        problems.append("scripts/check_all.py has %d suite invocations, expected exactly one"
+                        % len(suite))
+    elif '"pytest"' not in suite[0]:
+        problems.append("the suite invocation in scripts/check_all.py does not name pytest: %s"
+                        % suite[0].strip())
     if "tests (pytest)" not in runner:
         problems.append("scripts/check_all.py does not print the runner name beside the count")
     if problems:

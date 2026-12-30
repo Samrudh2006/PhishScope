@@ -71,6 +71,16 @@ CASES = [
     ("docs/facts.html", ["scripts/build_facts.py", "--check"], "text"),
     ("docs/FALSE-POSITIVES.md", ["scripts/build_flag_fps.py", "--check"], "text"),
     ("docs/engine/report.py", ["scripts/check_engine_copy.py"], "bytes"),
+    # The runner guard's subject is check_all.py's choice of runner, so the mutation is that
+    # choice: swap pytest for unittest and the guard has to go red. Nothing in the file's numbers
+    # is what it reads.
+    ("scripts/check_all.py", ["scripts/check_test_runner.py"],
+     {"replace": ('"-m", "pytest", "-q", "-p", "no:cacheprovider"',
+                  '"-m", "unittest", "-q", "-p", "no:cacheprovider"')}),
+    # The version token is a hash of the file it names, so the mutation is a token that is not
+    # that hash. Anchored on the asset, because "?v=" alone matches every asset on the page.
+    ("docs/console.html", ["scripts/check_asset_versions.py"],
+     {"regex": (r"(app\.js\?v=)[0-9a-f]{8}", r"\g<1>00000000")}),
     # The model file is the thing the published numbers are fitted to, so a change to it has to
     # make the freshness check red - otherwise every number on the page would describe a fit
     # nothing can reproduce.
@@ -185,6 +195,28 @@ def _bump(value):
     return round(value + 0.05, 6) if abs(value) < 1 else round(value + 1.0, 6)
 
 
+def _replace_once(text: str, old: str, new: str, pattern: bool = False) -> tuple[str | None, str]:
+    """Swap one occurrence, and refuse when the subject is not exactly one occurrence.
+
+    A replace that matches nothing is a mutation that changes nothing, and a replace that
+    matches twice mutates whatever came first - which may be something the guard does not read.
+    Both have to be loud, or a green run says nothing about the guard.
+    """
+    if pattern:
+        found = list(re.finditer(old, text))
+    else:
+        found = list(re.finditer(re.escape(old), text))
+    if not found:
+        return None, "no match for %r" % old
+    if len(found) > 1:
+        return None, "%r matches %d times; the case does not say which" % (old, len(found))
+    match = found[0]
+    broken = text[:match.start()] + (match.expand(new) if pattern else new) + text[match.end():]
+    line = text.count("\n", 0, match.start()) + 1
+    was = match.group(0)
+    return broken, "line %d: %r -> %r" % (line, was, broken.split("\n")[line - 1][:80])
+
+
 def _break(relative: str, spec) -> tuple[str | None, str]:
     """Return the altered file text and a description, or (None, reason)."""
     path = os.path.join(ROOT, relative)
@@ -255,6 +287,10 @@ def _break(relative: str, spec) -> tuple[str | None, str]:
         end = len(text) if end == -1 else end
         broken = text[:end] + "\n" + addition + text[end:]
         return broken, "inserted %r" % addition[:40]
+    if isinstance(spec, dict) and "replace" in spec:
+        return _replace_once(text, spec["replace"][0], spec["replace"][1])
+    if isinstance(spec, dict) and "regex" in spec:
+        return _replace_once(text, spec["regex"][0], spec["regex"][1], pattern=True)
     payload = json.loads(text)
     for candidate in spec:
         # A guard that promises a floor is not broken by raising the number above it: the claim
