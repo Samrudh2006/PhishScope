@@ -66,10 +66,24 @@ def main() -> int:
         "modern after": "%d" % modern_after["fp"],
     }
 
+    # The table is checked as whole rows, not as numbers that appear somewhere on the page.
+    # Checking presence let a mutated cell pass: "13 of 1,475" changed to 14 was accepted,
+    # because 14 of 1,475 is also the as-shipped cell two lines above. A number that is on the
+    # page but in the wrong row is the failure this guard exists to catch.
+    before_labels = {name: block["before"] for name, block in labels.items()}
+    after_labels = {name: block["after"] for name, block in labels.items()}
+    expected_rows = {
+        "as shipped": row("as shipped", before_labels),
+        "with the relay exemption": row("with the relay exemption", after_labels),
+    }
     missing = {name: needle for name, needle in required.items() if needle not in page}
+    for name, expected in expected_rows.items():
+        if expected not in page:
+            missing["table row %r" % name] = expected
     stale = [item for item in RETIRED if item in page]
 
-    print("relay figures checked: %d, retired figures checked: %d" % (len(required), len(RETIRED)))
+    print("relay figures checked: %d, table rows checked: %d, retired figures checked: %d"
+          % (len(required), len(expected_rows), len(RETIRED)))
     if missing:
         print("page does not carry the recomputed value:")
         for name, needle in missing.items():

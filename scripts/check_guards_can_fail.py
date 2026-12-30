@@ -82,10 +82,11 @@ CASES = [
     # too, and each one has to notice when the file it quotes moves.
     ("phishscope/weights.json", ["scripts/check_threshold_claims.py"], ["thresholds.malicious"]),
     ("eval/results/metrics.json", ["scripts/check_metrics_recompute.py"], ["test_pooled.f1"]),
-    # No case for check_relay_numbers yet: changing by_label.ham.after.flagged 13 -> 14 is
-    # accepted, because 14 is also the as-shipped cell in the same table, so the check finds the
-    # number somewhere and passes. That is worth investigating as a weakness in the check rather
-    # than papering over with a case that plants a number the page already carries.
+    # The relay table is compared row by row, so this mutation is the one that exposed the old
+    # presence check: 13 -> 14 in the exempted row used to be accepted because 14 is also the
+    # as-shipped cell above it.
+    ("eval/results/relay_rewrite.json", ["scripts/check_relay_numbers.py"],
+     ["by_label.ham.after.flagged"]),
     ("eval/results/slice_transfer.json", ["scripts/check_slice_numbers.py"],
      ["excluded_slice.at_line.recall", "packed_slice.at_line.recall"]),
     ("eval/results/external_messages.json", ["scripts/check_external_numbers.py"],

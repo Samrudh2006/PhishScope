@@ -33,7 +33,6 @@
   "check_promise",
   "check_readme_render",
   "check_readme_row_numbers",
-  "check_relay_numbers",
   "check_staged",
   "check_svg_claims",
   "check_test_count",
