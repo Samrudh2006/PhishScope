@@ -1,46 +1,46 @@
 {
  "after": {
-  "flagged": 2924,
-  "fp": 110,
-  "fpr": 0.0545,
+  "flagged": 2939,
+  "fp": 97,
+  "fpr": 0.0481,
   "neg": 2018,
   "pos": 3094,
-  "recall": 0.9095,
-  "tp": 2814
+  "recall": 0.9186,
+  "tp": 2842
  },
  "before": {
-  "flagged": 2934,
-  "fp": 120,
-  "fpr": 0.0595,
+  "flagged": 2940,
+  "fp": 98,
+  "fpr": 0.0486,
   "neg": 2018,
   "pos": 3094,
-  "recall": 0.9095,
-  "tp": 2814
+  "recall": 0.9186,
+  "tp": 2842
  },
  "by_label": {
   "ham": {
    "after": {
-    "flagged": 14,
-    "fp": 14,
-    "fpr": 0.0095,
+    "flagged": 13,
+    "fp": 13,
+    "fpr": 0.0088,
     "neg": 1475,
     "pos": 0,
     "recall": null,
     "tp": 0
    },
    "before": {
-    "flagged": 20,
-    "fp": 20,
-    "fpr": 0.0136,
+    "flagged": 14,
+    "fp": 14,
+    "fpr": 0.0095,
     "neg": 1475,
     "pos": 0,
     "recall": null,
     "tp": 0
    },
    "strict_after": {
-    "flagged": 14,
-    "fp": 14,
-    "fpr": 0.0095,
+    "flagged": 13,
+    "fp": 13,
+    "fpr": 0.0088,
     "neg": 1475,
     "pos": 0,
     "recall": null,
@@ -49,56 +49,56 @@
   },
   "phishing": {
    "after": {
-    "flagged": 2814,
+    "flagged": 2842,
     "fp": 0,
     "fpr": null,
     "neg": 0,
     "pos": 3094,
-    "recall": 0.9095,
-    "tp": 2814
+    "recall": 0.9186,
+    "tp": 2842
    },
    "before": {
-    "flagged": 2814,
+    "flagged": 2842,
     "fp": 0,
     "fpr": null,
     "neg": 0,
     "pos": 3094,
-    "recall": 0.9095,
-    "tp": 2814
+    "recall": 0.9186,
+    "tp": 2842
    },
    "strict_after": {
-    "flagged": 2814,
+    "flagged": 2842,
     "fp": 0,
     "fpr": null,
     "neg": 0,
     "pos": 3094,
-    "recall": 0.9095,
-    "tp": 2814
+    "recall": 0.9186,
+    "tp": 2842
    }
   },
   "spam": {
    "after": {
-    "flagged": 96,
-    "fp": 96,
-    "fpr": 0.1768,
+    "flagged": 84,
+    "fp": 84,
+    "fpr": 0.1547,
     "neg": 543,
     "pos": 0,
     "recall": null,
     "tp": 0
    },
    "before": {
-    "flagged": 100,
-    "fp": 100,
-    "fpr": 0.1842,
+    "flagged": 84,
+    "fp": 84,
+    "fpr": 0.1547,
     "neg": 543,
     "pos": 0,
     "recall": null,
     "tp": 0
    },
    "strict_after": {
-    "flagged": 96,
-    "fp": 96,
-    "fpr": 0.1768,
+    "flagged": 84,
+    "fp": 84,
+    "fpr": 0.1547,
     "neg": 543,
     "pos": 0,
     "recall": null,
@@ -109,18 +109,18 @@
  "by_source": {
   "modern_ham": {
    "after": {
-    "flagged": 0,
-    "fp": 0,
-    "fpr": 0.0,
+    "flagged": 1,
+    "fp": 1,
+    "fpr": 0.0052,
     "neg": 191,
     "pos": 0,
     "recall": null,
     "tp": 0
    },
    "before": {
-    "flagged": 4,
-    "fp": 4,
-    "fpr": 0.0209,
+    "flagged": 2,
+    "fp": 2,
+    "fpr": 0.0105,
     "neg": 191,
     "pos": 0,
     "recall": null,
@@ -130,22 +130,22 @@
   },
   "nazario_0": {
    "after": {
-    "flagged": 75,
+    "flagged": 78,
     "fp": 0,
     "fpr": null,
     "neg": 0,
     "pos": 91,
-    "recall": 0.8242,
-    "tp": 75
+    "recall": 0.8571,
+    "tp": 78
    },
    "before": {
-    "flagged": 75,
+    "flagged": 78,
     "fp": 0,
     "fpr": null,
     "neg": 0,
     "pos": 91,
-    "recall": 0.8242,
-    "tp": 75
+    "recall": 0.8571,
+    "tp": 78
    },
    "relay_points_applied": 0
   },
@@ -172,22 +172,22 @@
   },
   "nazario_2": {
    "after": {
-    "flagged": 366,
+    "flagged": 379,
     "fp": 0,
     "fpr": null,
     "neg": 0,
     "pos": 457,
-    "recall": 0.8009,
-    "tp": 366
+    "recall": 0.8293,
+    "tp": 379
    },
    "before": {
-    "flagged": 366,
+    "flagged": 379,
     "fp": 0,
     "fpr": null,
     "neg": 0,
     "pos": 457,
-    "recall": 0.8009,
-    "tp": 366
+    "recall": 0.8293,
+    "tp": 379
    },
    "relay_points_applied": 0
   },
@@ -214,43 +214,43 @@
   },
   "nazario_3": {
    "after": {
-    "flagged": 627,
+    "flagged": 641,
     "fp": 0,
     "fpr": null,
     "neg": 0,
     "pos": 693,
-    "recall": 0.9048,
-    "tp": 627
+    "recall": 0.925,
+    "tp": 641
    },
    "before": {
-    "flagged": 627,
+    "flagged": 641,
     "fp": 0,
     "fpr": null,
     "neg": 0,
     "pos": 693,
-    "recall": 0.9048,
-    "tp": 627
+    "recall": 0.925,
+    "tp": 641
    },
    "relay_points_applied": 0
   },
   "phishing_pot": {
    "after": {
-    "flagged": 1637,
+    "flagged": 1635,
     "fp": 0,
     "fpr": null,
     "neg": 0,
     "pos": 1721,
-    "recall": 0.9512,
-    "tp": 1637
+    "recall": 0.95,
+    "tp": 1635
    },
    "before": {
-    "flagged": 1637,
+    "flagged": 1635,
     "fp": 0,
     "fpr": null,
     "neg": 0,
     "pos": 1721,
-    "recall": 0.9512,
-    "tp": 1637
+    "recall": 0.95,
+    "tp": 1635
    },
    "relay_points_applied": 21
   },
@@ -265,9 +265,9 @@
     "tp": 0
    },
    "before": {
-    "flagged": 7,
-    "fp": 7,
-    "fpr": 0.0093,
+    "flagged": 5,
+    "fp": 5,
+    "fpr": 0.0067,
     "neg": 751,
     "pos": 0,
     "recall": null,
@@ -298,18 +298,18 @@
   },
   "spamassassin_hard_ham": {
    "after": {
-    "flagged": 8,
-    "fp": 8,
-    "fpr": 0.1143,
+    "flagged": 6,
+    "fp": 6,
+    "fpr": 0.0857,
     "neg": 70,
     "pos": 0,
     "recall": null,
     "tp": 0
    },
    "before": {
-    "flagged": 8,
-    "fp": 8,
-    "fpr": 0.1143,
+    "flagged": 6,
+    "fp": 6,
+    "fpr": 0.0857,
     "neg": 70,
     "pos": 0,
     "recall": null,
@@ -319,18 +319,18 @@
   },
   "spamassassin_spam": {
    "after": {
-    "flagged": 25,
-    "fp": 25,
-    "fpr": 0.1724,
+    "flagged": 23,
+    "fp": 23,
+    "fpr": 0.1586,
     "neg": 145,
     "pos": 0,
     "recall": null,
     "tp": 0
    },
    "before": {
-    "flagged": 27,
-    "fp": 27,
-    "fpr": 0.1862,
+    "flagged": 23,
+    "fp": 23,
+    "fpr": 0.1586,
     "neg": 145,
     "pos": 0,
     "recall": null,
@@ -340,18 +340,18 @@
   },
   "spamassassin_spam_2": {
    "after": {
-    "flagged": 71,
-    "fp": 71,
-    "fpr": 0.1784,
+    "flagged": 61,
+    "fp": 61,
+    "fpr": 0.1533,
     "neg": 398,
     "pos": 0,
     "recall": null,
     "tp": 0
    },
    "before": {
-    "flagged": 73,
-    "fp": 73,
-    "fpr": 0.1834,
+    "flagged": 61,
+    "fp": 61,
+    "fpr": 0.1533,
     "neg": 398,
     "pos": 0,
     "recall": null,
@@ -366,31 +366,31 @@
  "messages_with_list_headers": 1229,
  "modern_slice": {
   "after": {
-   "flagged": 1643,
-   "fp": 0,
-   "fpr": 0.0,
+   "flagged": 1642,
+   "fp": 1,
+   "fpr": 0.0067,
    "neg": 150,
    "pos": 1727,
-   "recall": 0.9514,
-   "tp": 1643
+   "recall": 0.9502,
+   "tp": 1641
   },
   "before": {
-   "flagged": 1647,
-   "fp": 4,
-   "fpr": 0.0267,
+   "flagged": 1643,
+   "fp": 2,
+   "fpr": 0.0133,
    "neg": 150,
    "pos": 1727,
-   "recall": 0.9514,
-   "tp": 1643
+   "recall": 0.9502,
+   "tp": 1641
   },
   "strict_after": {
-   "flagged": 1643,
-   "fp": 0,
-   "fpr": 0.0,
+   "flagged": 1642,
+   "fp": 1,
+   "fpr": 0.0067,
    "neg": 150,
    "pos": 1727,
-   "recall": 0.9514,
-   "tp": 1643
+   "recall": 0.9502,
+   "tp": 1641
   }
  },
  "n": 5112,
@@ -402,47 +402,47 @@
   },
   {
    "id": "phishing_pot:sample-10651.eml",
-   "score": 92,
+   "score": 99,
    "source": "phishing_pot"
   },
   {
    "id": "phishing_pot:sample-10662.eml",
-   "score": 92,
+   "score": 99,
    "source": "phishing_pot"
   },
   {
    "id": "phishing_pot:sample-10684.eml",
-   "score": 92,
+   "score": 99,
    "source": "phishing_pot"
   },
   {
    "id": "phishing_pot:sample-10751.eml",
-   "score": 92,
+   "score": 99,
    "source": "phishing_pot"
   },
   {
    "id": "phishing_pot:sample-10829.eml",
-   "score": 92,
+   "score": 99,
    "source": "phishing_pot"
   },
   {
    "id": "phishing_pot:sample-10962.eml",
-   "score": 92,
+   "score": 99,
    "source": "phishing_pot"
   },
   {
    "id": "phishing_pot:sample-11607.eml",
-   "score": 92,
+   "score": 99,
    "source": "phishing_pot"
   },
   {
    "id": "phishing_pot:sample-10484.eml",
-   "score": 91,
+   "score": 96,
    "source": "phishing_pot"
   },
   {
    "id": "phishing_pot:sample-1736.eml",
-   "score": 90,
+   "score": 92,
    "source": "phishing_pot"
   },
   {
@@ -472,32 +472,32 @@
   },
   {
    "id": "phishing_pot:sample-13159.eml",
-   "score": 44,
+   "score": 42,
    "source": "phishing_pot"
   },
   {
    "id": "phishing_pot:sample-13161.eml",
-   "score": 44,
+   "score": 42,
    "source": "phishing_pot"
   },
   {
    "id": "phishing_pot:sample-13138.eml",
-   "score": 38,
+   "score": 36,
    "source": "phishing_pot"
   },
   {
    "id": "phishing_pot:sample-13156.eml",
-   "score": 33,
+   "score": 31,
    "source": "phishing_pot"
   },
   {
    "id": "phishing_pot:sample-13162.eml",
-   "score": 33,
+   "score": 31,
    "source": "phishing_pot"
   },
   {
    "id": "phishing_pot:sample-13164.eml",
-   "score": 33,
+   "score": 31,
    "source": "phishing_pot"
   }
  ],
@@ -506,140 +506,30 @@
  "saved_false_positives": [
   {
    "codes": [
-    "spf_unaligned",
-    "return_path_mismatch",
-    "reply_to_mismatch",
-    "urgency_language"
-   ],
-   "id": "modern_ham:kafka-users-2024-05-f4566df69ebf.eml",
-   "new_score": 48,
-   "score": 60,
-   "source": "modern_ham"
-  },
-  {
-   "codes": [
     "risky_url",
-    "empty_body",
-    "return_path_mismatch",
-    "reply_to_mismatch",
-    "many_link_domains",
-    "html_only",
-    "link_only_body"
-   ],
-   "id": "spamassassin_spam_2:00215.0378888fa9823523e61a6b922a4e3b55",
-   "new_score": 47,
-   "score": 59,
-   "source": "spamassassin_spam_2"
-  },
-  {
-   "codes": [
-    "risky_url",
-    "dkim_unsigned",
-    "return_path_mismatch",
-    "reply_to_mismatch"
-   ],
-   "id": "modern_ham:kafka-users-2025-06-10175fe80cfe.eml",
-   "new_score": 44,
-   "score": 56,
-   "source": "modern_ham"
-  },
-  {
-   "codes": [
-    "risky_url",
-    "high_risk_link",
-    "return_path_mismatch"
-   ],
-   "id": "spamassassin_easy_ham:00155.22281cddbc29a93d630798e0aa97f725",
-   "new_score": 50,
-   "score": 55,
-   "source": "spamassassin_easy_ham"
-  },
-  {
-   "codes": [
-    "reward_language",
-    "return_path_mismatch",
-    "generic_greeting",
-    "subject_caps",
-    "urgency_language",
-    "suspicious_vocabulary",
-    "threat_language"
-   ],
-   "id": "spamassassin_spam:00480.a5931465ca6f5b22eff24943b5c8b17d",
-   "new_score": 50,
-   "score": 55,
-   "source": "spamassassin_spam"
-  },
-  {
-   "codes": [
-    "hidden_text",
-    "return_path_mismatch"
-   ],
-   "id": "modern_ham:flink-user-2025-06-eddaebf35f47.eml",
-   "new_score": 49,
-   "score": 54,
-   "source": "modern_ham"
-  },
-  {
-   "codes": [
-    "risky_url",
-    "high_risk_link",
-    "return_path_mismatch",
-    "html_only",
-    "multiple_risky_urls"
-   ],
-   "id": "spamassassin_spam_2:01163.1c25ecdd147c3f4eef84b13fa6061c9b",
-   "new_score": 48,
-   "score": 53,
-   "source": "spamassassin_spam_2"
-  },
-  {
-   "codes": [
-    "risky_url",
-    "reply_to_mismatch",
     "dmarc_none",
+    "reply_to_mismatch",
     "threat_language"
    ],
    "id": "modern_ham:flink-user-2024-05-1ccf6cc0ae69.eml",
-   "new_score": 47,
-   "score": 52,
+   "new_score": 46,
+   "score": 51,
    "source": "modern_ham"
-  },
-  {
-   "codes": [
-    "reward_language",
-    "return_path_mismatch",
-    "suspicious_vocabulary"
-   ],
-   "id": "spamassassin_easy_ham:00409.6219d28fb4f2ca0173e3f76acbbec8ce",
-   "new_score": 46,
-   "score": 51,
-   "source": "spamassassin_easy_ham"
-  },
-  {
-   "codes": [
-    "reward_language",
-    "return_path_mismatch",
-    "suspicious_vocabulary"
-   ],
-   "id": "spamassassin_spam:00228.cf58326ab05a757c7e759acc8d6b360d",
-   "new_score": 46,
-   "score": 51,
-   "source": "spamassassin_spam"
   }
  ],
  "split": "test",
  "strict_variant": {
   "after": {
-   "flagged": 2924,
-   "fp": 110,
-   "fpr": 0.0545,
+   "flagged": 2939,
+   "fp": 97,
+   "fpr": 0.0481,
    "neg": 2018,
    "pos": 3094,
-   "recall": 0.9095,
-   "tp": 2814
+   "recall": 0.9186,
+   "tp": 2842
   },
   "lost_true_positives": 0,
   "rule": "same, but the list domain must also appear in a Received header",
-  "saved_false_positives": 10
+  "saved_false_positives": 1
  }
 }

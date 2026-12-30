@@ -122,8 +122,19 @@ def apply_model(rows: list[dict], model: dict | None) -> list[dict]:
             weight = weights.get(code)
             if weight is not None:
                 z += weight * points
-        from .scoring import finalize_score
+        from .scoring import Finding, evidence_ceiling, finalize_score
         score = finalize_score(set(row.get("features", {})), z, model)
+        # The shipped engine applies the evidence ceiling; this path did not, so a
+        # re-derived score could call a message malicious when the product calls it
+        # suspicious. Same findings, same rule, or the number is not the product's.
+        findings = [
+            Finding(code=code, note="", points=points, category="",
+                    contribution=(weights.get(code) or 0.0) * points)
+            for code, points in (row.get("features") or {}).items()
+        ]
+        ceiling = evidence_ceiling(findings, model)
+        if ceiling is not None:
+            score = min(score, ceiling)
         verdict = "malicious" if score >= thresholds.get("malicious", 70) else (
             "suspicious" if score >= thresholds.get("suspicious", 40) else "benign")
         out.append({**row, "score": score, "verdict": verdict})

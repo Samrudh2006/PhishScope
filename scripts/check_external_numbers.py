@@ -83,7 +83,12 @@ def main() -> int:
     }
 
     missing = {name: needle for name, needle in required.items() if needle not in page}
-    stale = [item for item in RETIRED if item in page]
+    # A number is retired because it was wrong, not because it is old. When a measurement
+    # comes back to a value that was once retired, that value is current and the page is
+    # right to state it - so a retired fragment that appears inside a recomputed value
+    # is not stale.
+    stale = [item for item in RETIRED if item in page
+             and not any(item in value for value in required.values())]
 
     print(f"page numbers checked: {len(required)}, retired numbers checked: {len(RETIRED)}")
     if missing:

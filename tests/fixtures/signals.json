@@ -221,7 +221,9 @@
   "label": "phish",
   "path": "tests/fixtures/signals/phish-reply_to_freemail.eml",
   "score": 9,
-  "source": "phishing_pot:sample-1027.eml"
+  "source": "phishing_pot:sample-1027.eml",
+  "source_id": "nazario_1:phishing1.mbox#280",
+  "note": "a real held-out phishing message where reply_to_freemail fires and the message reads malicious (score 67); re-recorded when the cutoff moved 50 -> 51"
  },
  "phish:reply_to_mismatch": {
   "code": "reply_to_mismatch",
@@ -340,7 +342,9 @@
   "label": "phish",
   "path": "tests/fixtures/signals/phish-threat_language.eml",
   "score": 100,
-  "source": "phishing_pot:sample-10011.eml"
+  "source": "phishing_pot:sample-10011.eml",
+  "source_id": "nazario_0:phishing0.mbox#5",
+  "note": "a real held-out phishing message where threat_language fires and the message reads malicious (score 100); re-recorded when the cutoff moved 50 -> 51"
  },
  "phish:urgency_language": {
   "code": "urgency_language",
@@ -354,6 +358,15 @@
   "label": "phish",
   "path": "tests/fixtures/signals/phish-zero_width.eml",
   "score": 100,
-  "source": "phishing_pot:sample-10505.eml"
+  "source": "phishing_pot:sample-10505.eml",
+  "source_id": "phishing_pot:sample-1602.eml",
+  "note": "a real held-out phishing message where zero_width fires and the message reads malicious (score 77); re-recorded when the cutoff moved 50 -> 51"
+ },
+ "phish-list_relay_exempt": {
+  "label": "phish",
+  "code": "list_relay_exempt",
+  "path": "tests/fixtures/signals/phish-list_relay_exempt.eml",
+  "source_id": "phishing_pot:sample-1736.eml",
+  "note": "a real list-forwarded phishing message: the exemption fires and the message still scores 92"
  }
 }

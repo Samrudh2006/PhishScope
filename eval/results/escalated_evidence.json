@@ -12,72 +12,72 @@
   },
   "sets": {
     "ceas_ham": {
-      "any_link_share": 0.7186,
+      "any_link_share": 0.6033,
       "at_no_model_constant": {
-        "count": 37,
+        "count": 28,
         "line": 70.0,
-        "share": 0.0021
+        "share": 0.0016
       },
       "errors": 0,
-      "escalated": 899,
+      "escalated": 605,
       "label": "ceas_ham",
-      "no_link_share": 0.2814,
+      "no_link_share": 0.3967,
       "shares": {
-        "credential_request": 0.0445,
-        "fake_reply": 0.1457,
-        "generic_greeting": 0.0078,
-        "high_risk_link": 0.1947,
-        "reward_language": 0.3393,
-        "risky_url": 0.7186,
-        "subject_caps": 0.0056,
-        "suspicious_vocabulary": 0.2659,
-        "urgency_language": 0.0868
+        "credential_request": 0.0661,
+        "fake_reply": 0.0281,
+        "generic_greeting": 0.0099,
+        "high_risk_link": 0.2694,
+        "reward_language": 0.4826,
+        "risky_url": 0.6033,
+        "subject_caps": 0.005,
+        "suspicious_vocabulary": 0.3074,
+        "urgency_language": 0.0843
       }
     },
     "ceas_spam": {
-      "any_link_share": 0.2188,
+      "any_link_share": 0.1692,
       "at_no_model_constant": {
-        "count": 209,
+        "count": 0,
         "line": 70.0,
-        "share": 0.0096
+        "share": 0.0
       },
       "errors": 0,
-      "escalated": 352,
+      "escalated": 331,
       "label": "ceas_spam",
-      "no_link_share": 0.7812,
+      "no_link_share": 0.8308,
       "shares": {
-        "credential_request": 0.5909,
-        "fake_reply": 0.0028,
-        "generic_greeting": 0.0114,
-        "high_risk_link": 0.0028,
-        "reward_language": 0.1932,
-        "risky_url": 0.2188,
-        "subject_caps": 0.0114,
-        "suspicious_vocabulary": 0.7244,
-        "urgency_language": 0.6108
+        "credential_request": 0.6284,
+        "fake_reply": 0.003,
+        "generic_greeting": 0.0121,
+        "high_risk_link": 0.0,
+        "reward_language": 0.2054,
+        "risky_url": 0.1692,
+        "subject_caps": 0.0121,
+        "suspicious_vocabulary": 0.7281,
+        "urgency_language": 0.6405
       }
     },
     "nigerian_fraud": {
-      "any_link_share": 0.0759,
+      "any_link_share": 0.073,
       "at_no_model_constant": {
-        "count": 26,
+        "count": 24,
         "line": 70.0,
-        "share": 0.0078
+        "share": 0.0072
       },
       "errors": 0,
-      "escalated": 1805,
+      "escalated": 1712,
       "label": "nigerian_fraud",
-      "no_link_share": 0.9241,
+      "no_link_share": 0.927,
       "shares": {
-        "credential_request": 0.0055,
-        "fake_reply": 0.0111,
-        "generic_greeting": 0.0992,
-        "high_risk_link": 0.0127,
-        "reward_language": 0.9812,
-        "risky_url": 0.0759,
-        "subject_caps": 0.4277,
-        "suspicious_vocabulary": 0.8648,
-        "urgency_language": 0.4377
+        "credential_request": 0.0053,
+        "fake_reply": 0.0076,
+        "generic_greeting": 0.1016,
+        "high_risk_link": 0.0134,
+        "reward_language": 0.9901,
+        "risky_url": 0.073,
+        "subject_caps": 0.4071,
+        "suspicious_vocabulary": 0.8697,
+        "urgency_language": 0.4171
       }
     }
   },

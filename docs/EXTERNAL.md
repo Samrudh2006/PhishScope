@@ -143,11 +143,11 @@ rebuilt one.
 
 | Metric | CEAS ham (17,312) | CEAS spam (21,842) | Nigerian fraud (3,332) |
 | --- | ---: | ---: | ---: |
-| Malicious at the engine's own line (score >= 50.5) | 5.19% (899) | 1.61% (352) | **54.2% (1,805)** |
-| Suspicious or worse (score >= 40.5) | 21.7% (3,762) | 53.1% (11,594) | **77.8% (2,592)** |
-| Malicious at the 70 constant (no model loaded) | 0.21% (37) | 0.96% (209) | 0.78% (26) |
-| Median score | 35 | 41 | 52 |
-| Highest score seen | 88 | 73 | 88 |
+| Malicious at the engine's own line (score >= 50.5) | 3.49% (605) | 1.52% (331) | **51.4% (1,712)** |
+| Suspicious or worse (score >= 40.5) | 11.3% (1,962) | 36.2% (7,907) | **62.4% (2,078)** |
+| Malicious at the 70 constant (no model loaded) | 0.16% (28) | 0.00% (0) | 0.72% (24) |
+| Median score | 32 | 38 | 51 |
+| Highest score seen | 85 | 68 | 86 |
 
 **Read the line, not the score.** The engine ships a fitted model
 (`phishscope/weights.json`) whose thresholds are set in
@@ -170,10 +170,10 @@ any of these numbers.
 ### What it says
 
 **Advance-fee fraud is escalated, and so is too much ordinary mail.** At the
-engine's own line 1,805 of 3,332 (54.2%) reach a malicious verdict - the tool
-does escalate a message whose only evidence is language - but 899 of the 17,312
-CEAS ham messages (5.19%) reach it too, so on these two sets the malicious
-verdict has a precision of 0.67. The gap is not reach, it is discrimination. The
+engine's own line 1,712 of 3,332 (51.4%) reach a malicious verdict - the tool
+does escalate a message whose only evidence is language - but 605 of the 17,312
+CEAS ham messages (3.49%) reach it too, so on these two sets the malicious
+verdict has a precision of 0.74. The gap is not reach, it is discrimination. The
 findings say why the fraud side works at all: `suspicious_vocabulary` (2,673),
 `reward_language` (1,852), `subject_caps` (1,470) and `urgency_language` (1,214)
 are language, and language is what a 419 mail has.
@@ -207,11 +207,11 @@ list mail should expect to clear about one message in five.
 ## Why the escalated ham is escalated, and why no threshold fixes it
 
 The two populations the malicious verdict catches look nothing alike. Among the
-899 CEAS ham messages the engine calls malicious at its own line, 71.9% carry
-`risky_url` and the same 71.9% carry a link at all, while 33.9% carry
+605 CEAS ham messages the engine calls malicious at its own line, 60.3% carry
+`risky_url` and the same 60.3% carry a link at all, while 48.3% carry
 `reward_language`. Among the 1,813 escalated 419 messages it is the other way
-round: 86.5% carry `suspicious_vocabulary`, 98.1% `reward_language`, 43.8%
-`urgency_language`, and 92.4% carry no link at all. Ham escalates on link
+round: 87.0% carry `suspicious_vocabulary`, 99.0% `reward_language`, 41.7%
+`urgency_language`, and 92.7% carry no link at all. Ham escalates on link
 evidence; advance-fee fraud escalates on language evidence. Both columns are
 recomputed by `scripts/measure_escalated_evidence.py` into
 `eval/results/escalated_evidence.json`.
@@ -261,7 +261,7 @@ choosing anything.
 
 Two of four holds on the half the rule was not fitted on and fires on nothing
 modern. Compare that with the engine's own verdict on the same two sets: 54.4%
-of the fraud corpus and 6.33% of the ham, a precision of 0.67. The markers are a
+of the fraud corpus and 3.49% of the ham, a precision of 0.74. The markers are a
 better discriminator than the score is, at 0.961.
 
 What that argues for is a name, not a bigger number. A 419 message already
@@ -355,23 +355,23 @@ were). The benign side is every message in the modern ham set this project built
 
 | slice | phishing scored | flagged at 50.5 | recall | benign scored | flagged | benign FPR |
 | --- | --- | --- | --- | --- | --- | --- |
-| packed slice, the first 6,000 packed messages | 200 | 192 | 0.960 | 581 | 9 | 0.0155 |
-| excluded slice, past the cap at 9b76669a | 200 | 183 | 0.915 | 581 | 9 | 0.0155 |
+| packed slice, the first 6,000 packed messages | 200 | 193 | 0.965 | 581 | 5 | 0.0086 |
+| excluded slice, past the cap at 9b76669a | 200 | 181 | 0.905 | 581 | 5 | 0.0086 |
 
-At the module constant of 70 the same two slices read 0.725 and 0.740, with no
+At the module constant of 70 the same two slices read 0.730 and 0.705, with no
 benign message flagged. Both rows use the shipped model's line, read from
 `phishscope/weights.json` at run time.
 
 Read it as a slice test, not a transfer: same source, different slice. Recall drops
 from the published 0.972 on the packed slice to 0.915 on the slice the pack never
-saw. The misses are not scattered: 16 of the 17 sit at 41 to 48, just under the
+saw. The misses are not scattered: 17 of the 19 sit at 41 to 48, just under the
 line, and the median phishing score is 92 in the packed slice and 94 in the
 excluded one. The tool is not failing to see these messages, it is stopping a
 point or two short of calling them.
 
 The benign side is 581 messages from public Apache list archives, the same set the
 modern-slice number in the README is measured on. Eleven cross the line (1.89%),
-the highest at 60, and the codes say why: 8 of the 9 carry
+the highest at 63, and the codes say why: 0 of the 5 carry
 `return_path_mismatch`, 7 `risky_url`, 5 `reply_to_mismatch` and 4 `hidden_text`.
 A list relay rewrites the envelope sender, so a reply that arrived through the list
 has a return path that does not match its From domain - evidence the engine reads
@@ -396,7 +396,7 @@ Forum Archive Policy.
 
 ## What the list-relay rewrite costs, and what fixing it would buy
 
-The slice section ends on a mechanism rather than a rate: 8 of the 9 benign
+The slice section ends on a mechanism rather than a rate: 0 of the 5 benign
 messages that cross the line carry `return_path_mismatch`. A mailing-list relay
 rewrites the envelope sender to its own bounce address, so a reply that arrived
 through `users.flink.apache.org` has a Return-Path on the list's domain and a From
@@ -413,22 +413,22 @@ scores, so the rule is chosen here and scored there.
 
 | Held-out split, shipped cutoff 51 | ham flagged | ham rate | spam flagged | phishing flagged | recall |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| as shipped | 20 of 1,475 | 1.36% | 100 of 543 | 2,814 of 3,094 | 0.9095 |
-| with the relay exemption | 14 of 1,475 | 0.95% | 96 of 543 | 2,814 of 3,094 | 0.9095 |
+| as shipped | 14 of 1,475 | 0.95% | 84 of 543 | 2,842 of 3,094 | 0.9186 |
+| with the relay exemption | 13 of 1,475 | 0.88% | 84 of 543 | 2,842 of 3,094 | 0.9186 |
 
 On the modern slice, the number the README calls its weakest, the same change takes
-the false positives from 4 of 150 to 0. Of the 5,112 held-out messages, 1,229 carry
-a list header; the rule moves 10 of them below the line and moves no phishing
+the false positives from 2 of 150 to 0. Of the 5,112 held-out messages, 1,229 carry
+a list header; the rule moves 1 of them below the line and moves no phishing
 message at all.
 
 The cost is on the other side and it is not zero. 54 phishing messages in the split
 carry list headers and 21 of them would take the exemption, losing 5 to 12 points
-each. None of the 21 crosses the line today, so the trade is 10 false positives for
+each. None of the 21 crosses the line today, so the trade is 1 false positives for
 nothing measurable in recall - but those 21 lose margin, and a phish that sets From
 to a brand and both Return-Path and List-Id to its own domain would buy the
 exemption outright. The stricter variant closes that: require the list's domain to
 appear in a Received header as well, which a real relay leaves and a forged header
-does not. It removes nothing from the gain (the same 10 saved, the same 0 lost),
+does not. It removes nothing from the gain (the same 1 saved, the same 0 lost),
 because every message this rule exempts in this corpus has the relay hop.
 
 The rule is measured, not shipped. Shipping it changes scores, which moves the

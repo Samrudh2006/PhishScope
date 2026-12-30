@@ -2,7 +2,7 @@
  "cutoff": 51,
  "population": "held-out test-split phishing messages",
  "n_phishing_test": 3094,
- "n_flagged_at_cutoff": 2814,
+ "n_flagged_at_cutoff": 2842,
  "generated_by": "scripts/record_canaries.py --write-carriers",
  "codes": {
   "brand_from_freemail": {
@@ -23,23 +23,23 @@
   },
   "display_name_email_mismatch": {
    "top_group": 13,
-   "top_group_and_flagged": 13
+   "top_group_and_flagged": 11
   },
   "dkim_fail": {
    "top_group": 2,
    "top_group_and_flagged": 2
   },
   "dkim_unsigned": {
-   "top_group": 2,
-   "top_group_and_flagged": 2
+   "top_group": 1,
+   "top_group_and_flagged": 1
   },
   "dmarc_fail": {
    "top_group": 63,
    "top_group_and_flagged": 63
   },
   "dmarc_none": {
-   "top_group": 2,
-   "top_group_and_flagged": 2
+   "top_group": 1,
+   "top_group_and_flagged": 1
   },
   "empty_body": {
    "top_group": 8,
@@ -47,39 +47,47 @@
   },
   "generic_greeting": {
    "top_group": 3,
-   "top_group_and_flagged": 1
+   "top_group_and_flagged": 0
   },
   "hidden_text": {
    "top_group": 133,
    "top_group_and_flagged": 120
   },
   "html_only": {
-   "top_group": 20,
-   "top_group_and_flagged": 1
+   "top_group": 15,
+   "top_group_and_flagged": 0
   },
   "link_only_body": {
-   "top_group": 37,
-   "top_group_and_flagged": 14
+   "top_group": 30,
+   "top_group_and_flagged": 13
   },
   "no_auth_headers": {
    "top_group": 5,
    "top_group_and_flagged": 0
   },
+  "null_return_path": {
+   "top_group": 1,
+   "top_group_and_flagged": 1
+  },
   "reply_to_freemail": {
    "top_group": 8,
-   "top_group_and_flagged": 6
+   "top_group_and_flagged": 5
+  },
+  "return_path_mismatch": {
+   "top_group": 45,
+   "top_group_and_flagged": 30
   },
   "reward_language": {
    "top_group": 292,
-   "top_group_and_flagged": 288
+   "top_group_and_flagged": 292
   },
   "risky_attachment": {
    "top_group": 2,
    "top_group_and_flagged": 2
   },
   "risky_url": {
-   "top_group": 1497,
-   "top_group_and_flagged": 1417
+   "top_group": 1482,
+   "top_group_and_flagged": 1427
   },
   "spf_fail": {
    "top_group": 290,
@@ -90,8 +98,8 @@
    "top_group_and_flagged": 0
   },
   "spf_none": {
-   "top_group": 2,
-   "top_group_and_flagged": 2
+   "top_group": 1,
+   "top_group_and_flagged": 1
   },
   "spf_softfail": {
    "top_group": 4,
@@ -99,19 +107,19 @@
   },
   "spf_unaligned": {
    "top_group": 11,
-   "top_group_and_flagged": 10
+   "top_group_and_flagged": 11
   },
   "suspicious_vocabulary": {
-   "top_group": 445,
+   "top_group": 441,
    "top_group_and_flagged": 360
   },
   "urgency_language": {
-   "top_group": 2,
-   "top_group_and_flagged": 1
+   "top_group": 1,
+   "top_group_and_flagged": 0
   },
   "zero_width": {
    "top_group": 2,
-   "top_group_and_flagged": 1
+   "top_group_and_flagged": 0
   }
  }
 }

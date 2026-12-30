@@ -2,12 +2,12 @@
  "_comment": "Two real held-out messages with known verdicts. flagged.eml must stay above the deployed cutoff; just-under.eml must stay below it. A score that moves is a review, not a bug: update this file on purpose.",
  "_cutoff": 51,
  "flagged.eml": {
-  "score": 75,
+  "score": 72,
   "flagged": true,
   "verdict": "malicious"
  },
  "just-under.eml": {
-  "score": 45,
+  "score": 44,
   "flagged": false,
   "verdict": "suspicious"
  },
@@ -54,7 +54,7 @@
   },
   "dkim_fail": {
    "fixture": "mechanisms/dkim_fail.eml",
-   "score": 73,
+   "score": 78,
    "points": 8,
    "source_id": "phishing_pot:sample-1741.eml",
    "corpus_messages_with_it_on_top": 2
@@ -142,10 +142,10 @@
   },
   "spf_none": {
    "fixture": "mechanisms/spf_none.eml",
-   "score": 72,
+   "score": 65,
    "points": 2,
-   "source_id": "phishing_pot:sample-10256.eml",
-   "corpus_messages_with_it_on_top": 9
+   "source_id": "phishing_pot:sample-11618.eml",
+   "corpus_messages_with_it_on_top": 1
   },
   "spf_softfail": {
    "fixture": "mechanisms/spf_softfail.eml",
@@ -169,18 +169,26 @@
    "corpus_messages_with_it_on_top": 847
   },
   "urgency_language": {
-   "fixture": "mechanisms/urgency_language.eml",
-   "score": 71,
-   "points": 4,
-   "source_id": "phishing_pot:sample-2090.eml",
-   "corpus_messages_with_it_on_top": 2
+   "fixture": null,
+   "never_top_carrier": {
+    "cutoff": 51,
+    "population": "held-out test-split phishing messages",
+    "checked": 3094,
+    "in_top_group": 1,
+    "in_top_group_and_flagged": 0,
+    "evidence": "eval/results/mechanism_carriers.json"
+   }
   },
   "zero_width": {
-   "fixture": "mechanisms/zero_width.eml",
-   "score": 53,
-   "points": 5,
-   "source_id": "phishing_pot:sample-12228.eml",
-   "corpus_messages_with_it_on_top": 2
+   "fixture": null,
+   "never_top_carrier": {
+    "cutoff": 51,
+    "population": "held-out test-split phishing messages",
+    "checked": 3094,
+    "in_top_group": 2,
+    "in_top_group_and_flagged": 0,
+    "evidence": "eval/results/mechanism_carriers.json"
+   }
   }
  }
 }
