@@ -2933,46 +2933,82 @@ spamassassin_spam_2:00734.0c1975b8c2b17fd6c665827706f89eaf,spamassassin_spam_2,s
 spamassassin_spam_2:00814.6b37fa2239e8c84e2237c4b156e16d81,spamassassin_spam_2,spam,51,malicious,runbox.com,It's just too small                    HLOY,0
 spamassassin_spam_2:01147.50120ae9e4f1745bf7a4178b52cd95ca,spamassassin_spam_2,spam,51,malicious,hotmail.com,Delete your Bad Credit Online!                   1471,0
 spamassassin_spam_2:01242.3743099b115c6a8a273d8eca34a9c738,spamassassin_spam_2,spam,51,malicious,sdpacific.com,We BUY Your NEW & USED Magnetic Media or Backup Data Cartridges,0
-phishing_pot:sample-10790.eml,phishing_pot,phishing,50,malicious,ginnybedellphotography.com,Hereâs how to fix your neuropathy in less than a minute,1
-phishing_pot:sample-10853.eml,phishing_pot,phishing,50,malicious,ginnybedellphotography.com,Affordable Metal Roofs Perfect for Your Summer Renovation,1
-phishing_pot:sample-10957.eml,phishing_pot,phishing,50,malicious,800numbersdirect.com,Amazon's 10 Best Early Prime Day Deals,1
-phishing_pot:sample-12956.eml,phishing_pot,phishing,50,malicious,outlook.de,pour vous,1
-nazario_0:phishing0.mbox#271,nazario_0,phishing,50,malicious,para.co.kr,We cannot cancel your payment N56029720,0
-nazario_2:phishing2.mbox#239,nazario_2,phishing,50,malicious,katamail.com,HSBC BANK,0
-nazario_2:phishing2.mbox#356,nazario_2,phishing,50,malicious,katamail.com,HSBC BANK,0
-nazario_2:phishing2.mbox#421,nazario_2,phishing,50,malicious,katamail.com,HSBC BANK,0
-nazario_2:phishing2.mbox#426,nazario_2,phishing,50,malicious,ebay.de,RE: IV%ORC055 SPG - Ihr Hinweis an eBay Sicherheit.   (KMM9250224V13355L0KM),0
-nazario_2:phishing2.mbox#617,nazario_2,phishing,50,malicious,chase.com,Urgent Atention: Password change required!,0
-nazario_3:phishing3.mbox#40,nazario_3,phishing,50,malicious,ebay.com,eBay - eBay automatically invites qualified users to be PowerSeller,0
-nazario_3:phishing3.mbox#294,nazario_3,phishing,50,malicious,katamail.com,HSBC BANK,0
-nazario_3:phishing3.mbox#805,nazario_3,phishing,50,malicious,ebay.com,Question from eBay Member,0
-nazario_3:phishing3.mbox#906,nazario_3,phishing,50,malicious,ebay.com,Question for item #250025036915 DELL Inspiron 9400 E1705 DUO 1.83 1GB 100GB GO 7800 256,0
-nazario_3:phishing3.mbox#907,nazario_3,phishing,50,malicious,ebay.com,Question for item #250025036915 DELL Inspiron 9400 E1705 DUO 1.83 1GB 100GB GO 7800 256,0
-nazario_3:phishing3.mbox#910,nazario_3,phishing,50,malicious,ebay.com,Question for item #250025036915 DELL Inspiron 9400 E1705 DUO 1.83 1GB 100GB GO 7800 256,0
-nazario_3:phishing3.mbox#1006,nazario_3,phishing,50,malicious,ebay.com,Question from eBay Member,0
-spamassassin_easy_ham:00688.b05bdac7f180a6947d701b974b413dec,spamassassin_easy_ham,ham,50,malicious,shipwright.com,Re: sed /s/United States/Roman Empire/g,0
-spamassassin_easy_ham:00706.a5e10c660dcdf09e6e760d87c0589b9b,spamassassin_easy_ham,ham,50,malicious,barrera.org,Crony Capitalism (was RE: sed /s/United States/Roman Empire/g),0
-spamassassin_easy_ham:01930.4a3619ad3669bda50855cd8e3ab85cb5,spamassassin_easy_ham,ham,50,malicious,spamassassin.taint.org,Duct-tapers -- suspension and bondage fetish goes mainstream,0
-spamassassin_easy_ham_2:00842.9eb56fa231a7aa2555c7993d0c226b68,spamassassin_easy_ham_2,ham,50,malicious,alumni.caltech.edu,Re: HD/ID: High-Def Independence Day,0
-spamassassin_easy_ham_2:00860.1c589ac98a09bd68145855672377c36f,spamassassin_easy_ham_2,ham,50,malicious,monkey.org,Re: [Baseline] Raising chickens the high-tech way,0
-spamassassin_easy_ham_2:01038.38efccc7258387ba2ae5a6549a2d5f67,spamassassin_easy_ham_2,ham,50,malicious,mithral.com,Food bits,0
-spamassassin_hard_ham:00188.ca158386faba622ccc6513fb41f10c5f,spamassassin_hard_ham,ham,50,malicious,action.eff.org,"EFFector 15.25: Judge Grants Consumer Voice in ReplayTV Lawsuit, Musician Endorses Music Sharing",0
-spamassassin_spam:00002.d94f1b97e48ed3b553b3508d116e6a09,spamassassin_spam,spam,50,malicious,s3.serveimage.com,[ILUG] Guaranteed to lose 10-12 lbs in 30 days 10.206,0
-spamassassin_spam:00032.7b07a09236ce9feb12d80197144d3206,spamassassin_spam,spam,50,malicious,email2.qves.net,[ILUG] Join the Web's Fastest Growing Singles Community 11.67,0
-spamassassin_spam:00052.edb775ef7470f35cd593d07e5a0466a8,spamassassin_spam,spam,50,malicious,interszkola.pl,Competitive Mortgage Rates,0
-spamassassin_spam:00362.be7a346be8746732d4dc27bc549d7441,spamassassin_spam,spam,50,malicious,37.com,[ILUG] AWARD NOTIFICATION,0
-spamassassin_spam_2:00660.549ceaa9ca634dcdd5b6b86af193d3f1,spamassassin_spam_2,spam,50,malicious,aol.com,!!Would you like to make more money NOW?,0
-spamassassin_spam_2:00905.8dcb590481d3e3c04d03506100c59497,spamassassin_spam_2,spam,50,malicious,cardsinadvance.com,send REAL PAPER GREETING CARDS on-line!,0
-spamassassin_spam_2:01040.24856bbcaedd4d7b28eae47d8f89a62f,spamassassin_spam_2,spam,50,malicious,aol.com,"Lose fat, gain muscle with HGH",0
-spamassassin_spam_2:01060.d72413ea3af9e1c5530a3570e0bb517e,spamassassin_spam_2,spam,50,malicious,hotmail.com,Lose 21 Pounds In 10 Days                25654,0
-spamassassin_spam_2:01111.75bdbd4d859574b9e095f9f7b81ed106,spamassassin_spam_2,spam,50,malicious,polbox.com,"fork,HGH Liquid!  Lose Weight...Gain Muscle...Affordable Youth!",0
-spamassassin_spam_2:01258.209beaa19098071457a3f7259d6883dc,spamassassin_spam_2,spam,50,malicious,cutey.com,Fw: 2 minutes to read what I have to say... p.s. & send it to yyyy@netnoteinc.com,0
-spamassassin_spam_2:01325.cf45b154c74e16a83def9f17383b5756,spamassassin_spam_2,spam,50,malicious,tesco.net,Dirty Knickers n Lollipops,0
-spamassassin_spam_2:01351.e960056da1502c90d40d598cdf37f359,spamassassin_spam_2,spam,50,malicious,lycos.com,** You're -Approved-! **,0
-modern_ham:tomcat-users-2025-06-9a9b9878d2a5.eml,modern_ham,ham,50,malicious,cohesity.com.invalid,Re: Updating configTest to include shutdown port validation,1
+phishing_pot:sample-10790.eml,phishing_pot,phishing,50,suspicious,ginnybedellphotography.com,Hereâs how to fix your neuropathy in less than a minute,1
+phishing_pot:sample-10853.eml,phishing_pot,phishing,50,suspicious,ginnybedellphotography.com,Affordable Metal Roofs Perfect for Your Summer Renovation,1
+phishing_pot:sample-10957.eml,phishing_pot,phishing,50,suspicious,800numbersdirect.com,Amazon's 10 Best Early Prime Day Deals,1
+phishing_pot:sample-12956.eml,phishing_pot,phishing,50,suspicious,outlook.de,pour vous,1
+nazario_0:phishing0.mbox#271,nazario_0,phishing,50,suspicious,para.co.kr,We cannot cancel your payment N56029720,0
+nazario_2:phishing2.mbox#239,nazario_2,phishing,50,suspicious,katamail.com,HSBC BANK,0
+nazario_2:phishing2.mbox#356,nazario_2,phishing,50,suspicious,katamail.com,HSBC BANK,0
+nazario_2:phishing2.mbox#421,nazario_2,phishing,50,suspicious,katamail.com,HSBC BANK,0
+nazario_2:phishing2.mbox#426,nazario_2,phishing,50,suspicious,ebay.de,RE: IV%ORC055 SPG - Ihr Hinweis an eBay Sicherheit.   (KMM9250224V13355L0KM),0
+nazario_2:phishing2.mbox#617,nazario_2,phishing,50,suspicious,chase.com,Urgent Atention: Password change required!,0
+nazario_3:phishing3.mbox#40,nazario_3,phishing,50,suspicious,ebay.com,eBay - eBay automatically invites qualified users to be PowerSeller,0
+nazario_3:phishing3.mbox#294,nazario_3,phishing,50,suspicious,katamail.com,HSBC BANK,0
+nazario_3:phishing3.mbox#805,nazario_3,phishing,50,suspicious,ebay.com,Question from eBay Member,0
+nazario_3:phishing3.mbox#906,nazario_3,phishing,50,suspicious,ebay.com,Question for item #250025036915 DELL Inspiron 9400 E1705 DUO 1.83 1GB 100GB GO 7800 256,0
+nazario_3:phishing3.mbox#907,nazario_3,phishing,50,suspicious,ebay.com,Question for item #250025036915 DELL Inspiron 9400 E1705 DUO 1.83 1GB 100GB GO 7800 256,0
+nazario_3:phishing3.mbox#910,nazario_3,phishing,50,suspicious,ebay.com,Question for item #250025036915 DELL Inspiron 9400 E1705 DUO 1.83 1GB 100GB GO 7800 256,0
+nazario_3:phishing3.mbox#1006,nazario_3,phishing,50,suspicious,ebay.com,Question from eBay Member,0
+spamassassin_easy_ham:00688.b05bdac7f180a6947d701b974b413dec,spamassassin_easy_ham,ham,50,suspicious,shipwright.com,Re: sed /s/United States/Roman Empire/g,0
+spamassassin_easy_ham:00706.a5e10c660dcdf09e6e760d87c0589b9b,spamassassin_easy_ham,ham,50,suspicious,barrera.org,Crony Capitalism (was RE: sed /s/United States/Roman Empire/g),0
+spamassassin_easy_ham:01930.4a3619ad3669bda50855cd8e3ab85cb5,spamassassin_easy_ham,ham,50,suspicious,spamassassin.taint.org,Duct-tapers -- suspension and bondage fetish goes mainstream,0
+spamassassin_easy_ham_2:00842.9eb56fa231a7aa2555c7993d0c226b68,spamassassin_easy_ham_2,ham,50,suspicious,alumni.caltech.edu,Re: HD/ID: High-Def Independence Day,0
+spamassassin_easy_ham_2:00860.1c589ac98a09bd68145855672377c36f,spamassassin_easy_ham_2,ham,50,suspicious,monkey.org,Re: [Baseline] Raising chickens the high-tech way,0
+spamassassin_easy_ham_2:01038.38efccc7258387ba2ae5a6549a2d5f67,spamassassin_easy_ham_2,ham,50,suspicious,mithral.com,Food bits,0
+spamassassin_hard_ham:00188.ca158386faba622ccc6513fb41f10c5f,spamassassin_hard_ham,ham,50,suspicious,action.eff.org,"EFFector 15.25: Judge Grants Consumer Voice in ReplayTV Lawsuit, Musician Endorses Music Sharing",0
+spamassassin_spam:00002.d94f1b97e48ed3b553b3508d116e6a09,spamassassin_spam,spam,50,suspicious,s3.serveimage.com,[ILUG] Guaranteed to lose 10-12 lbs in 30 days 10.206,0
+spamassassin_spam:00032.7b07a09236ce9feb12d80197144d3206,spamassassin_spam,spam,50,suspicious,email2.qves.net,[ILUG] Join the Web's Fastest Growing Singles Community 11.67,0
+spamassassin_spam:00052.edb775ef7470f35cd593d07e5a0466a8,spamassassin_spam,spam,50,suspicious,interszkola.pl,Competitive Mortgage Rates,0
+spamassassin_spam:00362.be7a346be8746732d4dc27bc549d7441,spamassassin_spam,spam,50,suspicious,37.com,[ILUG] AWARD NOTIFICATION,0
+spamassassin_spam_2:00660.549ceaa9ca634dcdd5b6b86af193d3f1,spamassassin_spam_2,spam,50,suspicious,aol.com,!!Would you like to make more money NOW?,0
+spamassassin_spam_2:00905.8dcb590481d3e3c04d03506100c59497,spamassassin_spam_2,spam,50,suspicious,cardsinadvance.com,send REAL PAPER GREETING CARDS on-line!,0
+spamassassin_spam_2:01040.24856bbcaedd4d7b28eae47d8f89a62f,spamassassin_spam_2,spam,50,suspicious,aol.com,"Lose fat, gain muscle with HGH",0
+spamassassin_spam_2:01060.d72413ea3af9e1c5530a3570e0bb517e,spamassassin_spam_2,spam,50,suspicious,hotmail.com,Lose 21 Pounds In 10 Days                25654,0
+spamassassin_spam_2:01111.75bdbd4d859574b9e095f9f7b81ed106,spamassassin_spam_2,spam,50,suspicious,polbox.com,"fork,HGH Liquid!  Lose Weight...Gain Muscle...Affordable Youth!",0
+spamassassin_spam_2:01258.209beaa19098071457a3f7259d6883dc,spamassassin_spam_2,spam,50,suspicious,cutey.com,Fw: 2 minutes to read what I have to say... p.s. & send it to yyyy@netnoteinc.com,0
+spamassassin_spam_2:01325.cf45b154c74e16a83def9f17383b5756,spamassassin_spam_2,spam,50,suspicious,tesco.net,Dirty Knickers n Lollipops,0
+spamassassin_spam_2:01351.e960056da1502c90d40d598cdf37f359,spamassassin_spam_2,spam,50,suspicious,lycos.com,** You're -Approved-! **,0
+modern_ham:tomcat-users-2025-06-9a9b9878d2a5.eml,modern_ham,ham,50,suspicious,cohesity.com.invalid,Re: Updating configTest to include shutdown port validation,1
+phishing_pot:sample-1001.eml,phishing_pot,phishing,49,suspicious,,Comunicado: Proposta de negociação liberada para phishing@pot,1
+phishing_pot:sample-10042.eml,phishing_pot,phishing,49,suspicious,tremplinstoique.com,"Unlock 250% up to $4,500 + 350 FS and take your experience further!",1
+phishing_pot:sample-10707.eml,phishing_pot,phishing,49,suspicious,mail.empowertags.com,Ik ben benieuwd naar jou...,1
+phishing_pot:sample-10771.eml,phishing_pot,phishing,49,suspicious,mail.befunhub.biz,"wacht, herken ik jou nou van de sportschool? 😳",1
+phishing_pot:sample-10840.eml,phishing_pot,phishing,49,suspicious,contact.bandsintown.com,cashback from 75% - activated | Amazon Prime,1
+phishing_pot:sample-10900.eml,phishing_pot,phishing,49,suspicious,mail.befunhub.biz,Kom je direct even kijken?,1
+phishing_pot:sample-10996.eml,phishing_pot,phishing,49,suspicious,mail.12min.com,🔓 LIBERADO: Primeiro microbook do seu plano,1
+phishing_pot:sample-11407.eml,phishing_pot,phishing,49,suspicious,telehealthdoctor.com.au,"Processing Tax returns, Update your information.",1
+phishing_pot:sample-11442.eml,phishing_pot,phishing,49,suspicious,archmil.org,Important firmware release for your Ledger device,1
+phishing_pot:sample-11667.eml,phishing_pot,phishing,49,suspicious,electrumupdate.info,Electrum Compliance Update,1
+phishing_pot:sample-12148.eml,phishing_pot,phishing,49,suspicious,mail.befunhub.biz,Woon jij ook in de buurt? 😉,1
+phishing_pot:sample-12306.eml,phishing_pot,phishing,49,suspicious,-casinorewardstop-,150 free Chance!,1
+phishing_pot:sample-12308.eml,phishing_pot,phishing,49,suspicious,-casinorewardstop-,150 free Chance!,1
+phishing_pot:sample-12348.eml,phishing_pot,phishing,49,suspicious,hodlhodlbroadcasts.com,Action Needed:View transcript for 2026,1
+phishing_pot:sample-12349.eml,phishing_pot,phishing,49,suspicious,hodlhodlbroadcasts.com,Action Needed:View transcript for 2026,1
+phishing_pot:sample-12809.eml,phishing_pot,phishing,49,suspicious,mail.empowertags.com,Ze wil je vanavond zien…,1
+phishing_pot:sample-13218.eml,phishing_pot,phishing,49,suspicious,vn-vina24h.com,5.000 € warten auf dich 💰 Klicke zur Bestätigung...,1
+phishing_pot:sample-13480.eml,phishing_pot,phishing,49,suspicious,rapidvet.ai,Could You Qualify for the RLUSD Community Allocation?,1
+phishing_pot:sample-13620.eml,phishing_pot,phishing,49,suspicious,kayako.com,Final notice: enable 2FA for your Ledger device,1
+phishing_pot:sample-13876.eml,phishing_pot,phishing,49,suspicious,brdireto.com.br,Procura-se quem precisa de dinheiro! Saiba mais.,1
+phishing_pot:sample-13907.eml,phishing_pot,phishing,49,suspicious,jainow.net,Re: Your Membership Renewal Payment Was Unsuccessful,1
+phishing_pot:sample-13916.eml,phishing_pot,phishing,49,suspicious,kayako.com,Reminder: enable 2FA for your Ledger device,1
+phishing_pot:sample-149.eml,phishing_pot,phishing,49,suspicious,ba.dilos.digital,"🎰 Exclusive Welcome Bonus for You – Claim Up to €3,000 + 250 Free Spins",1
+phishing_pot:sample-1505.eml,phishing_pot,phishing,49,suspicious,mail.empowertags.com,Mijn hart staat open voor een lieve man zoals jij...,1
+phishing_pot:sample-1622.eml,phishing_pot,phishing,49,suspicious,mail.thoughtindustries.com,Phantom Invite,1
+phishing_pot:sample-1836.eml,phishing_pot,phishing,49,suspicious,mg.tiledesk.com,hlj789l7,1
+phishing_pot:sample-199.eml,phishing_pot,phishing,49,suspicious,mail.befunhub.biz,enkel serieuze reacties aub... 🥺,1
+phishing_pot:sample-2052.eml,phishing_pot,phishing,49,suspicious,-casinorewardstop-,WELCOME BONUS 100% + 500 Free Spins,1
+phishing_pot:sample-2094.eml,phishing_pot,phishing,49,suspicious,mail.empowertags.com,Wie komt mijn avontuur compleet maken?,1
+phishing_pot:sample-2222.eml,phishing_pot,phishing,49,suspicious,mail.empowertags.com,Zin in avontuur...? 😉,1
+phishing_pot:sample-2229.eml,phishing_pot,phishing,49,suspicious,mail.empowertags.com,Zit jij ook te wachten op een leuke klik?,1
+phishing_pot:sample-2230.eml,phishing_pot,phishing,49,suspicious,mail.empowertags.com,Zit jij ook te wachten op een leuke klik?,1
 nazario_0:phishing0.mbox#18,nazario_0,phishing,49,suspicious,comnet.com,eBay Bid Confirmed: Item Number 8437190942,0
 nazario_0:phishing0.mbox#258,nazario_0,phishing,49,suspicious,ebay.com,Final Notification of Fraudulent Account,0
 nazario_0:phishing0.mbox#352,nazario_0,phishing,49,suspicious,southtrust.com,"Verify Your Details With SouthTrust Bank [Sun, 22 May 2005 13:21:14 +0200]",0
+nazario_2:phishing2.mbox#299,nazario_2,phishing,49,suspicious,amazon.com,,0
+nazario_2:phishing2.mbox#614,nazario_2,phishing,49,suspicious,chase.com,[*** POSIBLE SPAM***],0
+nazario_2:phishing2.mbox#626,nazario_2,phishing,49,suspicious,amazon.com,,0
+nazario_2:phishing2.mbox#664,nazario_2,phishing,49,suspicious,amazon.com,,0
 nazario_2:phishing2.mbox#944,nazario_2,phishing,49,suspicious,anz.com,ANZ Account Security Measures,0
 nazario_2:phishing2.mbox#1028,nazario_2,phishing,49,suspicious,ebay.com,Question from eBay Member,0
 nazario_2:phishing2.mbox#1099,nazario_2,phishing,49,suspicious,homeway.com.cn,¢Â[ÃÊ°­·ÂÈïºÐÁ¦]º¯°­¼è°¡ ºÎ·¯¿ì¼¼¿ä?ÀÌÁ¨ ´ç½ÅÀÌ º¯°­¼è°¡ µÇ¼¼¿ä¢Â !Heath,0
@@ -2984,10 +3020,13 @@ nazario_3:phishing3.mbox#250,nazario_3,phishing,49,suspicious,amazon.com,Private
 nazario_3:phishing3.mbox#289,nazario_3,phishing,49,suspicious,ebay.com,Question From eBay Member,0
 nazario_3:phishing3.mbox#433,nazario_3,phishing,49,suspicious,53.com,Important announce!,0
 nazario_3:phishing3.mbox#883,nazario_3,phishing,49,suspicious,ebay.com,Question from eBay member,0
+nazario_3:phishing3.mbox#1835,nazario_3,phishing,49,suspicious,sparkasse.de,Sparkasse Finanzportal  - Dringende Geheimmitteiling.            ref: 5195,0
 nazario_3:phishing3.mbox#2169,nazario_3,phishing,49,suspicious,paypal.com,Urgent Message Software Upgrade Confirmation,0
 nazario_3:phishing3.mbox#2222,nazario_3,phishing,49,suspicious,paypal.com,Account Information Update.,0
 spamassassin_easy_ham:00614.2487f80400eb954b7c3ab257771ed393,spamassassin_easy_ham,ham,49,suspicious,usa.net,Defending Unliked Speech Re: Hanson's Sept 11 message in the National Review,0
 spamassassin_easy_ham_2:00522.50b10d21dc95b7ac83c48f1efa6455dc,spamassassin_easy_ham_2,ham,49,suspicious,nmtbmedia.com,[Webdev] Very nice tool,0
+spamassassin_easy_ham_2:01389.e4cfb234aace4e12b2d9453686c911c9,spamassassin_easy_ham_2,ham,49,suspicious,spesh.com,"NTK now, 2002-08-23",0
+spamassassin_hard_ham:00133.3e322807150a5e6584ba59accf6b05f4,spamassassin_hard_ham,ham,49,suspicious,lockergnome.com,[Lockergnome Windows Daily]  Entrance Slouch,0
 spamassassin_spam:00115.c97af50ef7ccd816f95bbdc6f4d226b2,spamassassin_spam,spam,49,suspicious,topmail.dk,HELP WANTED.  WORK FROM HOME REPS.,0
 spamassassin_spam:00181.a9ce64eb710cb3f00a7d7db7911291ab,spamassassin_spam,spam,49,suspicious,hotmail.com,"How many ""inches"" do you need to satisfy a woman in bed?",0
 spamassassin_spam_2:00254.9810c685fa8fd2953b0c07ba7900605f,spamassassin_spam_2,spam,49,suspicious,ecis.com,Work at Home and Make GREAT MONEY!!!32286,0
@@ -2997,47 +3036,21 @@ spamassassin_spam_2:00483.e583ffb0efd3958cdef2e9f3b043ef0d,spamassassin_spam_2,s
 spamassassin_spam_2:00518.3b454f92294b060a41b0771941394bd3,spamassassin_spam_2,spam,49,suspicious,aol.com,credit processing is easy 189,0
 spamassassin_spam_2:00585.0cc56d33bcfde91ab75bf202e4684c4a,spamassassin_spam_2,spam,49,suspicious,personal.ro,"$500,000 Life Policy $9.50 per month. vyw",0
 spamassassin_spam_2:01186.a323fbbb1fbb04737201f2eb73b7e663,spamassassin_spam_2,spam,49,suspicious,sqlcare.com,Hassle-Free Microsoft SQL Server Remote Database Administration,0
+modern_ham:beam-user-2025-06-e0cd1e0e567f.eml,modern_ham,ham,49,suspicious,beam.apache.org,Re: Twister2 Runner,1
+modern_ham:flink-user-2024-05-04623896b19f.eml,modern_ham,ham,49,suspicious,apache.org,Re: [ANNOUNCE] Apache Flink CDC 3.1.0 released,0
 modern_ham:flink-user-2024-05-a0aa50fbaf40.eml,modern_ham,ham,49,suspicious,gmx.at,Aw: Re: Advice Needed: Setting Up Prometheus and Grafana Monitoring for Apache Flink on Kubernetes,1
+modern_ham:hbase-user-2024-05-271f1a416d44.eml,modern_ham,ham,49,suspicious,apache.org,Re: [ANNOUNCE] Apache HBase 2.6.0 is now available for download,0
+modern_ham:hbase-user-2024-05-a043edbb7b3d.eml,modern_ham,ham,49,suspicious,apache.org,[ANNOUNCE] New HBase committer Andor Molnár,0
+modern_ham:kafka-dev-2025-06-ab4114570896.eml,modern_ham,ham,49,suspicious,apache.org,Re: [ANNOUNCE] New Kafka Committer: Omnia Ibrahim,0
 modern_ham:kafka-users-2026-09-242cd0320769.eml,modern_ham,ham,49,suspicious,gmail.com,[VOTE] 4.2.2 RC0,1
 modern_ham:kafka-users-2026-09-e45090a51d83.eml,modern_ham,ham,49,suspicious,gmail.com,Re: [VOTE] 4.2.2 RC0,1
 modern_ham:nifi-users-2024-05-0a83465f021f.eml,modern_ham,ham,49,suspicious,solventum.com,RE:  Re: Re: IMDSv2 + Hashicorp Vault,1
-phishing_pot:sample-1001.eml,phishing_pot,phishing,48,suspicious,,Comunicado: Proposta de negociação liberada para phishing@pot,1
-phishing_pot:sample-10042.eml,phishing_pot,phishing,48,suspicious,tremplinstoique.com,"Unlock 250% up to $4,500 + 350 FS and take your experience further!",1
+modern_ham:tomcat-users-2025-06-e67919f798f5.eml,modern_ham,ham,49,suspicious,apache.org,Re: rewrite.config hot update?,0
 phishing_pot:sample-10081.eml,phishing_pot,phishing,48,suspicious,unitedvertis.nl,Herzlichen GlÃ¼ckwunsch! â¬12.500 wurden deinem FamBet-Konto gutgeschrieben ð,1
 phishing_pot:sample-10554.eml,phishing_pot,phishing,48,suspicious,kke.biglobe.ne.jp,Bitcoin Core 31.0 Release Available,1
-phishing_pot:sample-10707.eml,phishing_pot,phishing,48,suspicious,mail.empowertags.com,Ik ben benieuwd naar jou...,1
-phishing_pot:sample-10771.eml,phishing_pot,phishing,48,suspicious,mail.befunhub.biz,"wacht, herken ik jou nou van de sportschool? 😳",1
-phishing_pot:sample-10840.eml,phishing_pot,phishing,48,suspicious,contact.bandsintown.com,cashback from 75% - activated | Amazon Prime,1
-phishing_pot:sample-10900.eml,phishing_pot,phishing,48,suspicious,mail.befunhub.biz,Kom je direct even kijken?,1
-phishing_pot:sample-10996.eml,phishing_pot,phishing,48,suspicious,mail.12min.com,🔓 LIBERADO: Primeiro microbook do seu plano,1
-phishing_pot:sample-11407.eml,phishing_pot,phishing,48,suspicious,telehealthdoctor.com.au,"Processing Tax returns, Update your information.",1
-phishing_pot:sample-11442.eml,phishing_pot,phishing,48,suspicious,archmil.org,Important firmware release for your Ledger device,1
-phishing_pot:sample-11667.eml,phishing_pot,phishing,48,suspicious,electrumupdate.info,Electrum Compliance Update,1
-phishing_pot:sample-12148.eml,phishing_pot,phishing,48,suspicious,mail.befunhub.biz,Woon jij ook in de buurt? 😉,1
-phishing_pot:sample-12306.eml,phishing_pot,phishing,48,suspicious,-casinorewardstop-,150 free Chance!,1
-phishing_pot:sample-12308.eml,phishing_pot,phishing,48,suspicious,-casinorewardstop-,150 free Chance!,1
-phishing_pot:sample-12348.eml,phishing_pot,phishing,48,suspicious,hodlhodlbroadcasts.com,Action Needed:View transcript for 2026,1
-phishing_pot:sample-12349.eml,phishing_pot,phishing,48,suspicious,hodlhodlbroadcasts.com,Action Needed:View transcript for 2026,1
-phishing_pot:sample-12809.eml,phishing_pot,phishing,48,suspicious,mail.empowertags.com,Ze wil je vanavond zien…,1
 phishing_pot:sample-12815.eml,phishing_pot,phishing,48,suspicious,assoatop.it,phishing@pot Ihr Rituals Advent Calendar ist bereit,1
-phishing_pot:sample-13218.eml,phishing_pot,phishing,48,suspicious,vn-vina24h.com,5.000 € warten auf dich 💰 Klicke zur Bestätigung...,1
-phishing_pot:sample-13480.eml,phishing_pot,phishing,48,suspicious,rapidvet.ai,Could You Qualify for the RLUSD Community Allocation?,1
-phishing_pot:sample-13620.eml,phishing_pot,phishing,48,suspicious,kayako.com,Final notice: enable 2FA for your Ledger device,1
 phishing_pot:sample-13757.eml,phishing_pot,phishing,48,suspicious,slickdeals.net,154240 is your verification code,1
-phishing_pot:sample-13876.eml,phishing_pot,phishing,48,suspicious,brdireto.com.br,Procura-se quem precisa de dinheiro! Saiba mais.,1
-phishing_pot:sample-13907.eml,phishing_pot,phishing,48,suspicious,jainow.net,Re: Your Membership Renewal Payment Was Unsuccessful,1
-phishing_pot:sample-13916.eml,phishing_pot,phishing,48,suspicious,kayako.com,Reminder: enable 2FA for your Ledger device,1
 phishing_pot:sample-14021.eml,phishing_pot,phishing,48,suspicious,graincoin.shop,"Uw woning isoleren in 2026, zonder hoge kosten",1
-phishing_pot:sample-149.eml,phishing_pot,phishing,48,suspicious,ba.dilos.digital,"🎰 Exclusive Welcome Bonus for You – Claim Up to €3,000 + 250 Free Spins",1
-phishing_pot:sample-1505.eml,phishing_pot,phishing,48,suspicious,mail.empowertags.com,Mijn hart staat open voor een lieve man zoals jij...,1
-phishing_pot:sample-1622.eml,phishing_pot,phishing,48,suspicious,mail.thoughtindustries.com,Phantom Invite,1
-phishing_pot:sample-1836.eml,phishing_pot,phishing,48,suspicious,mg.tiledesk.com,hlj789l7,1
-phishing_pot:sample-199.eml,phishing_pot,phishing,48,suspicious,mail.befunhub.biz,enkel serieuze reacties aub... 🥺,1
-phishing_pot:sample-2052.eml,phishing_pot,phishing,48,suspicious,-casinorewardstop-,WELCOME BONUS 100% + 500 Free Spins,1
-phishing_pot:sample-2094.eml,phishing_pot,phishing,48,suspicious,mail.empowertags.com,Wie komt mijn avontuur compleet maken?,1
-phishing_pot:sample-2222.eml,phishing_pot,phishing,48,suspicious,mail.empowertags.com,Zin in avontuur...? 😉,1
-phishing_pot:sample-2229.eml,phishing_pot,phishing,48,suspicious,mail.empowertags.com,Zit jij ook te wachten op een leuke klik?,1
-phishing_pot:sample-2230.eml,phishing_pot,phishing,48,suspicious,mail.empowertags.com,Zit jij ook te wachten op een leuke klik?,1
 phishing_pot:sample-2525.eml,phishing_pot,phishing,48,suspicious,,Fw: Darline wants to suck your penis. Breast Selection Specialist.,1
 phishing_pot:sample-2541.eml,phishing_pot,phishing,48,suspicious,,Fw: The deliverer of rough sex!. Marivonne will do a quick suction for you.,1
 phishing_pot:sample-2545.eml,phishing_pot,phishing,48,suspicious,,Fw: Vivianne wants to do a quick suction for you.,1
@@ -3045,13 +3058,9 @@ nazario_0:phishing0.mbox#311,nazario_0,phishing,48,suspicious,mx1930.aa04.com,Co
 nazario_0:phishing0.mbox#318,nazario_0,phishing,48,suspicious,mx18198.ff02.com,$300 Visa Gift Card is yours to keep - participation required,0
 nazario_1:phishing1.mbox#3,nazario_1,phishing,48,suspicious,lasallebank.com,ATM cards attention. conformation code? yftue  fvkg ts r,0
 nazario_1:phishing1.mbox#4,nazario_1,phishing,48,suspicious,lasallebank.com,Imporant information for LaSalle Bank Customers conformation code? rouhevzrkjd mp,0
-nazario_2:phishing2.mbox#299,nazario_2,phishing,48,suspicious,amazon.com,,0
 nazario_2:phishing2.mbox#414,nazario_2,phishing,48,suspicious,creston.heartland.net,Account Review,0
 nazario_2:phishing2.mbox#460,nazario_2,phishing,48,suspicious,campecholake.com,Notification,0
 nazario_2:phishing2.mbox#610,nazario_2,phishing,48,suspicious,chase.com,Password Change Required!,0
-nazario_2:phishing2.mbox#614,nazario_2,phishing,48,suspicious,chase.com,[*** POSIBLE SPAM***],0
-nazario_2:phishing2.mbox#626,nazario_2,phishing,48,suspicious,amazon.com,,0
-nazario_2:phishing2.mbox#664,nazario_2,phishing,48,suspicious,amazon.com,,0
 nazario_2:phishing2.mbox#723,nazario_2,phishing,48,suspicious,chaseonline.com,Chase Bank Reward For Online Survey,0
 nazario_2:phishing2.mbox#724,nazario_2,phishing,48,suspicious,chaseonline.com,Chase Bank Reward For Online Survey,0
 nazario_2:phishing2.mbox#731,nazario_2,phishing,48,suspicious,chaseonline.com,Chase Bank Reward For Online Survey,0
@@ -3076,13 +3085,10 @@ nazario_3:phishing3.mbox#741,nazario_3,phishing,48,suspicious,53.com,0fficial In
 nazario_3:phishing3.mbox#783,nazario_3,phishing,48,suspicious,53.com,"Fifth Third Bank - urgent security notification [Sun, 20 Aug 2006 00:28:44 +0180]",0
 nazario_3:phishing3.mbox#1069,nazario_3,phishing,48,suspicious,paypal.com,You've added an additional email address to your PayPal account,0
 nazario_3:phishing3.mbox#1677,nazario_3,phishing,48,suspicious,sears.com,Remove Limitation 8233105134,0
-nazario_3:phishing3.mbox#1835,nazario_3,phishing,48,suspicious,sparkasse.de,Sparkasse Finanzportal  - Dringende Geheimmitteiling.            ref: 5195,0
 nazario_3:phishing3.mbox#2116,nazario_3,phishing,48,suspicious,masonproper.com,Account Authentication Required,0
 spamassassin_easy_ham:01924.1df566db37be7bab3b91a279282a055a,spamassassin_easy_ham,ham,48,suspicious,spamassassin.taint.org,FOAF explorer,0
-spamassassin_easy_ham_2:01389.e4cfb234aace4e12b2d9453686c911c9,spamassassin_easy_ham_2,ham,48,suspicious,spesh.com,"NTK now, 2002-08-23",0
 spamassassin_hard_ham:00057.ccb4ce3e080b3a2957b7b257d85b850c,spamassassin_hard_ham,ham,48,suspicious,lockergnome.com,[Lockergnome Tech Specialist]  Geothermal Caffeine,0
 spamassassin_hard_ham:00108.c616dad1b875643b5f48452beadf54b0,spamassassin_hard_ham,ham,48,suspicious,lockergnome.com,[Lockergnome Digital Media]  Endorsed Compatibility,0
-spamassassin_hard_ham:00133.3e322807150a5e6584ba59accf6b05f4,spamassassin_hard_ham,ham,48,suspicious,lockergnome.com,[Lockergnome Windows Daily]  Entrance Slouch,0
 spamassassin_hard_ham:00142.867eadc733e247d4ca299af0526e4e17,spamassassin_hard_ham,ham,48,suspicious,lockergnome.com,[Lockergnome Tech Specialist]  Concrete Geekitude,0
 spamassassin_spam:00012.381e4f512915109ba1e0853a7a8407b2,spamassassin_spam,spam,48,suspicious,free4pornlovers.com,wives and girlfriends cheating and whoring around,0
 spamassassin_spam:00081.123b29a781b2e8c83763e5d440e672a3,spamassassin_spam,spam,48,suspicious,eudoramail.com,"[ILUG] ilug,Bigger, Fuller Breasts Naturally In Just Weeks",0
@@ -3098,13 +3104,7 @@ spamassassin_spam_2:01081.1107d4183b8f5e41d7a31ac4ef4435ca,spamassassin_spam_2,s
 spamassassin_spam_2:01251.732693934f4ae61749224eaf9f19c973,spamassassin_spam_2,spam,48,suspicious,hotmail.com,want me on top? 189643322211,0
 spamassassin_spam_2:01375.b1a9c15e903adbc27bd2b5c033e1d29c,spamassassin_spam_2,spam,48,suspicious,webmail.co.za,Did you complete this?,0
 modern_ham:beam-user-2025-06-beed630b6263.eml,modern_ham,ham,48,suspicious,apache.org,Re: Twister2 Runner,0
-modern_ham:beam-user-2025-06-e0cd1e0e567f.eml,modern_ham,ham,48,suspicious,beam.apache.org,Re: Twister2 Runner,1
-modern_ham:flink-user-2024-05-04623896b19f.eml,modern_ham,ham,48,suspicious,apache.org,Re: [ANNOUNCE] Apache Flink CDC 3.1.0 released,0
-modern_ham:hbase-user-2024-05-271f1a416d44.eml,modern_ham,ham,48,suspicious,apache.org,Re: [ANNOUNCE] Apache HBase 2.6.0 is now available for download,0
-modern_ham:hbase-user-2024-05-a043edbb7b3d.eml,modern_ham,ham,48,suspicious,apache.org,[ANNOUNCE] New HBase committer Andor Molnár,0
-modern_ham:kafka-dev-2025-06-ab4114570896.eml,modern_ham,ham,48,suspicious,apache.org,Re: [ANNOUNCE] New Kafka Committer: Omnia Ibrahim,0
 modern_ham:kafka-users-2026-09-9d49566aac50.eml,modern_ham,ham,48,suspicious,gmail.com,Re: [VOTE] 4.2.2 RC1,1
-modern_ham:tomcat-users-2025-06-e67919f798f5.eml,modern_ham,ham,48,suspicious,apache.org,Re: rewrite.config hot update?,0
 phishing_pot:sample-10034.eml,phishing_pot,phishing,47,suspicious,charterschools.ae,CPF : des droits encore disponibles ? Une vérification s'impose ! 🧐,1
 phishing_pot:sample-1559.eml,phishing_pot,phishing,47,suspicious,gmail.com,Atenção Itau - fg46qFdZiRVH3jI,1
 phishing_pot:sample-2574.eml,phishing_pot,phishing,47,suspicious,obus.com.tr,Announcement* :   Withdraw Process is Authorized Now !!,1
@@ -3587,294 +3587,294 @@ spamassassin_spam_2:01397.f75f0dd0dd923faefa3e9cc5ecb8c906,spamassassin_spam_2,s
 modern_ham:cloudstack-users-2024-05-e1ac5d7fad92.eml,modern_ham,ham,41,suspicious,lifeincloud.com.invalid,RE: Windows VM performance in ACS,1
 modern_ham:flink-user-2025-06-ee35e4fd7b0f.eml,modern_ham,ham,41,suspicious,gmail.com,Errors on adding job to flink run,1
 modern_ham:lucene-java-user-2024-05-fa20aa2f0a0b.eml,modern_ham,ham,41,suspicious,sib.swiss,Re: ArithmeticException: due to integer overflow during lucene merging,1
-nazario_2:phishing2.mbox#987,nazario_2,phishing,40,suspicious,banamex.com.mx,Banamex Security,0
-nazario_2:phishing2.mbox#1375,nazario_2,phishing,40,suspicious,yahoo.co.kr,"Á÷ÀåÀÎ,°ø¹«¿ø, ³â5~12% 100%½ÂÀÎ,5000¸¸¿ø±îÁö~!",0
-nazario_3:phishing3.mbox#41,nazario_3,phishing,40,suspicious,southtrust.com,SouthTrust Bank Checking Card,0
-nazario_3:phishing3.mbox#198,nazario_3,phishing,40,suspicious,postbank.de,INTERNET KONTO >>> Deutsche Postbank,0
-nazario_3:phishing3.mbox#201,nazario_3,phishing,40,suspicious,postbank.de,INTERNET KONTO >>> Deutsche Postbank,0
-nazario_3:phishing3.mbox#283,nazario_3,phishing,40,suspicious,ncua.gov,Letter to Credit Unions Regulatory Alert,0
-nazario_3:phishing3.mbox#892,nazario_3,phishing,40,suspicious,bol.net.in,Fwd: image.jpg,0
-nazario_3:phishing3.mbox#954,nazario_3,phishing,40,suspicious,midamerica.com,Internet Notification From MidAmerica Bank!,0
-nazario_3:phishing3.mbox#1128,nazario_3,phishing,40,suspicious,ebay.com,Message from eBay Member,0
-spamassassin_hard_ham:00014.a1f7ca2723b9e4060e7c73b6e1fed642,spamassassin_hard_ham,ham,40,suspicious,list.theregister.co.uk,Reg Headlines Wednesday July 10,0
-spamassassin_hard_ham:00073.4bd106f62a13d9071a638228a7189862,spamassassin_hard_ham,ham,40,suspicious,newsletter.online.com,CNET NEWS.COM: File-traders in the crosshairs,0
-spamassassin_hard_ham:00081.a50816e80775062cf2b291e66137d01b,spamassassin_hard_ham,ham,40,suspicious,newsletter.online.com,"Personal laser picks for students, SOHO users, and more! (ZDNET SHOPPER)",0
-spamassassin_hard_ham:00096.bfde9cb2286020360aea7e6e5dcbb39e,spamassassin_hard_ham,ham,40,suspicious,newsletter.online.com,Are bigger notebooks better?,0
-spamassassin_hard_ham:00117.cf6312eae6441d25bef2ecfc39cc4acb,spamassassin_hard_ham,ham,40,suspicious,newsletter.online.com,CNET NEWS.COM: Selling secure laptops no open-shut case,0
-spamassassin_spam:00008.dfd941deb10f5eed78b1594b131c9266,spamassassin_spam,spam,40,suspicious,sendgreatoffers.com,Is Your Family Protected?,0
-spamassassin_spam:00298.90b548a0816ca0783f012bb9c69166cc,spamassassin_spam,spam,40,suspicious,insiq.us,6.50% Annuity w/4.05% Lifetime Bailout,0
-spamassassin_spam:00345.613b3c2aeac033eebb379c91b8ce9fba,spamassassin_spam,spam,40,suspicious,sendgreatoffers.com,Best Long Distance On the Net - 3.9 Cents With No Monthly Fees,0
-spamassassin_spam:00398.1939605e3c713ff2ef852b1fbf10b0bb,spamassassin_spam,spam,40,suspicious,sendgreatoffers.com,You have been hand selected... Free Info!,0
-spamassassin_spam:00411.fae7b15cc1f966d92c2cedc872893268,spamassassin_spam,spam,40,suspicious,indiatimes.com,"[ILUG] $4,000/Month with your PC ! NO SPAM ! PLEASE READ !",0
-spamassassin_spam:00433.8ac2ba68fca4bccc0856abe31002a8e9,spamassassin_spam,spam,40,suspicious,sendgreatoffers.com,"*Do Your Butt, Hips And Thighs Embarrass You?*",0
-spamassassin_spam_2:00002.9438920e9a55591b18e60d1ed37d992b,spamassassin_spam_2,spam,40,suspicious,mailexcite.com,"Real Protection, Stun Guns!  Free Shipping! Time:2:01:35 PM",0
-spamassassin_spam_2:00018.336cb9e7b0358594cf002e7bf669eaf5,spamassassin_spam_2,spam,40,suspicious,msn.com,Fw: This is the solution I mentioned            LSC,0
-spamassassin_spam_2:00349.742d50a3bcbd3a3a60a0bd42cc2b97be,spamassassin_spam_2,spam,40,suspicious,yahoo.com,"Earn 6 figures in 90 days, No Cost Information,",0
-spamassassin_spam_2:00372.859cab3c4ee323a06adcd41f8c604fa7,spamassassin_spam_2,spam,40,suspicious,yahoo.com,Men-Get Hard - Stay Hard!! 8454,0
-spamassassin_spam_2:00575.cbefce767b904bb435fd9162d7165e9e,spamassassin_spam_2,spam,40,suspicious,excite.com,STOP THE MLM INSANITY!,0
-spamassassin_spam_2:00702.ac95bc3f1e8943dd03fc78bebc0925ac,spamassassin_spam_2,spam,40,suspicious,hotmail.com,Re: Does Your Bank Account Have Room For More Money?                         14249,0
-spamassassin_spam_2:00815.a94675622ac65f9a21ab1b83cc869ee6,spamassassin_spam_2,spam,40,suspicious,btamail.net.cn,"[WM] ADV: Direct email blaster, email addresses extractor, maillist verify, maillist manager...........",0
-spamassassin_spam_2:00820.bc04797ff065e0ddf83cf6f61697f4fe,spamassassin_spam_2,spam,40,suspicious,btamail.net.cn,"[WM] ADV:  Direct email blaster, email address extractor, maillist manager, maillist verify ............",0
-spamassassin_spam_2:01017.11a80131a2ae31ad0a9969189de3c2bb,spamassassin_spam_2,spam,40,suspicious,hotmal.com,[±¤°í]¸íÇ°Çâ¼ö&¸íÇ°È­ÀåÇ°,0
-spamassassin_spam_2:01287.45b0eefc02506c5c82e5ab4ffe2fc625,spamassassin_spam_2,spam,40,suspicious,yahoo.com,Herbal Viagra 30 day trial....            OV,0
-spamassassin_spam_2:01381.7f1f9f4b8ea24fee6b87dc1172177eaf,spamassassin_spam_2,spam,40,suspicious,sendgreatoffers.com,Best Long Distance On the Net - 3.9 Cents With No Monthly Fees,0
-modern_ham:camel-users-2026-09-4a22f8d03c0d.eml,modern_ham,ham,40,suspicious,gmail.com,Re: Camel 4.21.0 Rest Issues,1
-modern_ham:httpd-users-2024-05-53fd3aea3da3.eml,modern_ham,ham,40,suspicious,sinpi.net,[users@httpd] ap_trust_cgilike_cl changes in 2.4.59,1
-modern_ham:kafka-users-2024-05-eee96f49c9ff.eml,modern_ham,ham,40,suspicious,man.poznan.pl,Kafka strange behaviors seen in logs,1
-modern_ham:nifi-users-2024-05-6142cc0b7107.eml,modern_ham,ham,40,suspicious,gm.com,RE: [EXTERNAL] Re: writing to adls - NiFi on Azure,1
+nazario_2:phishing2.mbox#987,nazario_2,phishing,40,benign,banamex.com.mx,Banamex Security,0
+nazario_2:phishing2.mbox#1375,nazario_2,phishing,40,benign,yahoo.co.kr,"Á÷ÀåÀÎ,°ø¹«¿ø, ³â5~12% 100%½ÂÀÎ,5000¸¸¿ø±îÁö~!",0
+nazario_3:phishing3.mbox#41,nazario_3,phishing,40,benign,southtrust.com,SouthTrust Bank Checking Card,0
+nazario_3:phishing3.mbox#198,nazario_3,phishing,40,benign,postbank.de,INTERNET KONTO >>> Deutsche Postbank,0
+nazario_3:phishing3.mbox#201,nazario_3,phishing,40,benign,postbank.de,INTERNET KONTO >>> Deutsche Postbank,0
+nazario_3:phishing3.mbox#283,nazario_3,phishing,40,benign,ncua.gov,Letter to Credit Unions Regulatory Alert,0
+nazario_3:phishing3.mbox#892,nazario_3,phishing,40,benign,bol.net.in,Fwd: image.jpg,0
+nazario_3:phishing3.mbox#954,nazario_3,phishing,40,benign,midamerica.com,Internet Notification From MidAmerica Bank!,0
+nazario_3:phishing3.mbox#1128,nazario_3,phishing,40,benign,ebay.com,Message from eBay Member,0
+spamassassin_hard_ham:00014.a1f7ca2723b9e4060e7c73b6e1fed642,spamassassin_hard_ham,ham,40,benign,list.theregister.co.uk,Reg Headlines Wednesday July 10,0
+spamassassin_hard_ham:00073.4bd106f62a13d9071a638228a7189862,spamassassin_hard_ham,ham,40,benign,newsletter.online.com,CNET NEWS.COM: File-traders in the crosshairs,0
+spamassassin_hard_ham:00081.a50816e80775062cf2b291e66137d01b,spamassassin_hard_ham,ham,40,benign,newsletter.online.com,"Personal laser picks for students, SOHO users, and more! (ZDNET SHOPPER)",0
+spamassassin_hard_ham:00096.bfde9cb2286020360aea7e6e5dcbb39e,spamassassin_hard_ham,ham,40,benign,newsletter.online.com,Are bigger notebooks better?,0
+spamassassin_hard_ham:00117.cf6312eae6441d25bef2ecfc39cc4acb,spamassassin_hard_ham,ham,40,benign,newsletter.online.com,CNET NEWS.COM: Selling secure laptops no open-shut case,0
+spamassassin_spam:00008.dfd941deb10f5eed78b1594b131c9266,spamassassin_spam,spam,40,benign,sendgreatoffers.com,Is Your Family Protected?,0
+spamassassin_spam:00298.90b548a0816ca0783f012bb9c69166cc,spamassassin_spam,spam,40,benign,insiq.us,6.50% Annuity w/4.05% Lifetime Bailout,0
+spamassassin_spam:00345.613b3c2aeac033eebb379c91b8ce9fba,spamassassin_spam,spam,40,benign,sendgreatoffers.com,Best Long Distance On the Net - 3.9 Cents With No Monthly Fees,0
+spamassassin_spam:00398.1939605e3c713ff2ef852b1fbf10b0bb,spamassassin_spam,spam,40,benign,sendgreatoffers.com,You have been hand selected... Free Info!,0
+spamassassin_spam:00411.fae7b15cc1f966d92c2cedc872893268,spamassassin_spam,spam,40,benign,indiatimes.com,"[ILUG] $4,000/Month with your PC ! NO SPAM ! PLEASE READ !",0
+spamassassin_spam:00433.8ac2ba68fca4bccc0856abe31002a8e9,spamassassin_spam,spam,40,benign,sendgreatoffers.com,"*Do Your Butt, Hips And Thighs Embarrass You?*",0
+spamassassin_spam_2:00002.9438920e9a55591b18e60d1ed37d992b,spamassassin_spam_2,spam,40,benign,mailexcite.com,"Real Protection, Stun Guns!  Free Shipping! Time:2:01:35 PM",0
+spamassassin_spam_2:00018.336cb9e7b0358594cf002e7bf669eaf5,spamassassin_spam_2,spam,40,benign,msn.com,Fw: This is the solution I mentioned            LSC,0
+spamassassin_spam_2:00349.742d50a3bcbd3a3a60a0bd42cc2b97be,spamassassin_spam_2,spam,40,benign,yahoo.com,"Earn 6 figures in 90 days, No Cost Information,",0
+spamassassin_spam_2:00372.859cab3c4ee323a06adcd41f8c604fa7,spamassassin_spam_2,spam,40,benign,yahoo.com,Men-Get Hard - Stay Hard!! 8454,0
+spamassassin_spam_2:00575.cbefce767b904bb435fd9162d7165e9e,spamassassin_spam_2,spam,40,benign,excite.com,STOP THE MLM INSANITY!,0
+spamassassin_spam_2:00702.ac95bc3f1e8943dd03fc78bebc0925ac,spamassassin_spam_2,spam,40,benign,hotmail.com,Re: Does Your Bank Account Have Room For More Money?                         14249,0
+spamassassin_spam_2:00815.a94675622ac65f9a21ab1b83cc869ee6,spamassassin_spam_2,spam,40,benign,btamail.net.cn,"[WM] ADV: Direct email blaster, email addresses extractor, maillist verify, maillist manager...........",0
+spamassassin_spam_2:00820.bc04797ff065e0ddf83cf6f61697f4fe,spamassassin_spam_2,spam,40,benign,btamail.net.cn,"[WM] ADV:  Direct email blaster, email address extractor, maillist manager, maillist verify ............",0
+spamassassin_spam_2:01017.11a80131a2ae31ad0a9969189de3c2bb,spamassassin_spam_2,spam,40,benign,hotmal.com,[±¤°í]¸íÇ°Çâ¼ö&¸íÇ°È­ÀåÇ°,0
+spamassassin_spam_2:01287.45b0eefc02506c5c82e5ab4ffe2fc625,spamassassin_spam_2,spam,40,benign,yahoo.com,Herbal Viagra 30 day trial....            OV,0
+spamassassin_spam_2:01381.7f1f9f4b8ea24fee6b87dc1172177eaf,spamassassin_spam_2,spam,40,benign,sendgreatoffers.com,Best Long Distance On the Net - 3.9 Cents With No Monthly Fees,0
+modern_ham:camel-users-2026-09-4a22f8d03c0d.eml,modern_ham,ham,40,benign,gmail.com,Re: Camel 4.21.0 Rest Issues,1
+modern_ham:httpd-users-2024-05-53fd3aea3da3.eml,modern_ham,ham,40,benign,sinpi.net,[users@httpd] ap_trust_cgilike_cl changes in 2.4.59,1
+modern_ham:kafka-users-2024-05-eee96f49c9ff.eml,modern_ham,ham,40,benign,man.poznan.pl,Kafka strange behaviors seen in logs,1
+modern_ham:nifi-users-2024-05-6142cc0b7107.eml,modern_ham,ham,40,benign,gm.com,RE: [EXTERNAL] Re: writing to adls - NiFi on Azure,1
+phishing_pot:sample-103.eml,phishing_pot,phishing,39,benign,gmail.com,Crédito IR Liberado - v5V0ZVRe1HjazliqQoYz,1
+phishing_pot:sample-11017.eml,phishing_pot,phishing,39,benign,gmail.com,BBInforma: Saldo IRPF22 Liberado MCkoqpobZ72eqCjQkI89,1
+phishing_pot:sample-11117.eml,phishing_pot,phishing,39,benign,outlook.com,Hungariam magnam et eos etiam deuicerant [Sidenote Parossit?] Inde egredientes iuerunt ad Aquilonem et,1
+phishing_pot:sample-11440.eml,phishing_pot,phishing,39,benign,gmail.com,Saldo Disponível-4VFyNHiOuFn3dIsgSRG,1
+phishing_pot:sample-11609.eml,phishing_pot,phishing,39,benign,charterschools.ae,Besoin d’une meilleure mutuelle santé ?,1
+phishing_pot:sample-1187.eml,phishing_pot,phishing,39,benign,gmail.com,Faites le point sur vos droits,1
+phishing_pot:sample-11951.eml,phishing_pot,phishing,39,benign,gmail.com,Saldo Disponivel-lNQvZekTCc,1
+phishing_pot:sample-12514.eml,phishing_pot,phishing,39,benign,gmail.com,"Flexible Part-Time Survey Opportunity – Earn Up to $5,000 Weekly",1
+phishing_pot:sample-1481.eml,phishing_pot,phishing,39,benign,outlook.com,Cópia de confirmação de EFT de pagamento 099DA 21 Aug 2023,1
+phishing_pot:sample-159.eml,phishing_pot,phishing,39,benign,arulnotes.com,"[Important] Unauthorized access; Your Aܿmܿaܿzܿon account has been locked, Verify your account now. #CASE-ID: 072522.3871922",1
+phishing_pot:sample-2225.eml,phishing_pot,phishing,39,benign,gmail.com,Now.get.up.to.1.BTC,1
+phishing_pot:sample-2556.eml,phishing_pot,phishing,39,benign,hotmail.com,but new not and he was delightful,1
+nazario_0:phishing0.mbox#234,nazario_0,phishing,39,benign,r.ircspecials.com,"username, Get an Un-secured Gold Visa Card",0
+nazario_1:phishing1.mbox#72,nazario_1,phishing,39,benign,impr-mx.com,Un-secured Gold Visa Card,0
+nazario_1:phishing1.mbox#79,nazario_1,phishing,39,benign,vrbank.de,vrbank.de,0
+nazario_1:phishing1.mbox#100,nazario_1,phishing,39,benign,postbank-de.com,PostBank OnlineBanking,0
 nazario_2:phishing2.mbox#411,nazario_2,phishing,39,benign,example.com,How Do You Market Your Business Now?,0
+nazario_2:phishing2.mbox#609,nazario_2,phishing,39,benign,co-opnetwork.org,In attention of all Credit Union CO-OP Network customers,0
+nazario_2:phishing2.mbox#952,nazario_2,phishing,39,benign,albemarlenet.com,eBay Customer Support,0
+nazario_2:phishing2.mbox#1338,nazario_2,phishing,39,benign,fredck.com,***SPAM*** Re: zasewVjiagra,0
+nazario_3:phishing3.mbox#1140,nazario_3,phishing,39,benign,reply.ebay.com,Get cash for the holidays - let Trading Assistants sell for you!,0
+nazario_3:phishing3.mbox#1811,nazario_3,phishing,39,benign,northwestern.edu,Estimado usuario de Online Banking !,0
+nazario_3:phishing3.mbox#1813,nazario_3,phishing,39,benign,nipponkenpo.com,Estimado usuario de Online Banking !,0
+nazario_2005:20051114.mbox#62,nazario_2005,phishing,39,benign,impr-mx.com,Un-secured Gold Visa Card,0
+spamassassin_easy_ham:00060.d51949a7342f8adc568483f6e799ee25,spamassassin_easy_ham,ham,39,benign,perl.org,[use Perl] Headlines for 2002-08-30,0
+spamassassin_easy_ham:00065.fa593405941ce1f32a29e813493eacf2,spamassassin_easy_ham,ham,39,benign,acm.org,find the bug,0
+spamassassin_easy_ham:00067.23813c5ac6ce66fd892ee5501fd5dbd2,spamassassin_easy_ham,ham,39,benign,ryanairmail.com,Save up to 70% on international calls!,0
+spamassassin_easy_ham:00101.216942b87258b063ec2d7b7981ee2454,spamassassin_easy_ham,ham,39,benign,deersoft.com,Re: bad DCC traffic from e-corp.net,0
+spamassassin_easy_ham:00137.11311a8e5dbfe18503bf736b82b91fc7,spamassassin_easy_ham,ham,39,benign,spamassassin.taint.org,Teach a man to fish,0
+spamassassin_easy_ham:00138.b4fe49f8cd3b3bcc8d19741e705b0e01,spamassassin_easy_ham,ham,39,benign,spamassassin.taint.org,Iran Pushes UN Intervention Against US,0
+spamassassin_easy_ham:01330.765b68f74cf98c8f9cca11999799c206,spamassassin_easy_ham,ham,39,benign,users.sourceforge.net,"[SACVS] CVS: spamassassin/debian spamassassin.README.Debian,1.1,1.2",0
+spamassassin_easy_ham:01335.7ea8fb1b5cbb5f10d5e59ce2dffbe2d6,spamassassin_easy_ham,ham,39,benign,spamassassin.taint.org,Re: [SAdev] SpamAssassin POP3 proxy,0
+spamassassin_easy_ham:01338.d83fecb2046120fc72d0bb23c150ec4f,spamassassin_easy_ham,ham,39,benign,unearthed.com,Re: [SAtalk] Re: patent on TMDA-like system,0
+spamassassin_easy_ham:01349.dfb652931b4c7be5c825220a319e9af5,spamassassin_easy_ham,ham,39,benign,lehigh.edu,Re: [SAtalk] testing the install,0
+spamassassin_easy_ham:01387.cd289cbef7f9cb842982e78e49575ca0,spamassassin_easy_ham,ham,39,benign,users.sourceforge.net,"[SACVS] CVS: spamassassin procmailrc.example,1.3,1.3.2.1",0
+spamassassin_easy_ham:01394.cdeefbed999cb93e1643908d2c30f217,spamassassin_easy_ham,ham,39,benign,deersoft.com,Re: [SAdev] results of scorer evaluation,0
+spamassassin_easy_ham:01435.e25d83af5e02f2d2e97880c2e2f17eb2,spamassassin_easy_ham,ham,39,benign,users.sourceforge.net,"[SACVS] CVS: spamassassin/lib/Mail/SpamAssassin Conf.pm,1.91.2.7,1.91.2.8",0
+spamassassin_easy_ham:01487.7bfc394e400ea1925c895925dfeb6b6a,spamassassin_easy_ham,ham,39,benign,zanshin.com,Re: [SAtalk] Can someone please tell me how to get an answer from this list?,0
+spamassassin_easy_ham:01510.08454da046a34bf7a209a3f3957066fa,spamassassin_easy_ham,ham,39,benign,pathname.com,Re: [SAdev] phew!,0
+spamassassin_easy_ham:01512.9a1a7937d7a0691e79d806bdfbda28a3,spamassassin_easy_ham,ham,39,benign,users.sourceforge.net,"[SACVS] CVS: spamassassin/lib/Mail SpamAssassin.pm,1.115.2.11,1.115.2.12",0
+spamassassin_easy_ham:01514.5038367be8c46c0ade062ddd7e03422d,spamassassin_easy_ham,ham,39,benign,users.sourceforge.net,"[SACVS] CVS: spamassassin/t db_based_whitelist.t,1.6.4.1,1.6.4.2 db_based_whitelist_ips.t,1.1.2.1,1.1.2.2",0
+spamassassin_easy_ham:01517.254d90491f1660ec23989b4bfc90d2ec,spamassassin_easy_ham,ham,39,benign,users.sourceforge.net,"[SACVS] CVS: spamassassin/t db_based_whitelist.t,1.7,1.8 db_based_whitelist_ips.t,1.2,1.3",0
+spamassassin_easy_ham:01619.e65e0291e555b111a9acd8b2267a0e1f,spamassassin_easy_ham,ham,39,benign,nsk.yi.org,Re: Secure Sofware Key,0
+spamassassin_easy_ham:01637.cd9dec755fc9e6d819137b8e0111e031,spamassassin_easy_ham,ham,39,benign,python.net,[Spambayes] Re: [Python-Dev] Getting started with GBayes testing,0
+spamassassin_easy_ham:01657.a57fd76dcafe47299543685aa2387d32,spamassassin_easy_ham,ham,39,benign,alum.mit.edu,[Spambayes] Deployment,0
+spamassassin_easy_ham:01661.1393ea887720c777d1429b07fce98ab4,spamassassin_easy_ham,ham,39,benign,woozle.org,[Spambayes] Deployment,0
+spamassassin_easy_ham:01667.4aac42588f98c49a6d4c39c4e65d3387,spamassassin_easy_ham,ham,39,benign,bigfoot.com,[Spambayes] Deployment,0
+spamassassin_easy_ham:01675.5e3a4fdad399e2557d6921d7e938faef,spamassassin_easy_ham,ham,39,benign,woozle.org,[Spambayes] Deployment,0
+spamassassin_easy_ham:01676.b1039d148dbb347b468973dc6bfe0319,spamassassin_easy_ham,ham,39,benign,pobox.com,[Spambayes] understanding high false negative rate,0
+spamassassin_easy_ham:01678.8f5053b1fda58d8224b0fb4827413912,spamassassin_easy_ham,ham,39,benign,comcast.net,[Spambayes] [ANN] Trained classifier available,0
+spamassassin_easy_ham:01691.6057cf5e982869286b4742cee5639a4b,spamassassin_easy_ham,ham,39,benign,pobox.com,[Spambayes] hammie.py vs. GBayes.py,0
+spamassassin_easy_ham:01692.3349a6670b58d2a39307e87ae0012294,spamassassin_easy_ham,ham,39,benign,pobox.com,[Spambayes] speed,0
+spamassassin_easy_ham:01693.5f6c04f93ace9da3b5f9e0906ba608c2,spamassassin_easy_ham,ham,39,benign,pobox.com,[Spambayes] can't write to CVS...,0
+spamassassin_easy_ham:01696.70dc9da58ada190c2c66f34986636594,spamassassin_easy_ham,ham,39,benign,comcast.net,[Spambayes] can't write to CVS...,0
+spamassassin_easy_ham:01697.75f57c5146462b574d13349e5c0c4bcc,spamassassin_easy_ham,ham,39,benign,pobox.com,[Spambayes] can't write to CVS...,0
+spamassassin_easy_ham:01698.906dd11cca6bee22c6843afb597c87a3,spamassassin_easy_ham,ham,39,benign,comcast.net,[Spambayes] Maybe change X-Spam-Disposition to something else...,0
+spamassassin_easy_ham:01700.03a577fc11e0a5121098e0dc83c97d6c,spamassassin_easy_ham,ham,39,benign,pobox.com,[Spambayes] can't write to CVS...,0
+spamassassin_easy_ham:01711.95d3ab2beeba9b96666d25c09de2143f,spamassassin_easy_ham,ham,39,benign,python.org,[Spambayes] spambayes package?,0
+spamassassin_easy_ham:01719.a401ddc61fc3d89fbaee70ea107a9956,spamassassin_easy_ham,ham,39,benign,comcast.net,[Spambayes] testing results,0
+spamassassin_easy_ham:01720.edac63c7227d89192cc41c922d689d22,spamassassin_easy_ham,ham,39,benign,comcast.net,[Spambayes] testing results,0
+spamassassin_easy_ham:01725.80327e3b2580e1e277165899b2532871,spamassassin_easy_ham,ham,39,benign,murkworks.com,[Spambayes] All Cap or Cap Word Subjects,0
+spamassassin_easy_ham:01726.1c598ff775a4de81c391eb9bb738d0c9,spamassassin_easy_ham,ham,39,benign,comcast.net,[Spambayes] All Cap or Cap Word Subjects,0
+spamassassin_easy_ham:01729.01f5d745e5bca5dcb35f0f863f4b0bdf,spamassassin_easy_ham,ham,39,benign,comcast.net,[Spambayes] testing results,0
+spamassassin_easy_ham:01734.e1c6a4364e0762f323cd69d23e030fc8,spamassassin_easy_ham,ham,39,benign,python.org,[Spambayes] spambayes package?,0
+spamassassin_easy_ham:01735.d038cbb36f734c5ddbb023d074711d10,spamassassin_easy_ham,ham,39,benign,mceahern.com,[Spambayes] spambayes package?,0
+spamassassin_easy_ham:01744.add31f8a35fa0fd63e70eacd58c82a44,spamassassin_easy_ham,ham,39,benign,comcast.net,[Spambayes] Current histograms,0
+spamassassin_easy_ham:01749.da79f6e9c4f07174e5dec173c9481b99,spamassassin_easy_ham,ham,39,benign,comcast.net,[Spambayes] Current histograms,0
+spamassassin_easy_ham:01750.73b4d9ab83de83ae58707c8bdcda0fc5,spamassassin_easy_ham,ham,39,benign,comcast.net,[Spambayes] XTreme Training,0
+spamassassin_easy_ham:01754.8fbef0589564bb19c088156227772fb9,spamassassin_easy_ham,ham,39,benign,comcast.net,[Spambayes] Current histograms,0
+spamassassin_easy_ham:01756.0e8cedd7ff0e281e2da6e6c40fd177a8,spamassassin_easy_ham,ham,39,benign,comcast.net,[Spambayes] stack.pop() ate my multipart message,0
+spamassassin_easy_ham:01757.994c77afc8d6fb072d8b95ccfdf09627,spamassassin_easy_ham,ham,39,benign,comcast.net,[Spambayes] XTreme Training,0
+spamassassin_easy_ham:01759.9f36557559ed64908479a42411c17b4b,spamassassin_easy_ham,ham,39,benign,comcast.net,[Spambayes] Current histograms,0
+spamassassin_easy_ham:01761.3dc0d0a66c067a0de0afd63c2524594e,spamassassin_easy_ham,ham,39,benign,perl.org,[use Perl] Headlines for 2002-08-24,0
+spamassassin_easy_ham:01764.67be9637b8f7f4dd85f8a96b016a92ed,spamassassin_easy_ham,ham,39,benign,petting-zoo.net,Family Targetted Advertising,0
+spamassassin_easy_ham:01766.cb970cd14ed91de5dc42765019865a19,spamassassin_easy_ham,ham,39,benign,perl.org,[use Perl] Headlines for 2002-08-27,0
+spamassassin_easy_ham:01768.d947c066118f7fe81e5d4b45fc572f94,spamassassin_easy_ham,ham,39,benign,perl.org,[use Perl] Headlines for 2002-08-28,0
+spamassassin_easy_ham:01770.0e2c720e2d4abac3f8734b9914186f21,spamassassin_easy_ham,ham,39,benign,perl.org,[use Perl] Headlines for 2002-08-31,0
+spamassassin_easy_ham:01791.e4725d74c9e65532740c0939f407c063,spamassassin_easy_ham,ham,39,benign,petting-zoo.net,I'm a tad furry...,0
+spamassassin_easy_ham:01794.e322c3e66406d3a985a61aba25902c5b,spamassassin_easy_ham,ham,39,benign,petting-zoo.net,Virgin's latest airliner.,0
+spamassassin_easy_ham:01815.8d7b043ae6c9306a2926deb530eeb7a7,spamassassin_easy_ham,ham,39,benign,petting-zoo.net,The History of Medicine,0
+spamassassin_easy_ham:01849.d52088ef45a2453969e563a04df1e1e4,spamassassin_easy_ham,ham,39,benign,spamassassin.taint.org,"After posting my comment yesterday about next things I want to do, I'm star",0
+spamassassin_easy_ham:01860.e3c05c35ba29c002364a701b79ceb7d1,spamassassin_easy_ham,ham,39,benign,spamassassin.taint.org,News.Com: Google search gets newsier.,0
+spamassassin_easy_ham:01862.0f817e5ccbe32d7e7ed0886f2393b887,spamassassin_easy_ham,ham,39,benign,spamassassin.taint.org,"Bruce Loebrich has scraped RSS feeds for Google news, and a RSS 2.0 success",0
+spamassassin_easy_ham:01875.a904e15f372e7f833164f6f94e136304,spamassassin_easy_ham,ham,39,benign,spamassassin.taint.org,"9/2/00: ""In the overworked world of Web development, there's no time to stu",0
+spamassassin_easy_ham:01880.648d1b6e86c56206eb60856243321265,spamassassin_easy_ham,ham,39,benign,spamassassin.taint.org,"NY Times: ""Google's automated editors appeared to match the work of human",0
+spamassassin_easy_ham:01891.ea821f774736a6a9b155fe0dd4a53ad1,spamassassin_easy_ham,ham,39,benign,spamassassin.taint.org,"Buy the Enron ""E""",0
+spamassassin_easy_ham:01900.1b90f4154957d1860a3de19ba95ede12,spamassassin_easy_ham,ham,39,benign,spamassassin.taint.org,Thanks to Jenny for the pointer to this Yale Law article about The Wayback,0
+spamassassin_easy_ham:01904.c85458b60f9ef9b77f1f9530a7d3729e,spamassassin_easy_ham,ham,39,benign,spamassassin.taint.org,"Ray Ozzie: ""How long before we see auto pingback generator spambots?""",0
+spamassassin_easy_ham:01911.4b2610df15a17c72bde555e33ec43784,spamassassin_easy_ham,ham,39,benign,spamassassin.taint.org,[IMG: http://radio.weblogs.com/0001015/images/2002/09/25/uncSamMedium.gif (,0
+spamassassin_easy_ham:01918.3f9c0a50f6fcfe9f048fa71f58c71760,spamassassin_easy_ham,ham,39,benign,spamassassin.taint.org,"Gracie Allen: ""Never put a period where God has placed a comma.""",0
+spamassassin_easy_ham:01921.fcba8196561fbe679e04ee55aa5bccb8,spamassassin_easy_ham,ham,39,benign,spamassassin.taint.org,"Ben Silverman, the publisher of Dotcom Scoop, says the Rosen email is real,",0
+spamassassin_easy_ham:01927.813aaa504987571f43b3eb0f264a1191,spamassassin_easy_ham,ham,39,benign,spamassassin.taint.org,Dabba Wallahs: India's meal-delivery FedEx,0
+spamassassin_easy_ham:01928.d1ee764b9abe31d0074a052066b62e81,spamassassin_easy_ham,ham,39,benign,spamassassin.taint.org,Missing the Point,0
+spamassassin_easy_ham:01932.f8c1d938ebba259e2926cf4400891c86,spamassassin_easy_ham,ham,39,benign,spamassassin.taint.org,Usability Problems with Mozilla,0
+spamassassin_easy_ham:01935.ee107676efc24029cdbae10a0d2fdcb9,spamassassin_easy_ham,ham,39,benign,spamassassin.taint.org,Eddie Kessler describes programming at Napster. Ray Ozzie has more on pla,0
+spamassassin_easy_ham:01953.68702f882d7ae19147b1e20ae27fe192,spamassassin_easy_ham,ham,39,benign,spamassassin.taint.org,<strong>More AmphetaDesk Reviews</strong>,0
+spamassassin_easy_ham:01955.9a79544ac8b1f704edf3a5279199a2b4,spamassassin_easy_ham,ham,39,benign,spamassassin.taint.org,<strong>Two New AmphetaDesk Hacks</strong>,0
+spamassassin_easy_ham:01964.1aca2f1241d31ef4b04d07804347b592,spamassassin_easy_ham,ham,39,benign,spamassassin.taint.org,ru stupid,0
+spamassassin_easy_ham:01993.0d629f3a16f0cd287ebb51fa9b18ad30,spamassassin_easy_ham,ham,39,benign,spamassassin.taint.org,I have the power!,0
+spamassassin_easy_ham:01994.6adf7b49957166bcd6d6bbd3715b44ca,spamassassin_easy_ham,ham,39,benign,spamassassin.taint.org,New Blog Category: Yahoo,0
+spamassassin_easy_ham:01998.f090217aafda1257441170988ef77744,spamassassin_easy_ham,ham,39,benign,spamassassin.taint.org,"""I read that yesterday...""",0
+spamassassin_easy_ham:02007.56f76b49333a3f97e5464dd8dc0cc419,spamassassin_easy_ham,ham,39,benign,spamassassin.taint.org,Some Quickies.  Lots of 'em.  Something for everyone.,0
+spamassassin_easy_ham:02027.60b6c65b051a3172d1277cae222638c7,spamassassin_easy_ham,ham,39,benign,spamassassin.taint.org,Y! Finance RSS Feeds Off,0
+spamassassin_easy_ham:02033.7e339b1a98f4c553ca9f293b32409336,spamassassin_easy_ham,ham,39,benign,spamassassin.taint.org,UFOs in the Sky!,0
+spamassassin_easy_ham:02059.e7cb2f48474335029d7eb951c82722f4,spamassassin_easy_ham,ham,39,benign,spamassassin.taint.org,Turkey City Lexicon,0
+spamassassin_easy_ham:02075.5273c4e858a891ff02f032381abbab4b,spamassassin_easy_ham,ham,39,benign,spamassassin.taint.org,Stupid for a Day,0
+spamassassin_easy_ham:02076.b889755182f3dbd673ff2164775d8c61,spamassassin_easy_ham,ham,39,benign,spamassassin.taint.org,Early Start and Peter Gabriel,0
+spamassassin_easy_ham:02084.fa79aeac6edde944f05e95d07b13751b,spamassassin_easy_ham,ham,39,benign,spamassassin.taint.org,Colophon 3,0
+spamassassin_easy_ham:02086.cce6b354269ae66f536b1e04b16a4197,spamassassin_easy_ham,ham,39,benign,spamassassin.taint.org,Colophon 1,0
+spamassassin_easy_ham:02089.66f20c124425295959478a681acebb98,spamassassin_easy_ham,ham,39,benign,spamassassin.taint.org,Dan Gillmor responds to Jack Valenti,0
+spamassassin_easy_ham:02171.b9bc07d8d041e3fb2f0a75999eb36e16,spamassassin_easy_ham,ham,39,benign,spamassassin.taint.org,quick hack,0
+spamassassin_easy_ham:02175.05074ef986eed2c7c332b0cba9c6dabb,spamassassin_easy_ham,ham,39,benign,spamassassin.taint.org,RedHat 8.0 ISO Mirror(s),0
+spamassassin_easy_ham:02183.37c8e1fc380f9d2db2421ac4c1bdbe4a,spamassassin_easy_ham,ham,39,benign,spamassassin.taint.org,Toward Mac OS XX,0
+spamassassin_easy_ham:02232.5b851f21174e8a172cdeb2c4fac519fd,spamassassin_easy_ham,ham,39,benign,spamassassin.taint.org,Blog de jeanpoole interviews Mark,0
+spamassassin_easy_ham:02242.069e8b99ee8a2d62ec97d0e9d389aa5f,spamassassin_easy_ham,ham,39,benign,spamassassin.taint.org,Cast not the first stone,0
+spamassassin_easy_ham:02254.a9356b1df0e51b1825e6339f9d1f42bd,spamassassin_easy_ham,ham,39,benign,spamassassin.taint.org,Culture Jamming,0
+spamassassin_easy_ham:02256.85f12e332ce4720e3ee4b91ee62c5298,spamassassin_easy_ham,ham,39,benign,spamassassin.taint.org,RSS Critical Mass,0
+spamassassin_easy_ham:02349.2043804e03b68a6d09f3a08e6a9ec7d6,spamassassin_easy_ham,ham,39,benign,spamassassin.taint.org,Apple: Heinous DVD Pirates,0
+spamassassin_easy_ham:02359.63b4bf64205944352697f4dd2a731c77,spamassassin_easy_ham,ham,39,benign,spamassassin.taint.org,MySQL 4.1 Source Tree Available,0
+spamassassin_easy_ham:02371.32a223c606465d39cb1788f4dde71017,spamassassin_easy_ham,ham,39,benign,spamassassin.taint.org,"At last, I have an excuse",0
+spamassassin_easy_ham:02375.edeb9041e87f72ee99fa802021017fc2,spamassassin_easy_ham,ham,39,benign,spamassassin.taint.org,Barney Not Found,0
+spamassassin_easy_ham:02376.413750be8a48807a2f7235dd48867fe9,spamassassin_easy_ham,ham,39,benign,spamassassin.taint.org,Movable Type 2.5 is out,0
+spamassassin_easy_ham:02404.da865baa8492a392d7a5a035f0d3b7a0,spamassassin_easy_ham,ham,39,benign,spamassassin.taint.org,Words fail me,0
+spamassassin_easy_ham:02408.782df84d9981b7c54dc46f5cd5695969,spamassassin_easy_ham,ham,39,benign,spamassassin.taint.org,"[IMG: http://www.joelonsoftware.com/pictures/dhtml2d.jpg (Dynamic HTML, 2d",0
+spamassassin_easy_ham:02416.d382623221b581302dce05f3ade9573e,spamassassin_easy_ham,ham,39,benign,spamassassin.taint.org,Missing Fleet Week,0
+spamassassin_easy_ham:02449.7b52df455e5abff6fae35979800a27c0,spamassassin_easy_ham,ham,39,benign,perl.org,[use Perl] Stories for 2002-12-02,0
+spamassassin_easy_ham_2:00035.d598efa269efe5000552f0322851a379,spamassassin_easy_ham_2,ham,39,benign,linux.ie,"Re: [ILUG-Social] Completely OT, Siamese Cats???",0
+spamassassin_easy_ham_2:00068.36bcd58f7826a1819b2188d4b35b9150,spamassassin_easy_ham_2,ham,39,benign,linux.ie,Re: [ILUG] How to copy some files,0
+spamassassin_easy_ham_2:00087.809e03adf935435f9e493a3ffdfd9e85,spamassassin_easy_ham_2,ham,39,benign,linux.ie,[ILUG] Samba login question,0
+spamassassin_easy_ham_2:00100.25af616b26d1d9417cd52c0ba42344f9,spamassassin_easy_ham_2,ham,39,benign,linux.ie,Re: [ILUG] How to copy some files,0
+spamassassin_easy_ham_2:00113.c3f906e0fa61549e358af0ed02a70052,spamassassin_easy_ham_2,ham,39,benign,linux.ie,Re: [ILUG] vanquishing the daemons of shell scripting,0
+spamassassin_easy_ham_2:00129.9f6d0c629e16372a804ec15ea8cd89a8,spamassassin_easy_ham_2,ham,39,benign,linux.ie,Re: [ILUG] tcpd,0
+spamassassin_easy_ham_2:00200.a85d0ee8b147e0d0de9db7bc84117551,spamassassin_easy_ham_2,ham,39,benign,linux.ie,Re: [ILUG] inputting chinese characters in Redhat 7.3,0
+spamassassin_easy_ham_2:00398.98e5c9f3f9b5568349d4e54298de26ee,spamassassin_easy_ham_2,ham,39,benign,linux.ie,[ILUG] Secure remote file access,0
+spamassassin_easy_ham_2:00485.d145b6b07afdaf18843917fe30e852d8,spamassassin_easy_ham_2,ham,39,benign,taint.org,Irish Internet Users post from yyyycc@hackwatch.com requires approval,0
+spamassassin_easy_ham_2:00507.33eb248faaa35e9d98296e66f5af8eb9,spamassassin_easy_ham_2,ham,39,benign,linux.ie,[Webdev] Migrating TO W2K,0
+spamassassin_easy_ham_2:00678.7562e626b536eb5c1534ec1de6cb8259,spamassassin_easy_ham_2,ham,39,benign,perl.org,[use Perl] Headlines for 2002-07-20,0
+spamassassin_easy_ham_2:00679.4cece88c654b4e5936921c5d4072797d,spamassassin_easy_ham_2,ham,39,benign,perl.org,[use Perl] Stories for 2002-07-20,0
 spamassassin_easy_ham_2:00903.ec8820827b3b3b89e471ba86d3ec88c8,spamassassin_easy_ham_2,ham,39,benign,leitl.org,Re: Asteroids anyone ?,0
+spamassassin_easy_ham_2:01295.1b31839d0a6ab3c696ab369b5b40c70f,spamassassin_easy_ham_2,ham,39,benign,perl.org,[use Perl] Headlines for 2002-07-23,0
+spamassassin_easy_ham_2:01297.146414518ef3b2597af35179575faa9a,spamassassin_easy_ham_2,ham,39,benign,users.sourceforge.net,"[SACVS] CVS: spamassassin/spamd pld-rc-script.sh,NONE,1.1",0
+spamassassin_easy_ham_2:01301.70c542928cad28bf273cc9d71d5f5d13,spamassassin_easy_ham_2,ham,39,benign,perl.org,[use Perl] Stories for 2002-07-24,0
+spamassassin_easy_ham_2:01302.cbf42d4aed61e63dbe1a19ce484b7fde,spamassassin_easy_ham_2,ham,39,benign,perl.org,[use Perl] Headlines for 2002-07-24,0
+spamassassin_easy_ham_2:01315.519742849e250ae76ac4148f5f7cbcd5,spamassassin_easy_ham_2,ham,39,benign,perl.org,[use Perl] Headlines for 2002-07-31,0
+spamassassin_easy_ham_2:01316.ba750fd796b2557fbfbbd3699ff90d25,spamassassin_easy_ham_2,ham,39,benign,perl.org,[use Perl] Stories for 2002-07-31,0
+spamassassin_easy_ham_2:01327.ee3e5a3fe56844b27f05c2374dc53c21,spamassassin_easy_ham_2,ham,39,benign,perl.org,[use Perl] Headlines for 2002-08-14,0
+spamassassin_easy_ham_2:01330.5148942334cb1166901d6f05a56864d9,spamassassin_easy_ham_2,ham,39,benign,perl.org,[use Perl] Headlines for 2002-08-15,0
+spamassassin_easy_ham_2:01350.089851ea485ec58d231d53908231de85,spamassassin_easy_ham_2,ham,39,benign,deersoft.com,Re: [SAtalk] BIG CHANGE coming up in cvs,0
+spamassassin_easy_ham_2:01352.2df540c1e8fece832e0a869d30d04ec4,spamassassin_easy_ham_2,ham,39,benign,perl.org,[use Perl] Headlines for 2002-08-07,0
+spamassassin_easy_ham_2:01361.6f023e661ef3d444c9f223c15bef529a,spamassassin_easy_ham_2,ham,39,benign,perl.org,[use Perl] Headlines for 2002-08-09,0
+spamassassin_easy_ham_2:01370.09e84ff72528ec10760ad8cdba827320,spamassassin_easy_ham_2,ham,39,benign,perl.org,[use Perl] Headlines for 2002-08-10,0
+spamassassin_easy_ham_2:01377.349d629be608a9445fa9c605bd12532b,spamassassin_easy_ham_2,ham,39,benign,petting-zoo.net,The Beer Scooter,0
+spamassassin_easy_ham_2:01379.7b9367f184ed0a8c46b6c8562b86caf8,spamassassin_easy_ham_2,ham,39,benign,perl.org,[use Perl] Headlines for 2002-08-20,0
+spamassassin_easy_ham_2:01384.2bd485e2079e4f481e54b9d9aa8a3195,spamassassin_easy_ham_2,ham,39,benign,hmi.de,Re: [Bug 704] spamd doesn't remove pid file on shutdown when running as non-root user,0
+spamassassin_easy_ham_2:01385.508a461a95c7420e52a29cf2c2cac912,spamassassin_easy_ham_2,ham,39,benign,cns.mpg.de,spamassassin mailbox delivery problem,0
+spamassassin_easy_ham_2:01387.440c2de262b8b3040d75a66e0af81bfd,spamassassin_easy_ham_2,ham,39,benign,spamassassin.taint.org,Anacron job 'cron.daily',0
+spamassassin_easy_ham_2:01388.8bdd1ecbba6a6739b067fe88cd0fa281,spamassassin_easy_ham_2,ham,39,benign,ryanairmail.com,Hertz Europe- 3 Day Weekend September Deals,0
+spamassassin_hard_ham:00039.b2b936a8501444b213f61f9ff193b480,spamassassin_hard_ham,ham,39,benign,opentext.com,日本語の件名（サブジェクト）　スパムメールではありません！,0
+spamassassin_hard_ham:00125.ae44df3c54c4ab59e4b0f1f63550f582,spamassassin_hard_ham,ham,39,benign,list.theregister.co.uk,Reg Headlines Friday July 19,0
+spamassassin_hard_ham:00156.71dbfb9d9c57413a67cd865d58c776de,spamassassin_hard_ham,ham,39,benign,lp.org,LP RELEASE: Outrageous military spending,0
+spamassassin_hard_ham:00235.942d5701daf62963c60e4a22ac76203b,spamassassin_hard_ham,ham,39,benign,ryanairmail.com,Christmas is coming to all Ryanair passe,0
+spamassassin_spam:00033.9babb58d9298daa2963d4f514193d7d6,spamassassin_spam,spam,39,benign,websitetracker.com,Give Away FREE CD's - Earn $5K in 30 Days!,0
 spamassassin_spam:00061.bec763248306fb3228141491856ed216,spamassassin_spam,spam,39,benign,dracnet.es,Re: Instant Quote,0
+spamassassin_spam:00064.65b95365450ebe5eef61e7f1c60edc5e,spamassassin_spam,spam,39,benign,rogers.com,Market Internet Access - No Investment Needed,0
+spamassassin_spam:00082.0341a767bbaca01fd89b6236ef681257,spamassassin_spam,spam,39,benign,caramail.com,investment,0
+spamassassin_spam:00096.a791864be5f1205bf2cea0adf241b25a,spamassassin_spam,spam,39,benign,vccomputers.ie,Hosting from ?6.50 per month,0
+spamassassin_spam:00129.1080cea3a532759b015dc071d033749d,spamassassin_spam,spam,39,benign,desertmail.com,ADV: Promote Your Website!,0
+spamassassin_spam:00154.b6c448ccff434e2dbe2c7c200a36aa31,spamassassin_spam,spam,39,benign,lancsmail.com,Get your OWN piece of history.,0
+spamassassin_spam:00194.767c323b4ae7a4909397e42cbd0c56a4,spamassassin_spam,spam,39,benign,spamassassin.taint.org,"Testing a system, please delete",0
+spamassassin_spam:00207.0b71ac81a360455c1514f5872564b1e1,spamassassin_spam,spam,39,benign,paychecks4life.com,Welcome to the concept of RESIDUAL Income!,0
+spamassassin_spam:00210.050ffd105bd4e006771ee63cabc59978,spamassassin_spam,spam,39,benign,emailaccount.com,"$14.95 per year for .COM, .BIZ, and .INFO extensions",0
+spamassassin_spam:00419.141092086514a246ff2ff8d4bc523400,spamassassin_spam,spam,39,benign,loveable.com,Too Busy Earning A Living To Make Any Money,0
 spamassassin_spam:00448.a6ac96e93ef03ec1a638c577c6940f5e,spamassassin_spam,spam,39,benign,sendgreatoffers.com,Get a FREE Bottle of Wine & Tasting Kit,0
 spamassassin_spam:00463.45bff4629688e8031231a8b64a4eef06,spamassassin_spam,spam,39,benign,msn.com,Act Now - Reach Hundreds of Prospects,0
+spamassassin_spam_2:00014.13574737e55e51fe6737a475b88b5052,spamassassin_spam_2,spam,39,benign,meishi.co.jp,Spectrum Invites You With Open Arms                         25336,0
+spamassassin_spam_2:00019.86ce6f6c2e9f4ae0415860fecdf055db,spamassassin_spam_2,spam,39,benign,ecis.com,Fire The Creep You Call Your Boss!!                26583,0
+spamassassin_spam_2:00041.1b8dedcc43e75c0f4cd5e0d12c4eea8b,spamassassin_spam_2,spam,39,benign,mochamail.com,Home loans of all types!,0
+spamassassin_spam_2:00050.bdb8b228ff67fd4a61f8b0c8e81240c9,spamassassin_spam_2,spam,39,benign,mailops.com,Notice,0
+spamassassin_spam_2:00082.92b519133440f8e9e972978e7b82e25e,spamassassin_spam_2,spam,39,benign,msn.com,windows tips,0
+spamassassin_spam_2:00089.1235261e1b2063edce03a18d06c11474,spamassassin_spam_2,spam,39,benign,adelphia.net,"Hey look at this, I can't believe how cheap this is...",0
+spamassassin_spam_2:00091.7b4331237cddd30e9fa27b99af25bf3c,spamassassin_spam_2,spam,39,benign,china.com,Don't be dumb*!,0
+spamassassin_spam_2:00111.029924c0533dcbc837512cce0792a18b,spamassassin_spam_2,spam,39,benign,mindspring.com,"Looking for Actors, Models, Singers and Dancers!!",0
+spamassassin_spam_2:00121.9fdf867ef2120e98641128801454aa72,spamassassin_spam_2,spam,39,benign,ecis.com,Be Your Own Boss!!                         32140,0
+spamassassin_spam_2:00158.58aea46256aaaa23787ec2acdcd31073,spamassassin_spam_2,spam,39,benign,amtelsa.com,Your Agent in Saudi Arabia.,0
 spamassassin_spam_2:00191.514dbda1bd10302e5c1d269837df0c66,spamassassin_spam_2,spam,39,benign,dk.com,Time Travelers PLEASE HELP!!!,0
+spamassassin_spam_2:00195.aeb47d08c2d537c24ada260804b7a171,spamassassin_spam_2,spam,39,benign,miramax.com,Movie Project,0
+spamassassin_spam_2:00200.2fcabc2b58baa0ebc051e3ea3dfafd8f,spamassassin_spam_2,spam,39,benign,ipogea.com,Votre maintenance Informatique,0
+spamassassin_spam_2:00206.434bca9a9918edbdb04b93f6618adf90,spamassassin_spam_2,spam,39,benign,hi-mind.com,Hi-Mind:Opt-in referencement,0
+spamassassin_spam_2:00301.3b6fa92db458408d9468360fc034d280,spamassassin_spam_2,spam,39,benign,spl.at,If You Own A Cell Phone......Please Read..... 5214,0
+spamassassin_spam_2:00309.514ba73d47cc5668a2afdef0a25b400c,spamassassin_spam_2,spam,39,benign,permissionpass.com,Wow...what a program!,0
+spamassassin_spam_2:00348.eca7fae585d64d16cbb1f6f512d0c761,spamassassin_spam_2,spam,39,benign,netvigator.com,Male & Female Celebs...Nude!                     23101,0
+spamassassin_spam_2:00367.61bd750eb4ea17d10cc4aaeef1885fcf,spamassassin_spam_2,spam,39,benign,newmail.co.il,Free money,0
+spamassassin_spam_2:00371.a1bca8c3fae1f6cbcebd205bf5db6ada,spamassassin_spam_2,spam,39,benign,yahoo.com,I don't work...but I have a ton of money! vhcw,0
 spamassassin_spam_2:00436.9fc1d953c6a282c5b66e4ed1cf1b866f,spamassassin_spam_2,spam,39,benign,insurancemail.net,Roth conversions = jumbo annuity sale,0
+spamassassin_spam_2:00510.ce04ead27e498e82285ea6dbb0837c13,spamassassin_spam_2,spam,39,benign,resumevalet.com,adv: Put your resume back to work,0
+spamassassin_spam_2:00543.e69bd0a0effd4a12537fb358d79ea337,spamassassin_spam_2,spam,39,benign,insurancemail.net,Free LTCI Policy Comparison Software,0
+spamassassin_spam_2:00609.4dfe7912017772587dc62fecc3cf6553,spamassassin_spam_2,spam,39,benign,hotmail.com,Stop creditors in their tracks           10891,0
+spamassassin_spam_2:00649.f2906445faa39d4fa49b944a6729eef9,spamassassin_spam_2,spam,39,benign,veritechpilot.org,If You Own A Cell Phone......Please Read..... 26930,0
+spamassassin_spam_2:00716.125a0992aa9fd11f5e7a8fa5a93a048e,spamassassin_spam_2,spam,39,benign,yahoo.com,Employee Productivity in Tough Times,0
 spamassassin_spam_2:00724.edc5a3ce2ea91fedbf00aa0c30459a87,spamassassin_spam_2,spam,39,benign,writeme.com,[ILUG] DEAL,0
+spamassassin_spam_2:00829.afe2abb0aa5184c633944ac2859f10c9,spamassassin_spam_2,spam,39,benign,prontomail.com,Set & Forget! Blast Your Ad Over 200 Million Leads & Growing Each Month Spam Fre,0
+spamassassin_spam_2:01008.5e932696d8f33950af53eb9461a014a2,spamassassin_spam_2,spam,39,benign,prontomail.com,Set & Forget! Blast Your Ad Over 200 Million Leads & Growing Each Month Spam Fre,0
+spamassassin_spam_2:01043.0c5ba977fb678deeff6b841772e76c86,spamassassin_spam_2,spam,39,benign,infonet.com,Watch your TEENS or the BabySitter....& GET RICH!,0
+spamassassin_spam_2:01074.d22922a762aea4d5a5aa2615e144585a,spamassassin_spam_2,spam,39,benign,nitronet.net,Married but lonely ?                                                                    7012AzYa1-040jxGt0341bxgg-24,0
+spamassassin_spam_2:01080.d8ed30c7817d6b4b3b6ce947f31cc8d4,spamassassin_spam_2,spam,39,benign,flashmail.com,College Coeds                         2915,0
+spamassassin_spam_2:01082.9f69cd26a420837850841e71d6147a57,spamassassin_spam_2,spam,39,benign,flashmail.com,Hey :)                         9576,0
 spamassassin_spam_2:01083.a6b3c50be5abf782b585995d2c11176b,spamassassin_spam_2,spam,39,benign,webtv.net,HAWAI`I & ENENKIO KINGDOMS  AMERICANS SHAME !,0
-phishing_pot:sample-103.eml,phishing_pot,phishing,38,benign,gmail.com,Crédito IR Liberado - v5V0ZVRe1HjazliqQoYz,1
-phishing_pot:sample-11017.eml,phishing_pot,phishing,38,benign,gmail.com,BBInforma: Saldo IRPF22 Liberado MCkoqpobZ72eqCjQkI89,1
-phishing_pot:sample-11117.eml,phishing_pot,phishing,38,benign,outlook.com,Hungariam magnam et eos etiam deuicerant [Sidenote Parossit?] Inde egredientes iuerunt ad Aquilonem et,1
-phishing_pot:sample-11440.eml,phishing_pot,phishing,38,benign,gmail.com,Saldo Disponível-4VFyNHiOuFn3dIsgSRG,1
-phishing_pot:sample-11609.eml,phishing_pot,phishing,38,benign,charterschools.ae,Besoin d’une meilleure mutuelle santé ?,1
-phishing_pot:sample-1187.eml,phishing_pot,phishing,38,benign,gmail.com,Faites le point sur vos droits,1
-phishing_pot:sample-11951.eml,phishing_pot,phishing,38,benign,gmail.com,Saldo Disponivel-lNQvZekTCc,1
-phishing_pot:sample-12514.eml,phishing_pot,phishing,38,benign,gmail.com,"Flexible Part-Time Survey Opportunity – Earn Up to $5,000 Weekly",1
+spamassassin_spam_2:01135.0a652f28eb7e06830ca75be5d2f41eaa,spamassassin_spam_2,spam,39,benign,excite.com,Tired Of Your High Mortgage Rate - REFINANCE TODAY....,0
+spamassassin_spam_2:01166.f0c4605d98cf51b7eeb81bb6072fee3d,spamassassin_spam_2,spam,39,benign,mail.com,"LazyTraders: $449,000 on Wednesday, 1.1 Mil this week.",0
+spamassassin_spam_2:01272.ae29c7d7f5acfc747cf55082aa628a40,spamassassin_spam_2,spam,39,benign,jrnl.ut.ee,Special Investor update.,0
+spamassassin_spam_2:01340.0b77f53fb084eb948e07dc7ed2ab5c34,spamassassin_spam_2,spam,39,benign,yahoo.com,How about obtaining a fully recognized University Degree? 231175433222211111111,0
+spamassassin_spam_2:01344.43dbbbac0d006790dd696123d455f5b9,spamassassin_spam_2,spam,39,benign,mark9.hostserve21.com,Mortgage Rates Are Down.  teoqknmp,0
+spamassassin_spam_2:01349.71c7c224e68df0a19c1834065368c89f,spamassassin_spam_2,spam,39,benign,iwon.com,Tired Of Your High Mortgage Rate - REFINANCE TODAY.....,0
+spamassassin_spam_2:01377.17adb34fc692245ce301d3db0a3e80c8,spamassassin_spam_2,spam,39,benign,collectorsinternet.com,Thanksgiving Sale,0
+spamassassin_spam_2:01392.891b7eeda19704fc8a990e56e0b52f89,spamassassin_spam_2,spam,39,benign,webheadsweekly.com,Vary your interests!,0
+modern_ham:beam-user-2024-05-1d378351a32d.eml,modern_ham,ham,39,benign,beam.apache.org,AvroCoder directBinaryEncoder/Decoder,1
+modern_ham:beam-user-2024-05-bf4ead2305a2.eml,modern_ham,ham,39,benign,beam.apache.org,"Re: Question: Java Apache Beam, mock external Clients initialized in Setup",1
+modern_ham:tomcat-users-2026-09-759b1720c7c9.eml,modern_ham,ham,39,benign,tomcat.apache.org,Re: [SECURITY] CVE-2026-73581 Apache Tomcat - OpenSSL and OpenSSL-FFM TLS implementations ignore CRLs when certificate uses a keystore,1
 phishing_pot:sample-13138.eml,phishing_pot,phishing,38,benign,vn-nn888.com,🎃 Your Halloween Jack treat: 400% + 120 free spins,1
-phishing_pot:sample-1481.eml,phishing_pot,phishing,38,benign,outlook.com,Cópia de confirmação de EFT de pagamento 099DA 21 Aug 2023,1
-phishing_pot:sample-159.eml,phishing_pot,phishing,38,benign,arulnotes.com,"[Important] Unauthorized access; Your Aܿmܿaܿzܿon account has been locked, Verify your account now. #CASE-ID: 072522.3871922",1
-phishing_pot:sample-2225.eml,phishing_pot,phishing,38,benign,gmail.com,Now.get.up.to.1.BTC,1
-phishing_pot:sample-2556.eml,phishing_pot,phishing,38,benign,hotmail.com,but new not and he was delightful,1
 phishing_pot:sample-2631.eml,phishing_pot,phishing,38,benign,gmail.com,GREETING TO YOU,1
-nazario_0:phishing0.mbox#234,nazario_0,phishing,38,benign,r.ircspecials.com,"username, Get an Un-secured Gold Visa Card",0
-nazario_1:phishing1.mbox#72,nazario_1,phishing,38,benign,impr-mx.com,Un-secured Gold Visa Card,0
-nazario_1:phishing1.mbox#79,nazario_1,phishing,38,benign,vrbank.de,vrbank.de,0
-nazario_1:phishing1.mbox#100,nazario_1,phishing,38,benign,postbank-de.com,PostBank OnlineBanking,0
-nazario_2:phishing2.mbox#609,nazario_2,phishing,38,benign,co-opnetwork.org,In attention of all Credit Union CO-OP Network customers,0
-nazario_2:phishing2.mbox#952,nazario_2,phishing,38,benign,albemarlenet.com,eBay Customer Support,0
-nazario_2:phishing2.mbox#1338,nazario_2,phishing,38,benign,fredck.com,***SPAM*** Re: zasewVjiagra,0
-nazario_3:phishing3.mbox#1140,nazario_3,phishing,38,benign,reply.ebay.com,Get cash for the holidays - let Trading Assistants sell for you!,0
-nazario_3:phishing3.mbox#1811,nazario_3,phishing,38,benign,northwestern.edu,Estimado usuario de Online Banking !,0
-nazario_3:phishing3.mbox#1813,nazario_3,phishing,38,benign,nipponkenpo.com,Estimado usuario de Online Banking !,0
-nazario_2005:20051114.mbox#62,nazario_2005,phishing,38,benign,impr-mx.com,Un-secured Gold Visa Card,0
-spamassassin_easy_ham:00060.d51949a7342f8adc568483f6e799ee25,spamassassin_easy_ham,ham,38,benign,perl.org,[use Perl] Headlines for 2002-08-30,0
-spamassassin_easy_ham:00065.fa593405941ce1f32a29e813493eacf2,spamassassin_easy_ham,ham,38,benign,acm.org,find the bug,0
-spamassassin_easy_ham:00067.23813c5ac6ce66fd892ee5501fd5dbd2,spamassassin_easy_ham,ham,38,benign,ryanairmail.com,Save up to 70% on international calls!,0
-spamassassin_easy_ham:00101.216942b87258b063ec2d7b7981ee2454,spamassassin_easy_ham,ham,38,benign,deersoft.com,Re: bad DCC traffic from e-corp.net,0
-spamassassin_easy_ham:00137.11311a8e5dbfe18503bf736b82b91fc7,spamassassin_easy_ham,ham,38,benign,spamassassin.taint.org,Teach a man to fish,0
-spamassassin_easy_ham:00138.b4fe49f8cd3b3bcc8d19741e705b0e01,spamassassin_easy_ham,ham,38,benign,spamassassin.taint.org,Iran Pushes UN Intervention Against US,0
 spamassassin_easy_ham:00423.cfe8ba459149d893789505dcac7db306,spamassassin_easy_ham,ham,38,benign,cse.ucsc.edu,CD player UI for toddlers,0
 spamassassin_easy_ham:00434.41010fa84308b599b5ca5b597185a576,spamassassin_easy_ham,ham,38,benign,usa.net,Re: CD player UI for toddlers,0
 spamassassin_easy_ham:00744.667c8aba4400684b27c339f72ad86968,spamassassin_easy_ham,ham,38,benign,barrera.org,RE: Comrade Communism (was Re: Crony Capitalism (was RE: sed /s/United States/Roman Empire/g)),0
 spamassassin_easy_ham:00857.cea46b6fc4077476d49923b4d56621e7,spamassassin_easy_ham,ham,38,benign,cse.ucsc.edu,Re: Wifi query,0
 spamassassin_easy_ham:01132.2755d7d8107be0b804bb1f3f5ce29e83,spamassassin_easy_ham,ham,38,benign,deepeddy.com,Re: traceback in new exmh,0
-spamassassin_easy_ham:01330.765b68f74cf98c8f9cca11999799c206,spamassassin_easy_ham,ham,38,benign,users.sourceforge.net,"[SACVS] CVS: spamassassin/debian spamassassin.README.Debian,1.1,1.2",0
-spamassassin_easy_ham:01335.7ea8fb1b5cbb5f10d5e59ce2dffbe2d6,spamassassin_easy_ham,ham,38,benign,spamassassin.taint.org,Re: [SAdev] SpamAssassin POP3 proxy,0
-spamassassin_easy_ham:01338.d83fecb2046120fc72d0bb23c150ec4f,spamassassin_easy_ham,ham,38,benign,unearthed.com,Re: [SAtalk] Re: patent on TMDA-like system,0
-spamassassin_easy_ham:01349.dfb652931b4c7be5c825220a319e9af5,spamassassin_easy_ham,ham,38,benign,lehigh.edu,Re: [SAtalk] testing the install,0
-spamassassin_easy_ham:01387.cd289cbef7f9cb842982e78e49575ca0,spamassassin_easy_ham,ham,38,benign,users.sourceforge.net,"[SACVS] CVS: spamassassin procmailrc.example,1.3,1.3.2.1",0
-spamassassin_easy_ham:01394.cdeefbed999cb93e1643908d2c30f217,spamassassin_easy_ham,ham,38,benign,deersoft.com,Re: [SAdev] results of scorer evaluation,0
-spamassassin_easy_ham:01435.e25d83af5e02f2d2e97880c2e2f17eb2,spamassassin_easy_ham,ham,38,benign,users.sourceforge.net,"[SACVS] CVS: spamassassin/lib/Mail/SpamAssassin Conf.pm,1.91.2.7,1.91.2.8",0
-spamassassin_easy_ham:01487.7bfc394e400ea1925c895925dfeb6b6a,spamassassin_easy_ham,ham,38,benign,zanshin.com,Re: [SAtalk] Can someone please tell me how to get an answer from this list?,0
-spamassassin_easy_ham:01510.08454da046a34bf7a209a3f3957066fa,spamassassin_easy_ham,ham,38,benign,pathname.com,Re: [SAdev] phew!,0
-spamassassin_easy_ham:01512.9a1a7937d7a0691e79d806bdfbda28a3,spamassassin_easy_ham,ham,38,benign,users.sourceforge.net,"[SACVS] CVS: spamassassin/lib/Mail SpamAssassin.pm,1.115.2.11,1.115.2.12",0
-spamassassin_easy_ham:01514.5038367be8c46c0ade062ddd7e03422d,spamassassin_easy_ham,ham,38,benign,users.sourceforge.net,"[SACVS] CVS: spamassassin/t db_based_whitelist.t,1.6.4.1,1.6.4.2 db_based_whitelist_ips.t,1.1.2.1,1.1.2.2",0
-spamassassin_easy_ham:01517.254d90491f1660ec23989b4bfc90d2ec,spamassassin_easy_ham,ham,38,benign,users.sourceforge.net,"[SACVS] CVS: spamassassin/t db_based_whitelist.t,1.7,1.8 db_based_whitelist_ips.t,1.2,1.3",0
-spamassassin_easy_ham:01619.e65e0291e555b111a9acd8b2267a0e1f,spamassassin_easy_ham,ham,38,benign,nsk.yi.org,Re: Secure Sofware Key,0
-spamassassin_easy_ham:01637.cd9dec755fc9e6d819137b8e0111e031,spamassassin_easy_ham,ham,38,benign,python.net,[Spambayes] Re: [Python-Dev] Getting started with GBayes testing,0
-spamassassin_easy_ham:01657.a57fd76dcafe47299543685aa2387d32,spamassassin_easy_ham,ham,38,benign,alum.mit.edu,[Spambayes] Deployment,0
-spamassassin_easy_ham:01661.1393ea887720c777d1429b07fce98ab4,spamassassin_easy_ham,ham,38,benign,woozle.org,[Spambayes] Deployment,0
-spamassassin_easy_ham:01667.4aac42588f98c49a6d4c39c4e65d3387,spamassassin_easy_ham,ham,38,benign,bigfoot.com,[Spambayes] Deployment,0
-spamassassin_easy_ham:01675.5e3a4fdad399e2557d6921d7e938faef,spamassassin_easy_ham,ham,38,benign,woozle.org,[Spambayes] Deployment,0
-spamassassin_easy_ham:01676.b1039d148dbb347b468973dc6bfe0319,spamassassin_easy_ham,ham,38,benign,pobox.com,[Spambayes] understanding high false negative rate,0
-spamassassin_easy_ham:01678.8f5053b1fda58d8224b0fb4827413912,spamassassin_easy_ham,ham,38,benign,comcast.net,[Spambayes] [ANN] Trained classifier available,0
-spamassassin_easy_ham:01691.6057cf5e982869286b4742cee5639a4b,spamassassin_easy_ham,ham,38,benign,pobox.com,[Spambayes] hammie.py vs. GBayes.py,0
-spamassassin_easy_ham:01692.3349a6670b58d2a39307e87ae0012294,spamassassin_easy_ham,ham,38,benign,pobox.com,[Spambayes] speed,0
-spamassassin_easy_ham:01693.5f6c04f93ace9da3b5f9e0906ba608c2,spamassassin_easy_ham,ham,38,benign,pobox.com,[Spambayes] can't write to CVS...,0
-spamassassin_easy_ham:01696.70dc9da58ada190c2c66f34986636594,spamassassin_easy_ham,ham,38,benign,comcast.net,[Spambayes] can't write to CVS...,0
-spamassassin_easy_ham:01697.75f57c5146462b574d13349e5c0c4bcc,spamassassin_easy_ham,ham,38,benign,pobox.com,[Spambayes] can't write to CVS...,0
-spamassassin_easy_ham:01698.906dd11cca6bee22c6843afb597c87a3,spamassassin_easy_ham,ham,38,benign,comcast.net,[Spambayes] Maybe change X-Spam-Disposition to something else...,0
-spamassassin_easy_ham:01700.03a577fc11e0a5121098e0dc83c97d6c,spamassassin_easy_ham,ham,38,benign,pobox.com,[Spambayes] can't write to CVS...,0
-spamassassin_easy_ham:01711.95d3ab2beeba9b96666d25c09de2143f,spamassassin_easy_ham,ham,38,benign,python.org,[Spambayes] spambayes package?,0
-spamassassin_easy_ham:01719.a401ddc61fc3d89fbaee70ea107a9956,spamassassin_easy_ham,ham,38,benign,comcast.net,[Spambayes] testing results,0
-spamassassin_easy_ham:01720.edac63c7227d89192cc41c922d689d22,spamassassin_easy_ham,ham,38,benign,comcast.net,[Spambayes] testing results,0
-spamassassin_easy_ham:01725.80327e3b2580e1e277165899b2532871,spamassassin_easy_ham,ham,38,benign,murkworks.com,[Spambayes] All Cap or Cap Word Subjects,0
-spamassassin_easy_ham:01726.1c598ff775a4de81c391eb9bb738d0c9,spamassassin_easy_ham,ham,38,benign,comcast.net,[Spambayes] All Cap or Cap Word Subjects,0
-spamassassin_easy_ham:01729.01f5d745e5bca5dcb35f0f863f4b0bdf,spamassassin_easy_ham,ham,38,benign,comcast.net,[Spambayes] testing results,0
-spamassassin_easy_ham:01734.e1c6a4364e0762f323cd69d23e030fc8,spamassassin_easy_ham,ham,38,benign,python.org,[Spambayes] spambayes package?,0
-spamassassin_easy_ham:01735.d038cbb36f734c5ddbb023d074711d10,spamassassin_easy_ham,ham,38,benign,mceahern.com,[Spambayes] spambayes package?,0
-spamassassin_easy_ham:01744.add31f8a35fa0fd63e70eacd58c82a44,spamassassin_easy_ham,ham,38,benign,comcast.net,[Spambayes] Current histograms,0
-spamassassin_easy_ham:01749.da79f6e9c4f07174e5dec173c9481b99,spamassassin_easy_ham,ham,38,benign,comcast.net,[Spambayes] Current histograms,0
-spamassassin_easy_ham:01750.73b4d9ab83de83ae58707c8bdcda0fc5,spamassassin_easy_ham,ham,38,benign,comcast.net,[Spambayes] XTreme Training,0
-spamassassin_easy_ham:01754.8fbef0589564bb19c088156227772fb9,spamassassin_easy_ham,ham,38,benign,comcast.net,[Spambayes] Current histograms,0
-spamassassin_easy_ham:01756.0e8cedd7ff0e281e2da6e6c40fd177a8,spamassassin_easy_ham,ham,38,benign,comcast.net,[Spambayes] stack.pop() ate my multipart message,0
-spamassassin_easy_ham:01757.994c77afc8d6fb072d8b95ccfdf09627,spamassassin_easy_ham,ham,38,benign,comcast.net,[Spambayes] XTreme Training,0
-spamassassin_easy_ham:01759.9f36557559ed64908479a42411c17b4b,spamassassin_easy_ham,ham,38,benign,comcast.net,[Spambayes] Current histograms,0
-spamassassin_easy_ham:01761.3dc0d0a66c067a0de0afd63c2524594e,spamassassin_easy_ham,ham,38,benign,perl.org,[use Perl] Headlines for 2002-08-24,0
-spamassassin_easy_ham:01764.67be9637b8f7f4dd85f8a96b016a92ed,spamassassin_easy_ham,ham,38,benign,petting-zoo.net,Family Targetted Advertising,0
-spamassassin_easy_ham:01766.cb970cd14ed91de5dc42765019865a19,spamassassin_easy_ham,ham,38,benign,perl.org,[use Perl] Headlines for 2002-08-27,0
-spamassassin_easy_ham:01768.d947c066118f7fe81e5d4b45fc572f94,spamassassin_easy_ham,ham,38,benign,perl.org,[use Perl] Headlines for 2002-08-28,0
-spamassassin_easy_ham:01770.0e2c720e2d4abac3f8734b9914186f21,spamassassin_easy_ham,ham,38,benign,perl.org,[use Perl] Headlines for 2002-08-31,0
-spamassassin_easy_ham:01791.e4725d74c9e65532740c0939f407c063,spamassassin_easy_ham,ham,38,benign,petting-zoo.net,I'm a tad furry...,0
-spamassassin_easy_ham:01794.e322c3e66406d3a985a61aba25902c5b,spamassassin_easy_ham,ham,38,benign,petting-zoo.net,Virgin's latest airliner.,0
-spamassassin_easy_ham:01815.8d7b043ae6c9306a2926deb530eeb7a7,spamassassin_easy_ham,ham,38,benign,petting-zoo.net,The History of Medicine,0
-spamassassin_easy_ham:01849.d52088ef45a2453969e563a04df1e1e4,spamassassin_easy_ham,ham,38,benign,spamassassin.taint.org,"After posting my comment yesterday about next things I want to do, I'm star",0
-spamassassin_easy_ham:01860.e3c05c35ba29c002364a701b79ceb7d1,spamassassin_easy_ham,ham,38,benign,spamassassin.taint.org,News.Com: Google search gets newsier.,0
-spamassassin_easy_ham:01862.0f817e5ccbe32d7e7ed0886f2393b887,spamassassin_easy_ham,ham,38,benign,spamassassin.taint.org,"Bruce Loebrich has scraped RSS feeds for Google news, and a RSS 2.0 success",0
-spamassassin_easy_ham:01875.a904e15f372e7f833164f6f94e136304,spamassassin_easy_ham,ham,38,benign,spamassassin.taint.org,"9/2/00: ""In the overworked world of Web development, there's no time to stu",0
-spamassassin_easy_ham:01880.648d1b6e86c56206eb60856243321265,spamassassin_easy_ham,ham,38,benign,spamassassin.taint.org,"NY Times: ""Google's automated editors appeared to match the work of human",0
-spamassassin_easy_ham:01891.ea821f774736a6a9b155fe0dd4a53ad1,spamassassin_easy_ham,ham,38,benign,spamassassin.taint.org,"Buy the Enron ""E""",0
-spamassassin_easy_ham:01900.1b90f4154957d1860a3de19ba95ede12,spamassassin_easy_ham,ham,38,benign,spamassassin.taint.org,Thanks to Jenny for the pointer to this Yale Law article about The Wayback,0
-spamassassin_easy_ham:01904.c85458b60f9ef9b77f1f9530a7d3729e,spamassassin_easy_ham,ham,38,benign,spamassassin.taint.org,"Ray Ozzie: ""How long before we see auto pingback generator spambots?""",0
-spamassassin_easy_ham:01911.4b2610df15a17c72bde555e33ec43784,spamassassin_easy_ham,ham,38,benign,spamassassin.taint.org,[IMG: http://radio.weblogs.com/0001015/images/2002/09/25/uncSamMedium.gif (,0
-spamassassin_easy_ham:01918.3f9c0a50f6fcfe9f048fa71f58c71760,spamassassin_easy_ham,ham,38,benign,spamassassin.taint.org,"Gracie Allen: ""Never put a period where God has placed a comma.""",0
-spamassassin_easy_ham:01921.fcba8196561fbe679e04ee55aa5bccb8,spamassassin_easy_ham,ham,38,benign,spamassassin.taint.org,"Ben Silverman, the publisher of Dotcom Scoop, says the Rosen email is real,",0
-spamassassin_easy_ham:01927.813aaa504987571f43b3eb0f264a1191,spamassassin_easy_ham,ham,38,benign,spamassassin.taint.org,Dabba Wallahs: India's meal-delivery FedEx,0
-spamassassin_easy_ham:01928.d1ee764b9abe31d0074a052066b62e81,spamassassin_easy_ham,ham,38,benign,spamassassin.taint.org,Missing the Point,0
-spamassassin_easy_ham:01932.f8c1d938ebba259e2926cf4400891c86,spamassassin_easy_ham,ham,38,benign,spamassassin.taint.org,Usability Problems with Mozilla,0
-spamassassin_easy_ham:01935.ee107676efc24029cdbae10a0d2fdcb9,spamassassin_easy_ham,ham,38,benign,spamassassin.taint.org,Eddie Kessler describes programming at Napster. Ray Ozzie has more on pla,0
-spamassassin_easy_ham:01953.68702f882d7ae19147b1e20ae27fe192,spamassassin_easy_ham,ham,38,benign,spamassassin.taint.org,<strong>More AmphetaDesk Reviews</strong>,0
-spamassassin_easy_ham:01955.9a79544ac8b1f704edf3a5279199a2b4,spamassassin_easy_ham,ham,38,benign,spamassassin.taint.org,<strong>Two New AmphetaDesk Hacks</strong>,0
-spamassassin_easy_ham:01964.1aca2f1241d31ef4b04d07804347b592,spamassassin_easy_ham,ham,38,benign,spamassassin.taint.org,ru stupid,0
-spamassassin_easy_ham:01993.0d629f3a16f0cd287ebb51fa9b18ad30,spamassassin_easy_ham,ham,38,benign,spamassassin.taint.org,I have the power!,0
-spamassassin_easy_ham:01994.6adf7b49957166bcd6d6bbd3715b44ca,spamassassin_easy_ham,ham,38,benign,spamassassin.taint.org,New Blog Category: Yahoo,0
-spamassassin_easy_ham:01998.f090217aafda1257441170988ef77744,spamassassin_easy_ham,ham,38,benign,spamassassin.taint.org,"""I read that yesterday...""",0
-spamassassin_easy_ham:02007.56f76b49333a3f97e5464dd8dc0cc419,spamassassin_easy_ham,ham,38,benign,spamassassin.taint.org,Some Quickies.  Lots of 'em.  Something for everyone.,0
-spamassassin_easy_ham:02027.60b6c65b051a3172d1277cae222638c7,spamassassin_easy_ham,ham,38,benign,spamassassin.taint.org,Y! Finance RSS Feeds Off,0
-spamassassin_easy_ham:02033.7e339b1a98f4c553ca9f293b32409336,spamassassin_easy_ham,ham,38,benign,spamassassin.taint.org,UFOs in the Sky!,0
-spamassassin_easy_ham:02059.e7cb2f48474335029d7eb951c82722f4,spamassassin_easy_ham,ham,38,benign,spamassassin.taint.org,Turkey City Lexicon,0
-spamassassin_easy_ham:02075.5273c4e858a891ff02f032381abbab4b,spamassassin_easy_ham,ham,38,benign,spamassassin.taint.org,Stupid for a Day,0
-spamassassin_easy_ham:02076.b889755182f3dbd673ff2164775d8c61,spamassassin_easy_ham,ham,38,benign,spamassassin.taint.org,Early Start and Peter Gabriel,0
-spamassassin_easy_ham:02084.fa79aeac6edde944f05e95d07b13751b,spamassassin_easy_ham,ham,38,benign,spamassassin.taint.org,Colophon 3,0
-spamassassin_easy_ham:02086.cce6b354269ae66f536b1e04b16a4197,spamassassin_easy_ham,ham,38,benign,spamassassin.taint.org,Colophon 1,0
-spamassassin_easy_ham:02089.66f20c124425295959478a681acebb98,spamassassin_easy_ham,ham,38,benign,spamassassin.taint.org,Dan Gillmor responds to Jack Valenti,0
-spamassassin_easy_ham:02171.b9bc07d8d041e3fb2f0a75999eb36e16,spamassassin_easy_ham,ham,38,benign,spamassassin.taint.org,quick hack,0
-spamassassin_easy_ham:02175.05074ef986eed2c7c332b0cba9c6dabb,spamassassin_easy_ham,ham,38,benign,spamassassin.taint.org,RedHat 8.0 ISO Mirror(s),0
-spamassassin_easy_ham:02183.37c8e1fc380f9d2db2421ac4c1bdbe4a,spamassassin_easy_ham,ham,38,benign,spamassassin.taint.org,Toward Mac OS XX,0
-spamassassin_easy_ham:02232.5b851f21174e8a172cdeb2c4fac519fd,spamassassin_easy_ham,ham,38,benign,spamassassin.taint.org,Blog de jeanpoole interviews Mark,0
-spamassassin_easy_ham:02242.069e8b99ee8a2d62ec97d0e9d389aa5f,spamassassin_easy_ham,ham,38,benign,spamassassin.taint.org,Cast not the first stone,0
-spamassassin_easy_ham:02254.a9356b1df0e51b1825e6339f9d1f42bd,spamassassin_easy_ham,ham,38,benign,spamassassin.taint.org,Culture Jamming,0
-spamassassin_easy_ham:02256.85f12e332ce4720e3ee4b91ee62c5298,spamassassin_easy_ham,ham,38,benign,spamassassin.taint.org,RSS Critical Mass,0
-spamassassin_easy_ham:02349.2043804e03b68a6d09f3a08e6a9ec7d6,spamassassin_easy_ham,ham,38,benign,spamassassin.taint.org,Apple: Heinous DVD Pirates,0
-spamassassin_easy_ham:02359.63b4bf64205944352697f4dd2a731c77,spamassassin_easy_ham,ham,38,benign,spamassassin.taint.org,MySQL 4.1 Source Tree Available,0
-spamassassin_easy_ham:02371.32a223c606465d39cb1788f4dde71017,spamassassin_easy_ham,ham,38,benign,spamassassin.taint.org,"At last, I have an excuse",0
-spamassassin_easy_ham:02375.edeb9041e87f72ee99fa802021017fc2,spamassassin_easy_ham,ham,38,benign,spamassassin.taint.org,Barney Not Found,0
-spamassassin_easy_ham:02376.413750be8a48807a2f7235dd48867fe9,spamassassin_easy_ham,ham,38,benign,spamassassin.taint.org,Movable Type 2.5 is out,0
-spamassassin_easy_ham:02404.da865baa8492a392d7a5a035f0d3b7a0,spamassassin_easy_ham,ham,38,benign,spamassassin.taint.org,Words fail me,0
-spamassassin_easy_ham:02408.782df84d9981b7c54dc46f5cd5695969,spamassassin_easy_ham,ham,38,benign,spamassassin.taint.org,"[IMG: http://www.joelonsoftware.com/pictures/dhtml2d.jpg (Dynamic HTML, 2d",0
-spamassassin_easy_ham:02416.d382623221b581302dce05f3ade9573e,spamassassin_easy_ham,ham,38,benign,spamassassin.taint.org,Missing Fleet Week,0
-spamassassin_easy_ham:02449.7b52df455e5abff6fae35979800a27c0,spamassassin_easy_ham,ham,38,benign,perl.org,[use Perl] Stories for 2002-12-02,0
-spamassassin_easy_ham_2:00035.d598efa269efe5000552f0322851a379,spamassassin_easy_ham_2,ham,38,benign,linux.ie,"Re: [ILUG-Social] Completely OT, Siamese Cats???",0
 spamassassin_easy_ham_2:00056.6647a720da7dad641f4028c9f6fbf4e5,spamassassin_easy_ham_2,ham,38,benign,tcd.ie,[ILUG-Social] Re: [ILUG] Linux: the film.,0
-spamassassin_easy_ham_2:00068.36bcd58f7826a1819b2188d4b35b9150,spamassassin_easy_ham_2,ham,38,benign,linux.ie,Re: [ILUG] How to copy some files,0
-spamassassin_easy_ham_2:00087.809e03adf935435f9e493a3ffdfd9e85,spamassassin_easy_ham_2,ham,38,benign,linux.ie,[ILUG] Samba login question,0
-spamassassin_easy_ham_2:00100.25af616b26d1d9417cd52c0ba42344f9,spamassassin_easy_ham_2,ham,38,benign,linux.ie,Re: [ILUG] How to copy some files,0
-spamassassin_easy_ham_2:00113.c3f906e0fa61549e358af0ed02a70052,spamassassin_easy_ham_2,ham,38,benign,linux.ie,Re: [ILUG] vanquishing the daemons of shell scripting,0
-spamassassin_easy_ham_2:00129.9f6d0c629e16372a804ec15ea8cd89a8,spamassassin_easy_ham_2,ham,38,benign,linux.ie,Re: [ILUG] tcpd,0
-spamassassin_easy_ham_2:00200.a85d0ee8b147e0d0de9db7bc84117551,spamassassin_easy_ham_2,ham,38,benign,linux.ie,Re: [ILUG] inputting chinese characters in Redhat 7.3,0
-spamassassin_easy_ham_2:00398.98e5c9f3f9b5568349d4e54298de26ee,spamassassin_easy_ham_2,ham,38,benign,linux.ie,[ILUG] Secure remote file access,0
-spamassassin_easy_ham_2:00485.d145b6b07afdaf18843917fe30e852d8,spamassassin_easy_ham_2,ham,38,benign,taint.org,Irish Internet Users post from yyyycc@hackwatch.com requires approval,0
-spamassassin_easy_ham_2:00507.33eb248faaa35e9d98296e66f5af8eb9,spamassassin_easy_ham_2,ham,38,benign,linux.ie,[Webdev] Migrating TO W2K,0
-spamassassin_easy_ham_2:00678.7562e626b536eb5c1534ec1de6cb8259,spamassassin_easy_ham_2,ham,38,benign,perl.org,[use Perl] Headlines for 2002-07-20,0
-spamassassin_easy_ham_2:00679.4cece88c654b4e5936921c5d4072797d,spamassassin_easy_ham_2,ham,38,benign,perl.org,[use Perl] Stories for 2002-07-20,0
 spamassassin_easy_ham_2:01100.36a4704abe87d55b858b1e136e03b5cd,spamassassin_easy_ham_2,ham,38,benign,shipwright.com,IWT Bans RIAA From Accessing Its Network,0
 spamassassin_easy_ham_2:01292.483e487ce52ebe78815349060f8aff71,spamassassin_easy_ham_2,ham,38,benign,e-matters.de,[VulnWatch] Advisory 02/2002: PHP remote vulnerability,0
-spamassassin_easy_ham_2:01295.1b31839d0a6ab3c696ab369b5b40c70f,spamassassin_easy_ham_2,ham,38,benign,perl.org,[use Perl] Headlines for 2002-07-23,0
-spamassassin_easy_ham_2:01297.146414518ef3b2597af35179575faa9a,spamassassin_easy_ham_2,ham,38,benign,users.sourceforge.net,"[SACVS] CVS: spamassassin/spamd pld-rc-script.sh,NONE,1.1",0
-spamassassin_easy_ham_2:01301.70c542928cad28bf273cc9d71d5f5d13,spamassassin_easy_ham_2,ham,38,benign,perl.org,[use Perl] Stories for 2002-07-24,0
-spamassassin_easy_ham_2:01302.cbf42d4aed61e63dbe1a19ce484b7fde,spamassassin_easy_ham_2,ham,38,benign,perl.org,[use Perl] Headlines for 2002-07-24,0
 spamassassin_easy_ham_2:01304.af5f3a2d3a0a19785aeaeeb3d7e36040,spamassassin_easy_ham_2,ham,38,benign,tele-punt-22.mail.demon.net,Mail delivery failure,0
-spamassassin_easy_ham_2:01315.519742849e250ae76ac4148f5f7cbcd5,spamassassin_easy_ham_2,ham,38,benign,perl.org,[use Perl] Headlines for 2002-07-31,0
-spamassassin_easy_ham_2:01316.ba750fd796b2557fbfbbd3699ff90d25,spamassassin_easy_ham_2,ham,38,benign,perl.org,[use Perl] Stories for 2002-07-31,0
-spamassassin_easy_ham_2:01327.ee3e5a3fe56844b27f05c2374dc53c21,spamassassin_easy_ham_2,ham,38,benign,perl.org,[use Perl] Headlines for 2002-08-14,0
-spamassassin_easy_ham_2:01330.5148942334cb1166901d6f05a56864d9,spamassassin_easy_ham_2,ham,38,benign,perl.org,[use Perl] Headlines for 2002-08-15,0
-spamassassin_easy_ham_2:01350.089851ea485ec58d231d53908231de85,spamassassin_easy_ham_2,ham,38,benign,deersoft.com,Re: [SAtalk] BIG CHANGE coming up in cvs,0
-spamassassin_easy_ham_2:01352.2df540c1e8fece832e0a869d30d04ec4,spamassassin_easy_ham_2,ham,38,benign,perl.org,[use Perl] Headlines for 2002-08-07,0
-spamassassin_easy_ham_2:01361.6f023e661ef3d444c9f223c15bef529a,spamassassin_easy_ham_2,ham,38,benign,perl.org,[use Perl] Headlines for 2002-08-09,0
-spamassassin_easy_ham_2:01370.09e84ff72528ec10760ad8cdba827320,spamassassin_easy_ham_2,ham,38,benign,perl.org,[use Perl] Headlines for 2002-08-10,0
-spamassassin_easy_ham_2:01377.349d629be608a9445fa9c605bd12532b,spamassassin_easy_ham_2,ham,38,benign,petting-zoo.net,The Beer Scooter,0
-spamassassin_easy_ham_2:01379.7b9367f184ed0a8c46b6c8562b86caf8,spamassassin_easy_ham_2,ham,38,benign,perl.org,[use Perl] Headlines for 2002-08-20,0
-spamassassin_easy_ham_2:01384.2bd485e2079e4f481e54b9d9aa8a3195,spamassassin_easy_ham_2,ham,38,benign,hmi.de,Re: [Bug 704] spamd doesn't remove pid file on shutdown when running as non-root user,0
-spamassassin_easy_ham_2:01385.508a461a95c7420e52a29cf2c2cac912,spamassassin_easy_ham_2,ham,38,benign,cns.mpg.de,spamassassin mailbox delivery problem,0
-spamassassin_easy_ham_2:01387.440c2de262b8b3040d75a66e0af81bfd,spamassassin_easy_ham_2,ham,38,benign,spamassassin.taint.org,Anacron job 'cron.daily',0
-spamassassin_easy_ham_2:01388.8bdd1ecbba6a6739b067fe88cd0fa281,spamassassin_easy_ham_2,ham,38,benign,ryanairmail.com,Hertz Europe- 3 Day Weekend September Deals,0
-spamassassin_hard_ham:00039.b2b936a8501444b213f61f9ff193b480,spamassassin_hard_ham,ham,38,benign,opentext.com,日本語の件名（サブジェクト）　スパムメールではありません！,0
-spamassassin_hard_ham:00125.ae44df3c54c4ab59e4b0f1f63550f582,spamassassin_hard_ham,ham,38,benign,list.theregister.co.uk,Reg Headlines Friday July 19,0
-spamassassin_hard_ham:00156.71dbfb9d9c57413a67cd865d58c776de,spamassassin_hard_ham,ham,38,benign,lp.org,LP RELEASE: Outrageous military spending,0
-spamassassin_hard_ham:00235.942d5701daf62963c60e4a22ac76203b,spamassassin_hard_ham,ham,38,benign,ryanairmail.com,Christmas is coming to all Ryanair passe,0
 spamassassin_spam:00007.d8521faf753ff9ee989122f6816f87d7,spamassassin_spam,spam,38,benign,bluemail.dk,"FORTUNE 500 COMPANY HIRING, AT HOME REPS.",0
 spamassassin_spam:00017.1a938ecddd047b93cbd7ed92c241e6d1,spamassassin_spam,spam,38,benign,mymail.dk,HELP WANTED.  WORK FROM HOME REPS.,0
-spamassassin_spam:00033.9babb58d9298daa2963d4f514193d7d6,spamassassin_spam,spam,38,benign,websitetracker.com,Give Away FREE CD's - Earn $5K in 30 Days!,0
 spamassassin_spam:00043.548c447db5d9ba3f5546de96baa9b0e6,spamassassin_spam,spam,38,benign,bluemail.dk,"FORTUNE 500 COMPANY HIRING, AT HOME REPS.",0
 spamassassin_spam:00051.fd20658f0e586d1f27f9396401f4981c,spamassassin_spam,spam,38,benign,bluemail.dk,"FORTUNE 500 COMPANY HIRING, AT HOME REPS.",0
-spamassassin_spam:00064.65b95365450ebe5eef61e7f1c60edc5e,spamassassin_spam,spam,38,benign,rogers.com,Market Internet Access - No Investment Needed,0
-spamassassin_spam:00082.0341a767bbaca01fd89b6236ef681257,spamassassin_spam,spam,38,benign,caramail.com,investment,0
-spamassassin_spam:00096.a791864be5f1205bf2cea0adf241b25a,spamassassin_spam,spam,38,benign,vccomputers.ie,Hosting from ?6.50 per month,0
 spamassassin_spam:00126.e98e1ba87a38e0cceeb55f3b86dbd4dd,spamassassin_spam,spam,38,benign,keromail.com,Memory loss?,0
-spamassassin_spam:00129.1080cea3a532759b015dc071d033749d,spamassassin_spam,spam,38,benign,desertmail.com,ADV: Promote Your Website!,0
-spamassassin_spam:00154.b6c448ccff434e2dbe2c7c200a36aa31,spamassassin_spam,spam,38,benign,lancsmail.com,Get your OWN piece of history.,0
 spamassassin_spam:00186.a66b4fc4ab114c9cb37e1a31d1ea1aeb,spamassassin_spam,spam,38,benign,insiq.us,The TBA Doctor Walks the Walk on Diabetes,0
-spamassassin_spam:00194.767c323b4ae7a4909397e42cbd0c56a4,spamassassin_spam,spam,38,benign,spamassassin.taint.org,"Testing a system, please delete",0
-spamassassin_spam:00207.0b71ac81a360455c1514f5872564b1e1,spamassassin_spam,spam,38,benign,paychecks4life.com,Welcome to the concept of RESIDUAL Income!,0
-spamassassin_spam:00210.050ffd105bd4e006771ee63cabc59978,spamassassin_spam,spam,38,benign,emailaccount.com,"$14.95 per year for .COM, .BIZ, and .INFO extensions",0
 spamassassin_spam:00220.cf7d03e161582887dc589229e2896e26,spamassassin_spam,spam,38,benign,cheerful.com,[ILUG] assistance needed,0
 spamassassin_spam:00291.7aa227e74e89bdd529a3875459d0d5a2,spamassassin_spam,spam,38,benign,insiq.us,The TBA Doctor Walks the Walk on Diabetes,0
 spamassassin_spam:00413.28e8cb47d7429bf78c711079da50fcd4,spamassassin_spam,spam,38,benign,netzero.com,YOUR ACCOUNT HAS BEEN CLOSED!,0
-spamassassin_spam:00419.141092086514a246ff2ff8d4bc523400,spamassassin_spam,spam,38,benign,loveable.com,Too Busy Earning A Living To Make Any Money,0
 spamassassin_spam:00477.24ef7a042f97482f884387c75249380c,spamassassin_spam,spam,38,benign,frugaljoe.com,Free Shipping on all orders at Blair.com,0
 spamassassin_spam:00497.ebf699da617b11135f3aa9173b9781b9,spamassassin_spam,spam,38,benign,hotmail.com,Do you need a second MORTGAGE?                   22956,0
-spamassassin_spam_2:00014.13574737e55e51fe6737a475b88b5052,spamassassin_spam_2,spam,38,benign,meishi.co.jp,Spectrum Invites You With Open Arms                         25336,0
-spamassassin_spam_2:00019.86ce6f6c2e9f4ae0415860fecdf055db,spamassassin_spam_2,spam,38,benign,ecis.com,Fire The Creep You Call Your Boss!!                26583,0
-spamassassin_spam_2:00041.1b8dedcc43e75c0f4cd5e0d12c4eea8b,spamassassin_spam_2,spam,38,benign,mochamail.com,Home loans of all types!,0
-spamassassin_spam_2:00050.bdb8b228ff67fd4a61f8b0c8e81240c9,spamassassin_spam_2,spam,38,benign,mailops.com,Notice,0
 spamassassin_spam_2:00080.2dda9e4297c6b66bff478c9d2d3756f1,spamassassin_spam_2,spam,38,benign,21cn.com,Why not try?                                      . aknmq,0
-spamassassin_spam_2:00082.92b519133440f8e9e972978e7b82e25e,spamassassin_spam_2,spam,38,benign,msn.com,windows tips,0
-spamassassin_spam_2:00089.1235261e1b2063edce03a18d06c11474,spamassassin_spam_2,spam,38,benign,adelphia.net,"Hey look at this, I can't believe how cheap this is...",0
-spamassassin_spam_2:00091.7b4331237cddd30e9fa27b99af25bf3c,spamassassin_spam_2,spam,38,benign,china.com,Don't be dumb*!,0
-spamassassin_spam_2:00111.029924c0533dcbc837512cce0792a18b,spamassassin_spam_2,spam,38,benign,mindspring.com,"Looking for Actors, Models, Singers and Dancers!!",0
-spamassassin_spam_2:00121.9fdf867ef2120e98641128801454aa72,spamassassin_spam_2,spam,38,benign,ecis.com,Be Your Own Boss!!                         32140,0
-spamassassin_spam_2:00158.58aea46256aaaa23787ec2acdcd31073,spamassassin_spam_2,spam,38,benign,amtelsa.com,Your Agent in Saudi Arabia.,0
 spamassassin_spam_2:00168.a9dd80bb0934b67fd00b4f0a99966369,spamassassin_spam_2,spam,38,benign,pornpo.com,Porn P.O.: Your 10 free pictures are here!,0
-spamassassin_spam_2:00195.aeb47d08c2d537c24ada260804b7a171,spamassassin_spam_2,spam,38,benign,miramax.com,Movie Project,0
-spamassassin_spam_2:00200.2fcabc2b58baa0ebc051e3ea3dfafd8f,spamassassin_spam_2,spam,38,benign,ipogea.com,Votre maintenance Informatique,0
-spamassassin_spam_2:00206.434bca9a9918edbdb04b93f6618adf90,spamassassin_spam_2,spam,38,benign,hi-mind.com,Hi-Mind:Opt-in referencement,0
-spamassassin_spam_2:00301.3b6fa92db458408d9468360fc034d280,spamassassin_spam_2,spam,38,benign,spl.at,If You Own A Cell Phone......Please Read..... 5214,0
-spamassassin_spam_2:00309.514ba73d47cc5668a2afdef0a25b400c,spamassassin_spam_2,spam,38,benign,permissionpass.com,Wow...what a program!,0
-spamassassin_spam_2:00348.eca7fae585d64d16cbb1f6f512d0c761,spamassassin_spam_2,spam,38,benign,netvigator.com,Male & Female Celebs...Nude!                     23101,0
-spamassassin_spam_2:00367.61bd750eb4ea17d10cc4aaeef1885fcf,spamassassin_spam_2,spam,38,benign,newmail.co.il,Free money,0
-spamassassin_spam_2:00371.a1bca8c3fae1f6cbcebd205bf5db6ada,spamassassin_spam_2,spam,38,benign,yahoo.com,I don't work...but I have a ton of money! vhcw,0
-spamassassin_spam_2:00510.ce04ead27e498e82285ea6dbb0837c13,spamassassin_spam_2,spam,38,benign,resumevalet.com,adv: Put your resume back to work,0
-spamassassin_spam_2:00543.e69bd0a0effd4a12537fb358d79ea337,spamassassin_spam_2,spam,38,benign,insurancemail.net,Free LTCI Policy Comparison Software,0
-spamassassin_spam_2:00609.4dfe7912017772587dc62fecc3cf6553,spamassassin_spam_2,spam,38,benign,hotmail.com,Stop creditors in their tracks           10891,0
-spamassassin_spam_2:00649.f2906445faa39d4fa49b944a6729eef9,spamassassin_spam_2,spam,38,benign,veritechpilot.org,If You Own A Cell Phone......Please Read..... 26930,0
-spamassassin_spam_2:00716.125a0992aa9fd11f5e7a8fa5a93a048e,spamassassin_spam_2,spam,38,benign,yahoo.com,Employee Productivity in Tough Times,0
 spamassassin_spam_2:00766.ff1f266127aebe1fd285b9a211f34723,spamassassin_spam_2,spam,38,benign,netfict.com,Easy Summer Income,0
-spamassassin_spam_2:00829.afe2abb0aa5184c633944ac2859f10c9,spamassassin_spam_2,spam,38,benign,prontomail.com,Set & Forget! Blast Your Ad Over 200 Million Leads & Growing Each Month Spam Fre,0
 spamassassin_spam_2:00854.67c918e6654e70a0ed955afdf1ad81ed,spamassassin_spam_2,spam,38,benign,fastmail.fm,Greetings from Calif!,0
-spamassassin_spam_2:01008.5e932696d8f33950af53eb9461a014a2,spamassassin_spam_2,spam,38,benign,prontomail.com,Set & Forget! Blast Your Ad Over 200 Million Leads & Growing Each Month Spam Fre,0
 spamassassin_spam_2:01028.e52964252ea2dd1e08251f83c76db32e,spamassassin_spam_2,spam,38,benign,nipponforex.com,Trading for a living (All you should know about FOREX),0
 spamassassin_spam_2:01036.87c1f0b55cb48bd36c8863cf700cd485,spamassassin_spam_2,spam,38,benign,hotmail.com,Greetings from Calif!,0
-spamassassin_spam_2:01043.0c5ba977fb678deeff6b841772e76c86,spamassassin_spam_2,spam,38,benign,infonet.com,Watch your TEENS or the BabySitter....& GET RICH!,0
-spamassassin_spam_2:01074.d22922a762aea4d5a5aa2615e144585a,spamassassin_spam_2,spam,38,benign,nitronet.net,Married but lonely ?                                                                    7012AzYa1-040jxGt0341bxgg-24,0
-spamassassin_spam_2:01080.d8ed30c7817d6b4b3b6ce947f31cc8d4,spamassassin_spam_2,spam,38,benign,flashmail.com,College Coeds                         2915,0
-spamassassin_spam_2:01082.9f69cd26a420837850841e71d6147a57,spamassassin_spam_2,spam,38,benign,flashmail.com,Hey :)                         9576,0
-spamassassin_spam_2:01135.0a652f28eb7e06830ca75be5d2f41eaa,spamassassin_spam_2,spam,38,benign,excite.com,Tired Of Your High Mortgage Rate - REFINANCE TODAY....,0
 spamassassin_spam_2:01153.423d8f8120ab7fa0946c45a60a44c059,spamassassin_spam_2,spam,38,benign,netlnx.com,Retire Early -- Earn Easy Online Income,0
-spamassassin_spam_2:01166.f0c4605d98cf51b7eeb81bb6072fee3d,spamassassin_spam_2,spam,38,benign,mail.com,"LazyTraders: $449,000 on Wednesday, 1.1 Mil this week.",0
-spamassassin_spam_2:01272.ae29c7d7f5acfc747cf55082aa628a40,spamassassin_spam_2,spam,38,benign,jrnl.ut.ee,Special Investor update.,0
-spamassassin_spam_2:01340.0b77f53fb084eb948e07dc7ed2ab5c34,spamassassin_spam_2,spam,38,benign,yahoo.com,How about obtaining a fully recognized University Degree? 231175433222211111111,0
-spamassassin_spam_2:01344.43dbbbac0d006790dd696123d455f5b9,spamassassin_spam_2,spam,38,benign,mark9.hostserve21.com,Mortgage Rates Are Down.  teoqknmp,0
-spamassassin_spam_2:01349.71c7c224e68df0a19c1834065368c89f,spamassassin_spam_2,spam,38,benign,iwon.com,Tired Of Your High Mortgage Rate - REFINANCE TODAY.....,0
-spamassassin_spam_2:01377.17adb34fc692245ce301d3db0a3e80c8,spamassassin_spam_2,spam,38,benign,collectorsinternet.com,Thanksgiving Sale,0
-spamassassin_spam_2:01392.891b7eeda19704fc8a990e56e0b52f89,spamassassin_spam_2,spam,38,benign,webheadsweekly.com,Vary your interests!,0
-modern_ham:beam-user-2024-05-1d378351a32d.eml,modern_ham,ham,38,benign,beam.apache.org,AvroCoder directBinaryEncoder/Decoder,1
-modern_ham:beam-user-2024-05-bf4ead2305a2.eml,modern_ham,ham,38,benign,beam.apache.org,"Re: Question: Java Apache Beam, mock external Clients initialized in Setup",1
 modern_ham:cloudstack-users-2024-05-02e21f69b5c3.eml,modern_ham,ham,38,benign,apache.org,Re: [D] logging standards in CloudStack [cloudstack],0
 modern_ham:cloudstack-users-2024-05-1c7cee6ee76c.eml,modern_ham,ham,38,benign,apache.org,Re: [D] To support multiple ports for autoscaling [cloudstack],0
 modern_ham:cloudstack-users-2024-05-56b17cb3cb34.eml,modern_ham,ham,38,benign,apache.org,[D] Bash script to install CloudStack [cloudstack],0
 modern_ham:cloudstack-users-2024-05-a1896954d6ba.eml,modern_ham,ham,38,benign,apache.org,Re: [D] Virtual machine on different hosts but in same isolated network not able to communicate (can't ping each other). [cloudstack],0
 modern_ham:cloudstack-users-2025-06-b7f287b3c398.eml,modern_ham,ham,38,benign,apache.org,Re: [D] one to many secondary IP for a floating VIP with SG [cloudstack],0
 modern_ham:kafka-users-2025-06-b1b23c752135.eml,modern_ham,ham,38,benign,apache.org,CVE-2025-27819: Apache Kafka: Possible RCE/Denial of service attack via SASL JAAS JndiLoginModule configuration,0
-modern_ham:tomcat-users-2026-09-759b1720c7c9.eml,modern_ham,ham,38,benign,tomcat.apache.org,Re: [SECURITY] CVE-2026-73581 Apache Tomcat - OpenSSL and OpenSSL-FFM TLS implementations ignore CRLs when certificate uses a keystore,1
 phishing_pot:sample-10895.eml,phishing_pot,phishing,37,benign,gmail.com,lTAUCARD PONTOS - 27A9cO059i,1
 phishing_pot:sample-13897.eml,phishing_pot,phishing,37,benign,edenbotanicals.com,"Re:  Meat Box – Free Today
 Your Free Gift Won't Wait

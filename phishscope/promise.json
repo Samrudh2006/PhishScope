@@ -1,0 +1,13 @@
+{
+ "precision_floor": 0.95,
+ "what": "The precision this tool promises on the held-out split. It is a commitment, not a measurement: the page publishes the measured number beside it and the measured number moves between releases.",
+ "why": "A triage tool that calls a message malicious has to be right about what it calls, because the cost of being wrong lands on a person's inbox. Recall is the objective; precision is the constraint.",
+ "dev_floor": 0.951,
+ "dev_floor_why": "The fitter chooses its threshold on dev, and dev precision is not test precision. Across the five fitted shapes in eval/results/weight_floors.json the dev-to-test precision gap ran -0.0001 to +0.0023, so a dev floor of 0.951 clears a test promise of 0.95 in every observed case. Rounding it to 0.95 would enforce exactly the promise with no headroom; rounding it to 0.953 would enforce a stronger promise than the page makes, and a constraint nobody can explain gets relaxed later without an argument.",
+ "gap_observed": {
+  "min": -0.0001,
+  "max": 0.0023,
+  "shapes": 5,
+  "source": "eval/results/weight_floors.json"
+ }
+}

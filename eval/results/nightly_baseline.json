@@ -1,15 +1,15 @@
 {
   "pack": "tests/fixtures/gate_pack.jsonl.gz",
   "messages": 300,
-  "threshold": 50,
+  "threshold": 51,
   "engine": "5705c4f18c97",
-  "tp": 133,
+  "tp": 132,
   "fp": 1,
-  "fn": 17,
+  "fn": 18,
   "tn": 149,
   "precision": 0.9925,
-  "recall": 0.8867,
-  "f1": 0.9366,
-  "recorded_at": "2026-12-27T19:42:17Z",
-  "note": "Committed 300-message gate pack, not the 5,116-message held-out split. Re-baselining is a deliberate commit."
+  "recall": 0.88,
+  "f1": 0.9329,
+  "recorded_at": "2026-12-30T04:28:27Z",
+  "note": "Committed 300-message gate pack, not the 5,116-message held-out split. Re-baselining is a deliberate commit. Re-baselined when the fitter's precision floor was raised from 0.90 dev to the promise in phishscope/promise.json: the shipped line moved 50 -> 51, which costs one message of recall here (tp 133 -> 132, 0.8867 -> 0.8800) and buys +0.006 precision and 1.90% -> 1.36% ham false positives on the held-out split. The trade is recorded, not hidden."
 }

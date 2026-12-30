@@ -241,26 +241,35 @@ def main() -> int:
     from phishscope.scoring import score_from_logit
     scores = np.array([score_from_logit(float(z)) for z in X @ w])
 
-    # The malicious line: the F1-optimal dev threshold, but only while dev
-    # precision stays at or above 0.90. A triage tool that blocks mail has to be
-    # right about what it blocks, so precision is a floor rather than the
-    # objective. Until the weights were fitted without negative coefficients the
-    # rule here was 95% dev precision, and on that model the two rules landed
-    # within a point of each other. On this one they do not: 95% dev precision
-    # costs seven points of test recall for a precision the model does not need,
-    # so the rule is F1 subject to the floor, and the other operating point is
-    # measured and published beside it rather than quietly dropped.
-    PRECISION_FLOOR = 0.90
+    # The malicious line: the F1-optimal dev threshold, but only while dev precision
+    # stays at or above the floor the repository promises. The floor is read from
+    # phishscope/promise.json rather than written here, because a fitter with its own
+    # idea of the promise and a page with another idea are two numbers that happen to
+    # match until someone edits one: a refit then satisfies every constraint it was
+    # given and still walks the operating point below what the page says. That is what
+    # happened at 0.90 - the fit moved the line to 46.5, precision fell to 0.951, and
+    # nothing connected the two facts.
+    promise = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                          "..", "phishscope", "promise.json"), encoding="utf-8"))
+    PRECISION_FLOOR = float(promise["dev_floor"])
+    promise_floor = float(promise["precision_floor"])
     f1_threshold, f1_result = best_threshold(scores, y)
-    p_threshold, p_result = precision_threshold(scores, y, 0.95)
+    p_threshold, p_result = precision_threshold(scores, y, promise_floor)
     if f1_result["precision"] >= PRECISION_FLOOR:
         threshold, result = f1_threshold, f1_result
-        rule = "f1 subject to a 0.90 dev-precision floor"
-        alt_threshold, alt_result, alt_rule = p_threshold, p_result, "95% dev precision"
+        rule = ("f1 subject to a %.3f dev-precision floor (promise: held-out precision >= %.2f)"
+                % (PRECISION_FLOOR, promise_floor))
+        alt_threshold, alt_result, alt_rule = p_threshold, p_result, (
+            "%.0f%% dev precision (the line the floor does not allow)" % (100 * promise_floor))
     else:
         threshold, result = p_threshold, p_result
-        rule = "95% dev precision"
-        alt_threshold, alt_result, alt_rule = f1_threshold, f1_result, "f1 subject to a 0.90 dev-precision floor"
+        # The F1-optimal line did not clear the floor, so the floor's own line ships. Both
+        # branches name the floor, so the committed model always says which constraint it
+        # was fitted under and check_promise can verify it.
+        rule = ("%.0f%% dev precision, because f1 subject to the %.3f floor landed under it"
+                % (100 * promise_floor, PRECISION_FLOOR))
+        alt_threshold, alt_result, alt_rule = f1_threshold, f1_result, (
+            "f1 subject to a %.3f dev-precision floor" % PRECISION_FLOOR)
     # The suspicious line is chosen for recall so borderline mail still reaches an
     # analyst, and kept below the malicious line.
     suspicious = min(recall_threshold(scores, y, 0.9), threshold - 10)

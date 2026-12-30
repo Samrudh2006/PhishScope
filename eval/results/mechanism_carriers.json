@@ -1,0 +1,117 @@
+{
+ "cutoff": 51,
+ "population": "held-out test-split phishing messages",
+ "n_phishing_test": 3094,
+ "n_flagged_at_cutoff": 2814,
+ "generated_by": "scripts/record_canaries.py --write-carriers",
+ "codes": {
+  "brand_from_freemail": {
+   "top_group": 0,
+   "top_group_and_flagged": 0
+  },
+  "compauth_fail": {
+   "top_group": 270,
+   "top_group_and_flagged": 270
+  },
+  "credential_request": {
+   "top_group": 4,
+   "top_group_and_flagged": 4
+  },
+  "display_name_brand_spoof": {
+   "top_group": 24,
+   "top_group_and_flagged": 24
+  },
+  "display_name_email_mismatch": {
+   "top_group": 13,
+   "top_group_and_flagged": 13
+  },
+  "dkim_fail": {
+   "top_group": 2,
+   "top_group_and_flagged": 2
+  },
+  "dkim_unsigned": {
+   "top_group": 2,
+   "top_group_and_flagged": 2
+  },
+  "dmarc_fail": {
+   "top_group": 63,
+   "top_group_and_flagged": 63
+  },
+  "dmarc_none": {
+   "top_group": 2,
+   "top_group_and_flagged": 2
+  },
+  "empty_body": {
+   "top_group": 8,
+   "top_group_and_flagged": 1
+  },
+  "generic_greeting": {
+   "top_group": 3,
+   "top_group_and_flagged": 1
+  },
+  "hidden_text": {
+   "top_group": 133,
+   "top_group_and_flagged": 120
+  },
+  "html_only": {
+   "top_group": 20,
+   "top_group_and_flagged": 1
+  },
+  "link_only_body": {
+   "top_group": 37,
+   "top_group_and_flagged": 14
+  },
+  "no_auth_headers": {
+   "top_group": 5,
+   "top_group_and_flagged": 0
+  },
+  "reply_to_freemail": {
+   "top_group": 8,
+   "top_group_and_flagged": 6
+  },
+  "reward_language": {
+   "top_group": 292,
+   "top_group_and_flagged": 288
+  },
+  "risky_attachment": {
+   "top_group": 2,
+   "top_group_and_flagged": 2
+  },
+  "risky_url": {
+   "top_group": 1497,
+   "top_group_and_flagged": 1417
+  },
+  "spf_fail": {
+   "top_group": 290,
+   "top_group_and_flagged": 290
+  },
+  "spf_neutral": {
+   "top_group": 0,
+   "top_group_and_flagged": 0
+  },
+  "spf_none": {
+   "top_group": 2,
+   "top_group_and_flagged": 2
+  },
+  "spf_softfail": {
+   "top_group": 4,
+   "top_group_and_flagged": 4
+  },
+  "spf_unaligned": {
+   "top_group": 11,
+   "top_group_and_flagged": 10
+  },
+  "suspicious_vocabulary": {
+   "top_group": 445,
+   "top_group_and_flagged": 360
+  },
+  "urgency_language": {
+   "top_group": 2,
+   "top_group_and_flagged": 1
+  },
+  "zero_width": {
+   "top_group": 2,
+   "top_group_and_flagged": 1
+  }
+ }
+}

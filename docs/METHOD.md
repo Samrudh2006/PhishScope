@@ -15,7 +15,7 @@ score = clip((z + LOGIT_SPAN) / (2 * LOGIT_SPAN), 0, 1) * 100
 it only changes how scores spread. A sigmoid was rejected because real mail piled
 up at 99-100 and an analyst could not rank inside the malicious band.
 
-Thresholds: malicious >= 49.5, suspicious >= 39.5. The malicious line is the
+Thresholds: malicious >= 50.5, suspicious >= 40.5. The malicious line is the
 lowest dev-split threshold whose precision is at least 0.95; the suspicious line is
 the highest dev-split threshold that still catches 90% of positives, capped below the
 malicious line.

@@ -4,20 +4,6 @@
    {
     "codes": [
      "risky_url",
-     "high_risk_link",
-     "hidden_text",
-     "return_path_mismatch",
-     "reply_to_mismatch",
-     "many_link_domains",
-     "link_only_body"
-    ],
-    "name": "beam-user-2025-06-b70120b62b94.eml",
-    "score": 50,
-    "sha256": "b70120b62b94cbd93a86084f14142faa2b105ccb8a3e34d90b6e897c8c3abec5"
-   },
-   {
-    "codes": [
-     "risky_url",
      "reply_to_mismatch",
      "dmarc_none",
      "threat_language"
@@ -107,24 +93,12 @@
     "name": "spark-user-2025-06-99db1837ea23.eml",
     "score": 52,
     "sha256": "99db1837ea2391920e197533256e831126cd91a68f392bfc26741d0d9778c3af"
-   },
-   {
-    "codes": [
-     "risky_url",
-     "high_risk_link",
-     "return_path_mismatch",
-     "reply_to_mismatch",
-     "dmarc_none"
-    ],
-    "name": "tomcat-users-2025-06-9a9b9878d2a5.eml",
-    "score": 50,
-    "sha256": "9a9b9878d2a50aa2bc19a8ab8011726f123dc43b536ca4dab1bffc0f05dbb412"
    }
   ],
   "messages": [
    {
     "name": "beam-user-2024-05-1d378351a32d.eml",
-    "score": 38,
+    "score": 39,
     "sha256": "1d378351a32dc75de5a74cb715b6c1a411c7f793c2e2390d9a2e64d8194f7738"
    },
    {
@@ -134,7 +108,7 @@
    },
    {
     "name": "beam-user-2024-05-26ccd28eda51.eml",
-    "score": 38,
+    "score": 39,
     "sha256": "26ccd28eda514341c6f61ecad8c9e3ac33292f0a52618392ddbeb03f11a8a75a"
    },
    {
@@ -199,7 +173,7 @@
    },
    {
     "name": "beam-user-2024-05-bf4ead2305a2.eml",
-    "score": 38,
+    "score": 39,
     "sha256": "bf4ead2305a24784d888b3ef08b1ef7ad5e3b3f732328ac1303ad08d1f5537fc"
    },
    {
@@ -214,7 +188,7 @@
    },
    {
     "name": "beam-user-2024-05-fbc9d400e3ea.eml",
-    "score": 38,
+    "score": 39,
     "sha256": "fbc9d400e3ea200c4c28880bf639528dab671ec49baf0a7e7f752713e0ca2912"
    },
    {
@@ -229,17 +203,17 @@
    },
    {
     "name": "beam-user-2025-06-586085c3480c.eml",
-    "score": 38,
+    "score": 39,
     "sha256": "586085c3480c67a5e8763625b35b0091995230155c181cdae7ca678b34a42199"
    },
    {
     "name": "beam-user-2025-06-632089773b6c.eml",
-    "score": 38,
+    "score": 39,
     "sha256": "632089773b6cf242d138e9c8b62eab29b91a0afa3df95775e6f467eaea06006c"
    },
    {
     "name": "beam-user-2025-06-65e442b04fd0.eml",
-    "score": 38,
+    "score": 39,
     "sha256": "65e442b04fd0c64d7d06f7e6fcaa6c88e5b28c106e464798146845b6e8eac36a"
    },
    {
@@ -269,12 +243,12 @@
    },
    {
     "name": "beam-user-2025-06-e0cd1e0e567f.eml",
-    "score": 48,
+    "score": 49,
     "sha256": "e0cd1e0e567f293c51d9bb33049d96c3d5b57674195bc2c59b7c2effcf912edf"
    },
    {
     "name": "beam-user-2025-06-ef51a0f94e31.eml",
-    "score": 38,
+    "score": 39,
     "sha256": "ef51a0f94e3115ac1cc65b674cffbaf92df285c64ec355fbc9c6e0a0d3e692ff"
    },
    {
@@ -574,7 +548,7 @@
    },
    {
     "name": "camel-users-2026-09-d4b499c34a02.eml",
-    "score": 38,
+    "score": 39,
     "sha256": "d4b499c34a027ebb88a1ed1804331d1fa3570596995909dacb148609af670ad9"
    },
    {
@@ -894,7 +868,7 @@
    },
    {
     "name": "flink-user-2024-05-04623896b19f.eml",
-    "score": 48,
+    "score": 49,
     "sha256": "04623896b19fe85f12cac51fe6b252bd6db7ea2148f8473e710d51d47b33420e"
    },
    {
@@ -1139,17 +1113,17 @@
    },
    {
     "name": "hbase-user-2024-05-271f1a416d44.eml",
-    "score": 48,
+    "score": 49,
     "sha256": "271f1a416d442fb61d8f981d665926be46acfeb57cc208c79ffea35125b14d52"
    },
    {
     "name": "hbase-user-2024-05-494a94acbf1d.eml",
-    "score": 48,
+    "score": 49,
     "sha256": "494a94acbf1d923d6621a553fc735a6dd1d837b4954183de2ec145bf8ffe41ab"
    },
    {
     "name": "hbase-user-2024-05-51d4618fd29e.eml",
-    "score": 48,
+    "score": 49,
     "sha256": "51d4618fd29ec6fd6d70e07f11aaad2a86f9ac7e6d8a2a388bd0f4c6af8953b8"
    },
    {
@@ -1194,12 +1168,12 @@
    },
    {
     "name": "hbase-user-2024-05-9ccb37fcd70a.eml",
-    "score": 48,
+    "score": 49,
     "sha256": "9ccb37fcd70a729e332c9a61d2a052b32042e8b3d9f4d5bc1ec9970289019f8c"
    },
    {
     "name": "hbase-user-2024-05-a043edbb7b3d.eml",
-    "score": 48,
+    "score": 49,
     "sha256": "a043edbb7b3d932a04a3316ffe89f5298fc99ba01a079c44b661649cd7277234"
    },
    {
@@ -1219,7 +1193,7 @@
    },
    {
     "name": "hbase-user-2024-05-e6c6d1389aac.eml",
-    "score": 48,
+    "score": 49,
     "sha256": "e6c6d1389aac70438a5d2dc985c21c59ebfe8dd743a79873b9745885a7e9e22f"
    },
    {
@@ -1694,7 +1668,7 @@
    },
    {
     "name": "kafka-dev-2025-06-ab4114570896.eml",
-    "score": 48,
+    "score": 49,
     "sha256": "ab41145708964561b426bbe00f4e6ab762b067f0cbe3511e5c9f6f03f2505e51"
    },
    {
@@ -2424,7 +2398,7 @@
    },
    {
     "name": "nifi-users-2024-05-b42b109b26f3.eml",
-    "score": 48,
+    "score": 49,
     "sha256": "b42b109b26f307f7f65ce19546fb8b277902989cbf21b7c58bcf4daa9e2ee377"
    },
    {
@@ -2529,7 +2503,7 @@
    },
    {
     "name": "pulsar-users-2025-06-bccb7c888ea8.eml",
-    "score": 48,
+    "score": 49,
     "sha256": "bccb7c888ea81f207f322d833af49ef9d412bac52e4bcc81efe0909c3cf7d896"
    },
    {
@@ -2919,7 +2893,7 @@
    },
    {
     "name": "tomcat-users-2025-06-e67919f798f5.eml",
-    "score": 48,
+    "score": 49,
     "sha256": "e67919f798f5d56527c6198e885f21acfd05acd73789bcf9e7f71a0ad1c3a73d"
    },
    {
@@ -2984,7 +2958,7 @@
    },
    {
     "name": "tomcat-users-2026-09-759b1720c7c9.eml",
-    "score": 38,
+    "score": 39,
     "sha256": "759b1720c7c98bbaf85fcb7505938587624fe5e974128f34d6c6d2e2aa6fae0a"
    },
    {
@@ -3033,11 +3007,11 @@
  },
  "excluded_slice": {
   "at_line": {
-   "benign_flagged": 11,
-   "benign_fpr": 0.0189,
+   "benign_flagged": 9,
+   "benign_fpr": 0.0155,
    "benign_n": 581,
    "flagged": 183,
-   "line": 49.5,
+   "line": 50.5,
    "median_benign_score": 33,
    "median_phishing_score": 94.0,
    "missed": 17,
@@ -3305,7 +3279,7 @@
    },
    {
     "name": "sample-4524.eml",
-    "score": 48,
+    "score": 49,
     "sha256": "02316eb5a17315e7b5a803d048fc23dc5d3759ee593796529d7017fa2424ca4c"
    },
    {
@@ -3365,12 +3339,12 @@
    },
    {
     "name": "sample-4956.eml",
-    "score": 48,
+    "score": 49,
     "sha256": "ab13a56294c0c200f6c8b8989accb9c3e92c5a62ec80b368b0399718344e6501"
    },
    {
     "name": "sample-4972.eml",
-    "score": 48,
+    "score": 49,
     "sha256": "c3ee57c41ea2575f82c23ca6249d6ee2139ae0d96f10850e1ae412f7f1a050f7"
    },
    {
@@ -3385,7 +3359,7 @@
    },
    {
     "name": "sample-5003.eml",
-    "score": 48,
+    "score": 49,
     "sha256": "0d146e620aab2d6e6c7d192ceb5cb38fbf0ed9313fb7ecffe48b0c801e494eeb"
    },
    {
@@ -3425,7 +3399,7 @@
    },
    {
     "name": "sample-5417.eml",
-    "score": 48,
+    "score": 49,
     "sha256": "2830410c1c386ca5c05b7a249b01c1a5569720ab4604a8e5a70f319c472a4d6d"
    },
    {
@@ -3475,7 +3449,7 @@
    },
    {
     "name": "sample-5859.eml",
-    "score": 48,
+    "score": 49,
     "sha256": "9147f00376102aea8af35f864792d2504377182314f09bf30ffb4aa975949201"
    },
    {
@@ -3495,7 +3469,7 @@
    },
    {
     "name": "sample-6174.eml",
-    "score": 48,
+    "score": 49,
     "sha256": "ff09da66315c766fb82c038811b3678d80458313bd082c5a244bdef5179f898f"
    },
    {
@@ -3505,7 +3479,7 @@
    },
    {
     "name": "sample-6187.eml",
-    "score": 48,
+    "score": 49,
     "sha256": "9ada3874b5d2cc255d48ce970bf67c25e47744141abcb155d2e6149e45a41510"
    },
    {
@@ -3595,7 +3569,7 @@
    },
    {
     "name": "sample-6779.eml",
-    "score": 48,
+    "score": 49,
     "sha256": "8705868e933b7849d4a4118c0d519193d52a169e803c6c184e248cd7560466fe"
    },
    {
@@ -3690,7 +3664,7 @@
    },
    {
     "name": "sample-7573.eml",
-    "score": 38,
+    "score": 39,
     "sha256": "46b77960e958335d66d9893890861174c44eaa9e5d2c71f7f3afb1daf1ca93fe"
    },
    {
@@ -3800,7 +3774,7 @@
    },
    {
     "name": "sample-8121.eml",
-    "score": 48,
+    "score": 49,
     "sha256": "6d98734f12628d5b97d99f216bb2c98b185bae0408119a530c6e9175260e1d10"
    },
    {
@@ -4063,16 +4037,16 @@
  "generated_by": "scripts/slice_transfer.py",
  "packed_slice": {
   "at_line": {
-   "benign_flagged": 11,
-   "benign_fpr": 0.0189,
+   "benign_flagged": 9,
+   "benign_fpr": 0.0155,
    "benign_n": 581,
-   "flagged": 194,
-   "line": 49.5,
+   "flagged": 192,
+   "line": 50.5,
    "median_benign_score": 33,
    "median_phishing_score": 92.0,
-   "missed": 6,
+   "missed": 8,
    "phishing_n": 200,
-   "recall": 0.97
+   "recall": 0.96
   },
   "at_no_model_constant": {
    "benign_flagged": 0,
@@ -4504,7 +4478,7 @@
    },
    {
     "name": "phishing_pot:sample-12308.eml",
-    "score": 48,
+    "score": 49,
     "sha256": "4ecdb16518b195f4feba14a2fc73a8aa6323e4b31b555e9e3db0b0ad34d0512b"
    },
    {
@@ -4609,7 +4583,7 @@
    },
    {
     "name": "phishing_pot:sample-12897.eml",
-    "score": 48,
+    "score": 49,
     "sha256": "085fd87303bce0a352d16dbe14f42d91567b7a6b29bd25b4200480dd0d56f412"
    },
    {
@@ -4784,7 +4758,7 @@
    },
    {
     "name": "phishing_pot:sample-13827.eml",
-    "score": 48,
+    "score": 49,
     "sha256": "ec5f4724bb513875306319ec2ee37c8bf5765d60e932e9a4ef157049caec2ae5"
    },
    {
@@ -5064,7 +5038,7 @@
    },
    {
     "name": "phishing_pot:sample-2530.eml",
-    "score": 38,
+    "score": 39,
     "sha256": "4c37b69303f4609b8e76b6e09988e6bcd4be40753995388dd5c6fbf03a38b77c"
    },
    {
@@ -5091,9 +5065,9 @@
  },
  "seed": 20261224,
  "thresholds": {
-  "malicious": 49.5,
+  "malicious": 50.5,
   "source": "phishscope/weights.json",
-  "suspicious": 39.5
+  "suspicious": 40.5
  },
  "upstream": {
   "cap": 6000,

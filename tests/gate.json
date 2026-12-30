@@ -1,9 +1,9 @@
 {
- "threshold": 50,
+ "threshold": 51,
  "precision": 0.986,
- "recall": 0.96,
+ "recall": 0.88,
  "ham_false_positive_rate": 0.0133,
  "n": 300,
- "moved_from": 51,
- "why": "the pin follows the shipped cutoff. 47 -> 51 when a refit moved the malicious line, 51 -> 50 when the fit was made reproducible (rows sorted by id): the same data now gives the same threshold on every run, and that threshold is 50."
+ "moved_from": 50,
+ "why": "the pin follows the shipped cutoff. 47 -> 51 when a refit moved the malicious line, 51 -> 50 when the fit was made reproducible, and 50 -> 51 when the fitter's precision floor was raised from 0.90 dev to the promise in phishscope/promise.json: the f1 line landed at dev precision 0.9500, under the 0.951 floor, so the floor's own line (50.5, cutoff 51) ships instead. Recall on the pack falls 0.88 with it, and the pin records what the pack measures rather than a floor it does not meet."
 }

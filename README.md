@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="https://raw.githubusercontent.com/Samrudh2006/PhishScope/main/docs/img/PhishScope-header.svg" alt="PhishScope: precision 0.953 on 5,112 messages, 1.90% of ham flagged (28 of 1,475), cross-corpus AUC 0.649 one way and 0.851 the other, against 0.975 in-corpus" width="940">
+  <img src="https://raw.githubusercontent.com/Samrudh2006/PhishScope/main/docs/img/PhishScope-header.svg" alt="PhishScope: precision 0.959 on 5,112 messages, 1.36% of ham flagged (20 of 1,475), cross-corpus AUC 0.649 one way and 0.851 the other, against 0.975 in-corpus" width="940">
 </p>
 
 **[Live page: samrudh2006.github.io/PhishScope](https://samrudh2006.github.io/PhishScope/)** &nbsp;·&nbsp; runs in the browser, no install, no account, no key
@@ -21,7 +21,7 @@
 
 | Precision | Ham false positives | Cross-corpus AUC |
 | --- | --- | --- |
-| **0.953** on the 5,112-message held-out split (`eval/results/metrics.json`, `test_pooled.precision`) | **1.90%**, 28 of 1,475 ham messages (`test_pooled.ham_false_positive_rate`) | **0.649** fit on Nazario and scored on phishing_pot, 0.851 the other way (`eval/results/cross_corpus.json`) |
+| **0.959** on the 5,112-message held-out split (`eval/results/metrics.json`, `test_pooled.precision`) | **1.36%**, 20 of 1,475 ham messages (`test_pooled.ham_false_positive_rate`) | **0.649** fit on Nazario and scored on phishing_pot, 0.851 the other way (`eval/results/cross_corpus.json`) |
 
 The third number is the one that matters if you plan to point this at mail unlike the corpus: the ranking survives the move (AUC 0.851) but the cutoff does not, and `scripts/calibration.py` measures which of the two failure modes you are in.
 
@@ -248,7 +248,7 @@ uses on a message that already arrived: it parses the `.eml` itself, recomputes
 the body hash, checks SPF, DKIM and DMARC from the headers it can see, extracts
 and scores every link, and gives one verdict with the evidence codes behind it.
 What it publishes that a mail gateway does not: precision 0.953 and recall
-0.9150 on 5,112 held-out messages with a 1.90% ham false-positive rate, the same
+0.9095 on 5,112 held-out messages with a 1.36% ham false-positive rate, the same
 numbers on 582 modern legitimate messages it never saw, the cross-corpus cost
 reported in both directions, and a MISP event per finding that PyMISP parses.
 
@@ -479,8 +479,8 @@ Two test row sets appear in this README and they are not the same set. **5,112**
 | F1 (`test_pooled.f1`) | 0.934 |
 | Accuracy (`test_pooled.accuracy`) | 0.923 |
 | ROC AUC (`test_pooled.roc_auc`) | 0.975 |
-| Ham false-positive rate (`test_pooled.ham_false_positive_rate`) | 1.90% (28 of 1,475) |
-| Spam caught at the phishing threshold (`test_pooled.spam_detection_rate`) | 20.6% |
+| Ham false-positive rate (`test_pooled.ham_false_positive_rate`) | 1.36% (20 of 1,475) |
+| Spam caught at the phishing threshold (`test_pooled.spam_detection_rate`) | 18.4% |
 
 Spam detection is low by design: PhishScope triages phishing, and most of the 2003-era bulk spam in that corpus is advertising, not credential theft. It is reported rather than hidden.
 
@@ -489,7 +489,7 @@ Spam detection is low by design: PhishScope triages phishing, and most of the 20
 | Threshold | Precision | Recall | F1 | Source |
 | ---: | ---: | ---: | ---: | --- |
 | 45 | 0.899 | 0.959 | 0.928 | `eval/results/sweep_test.csv` |
-| **50 (shipped)** | **0.953** | **0.915** | **0.934** | `eval/results/metrics.json` `test_pooled` |
+| **51 (shipped)** | **0.959** | **0.909** | **0.934** | `eval/results/metrics.json` `test_pooled` |
 | 55 | 0.971 | 0.883 | 0.925 | `eval/results/sweep_test.csv` |
 
 Moving the cutoff up buys precision in small steps and costs recall in larger ones: 47 to 50 is +1.1 points of precision for -1.7 points of recall, which is the wrong trade for a triage queue where a missed phish costs more than a held message. An earlier version of the two charts in this repository labelled the shipped cutoff 52; no committed measurement supports 52, the product never applied it, and the charts now read the cutoff from the model instead of carrying a literal.
@@ -500,7 +500,7 @@ Moving the cutoff up buys precision in small steps and costs recall in larger on
 
 ![Score distribution](https://raw.githubusercontent.com/Samrudh2006/PhishScope/main/docs/img/chart-scores.png)
 
-**Per-source recall** (`eval/results/per_source_test.csv`): phishing_pot 0.954, Nazario #0 0.835, #1 0.847, #2 0.812, #3 0.915, 2005 0.500. Each of those is a proportion over its own slice, and the slices run from 1,721 messages to 8, so the 95% interval (Wilson) sits beside every one on the facts page and in the CSV. The smallest is the one to distrust: nazario_2005's 0.500 is 4 of 8 messages, 95% CI 0.215 to 0.785, which is reported and not argued from. On the ham side: `easy_ham` 1.33%, `easy_ham_2` 0.86%, `modern_ham` 2.62% (5 of 191 held-out 2024-2026 list messages), `hard_ham` 12.86% (95% CI 6.9% to 22.7%, 9 of 70). The `modern_ham` slice is real modern mail, but it is mailing-list mail: no public, licence-clear corpus of modern *consumer* mail (receipts, shipping, account alerts, brand marketing) exists, so that slice cannot be measured yet. The `hard_ham` slice is still the weakest: 9 of 70 messages (12.9%) score above the malicious line, down from 42.9% once the modern slice was in training. That is a **rule problem, not a threshold choice**: those messages are pre-TLS newsletters whose only risk evidence is link volume and plain `http://`, and the engine has no signal that says "bulk marketing". Raising the threshold would not separate them without also losing phishing recall. The planned fix is an era-aware link score plus a newsletter classifier, listed in the roadmap; it is not fixed here because every attempt so far traded recall for it.
+**Per-source recall** (`eval/results/per_source_test.csv`): phishing_pot 0.951, Nazario #0 0.824, #1 0.847, #2 0.801, #3 0.905, 2005 0.500. Each of those is a proportion over its own slice, and the slices run from 1,721 messages to 8, so the 95% interval (Wilson) sits beside every one on the facts page and in the CSV. The smallest is the one to distrust: nazario_2005's 0.500 is 4 of 8 messages, 95% CI 0.215 to 0.785, which is reported and not argued from. On the ham side: `easy_ham` 0.93%, `easy_ham_2` 0.22%, `modern_ham` 2.09% (4 of 191 held-out 2024-2026 list messages), `hard_ham` 11.43% (95% CI 5.9% to 21.0%, 8 of 70). The `modern_ham` slice is real modern mail, but it is mailing-list mail: no public, licence-clear corpus of modern *consumer* mail (receipts, shipping, account alerts, brand marketing) exists, so that slice cannot be measured yet. The `hard_ham` slice is still the weakest: 9 of 70 messages (12.9%) score above the malicious line, down from 42.9% once the modern slice was in training. That is a **rule problem, not a threshold choice**: those messages are pre-TLS newsletters whose only risk evidence is link volume and plain `http://`, and the engine has no signal that says "bulk marketing". Raising the threshold would not separate them without also losing phishing recall. The planned fix is an era-aware link score plus a newsletter classifier, listed in the roadmap; it is not fixed here because every attempt so far traded recall for it.
 
 **Cross-corpus check** (`eval/results/cross_corpus.json`) — fit on one corpus, score another:
 
@@ -536,8 +536,8 @@ The same test rows, two detectors (`eval/results/baseline_tfidf.json`, `eval/res
 | View of the message | F1 on the 4,921 test rows | ROC AUC | `modern_ham` flagged as phishing |
 | --- | ---: | ---: | ---: |
 | Headers only | **1.000** | **1.000** | **98.3%** (571 of 581) |
-| Headers and body | 0.998 | 1.000 | 78.1% (454 of 581) |
-| Body only | 0.988 | 0.998 | 27.2% (158 of 581) |
+| Headers and body | 0.998 | 1.000 | 1.36% (20 of 1,475) |
+| Body only | 0.988 | 0.998 | 1.36% (20 of 1,475) |
 | PhishScope (rules + fitted weights) | 0.935 | 0.975 | **2.6%** (5 of 191 held-out) |
 
 The perfect score comes from the headers, not from understanding the message, and the tokens it leans on say why: its strongest ham features are `2002`, `jul 2002`, `spamassassin`, `taint`, `dogma`, `netnoteinc` - the dates and provenance of the 2002-2005 corpus - and its strongest phishing features are `example com`, `login`, `2005`, `2006`, `ms exchange`. It learned which decade a message came from. Handed real modern mail, the same model calls 78% of it phishing (98% if you give it only headers), while PhishScope flags 2.6% of held-out modern list mail. That is the difference the F1 column cannot show, and it is why the comparison is reported with this table rather than as a single number.
@@ -728,7 +728,7 @@ The console is deliberately serverless: `docs/engine/` holds a copy of the Pytho
 
 Checked end to end, once: on 2026-12-28 the console was opened in a Chrome tab with no install, no account and no key, the bundled sample message was loaded and analysed, and it came back malicious 100 in 6 ms, with the engine ready 3.3 s after navigation on a cached runtime. On a browser that had never loaded the runtime, the first analysis took 11,318 ms including the fetch - the cost of a stranger's first click. One message, one tab, one day - a spot check that the demo runs rather than a benchmark, recorded in `eval/results/console_browser.json` and guarded by `scripts/check_console_browser.py`, which re-analyses the same sample here and requires the same verdict and score.
 
-What that costs, measured: the analyser times itself with `perf_counter` around every analysis, and the 92 real messages in the committed console capture took a median of 1.5 ms each (p95 3.27 ms, slowest 8.22 ms) under CPython on the machine that built the capture. Across the whole held-out split - the 5,112 messages the metrics are quoted on - the median is 1.57 ms, the 95th percentile is 17.86 ms, the 99th is 19.48 ms and the slowest message took 87.85 ms: the tail is about eleven times the median, which is the number a queue feels and a median hides. The browser runs the same engine under WebAssembly, which is slower, so that figure is a floor and not the console's speed; the console prints its own per-message time after every scan. `scripts/check_engine_speed.py` derives the number from the capture and `--check` fails when the file drifts from it.
+What that costs, measured: the analyser times itself with `perf_counter` around every analysis, and the 92 real messages in the committed console capture took a median of 1.5 ms each (p95 3.27 ms, slowest 8.22 ms) under CPython on the machine that built the capture. Across the whole held-out split - the 5,112 messages the metrics are quoted on - the median is 1.66 ms, the 95th percentile is 18.8 ms, the 99th is 20.08 ms and the slowest message took 87.85 ms: the tail is about eleven times the median, which is the number a queue feels and a median hides. The browser runs the same engine under WebAssembly, which is slower, so that figure is a floor and not the console's speed; the console prints its own per-message time after every scan. `scripts/check_engine_speed.py` derives the number from the capture and `--check` fails when the file drifts from it.
 
 ---
 

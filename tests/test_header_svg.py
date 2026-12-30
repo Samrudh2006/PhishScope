@@ -8,6 +8,7 @@ it, and that it goes red when the image or the alt text drifts.
 
 from __future__ import annotations
 
+import json
 import os
 import sys
 
@@ -39,7 +40,14 @@ def test_the_header_matches_the_figures(monkeypatch, tmp_path):
 
 
 def test_a_superseded_number_fails(monkeypatch, tmp_path):
-    stale = open(SVG, encoding="utf-8").read().replace(">0.953<", ">0.961<")
+    """Break the number the header actually draws, not a literal from a past release: the
+    old version replaced ">0.953<", which stopped existing the moment the precision moved,
+    so the test mutated nothing and passed a file it had not changed."""
+    figures = {row["name"]: row["value"] for row in json.load(open(FIGURES, encoding="utf-8"))["figures"]}
+    current = figures["Precision"]
+    stale_value = "0.961" if current != "0.961" else "0.111"
+    stale = open(SVG, encoding="utf-8").read().replace(">%s<" % current, ">%s<" % stale_value, 1)
+    assert ">%s<" % stale_value in stale, "the mutation did not land: nothing was changed"
     assert _run(monkeypatch, tmp_path, svg_text=stale) == 1
 
 

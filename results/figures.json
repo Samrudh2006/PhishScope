@@ -17,23 +17,23 @@
   },
   {
    "name": "Precision",
-   "value": "0.953",
+   "value": "0.959",
    "file": "eval/results/metrics.json",
    "keys": [
     "test_pooled.precision"
    ],
-   "computed": 0.9529,
+   "computed": 0.9591,
    "note": "at the shipped cutoff of 50",
    "derivable": true
   },
   {
    "name": "Recall",
-   "value": "0.915",
+   "value": "0.909",
    "file": "eval/results/metrics.json",
    "keys": [
     "test_pooled.recall"
    ],
-   "computed": 0.915,
+   "computed": 0.9095,
    "note": "at the same cutoff",
    "derivable": true
   },
@@ -55,18 +55,18 @@
    "keys": [
     "test_pooled.roc_auc"
    ],
-   "computed": 0.9751,
+   "computed": 0.9752,
    "note": "ranking quality, independent of the cutoff",
    "derivable": true
   },
   {
    "name": "Ham flagged",
-   "value": "1.90%",
+   "value": "1.36%",
    "file": "eval/results/metrics.json",
    "keys": [
     "test_pooled.ham_false_positive_rate"
    ],
-   "computed": 0.019,
+   "computed": 0.0136,
    "note": "false-positive rate over ham only, not over all non-phishing mail",
    "derivable": true,
    "hub_name": "Ham false positive rate"
@@ -84,23 +84,23 @@
   },
   {
    "name": "Ham flagged, count",
-   "value": "28",
+   "value": "20",
    "file": "eval/results/metrics.json",
    "keys": [
     "test_pooled.ham_flagged"
    ],
-   "computed": 28,
+   "computed": 20,
    "note": "ham messages flagged at the shipped cutoff, the numerator of the rate above; not the pooled false-positive count, which also carries spam",
    "derivable": true
   },
   {
    "name": "Deployed cutoff",
-   "value": "50",
+   "value": "51",
    "file": "eval/results/metrics.json",
    "keys": [
     "test_pooled.threshold"
    ],
-   "computed": 50,
+   "computed": 51,
    "note": "the integer cutoff the shipped verdict uses; the model's own boundary is 49.5 and scores are integers, so the two agree at 50",
    "derivable": true,
    "hub_name": "Deployed cutoff"
@@ -140,23 +140,23 @@
   },
   {
    "name": "Analysis cost, median",
-   "value": "1.57 ms",
+   "value": "1.66 ms",
    "file": "eval/results/engine_speed.json",
    "keys": [
     "held_out.median_ms"
    ],
-   "computed": 1.57,
+   "computed": 1.66,
    "note": "one message on the held-out split, CPython",
    "derivable": true
   },
   {
    "name": "Analysis cost, 95th percentile",
-   "value": "17.86 ms",
+   "value": "18.80 ms",
    "file": "eval/results/engine_speed.json",
    "keys": [
     "held_out.p95_ms"
    ],
-   "computed": 17.86,
+   "computed": 18.8,
    "note": "the tail a queue feels",
    "derivable": true
   },
@@ -206,23 +206,23 @@
   },
   {
    "name": "Recall, phishing_pot",
-   "value": "0.954",
+   "value": "0.951",
    "file": "eval/results/per_source.json",
    "keys": [
     "phishing_pot.recall"
    ],
-   "computed": 0.9535,
+   "computed": 0.9512,
    "note": "the largest phishing slice, 1,721 messages",
    "derivable": true
   },
   {
    "name": "Recall, Nazario #0",
-   "value": "0.835",
+   "value": "0.824",
    "file": "eval/results/per_source.json",
    "keys": [
     "nazario_0.recall"
    ],
-   "computed": 0.8352,
+   "computed": 0.8242,
    "note": "91 messages",
    "derivable": true
   },
@@ -239,23 +239,23 @@
   },
   {
    "name": "Recall, Nazario #2",
-   "value": "0.812",
+   "value": "0.801",
    "file": "eval/results/per_source.json",
    "keys": [
     "nazario_2.recall"
    ],
-   "computed": 0.8118,
+   "computed": 0.8009,
    "note": "457 messages",
    "derivable": true
   },
   {
    "name": "Recall, Nazario #3",
-   "value": "0.915",
+   "value": "0.905",
    "file": "eval/results/per_source.json",
    "keys": [
     "nazario_3.recall"
    ],
-   "computed": 0.9149,
+   "computed": 0.9048,
    "note": "693 messages",
    "derivable": true
   },
@@ -272,45 +272,45 @@
   },
   {
    "name": "Ham flagged, easy_ham",
-   "value": "1.33%",
+   "value": "0.93%",
    "file": "eval/results/per_source.json",
    "keys": [
     "spamassassin_easy_ham.fp_rate"
    ],
-   "computed": 0.0133,
+   "computed": 0.0093,
    "note": "751 messages",
    "derivable": true
   },
   {
    "name": "Ham flagged, easy_ham_2",
-   "value": "0.86%",
+   "value": "0.22%",
    "file": "eval/results/per_source.json",
    "keys": [
     "spamassassin_easy_ham_2.fp_rate"
    ],
-   "computed": 0.0086,
+   "computed": 0.0022,
    "note": "463 messages",
    "derivable": true
   },
   {
    "name": "Ham flagged, hard_ham",
-   "value": "12.86%",
+   "value": "11.43%",
    "file": "eval/results/per_source.json",
    "keys": [
     "spamassassin_hard_ham.fp_rate"
    ],
-   "computed": 0.1286,
+   "computed": 0.1143,
    "note": "70 deliberately spam-like newsletters; 9 of 70, the weakest slice",
    "derivable": true
   },
   {
    "name": "Ham flagged, modern_ham",
-   "value": "2.62%",
+   "value": "2.09%",
    "file": "eval/results/per_source.json",
    "keys": [
     "modern_ham.fp_rate"
    ],
-   "computed": 0.0262,
+   "computed": 0.0209,
    "note": "191 held-out 2024-2026 list messages",
    "derivable": true
   },

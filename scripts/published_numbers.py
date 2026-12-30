@@ -94,7 +94,7 @@ def values():
         "auc3": FORMATS["rate3"](_field(metrics, "test_pooled.roc_auc", "metrics.json")),
         "threshold": FORMATS["int"](_field(metrics, "test_pooled.threshold", "metrics.json")),
         # The fitted lines themselves, not the applied cutoff: docs/METHOD.md states the
-        # policy in the model's own numbers ("malicious >= 49.5") and the page states the
+        # policy in the model's own numbers ("the fitted line") and the page states the
         # integer the engine compares against. Two different numbers, one source.
         "fit_malicious": FORMATS["fit"](_field(metrics, "model.thresholds.malicious", "metrics.json")),
         "fit_suspicious": FORMATS["fit"](_field(metrics, "model.thresholds.suspicious", "metrics.json")),
@@ -112,6 +112,7 @@ def values():
         "held_p95": FORMATS["ms2"](held["p95_ms"]),
         "held_p99": FORMATS["ms2"](held["p99_ms"]),
         "held_out": FORMATS["count"](_field(metrics, "test_pooled.n", "metrics.json")),
+        "spam_pct": FORMATS["pct1"](_field(metrics, "test_pooled.spam_detection_rate", "metrics.json")),
         # The header's alt text states both cross-corpus directions, so they come from the
         # file that measured them rather than from the sentence someone last typed.
         "xcorpus_pot_to_nazario": FORMATS["rate3"](_read("eval/results/cross_corpus.json")["pot_to_nazario"]["test_auc"]),
@@ -194,6 +195,21 @@ CELLS = [
      "precision {precision3} on {held_out} messages, {ham_pct} of ham flagged ({ham_count} of "
      "{ham_total}), cross-corpus AUC {xcorpus_nazario_to_pot} one way and "
      "{xcorpus_pot_to_nazario} the other, against {auc3} in-corpus"),
+    # Numbers stated twice on a page must come from one source or the two drift and only
+    # one gets updated: the README's metrics rows, the page's spam sentence and its
+    # ham-slice row.
+    ("README.md", r"\| \d+\.\d+% \(\d[\d,]* of [\d,]+\) \|",
+     "| {ham_pct} ({ham_count} of {ham_total}) |"),
+    ("README.md",
+     r"\| Spam caught at the phishing threshold \(`test_pooled\.spam_detection_rate`\) \| \d+\.\d+% \|",
+     "| Spam caught at the phishing threshold (`test_pooled.spam_detection_rate`) | {spam_pct} |"),
+    ("docs/index.html", r"it catches \d+\.\d+% of the spam", "it catches {spam_pct} of the spam"),
+    ("docs/index.html",
+     r"easy_ham \d+\.\d+%, easy_ham_2 \d+\.\d+%, modern_ham \d+\.\d+% \(\d+ of \d+\), "
+     r"<b>hard_ham \d+\.\d+%</b> \(\d+ of \d+\)",
+     "easy_ham {ham_easy_pct}, easy_ham_2 {ham_easy2_pct}, modern_ham {ham_modern_pct} "
+     "({ham_modern_fp} of {ham_modern_n}), <b>hard_ham {ham_hard_pct}</b> "
+     "({ham_hard_fp} of {ham_hard_n})"),
     ("docs/METHOD.md", r"Thresholds: malicious >= \d+(?:\.\d+)?, suspicious >= \d+(?:\.\d+)?",
      "Thresholds: malicious >= {fit_malicious}, suspicious >= {fit_suspicious}"),
     ("docs/index.html", r"[\d.]+ ms median, [\d.]+ ms at p95",
