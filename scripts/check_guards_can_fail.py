@@ -212,10 +212,14 @@ def _break(relative: str, spec) -> tuple[str | None, str]:
 # touched: an index restored wrong leaves a checkout that looks clean and is not.
 TEMP_REPO_CASES = [
     (["scripts/check_no_build_output.py", "--repo", "{repo}"], ["build/lib/phishscope/planted.py"]),
+    # The identity guard reads history, so the only mutation that proves it is a commit by
+    # somebody else. A throwaway repository can carry one; this checkout cannot.
+    (["scripts/check_commit_identity.py", "--repo", "{repo}"], ["README.md"],
+     {"GIT_AUTHOR_NAME": "Instinct Agent", "GIT_AUTHOR_EMAIL": "agent@example.invalid"}),
 ]
 
 
-def temp_repo(files: list[str]) -> str:
+def temp_repo(files: list[str], identity: dict | None = None) -> str:
     """A git repository with exactly these paths committed, in a temporary directory."""
     import tempfile
 
@@ -229,7 +233,10 @@ def temp_repo(files: list[str]) -> str:
         with open(full, "w", encoding="utf-8") as handle:
             handle.write("planted\n")
     subprocess.run(["git", "-C", root, "add", "-f", "--"] + files, check=True)
-    subprocess.run(["git", "-C", root, "commit", "-q", "-m", "planted"], check=True)
+    environment = dict(os.environ)
+    environment.update(identity or {})
+    subprocess.run(["git", "-C", root, "commit", "-q", "-m", "planted"], check=True,
+                   env=environment)
     return root
 
 
@@ -350,8 +357,10 @@ def main() -> int:
         elif args.verbose:
             print("ok   %s rejected by %s (%s)" % (relative, " ".join(command), what))
 
-    for command, files in TEMP_REPO_CASES:
-        root = temp_repo(files)
+    for case in TEMP_REPO_CASES:
+        command, files = case[0], case[1]
+        identity = case[2] if len(case) > 2 else None
+        root = temp_repo(files, identity)
         try:
             resolved = [part.format(repo=root) for part in command]
             result = subprocess.run([sys.executable] + resolved, cwd=ROOT, capture_output=True,

@@ -18,7 +18,6 @@
   "check_ceiling_change",
   "check_ci_parity",
   "check_cited_sources",
-  "check_commit_identity",
   "check_console_browser",
   "check_engine_speed",
   "check_enrichment_sample",
