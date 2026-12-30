@@ -4,11 +4,11 @@
   "runtime": "CPython, on the machine that built the capture",
   "engine_version": "1.0.2",
   "n": 92,
-  "median_ms": 1.5,
-  "p95_ms": 3.23,
-  "max_ms": 8.0,
-  "mean_ms": 1.78,
-  "total_ms": 163.81,
+  "median_ms": 1.49,
+  "p95_ms": 3.2,
+  "max_ms": 8.32,
+  "mean_ms": 1.76,
+  "total_ms": 161.71,
   "by_verdict": {
     "malicious": 53,
     "suspicious": 11,
@@ -21,10 +21,10 @@
     "runtime": "CPython 3.10.12 on Linux-7.3.4-x86_64-with-glibc2.35",
     "runs": 1,
     "n": 5112,
-    "median_ms": 1.75,
-    "p95_ms": 19.51,
-    "p99_ms": 21.57,
-    "max_ms": 77.74,
-    "slowest_tail_ratio": 11.1
+    "median_ms": 1.6,
+    "p95_ms": 18.66,
+    "p99_ms": 37.65,
+    "max_ms": 73.05,
+    "slowest_tail_ratio": 11.7
   }
 }

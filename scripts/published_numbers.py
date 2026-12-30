@@ -228,6 +228,8 @@ CELLS = [
      "better F1 than {f13} with a lower\nfalse-positive rate than {ham_pct}"),
     ("docs/METHOD.md", r"Thresholds: malicious >= \d+(?:\.\d+)?, suspicious >= \d+(?:\.\d+)?",
      "Thresholds: malicious >= {fit_malicious}, suspicious >= {fit_suspicious}"),
+    ("docs/index.html", r"a median of [\d.]+ ms of engine time",
+     "a median of {capture_median} of engine time"),
     ("docs/index.html", r"p95 [\d.]+ ms over the 92 real messages", "p95 {capture_p95} over the 92 real messages"),
     ("docs/index.html", r"[\d.]+ ms median, [\d.]+ ms at p95",
      "{held_median} median, {held_p95} at p95"),

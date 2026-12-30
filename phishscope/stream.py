@@ -48,7 +48,9 @@ TRUST_MIN_MESSAGES = 5
 TRUST_RELIEF = 8
 # The adjustment is bounded so streaming state can never swing a verdict far
 # from what the message itself supports.
-MAX_ADJUSTMENT = 12
+from .params import EXTRACTION
+
+MAX_ADJUSTMENT = EXTRACTION["max_adjustment"]
 
 # URL-feed band policy. A URL-only finding has no header evidence behind it, so
 # these boundaries are set well above the single-flag weight and documented in
@@ -68,8 +70,8 @@ SUPPRESSION_FLOOR_CODES = {
     "display_name_brand_spoof", "reply_to_mismatch", "return_path_mismatch",
 }
 
-DEFAULT_MAX_DOMAINS = 50_000
-DEFAULT_MAX_SENDERS = 50_000
+DEFAULT_MAX_DOMAINS = EXTRACTION["max_domains"]
+DEFAULT_MAX_SENDERS = EXTRACTION["max_senders"]
 
 
 def _now() -> float:

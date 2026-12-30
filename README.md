@@ -17,7 +17,7 @@
 
 **PhishScope reads a raw `.eml` and returns an explained verdict**: what the mail server said about SPF, DKIM and DMARC, every link and attachment that carries risk, a 0-100 score built from named evidence, and the analyst action to take. It runs as a CLI, as JSON, and as a browser console that analyses your own message locally.
 
-**465 tests**, CI green - `python -m pytest` runs them on every push, and `scripts/check_test_count.py` fails when this line stops matching what the suite collects.
+**468 tests**, CI green - `python -m pytest` runs them on every push, and `scripts/check_test_count.py` fails when this line stops matching what the suite collects.
 
 | Precision | Ham false positives | Cross-corpus AUC |
 | --- | --- | --- |
@@ -728,7 +728,7 @@ The console is deliberately serverless: `docs/engine/` holds a copy of the Pytho
 
 Checked end to end, once: on 2026-12-28 the console was opened in a Chrome tab with no install, no account and no key, the bundled sample message was loaded and analysed, and it came back malicious 100 in 6 ms, with the engine ready 3.3 s after navigation on a cached runtime. On a browser that had never loaded the runtime, the first analysis took 11,318 ms including the fetch - the cost of a stranger's first click. One message, one tab, one day - a spot check that the demo runs rather than a benchmark, recorded in `eval/results/console_browser.json` and guarded by `scripts/check_console_browser.py`, which re-analyses the same sample here and requires the same verdict and score.
 
-What that costs, measured: the analyser times itself with `perf_counter` around every analysis, and the 92 real messages in the committed console capture took a median of 1.5 ms each (p95 3.23 ms, slowest 8.0 ms) under CPython on the machine that built the capture. Across the whole held-out split - the 5,112 messages the metrics are quoted on - the median is 1.75 ms, the 95th percentile is 19.51 ms, the 99th is 21.57 ms and the slowest message took 87.85 ms: the tail is about eleven times the median, which is the number a queue feels and a median hides. The browser runs the same engine under WebAssembly, which is slower, so that figure is a floor and not the console's speed; the console prints its own per-message time after every scan. `scripts/check_engine_speed.py` derives the number from the capture and `--check` fails when the file drifts from it.
+What that costs, measured: the analyser times itself with `perf_counter` around every analysis, and the 92 real messages in the committed console capture took a median of 1.49 ms each (p95 3.2 ms, slowest 8.3 ms) under CPython on the machine that built the capture. Across the whole held-out split - the 5,112 messages the metrics are quoted on - the median is 1.6 ms, the 95th percentile is 18.66 ms, the 99th is 37.65 ms and the slowest message took 87.85 ms: the tail is about eleven times the median, which is the number a queue feels and a median hides. The browser runs the same engine under WebAssembly, which is slower, so that figure is a floor and not the console's speed; the console prints its own per-message time after every scan. `scripts/check_engine_speed.py` derives the number from the capture and `--check` fails when the file drifts from it.
 
 ---
 

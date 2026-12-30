@@ -44,7 +44,9 @@ def _now() -> str:
     return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
 
 
-MAX_REDIRECTS = 3
+from .params import EXTRACTION
+
+MAX_REDIRECTS = EXTRACTION["max_redirects"]
 
 
 class FetchRefused(Exception):

@@ -138,8 +138,8 @@
     
     <thead><tr><th>Messages</th><th>Median</th><th>95th percentile</th><th>Slowest</th><th>Runtime</th></tr></thead>
     <tbody>
-      <tr><td>92</td><td>1.5 ms</td><td>3.23 ms</td><td>8.0 ms</td><td>CPython, machine that built the capture</td></tr>
-      <tr><td>5,112</td><td>1.75 ms</td><td>19.51 ms</td><td>77.74 ms</td><td>CPython, whole held-out split</td></tr>
+      <tr><td>92</td><td>1.49 ms</td><td>3.2 ms</td><td>8.32 ms</td><td>CPython, machine that built the capture</td></tr>
+      <tr><td>5,112</td><td>1.6 ms</td><td>18.66 ms</td><td>73.05 ms</td><td>CPython, whole held-out split</td></tr>
     </tbody>
   </table></div>
   <p class="note">The tool also has to keep saying the true thing, not only stop saying false ones: two real held-out
@@ -185,7 +185,7 @@
   10,000 links had
   7,589 analysed and
   2,411 never read. That is a limit of the tool, measured
-  in <code>eval/results/url_cost.json</code>, not a property of the mail it is given. The second row is the population the metrics above are quoted on, not a demo set: 5,112 held-out messages with a median of 1.75 ms, a 95th percentile of 19.51 ms (p99 21.57 ms) and a slowest message of 77.74 ms, so the tail is about 11.1 times the median. A median alone would hide that. The analyser times itself with <code>perf_counter</code> around the whole analysis, so every scored message carries its own cost; these are the 92 real messages in the committed console capture. The console runs the same engine under WebAssembly, which is slower, so treat this as a floor rather than as the console's speed: the console prints its own number after each scan, in the tab it ran in.</p>
+  in <code>eval/results/url_cost.json</code>, not a property of the mail it is given. The second row is the population the metrics above are quoted on, not a demo set: 5,112 held-out messages with a median of 1.6 ms, a 95th percentile of 18.66 ms (p99 37.65 ms) and a slowest message of 73.05 ms, so the tail is about 11.7 times the median. A median alone would hide that. The analyser times itself with <code>perf_counter</code> around the whole analysis, so every scored message carries its own cost; these are the 92 real messages in the committed console capture. The console runs the same engine under WebAssembly, which is slower, so treat this as a floor rather than as the console's speed: the console prints its own number after each scan, in the tab it ran in.</p>
 
   <p class="tcap">Campaigns found in real mail, computed from each message's own evidence</p><div class="tscroll"><table>
     

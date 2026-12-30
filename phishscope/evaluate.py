@@ -39,6 +39,11 @@ def features_fingerprint() -> str:
     features change with no refit is red instead of quietly stale.
     """
     digest = hashlib.sha256()
+    # The extraction parameters, in the hash and derived from the object that holds them:
+    # a cap that changes which evidence a message can produce changes the features, and a
+    # hash over source text alone covered that only by accident of both living in one file.
+    from .params import EXTRACTION
+    digest.update(json.dumps(EXTRACTION, sort_keys=True).encode())
     for name in ENGINE_MODULES:
         module = importlib.import_module(f".{name}", __package__)
         path = getattr(module, "__file__", None)

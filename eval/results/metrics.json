@@ -1,10 +1,10 @@
 {
   "fit": {
-    "engine": "9b9aac4bdad8",
-    "features": "f51421d717ba",
-    "weights_digest": "2d09447194d5",
+    "engine": "fdf8cfab5b08",
+    "features": "74e30019e080",
+    "weights_digest": "32d246911656",
     "shape": "sign_lock",
-    "features_hash_in_weights": "f51421d717ba",
+    "features_hash_in_weights": "74e30019e080",
     "dropped_codes": 0,
     "threshold_rule": "95% dev precision, because f1 subject to the 0.951 floor landed under it",
     "alternative_test": {
@@ -44,7 +44,7 @@
       "l2": 2.0,
       "source": "eval/results/scores.jsonl",
       "shape": "sign_lock",
-      "features_hash": "f51421d717ba"
+      "features_hash": "74e30019e080"
     },
     "dev_metrics": {
       "auc": 0.9723,

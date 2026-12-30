@@ -140,23 +140,23 @@
   },
   {
    "name": "Analysis cost, median",
-   "value": "1.75 ms",
+   "value": "1.60 ms",
    "file": "eval/results/engine_speed.json",
    "keys": [
     "held_out.median_ms"
    ],
-   "computed": 1.75,
+   "computed": 1.6,
    "note": "one message on the held-out split, CPython",
    "derivable": true
   },
   {
    "name": "Analysis cost, 95th percentile",
-   "value": "19.51 ms",
+   "value": "18.66 ms",
    "file": "eval/results/engine_speed.json",
    "keys": [
     "held_out.p95_ms"
    ],
-   "computed": 19.51,
+   "computed": 18.66,
    "note": "the tail a queue feels",
    "derivable": true
   },
