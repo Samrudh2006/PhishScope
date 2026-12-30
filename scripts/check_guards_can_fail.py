@@ -257,6 +257,11 @@ TEMP_REPO_CASES = [
      ["docs/index.html", "docs/orphan.html"]),
     # A call to action that scrolls the page and runs nothing: the page has to be published for
     # the guard to see it, so it is published in a throwaway site.
+    # A README that points at an image the repository does not carry: the page renders with a
+    # broken image, which is the failure this guard exists for and which cannot be planted in
+    # the real README without shipping it.
+    (["scripts/check_readme_render.py", "--offline", "--repo", "{repo}"],
+     {"README.md": "![x](docs/img/missing.svg)\n\n<a href=\"https://example.com\">live</a>\n"}),
     (["scripts/check_landing_cta.py", "--repo", "{repo}"],
      {"docs/index.html": '<html><a href="#top">Try it now</a></html>\n'}),
     (["scripts/check_commit_identity.py", "--repo", "{repo}"], ["README.md"],

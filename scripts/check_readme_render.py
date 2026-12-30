@@ -119,12 +119,16 @@ def table_problems(lines):
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--offline", action="store_true", help="local checks only")
+    # --repo lets a failure case point the check at a throwaway README with a broken image or a
+    # loose table line, rather than adding that fault to the README this repository publishes.
+    ap.add_argument("--repo", default=ROOT)
     args = ap.parse_args(argv)
+    readme = os.path.join(args.repo, "README.md")
 
-    if not os.path.exists(README):
+    if not os.path.exists(readme):
         print("no README.md at the repository root")
         return 1
-    text = open(README, encoding="utf-8").read()
+    text = open(readme, encoding="utf-8").read()
     lines = text.split("\n")
     net = Net(args.offline)
     problems = []
@@ -143,7 +147,7 @@ def main(argv=None) -> int:
         else:
             local += 1
             path = src.split("#")[0].split("?")[0]
-            if not os.path.exists(os.path.join(ROOT, path)):
+            if not os.path.exists(os.path.join(args.repo, path)):
                 problems.append((line_no, "image is not in the repository", path[:70]))
 
     problems += table_problems(lines)
