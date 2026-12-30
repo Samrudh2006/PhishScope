@@ -71,6 +71,13 @@ CASES = [
     ("docs/facts.html", ["scripts/build_facts.py", "--check"], "text"),
     ("docs/FALSE-POSITIVES.md", ["scripts/build_flag_fps.py", "--check"], "text"),
     ("docs/engine/report.py", ["scripts/check_engine_copy.py"], "bytes"),
+    # The model file is the thing the published numbers are fitted to, so a change to it has to
+    # make the freshness check red - otherwise every number on the page would describe a fit
+    # nothing can reproduce.
+    ("phishscope/weights.json", ["scripts/check_fit_freshness.py"], ["thresholds.malicious"]),
+    # A figure published from a results file: change the value and the renderer's --check has
+    # to notice, or figures.json is a second copy of the numbers with nothing tying it back.
+    ("results/figures.json", ["scripts/render_figures.py", "--check"], ["figures.0.computed"]),
 ]
 
 
@@ -151,10 +158,76 @@ def _break(relative: str, spec) -> tuple[str | None, str]:
     return None, "none of %s holds a number" % ", ".join(spec)
 
 
+def guards_with_a_case() -> set:
+    """Guard names that a case here, or a test, has been shown to make fail.
+
+    A case in this file runs the guard against a broken artefact and requires a non-zero exit.
+    A test counts when it runs the guard's script and asserts a failure, which is the same
+    proof reached a different way; a test that only runs the guard and expects success is not
+    evidence that the failure branch works.
+    """
+    covered = set()
+    for _relative, command, _spec in CASES:
+        for part in command:
+            base = os.path.basename(part)
+            if base.startswith("check_") and base.endswith(".py"):
+                covered.add(base[:-3])
+    tests = os.path.join(ROOT, "tests")
+    for name in sorted(os.listdir(tests)) if os.path.isdir(tests) else []:
+        if not name.endswith(".py"):
+            continue
+        text = open(os.path.join(tests, name), encoding="utf-8", errors="replace").read()
+        if not re.search(r"returncode|pytest\.raises|assert .*== 1|assert code", text):
+            continue
+        for match in re.finditer(r"scripts/(check_[a-z0-9_]+)\.py", text):
+            covered.add(match.group(1))
+        for match in re.finditer(r"import (check_[a-z0-9_]+)", text):
+            covered.add(match.group(1))
+    return covered
+
+
+def coverage_report() -> int:
+    """Which guards have never been shown to fail, against the list in check_all.json.
+
+    A guard that has only ever passed has not had its failure path executed, and nobody knows
+    whether the path it prints on failure works. The list is self-liquidating: a guard that
+    gains a case has to leave it in the same commit, and a guard that appears without one fails
+    here, so the number can only shrink.
+    """
+    sys.path.insert(0, os.path.join(ROOT, "scripts"))
+    import check_all  # noqa: E402  - the runner enumerates the guards
+
+    every = {os.path.basename(path)[:-3] for path, _extra in check_all.guards()}
+    covered = guards_with_a_case()
+    uncovered = sorted(every - covered)
+    config = check_all._config() or {}
+    declared = sorted(config.get("no_failure_case") or [])
+    problems = []
+    for name in sorted(set(uncovered) - set(declared)):
+        problems.append("%s has no case that makes it fail, and is not declared" % name)
+    for name in sorted(set(declared) - set(uncovered)):
+        problems.append("%s is declared as having no failure case, but one exists now - remove "
+                        "it from no_failure_case in the same commit" % name)
+    for name in declared:
+        if name not in every:
+            problems.append("%s is declared but is not a guard" % name)
+    print("failure cases: %d of %d guard(s) have been shown to fail; %d declared as never "
+          "having failed" % (len(every & covered), len(every), len(declared)))
+    if problems:
+        for item in problems:
+            print("  " + item)
+        return 1
+    return 0
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--verbose", action="store_true")
+    parser.add_argument("--coverage", action="store_true",
+                        help="report the guards that have never been shown to fail")
     args = parser.parse_args()
+    if args.coverage:
+        return coverage_report()
 
     checked = 0
     holes: list[str] = []
@@ -194,9 +267,12 @@ def main() -> int:
     if holes:
         print("\n%d of %d artefact checks accepted a broken artefact: the check does not read what "
               "it claims to guard" % (len(holes), checked), file=sys.stderr)
-        return 1
-    print("every generator check rejects a broken artefact: %d of %d checked" % (checked, checked))
-    return 0
+    else:
+        print("every generator check rejects a broken artefact: %d of %d checked" % (checked, checked))
+    # The case list proves the checks it covers can fail; the coverage line says how many guards
+    # that is out of the whole suite, so the gap cannot quietly stop being mentioned.
+    coverage = coverage_report()
+    return 1 if (holes or coverage) else 0
 
 
 if __name__ == "__main__":

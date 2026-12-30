@@ -187,6 +187,14 @@ def check() -> int:
         if match["value"] != figure["value"]:
             problems.append("%r publishes %s; %s says %s"
                             % (figure["name"], match["value"], figure["file"], figure["value"]))
+        # The unformatted value as well as the printed one: a file that carries the raw number
+        # and drifts from it is a figure a reader can quote with more precision than the page,
+        # and the check used to compare only the formatted string - found by asking this check
+        # to reject a broken `computed`, which it accepted.
+        if "computed" in match and match["computed"] != figure["computed"]:
+            problems.append("%r records computed %r; %s says %r"
+                            % (figure["name"], match["computed"], figure["file"],
+                               figure["computed"]))
     for name in sorted(set(by_name) - {figure["name"] for figure in wanted["figures"]}):
         problems.append("%r is published but nothing derives it any more" % name)
     if problems:
