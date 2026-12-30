@@ -488,9 +488,9 @@ Spam detection is low by design: PhishScope triages phishing, and most of the 20
 
 | Threshold | Precision | Recall | F1 | Source |
 | ---: | ---: | ---: | ---: | --- |
-| 45 | 0.899 | 0.959 | 0.928 | `eval/results/sweep_test.csv` |
+| 45 | 0.919 | 0.958 | 0.938 | `eval/results/sweep_test.csv` |
 | **51 (shipped)** | **0.967** | **0.919** | **0.942** | `eval/results/metrics.json` `test_pooled` |
-| 55 | 0.971 | 0.883 | 0.925 | `eval/results/sweep_test.csv` |
+| 55 | 0.973 | 0.889 | 0.929 | `eval/results/sweep_test.csv` |
 
 Moving the cutoff up buys precision in small steps and costs recall in larger ones: 47 to 50 is +1.1 points of precision for -1.7 points of recall, which is the wrong trade for a triage queue where a missed phish costs more than a held message. An earlier version of the two charts in this repository labelled the shipped cutoff 52; no committed measurement supports 52, the product never applied it, and the charts now read the cutoff from the model instead of carrying a literal.
 
