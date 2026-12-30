@@ -128,6 +128,12 @@ CASES = [
     # the label in the exact shape the guard parses, and a fixture that is close enough to pass
     # the parser but not close enough to be drawn by the real generator proves the fixture, not
     # the guard. That one waits for a fixture taken from the real header.
+    # A page that states a number with a unit no generator owns: the guard ratchets how many of
+    # those a page may carry, so one more has to tip it over.
+    # The cap has slack on purpose - the page carries fewer unowned figures than it is allowed
+    # - so the mutation has to exceed it rather than nudge it.
+    ("docs/index.html", ["scripts/check_units_have_owners.py"],
+     "insert:<body|<p>" + " ".join("%d KB" % n for n in range(40, 52)) + "</p>"),
     # A promise is a floor, so the claim fails by going under it rather than over.
     ("phishscope/promise.json", ["scripts/check_promise.py"], ["down:precision_floor"]),
     # The test count the README states, against the suite it describes.

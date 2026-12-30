@@ -19,7 +19,6 @@
   "check_misp_export",
   "check_svg_claims",
   "check_test_runner",
-  "check_units_have_owners",
   "render_external_table",
   "render_published_numbers",
   "render_relay_table",
