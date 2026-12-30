@@ -16,7 +16,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
 def test_every_call_to_action_starts_a_run():
-    assert check_cta() == 0
+    assert check_cta([]) == 0
 
 
 def test_the_landing_page_points_at_the_run_parameter():

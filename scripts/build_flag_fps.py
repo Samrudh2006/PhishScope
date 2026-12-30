@@ -109,11 +109,11 @@ useless - it is the one that spends the most benign headroom.
     return "\n".join(lines)
 
 
-def main() -> int:
+def main(argv=None) -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--write", action="store_true")
     parser.add_argument("--check", action="store_true")
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
     if not (args.write or args.check):
         parser.error("pass --write or --check")
 

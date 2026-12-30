@@ -113,12 +113,12 @@ def _head() -> str:
     return out.stdout.strip()
 
 
-def main() -> int:
+def main(argv=None) -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--page", default="index.html")
     parser.add_argument("--require", action="store_true",
                         help="treat a deployment that is behind this checkout as a failure")
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
 
     local_path = os.path.join(ROOT, "docs", args.page)
     if not os.path.exists(local_path):

@@ -34,10 +34,10 @@ def collected() -> int:
     return int(match.group(1))
 
 
-def main() -> int:
+def main(argv=None) -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--write", action="store_true")
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
 
     count = collected()
     with open(README, encoding="utf-8") as fh:

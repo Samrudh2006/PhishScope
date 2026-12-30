@@ -33,13 +33,13 @@ def referenced(name: str, corpus: dict[str, str]) -> list[str]:
     return [source for source, text in corpus.items() if source != name and pattern.search(text)]
 
 
-def main() -> int:
+def main(argv=None) -> int:
     parser = argparse.ArgumentParser()
     # --repo lets a failure case publish an orphan in a throwaway site rather than in this one:
     # a page added here would have to be deleted again, and a deletion that misses leaves a
     # published page nobody meant to ship.
     parser.add_argument("--repo", default=ROOT)
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
     docs = os.path.join(args.repo, "docs")
     corpus = {}
     for name in pages(docs):

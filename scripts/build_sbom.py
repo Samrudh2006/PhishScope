@@ -134,10 +134,10 @@ def render() -> str:
     return text
 
 
-def main() -> int:
+def main(argv=None) -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--check", action="store_true")
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
     text = render()
     if args.check:
         try:

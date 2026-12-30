@@ -21,11 +21,11 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from phishscope.corpus import DEFAULT_SOURCES
 
 
-def main() -> int:
+def main(argv=None) -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--pack", default="data/pack")
     parser.add_argument("--out", default="eval/corpus_manifest.json")
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
 
     with open(os.path.join(args.pack, "summary.json"), "r", encoding="utf-8") as fh:
         summary = json.load(fh)

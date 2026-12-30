@@ -28,12 +28,12 @@ CTA_WORDS = re.compile(r"use now|try it|try now|run it|scan a message|open the c
 ANCHOR = re.compile(r'<a\b[^>]*href="([^"]*)"[^>]*>(.*?)</a>', re.I | re.S)
 
 
-def main() -> int:
+def main(argv=None) -> int:
     parser = argparse.ArgumentParser()
     # --repo lets a failure case plant a page whose call to action runs nothing in a throwaway
     # site, rather than adding that page to the site this repository publishes.
     parser.add_argument("--repo", default=ROOT)
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
     docs = os.path.join(args.repo, "docs")
     problems = []
     checked = 0

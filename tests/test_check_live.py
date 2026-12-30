@@ -30,7 +30,7 @@ def _run(monkeypatch, served: str | None, *, changed_ago: int = 3600, require: b
     if require:
         argv.append("--require")
     monkeypatch.setattr(sys, "argv", argv)
-    return check_live.main()
+    return check_live.main()  # argv comes from sys.argv, which the test sets above
 
 
 def test_a_matching_served_page_passes(monkeypatch):

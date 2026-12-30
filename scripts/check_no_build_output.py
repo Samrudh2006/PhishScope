@@ -35,13 +35,13 @@ def tracked(repo: str = ROOT) -> list[str]:
     return [p for p in out.stdout.split("\0") if p]
 
 
-def main() -> int:
+def main(argv=None) -> int:
     parser = argparse.ArgumentParser()
     # --repo exists so a failure case can build a throwaway repository with one tracked build
     # file in it, rather than staging into this one: an index restored wrong leaves a checkout
     # that looks clean and is not.
     parser.add_argument("--repo", default=ROOT)
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
     paths = tracked(args.repo)
     bad = [p for p in paths
            if p.startswith(OWNED) or any(part in p for part in OWNED_SUFFIX)]

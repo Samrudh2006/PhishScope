@@ -83,11 +83,11 @@ def score_with(root: str, dest: str) -> list:
         return json.load(fh)
 
 
-def main() -> int:
+def main(argv=None) -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--old", help="path to a worktree of the engine before the change")
     parser.add_argument("--write", action="store_true", help="regenerate the committed file")
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
 
     if not args.write:
         if not os.path.exists(OUT):

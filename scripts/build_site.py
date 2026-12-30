@@ -53,11 +53,11 @@ def iter_pack(pack_path, index):
             yield record, fh.read(length)
 
 
-def main() -> int:
+def main(argv=None) -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--pack", default="data/pack")
     parser.add_argument("--site", default="docs")
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
 
     engine_dir = os.path.join(args.site, "engine")
     os.makedirs(engine_dir, exist_ok=True)

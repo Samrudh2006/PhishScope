@@ -88,7 +88,7 @@ def sample_messages(pack_dir: str, limit: int) -> list[tuple[str, bytes]]:
     return out
 
 
-def main() -> int:
+def main(argv=None) -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--fixtures", default=os.path.join(ROOT, "tests", "fixtures", "misp"),
                         help="committed message set the measurement is recorded from")
@@ -100,7 +100,7 @@ def main() -> int:
     parser.add_argument("--write", action="store_true",
                         help="record the measurement in eval/results/misp_export.json")
     parser.add_argument("--out", default=os.path.join(ROOT, "eval", "results", "misp_export.json"))
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
 
     try:
         from pymisp import MISPEvent

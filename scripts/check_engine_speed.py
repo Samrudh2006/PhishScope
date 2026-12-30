@@ -86,7 +86,7 @@ def summarise(capture_path: str) -> dict:
     }
 
 
-def main() -> int:
+def main(argv=None) -> int:
     parser = argparse.ArgumentParser()
     # Checking is the default, and writing needs a flag. check_all runs every check_*.py
     # with no arguments, so a script that regenerated its own input by default could never
@@ -96,7 +96,7 @@ def main() -> int:
                         help="regenerate eval/results/engine_speed.json from the sources")
     parser.add_argument("--check", action="store_true",
                         help="the default: fail when the committed file has drifted")
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
 
     summary = summarise(CAPTURE)
     if not args.write:

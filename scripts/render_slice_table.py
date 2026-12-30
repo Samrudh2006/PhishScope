@@ -55,12 +55,12 @@ def build_table() -> str:
     return "\n".join(lines)
 
 
-def main() -> int:
+def main(argv=None) -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--write", action="store_true", help="rewrite the table in docs/EXTERNAL.md")
     parser.add_argument("--check", action="store_true",
                         help="the default; named so check_all discovers this as a guard")
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
 
     wanted = build_table()
     with open(PAGE, encoding="utf-8") as fh:

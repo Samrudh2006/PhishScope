@@ -316,12 +316,12 @@ def coverage_report(exercised: set | None = None) -> int:
     return 0
 
 
-def main() -> int:
+def main(argv=None) -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--verbose", action="store_true")
     parser.add_argument("--coverage", action="store_true",
                         help="report the guards that have never been shown to fail")
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
     if args.coverage:
         return coverage_report()
 

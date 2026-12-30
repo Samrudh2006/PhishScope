@@ -70,12 +70,12 @@ def pooled(rows: list[dict], cutoff: int) -> dict:
     }
 
 
-def main() -> int:
+def main(argv=None) -> int:
     import argparse
     parser = argparse.ArgumentParser()
     parser.add_argument("--predictions", default=PREDICTIONS)
     parser.add_argument("--metrics", default=METRICS)
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
     with open(WEIGHTS, encoding="utf-8") as fh:
         cutoff = flag_threshold(json.load(fh)["thresholds"])
     with open(args.metrics, encoding="utf-8") as fh:

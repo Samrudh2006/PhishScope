@@ -116,10 +116,10 @@ def table_problems(lines):
     return bad
 
 
-def main() -> int:
+def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--offline", action="store_true", help="local checks only")
-    args = ap.parse_args()
+    args = ap.parse_args(argv)
 
     if not os.path.exists(README):
         print("no README.md at the repository root")

@@ -82,7 +82,7 @@ def measure() -> dict:
     }
 
 
-def main() -> int:
+def main(argv=None) -> int:
     parser = argparse.ArgumentParser()
     # Checking is the default and writing needs a flag, for the same reason as
     # check_engine_speed.py: check_all runs guards with no arguments, and a guard that
@@ -91,7 +91,7 @@ def main() -> int:
                         help="regenerate eval/results/url_cost.json")
     parser.add_argument("--check", action="store_true",
                         help="the default: fail when the committed file has drifted")
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
 
     fresh = measure()
     if not args.write:

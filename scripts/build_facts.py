@@ -647,14 +647,14 @@ def json_ld(n: dict) -> str:
     return '<script type="application/ld+json">\n' + _json.dumps(data, indent=2) + '\n</script>'
 
 
-def main() -> int:
+def main(argv=None) -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--results", default="eval/results")
     parser.add_argument("--manifest", default="eval/corpus_manifest.json")
     parser.add_argument("--site", default="docs")
     parser.add_argument("--check", action="store_true",
                         help="fail when a committed page is not what this script writes")
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
 
     n = load_numbers(args.results, args.manifest)
     if args.check:

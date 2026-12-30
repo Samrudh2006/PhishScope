@@ -80,10 +80,10 @@ def redraw(svg: str, figures: dict) -> tuple[str, list[tuple[str, str]]]:
     return out, changes
 
 
-def main() -> int:
+def main(argv=None) -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--write", action="store_true", help="rewrite the SVG")
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
 
     with open(FIGURES, encoding="utf-8") as fh:
         figures = {row["name"]: row["value"] for row in json.load(fh)["figures"]}

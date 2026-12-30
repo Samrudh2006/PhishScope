@@ -60,10 +60,10 @@ def cross_repo_paths(root: str) -> set[str]:
     return paths
 
 
-def main() -> int:
+def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--root", default=".")
-    args = ap.parse_args()
+    args = ap.parse_args(argv)
     root = os.path.abspath(args.root)
 
     cited: dict[str, list[str]] = {}
