@@ -122,7 +122,7 @@ def _tree_state() -> str:
         return ""
 
 
-def run_all(verbose: bool = True) -> int:
+def run_all(verbose: bool = True, profile: str = "local") -> int:
     failures = 0
     # The names, not just the count: a verdict that says "3 guard(s) failed" tells a reader
     # that something is wrong and nothing about what, and a count line read on its own -
@@ -130,10 +130,29 @@ def run_all(verbose: bool = True) -> int:
     failed: list[str] = []
     no_subject: list[str] = []
     skipped: list[tuple[str, str]] = []
+    excluded_names: list[str] = []
+    # A guard that cannot run in this environment is excluded by name with a reason, and the
+    # verdict counts it. Excluding silently is how a guard goes dark: the suite still says 49
+    # and nobody notices which ones were skipped by a filter.
+    excluded = (_config() or {}).get("excluded_%s" % profile) or {}
+    suite = guards()
+    # An exclusion naming a guard the suite does not have is a typo, and a typo is how a guard
+    # goes dark: the filter matches nothing, the guard runs, and the verdict still counts an
+    # exclusion. It fails here instead, so the list can only ever name real guards.
+    known = {os.path.relpath(path, ROOT) for path, _extra in suite}
+    unknown = sorted(name for name in excluded if name not in known)
+    if unknown:
+        print("\n%d exclusion(s) in the %s profile name a guard the suite does not have: %s"
+              % (len(unknown), profile, ", ".join(unknown)), file=sys.stderr)
+        return 1
     before = _tree_state()
-    for path, extra in guards():
-        result = _run(path, *extra)
+    for path, extra in suite:
         name = os.path.relpath(path, ROOT)
+        if name in excluded:
+            print("skip %s  excluded from the %s profile: %s" % (name, profile, excluded[name]))
+            excluded_names.append(name)
+            continue
+        result = _run(path, *extra)
         if result.returncode != 0 and "the following arguments are required" in result.stderr:
             # a guard that needs a fixture or a run directory cannot be called
             # blind; say so instead of pretending it passed or failed
@@ -240,8 +259,9 @@ def run_all(verbose: bool = True) -> int:
         # detail above it can leave a reader with a green-looking summary.
         print("\n%d guard(s) failed: %s" % (failures, ", ".join(failed)), file=sys.stderr)
         return 1
-    print("\nall guards pass, %d skipped, %d expected to run"
-          % (len(skipped), len([1 for _n, dep in skipped if dep and dep in expected_deps])))
+    print("\nall guards pass, %d skipped, %d expected to run, %d excluded from the %s profile"
+          % (len(skipped), len([1 for _n, dep in skipped if dep and dep in expected_deps]),
+             len(excluded_names), profile))
     return 0
 
 
@@ -354,10 +374,12 @@ def main(argv=None) -> int:
     parser.add_argument("--self-test", action="store_true",
                         help="prove every page guard fails when a number is broken")
     parser.add_argument("--quiet", action="store_true")
+    parser.add_argument("--profile", default="local",
+                        help="which exclusion list in check_all.json to apply: local (none) or ci")
     args = parser.parse_args(argv)
     if args.self_test:
         return self_test()
-    return run_all(verbose=not args.quiet)
+    return run_all(verbose=not args.quiet, profile=args.profile)
 
 
 if __name__ == "__main__":

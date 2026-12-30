@@ -56,6 +56,9 @@ EXEC_HINT = re.compile(r"subprocess|sys\.executable|Popen|check_output|\"python|
 SUSPECT = re.compile(r"can_fail|self_test|mutation|break_")
 
 
+RUNNER = "check_all"
+
+
 def ci_checks() -> dict:
     """Every check the workflows run, mapped to the workflows that run it."""
     found: dict = {}
@@ -146,6 +149,11 @@ def main(argv=None) -> int:
     args = parser.parse_args(argv)
 
     ci = ci_checks()
+    # A workflow that invokes the runner runs every guard the runner enumerates, so the runner
+    # is not a check needing coverage of its own: it is the coverage. It is still reported,
+    # because "CI runs the runner" and "CI runs six scripts by name" are different amounts of
+    # coverage and a reader should not have to open the workflow to tell them apart.
+    runs_the_runner = ci.pop(RUNNER, None) is not None
     local = local_checks()
     declared = exceptions()
     seen = mentions()
@@ -158,6 +166,7 @@ def main(argv=None) -> int:
 
     report = {
         "ci_checks": len(ci),
+        "runs_the_runner": runs_the_runner,
         "run_by_the_runner": len([n for n in ci if n in local]),
         "covered_by_a_guard": states["covered_by_guard"],
         "covered_by_a_test": states["covered_by_test"],
@@ -170,6 +179,9 @@ def main(argv=None) -> int:
     if args.json:
         print(json.dumps(report, indent=1))
     else:
+        if runs_the_runner:
+            print("CI runs the whole suite through scripts/check_all.py, plus %d check(s) by name"
+                  % len(ci))
         print("CI runs %d check(s); the runner runs %d itself, %d through a guard, %d through a "
               "test; %d declared; %d unproven"
               % (report["ci_checks"], report["run_by_the_runner"],

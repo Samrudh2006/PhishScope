@@ -41,6 +41,11 @@ jobs:
         run: python scripts/build_flag_fps.py --check
       - name: the facts page and llms.txt are what the committed results produce
         run: python scripts/build_facts.py --check
+      # The suite in CI, with the guards that cannot run here excluded by name and counted.
+      # PyMISP is not installed yet at this point, so the export check skips honestly and is
+      # verified by its own --require step below rather than being claimed here.
+      - name: The whole guard suite, with the guards that cannot run in CI excluded by name
+        run: python scripts/check_all.py --profile ci
       - name: Every MISP event exports as something PyMISP parses and MISP's type matrix accepts
         run: |
           python -m pip install --disable-pip-version-check pymisp
