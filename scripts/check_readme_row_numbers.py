@@ -99,14 +99,19 @@ def percent_rounds_to(stated: str, known: set[str]) -> bool:
     except ValueError:
         return False
     places = len(stated.split(".")[1]) if "." in stated else 0
-    if places == 0:
-        return False
     for other in known:
         try:
             theirs = float(other)
         except ValueError:
             continue
-        if theirs and abs(round(theirs * 100, places) - value) < 1e-9:
+        if not theirs:
+            continue
+        if places:
+            if abs(round(theirs * 100, places) - value) < 1e-9:
+                return True
+        elif abs(round(theirs * 100) - value) < 1e-9:
+            # "96%" against 0.9604: the row wrote a whole percentage, and the number that
+            # reaches this function has had its trailing zero stripped ("96.0" -> "96").
             return True
     return False
 

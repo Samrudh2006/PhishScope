@@ -37,8 +37,8 @@ ALLOWED = {
     "3.3 s": "eval/results/console_browser.json engine_ready_ms 3285",
     # The ablation's modern_ham column is a rate per view, stored as a fraction; the comparison
     # table states the percentage, which no generator writes into the page.
-    "75.1 %": "eval/results/baseline_ablation.json modern_ham_false_positive_rate.full 0.7509",
-    "26.8 %": "eval/results/baseline_ablation.json modern_ham_false_positive_rate.body 0.268",
+    "75.2 %": "eval/results/baseline_ablation.json modern_ham_false_positive_rate.full 0.7522",
+    "26.7 %": "eval/results/baseline_ablation.json modern_ham_false_positive_rate.body 0.2668",
 }
 
 UNITS = re.compile(r"(\d[\d,]*(?:\.\d+)?)\s?(ms|s|%|KB|MB)(?![\w])")

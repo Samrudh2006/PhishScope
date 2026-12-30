@@ -81,16 +81,16 @@ it as a trade, not a free win.
 
 `scripts/baseline_ablation.py` refits the TF-IDF + logistic regression baseline
 on three views of the same messages and reports two things: its F1 on the 4,921
-held-out rows, and what it does to the 582 `modern_ham` messages it never saw.
-Re-run on the current corpus (`eval/results/baseline_ablation.json`); the run scores 582
-modern rows where `eval/modern_ham_manifest.json` lists 581, and that one-row difference is
-recorded here rather than smoothed over.
+held-out rows, and what it does to the 581 `modern_ham` messages it never saw.
+Re-run on the current corpus (`eval/results/baseline_ablation.json`). The earlier run scored 582
+modern rows because the packer had taken `MANIFEST.jsonl` as a message; the packer now skips it
+and the run scores the 581 the manifest lists.
 
 | View | F1 | ROC AUC | modern_ham flagged |
 | --- | ---: | ---: | ---: |
-| Headers only | 1.000 | 1.000 | 95.9% |
-| Headers and body | 0.998 | 1.000 | 75.1% |
-| Body only | 0.988 | 0.998 | 26.8% |
+| Headers only | 1.000 | 1.000 | 96.0% |
+| Headers and body | 0.998 | 1.000 | 75.2% |
+| Body only | 0.988 | 0.998 | 26.7% |
 | PhishScope | 0.942 | 0.971 | 1.05% |
 
 Headers alone are enough for a perfect score, which means the separating signal

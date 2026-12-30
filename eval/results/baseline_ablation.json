@@ -43,22 +43,22 @@
  },
  "modern_ham_false_positive_rate": {
   "body": {
-   "flagged": 156,
-   "n": 582,
-   "rate": 0.268
+   "flagged": 155,
+   "n": 581,
+   "rate": 0.2668
   },
   "full": {
    "flagged": 437,
-   "n": 582,
-   "rate": 0.7509
+   "n": 581,
+   "rate": 0.7522
   },
   "head": {
    "flagged": 558,
-   "n": 582,
-   "rate": 0.9588
+   "n": 581,
+   "rate": 0.9604
   }
  },
- "modern_rows": 582,
+ "modern_rows": 581,
  "test_rows": 4921,
  "top_ham_tokens": [
   "2002",

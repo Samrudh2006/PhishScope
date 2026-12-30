@@ -535,9 +535,9 @@ The same test rows, two detectors (`eval/results/baseline_tfidf.json`, `eval/res
 
 | View of the message | F1 | ROC AUC | `modern_ham` flagged as phishing | Source |
 | --- | ---: | ---: | ---: | --- |
-| Headers only | **1.000** | **1.000** | **95.9%** (558 of 582) | `eval/results/baseline_ablation.json` |
-| Headers and body | 0.998 | 1.000 | 75.1% (437 of 582) | `eval/results/baseline_ablation.json` |
-| Body only | 0.988 | 0.998 | 26.8% (156 of 582) | `eval/results/baseline_ablation.json` |
+| Headers only | **1.000** | **1.000** | **96.0%** (558 of 581) | `eval/results/baseline_ablation.json` |
+| Headers and body | 0.998 | 1.000 | 75.2% (437 of 581) | `eval/results/baseline_ablation.json` |
+| Body only | 0.988 | 0.998 | 26.7% (155 of 581) | `eval/results/baseline_ablation.json` |
 | PhishScope (rules + fitted weights) | 0.942 | 0.971 | **1.05%** (2 of 191 held-out) | `eval/results/metrics.json` `test_pooled` |
 
 The three baseline rows are measured on the row set the ablation was fitted and scored on, and PhishScope's row is the shipped model on the full 5,112-row split, so the F1 column compares models while the last column compares each one against the modern mail it was handed.
@@ -753,7 +753,7 @@ Every decision below was measured on the dev split, then confirmed once on the h
 
 | Choice | Measured effect on the test split | Shipped |
 | --- | --- | --- |
-| Re-ran the baseline ablation on the current corpus (4,925 -> 4,921 test rows, 581 -> 582 modern rows; the difference is the dedupe) | headers-only flags 98.3% -> **95.9%** of modern list mail, headers+body 78.1% -> **75.1%**, body 27.2% -> **26.8%**; the three F1s are unchanged within rounding (1.000 / 0.998 / 0.988); pot->nazario body AUC 0.456 -> 0.410 | the figures moved because the corpus moved, not because a number was wrong - the earlier run was correct on the rows it had |
+| Re-ran the baseline ablation on the current corpus (4,925 -> 4,921 test rows; the difference is the dedupe) | headers-only flags 98.3% -> **96.0%** of modern list mail, headers+body 78.1% -> **75.2%**, body 27.2% -> **26.7%**; the three F1s are unchanged within rounding (1.000 / 0.998 / 0.988); pot->nazario body AUC 0.456 -> 0.410 | the figures moved because the corpus moved, not because a number was wrong - the earlier run was correct on the rows it had |
 | Score mapping `LOGIT_SPAN` = 6 / 8 / 11 | F1 0.901 / 0.901 / **0.913**; ham false positives 2.7% / 2.6% / 3.2%; `hard_ham` false positives 38.6% / 37.1% / 47.1% | 11 - recall matters more for triage than the last 0.6% of ham |
 | Global anchor rule (malicious needs an identity, auth, credential or attachment anchor) | precision 0.975, but recall fell 0.90 -> 0.62 | rejected |
 | Anchor rule limited to bulk mail (`List-Unsubscribe` / `Precedence`) | ham false positives 3.7% -> 3.2%, `hard_ham` 56% -> 47% | shipped |
