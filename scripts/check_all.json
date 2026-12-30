@@ -9,9 +9,6 @@
   "scripts/check_live.py": "compares the page GitHub Pages serves, which lags the push; the live job in ci.yml runs it after the build instead"
  },
  "no_failure_case": [
-  "build_attack_matrix",
-  "build_facts",
-  "build_flag_fps",
   "build_sbom",
   "check_asset_versions",
   "check_ci_parity",
@@ -25,7 +22,6 @@
   "check_test_runner",
   "check_units_have_owners",
   "render_external_table",
-  "render_figures",
   "render_published_numbers",
   "render_relay_table",
   "render_slice_table"

@@ -313,9 +313,14 @@ def guards_with_a_case(exercised: set | None = None) -> set:
     """
     covered = set()
     for _relative, command, _spec in CASES:
+        # A builder is a guard when it answers --check: the case runs the builder against the
+        # artefact, so the builder is what was proven to fail, and counting only check_*.py
+        # undercounted the coverage by every builder the suite enumerates.
+        checker = "--check" in command
         for part in command:
             base = os.path.basename(part)
-            if base.startswith("check_") and base.endswith(".py"):
+            if base.endswith(".py") and (base.startswith("check_") or
+                                         (checker and base.startswith(("build_", "render_")))):
                 name = base[:-3]
                 # A case that skipped - because the artefact is absent, or because the field it
                 # names holds no number - has proved nothing, so it does not count as coverage.
@@ -409,9 +414,11 @@ def main(argv=None) -> int:
             return 1
         checked += 1
         if code != 0:
+            checker = "--check" in command
             for part in command:
                 base = os.path.basename(part)
-                if base.startswith("check_") and base.endswith(".py"):
+                if base.endswith(".py") and (base.startswith("check_") or
+                                             (checker and base.startswith(("build_", "render_")))):
                     exercised.add(base[:-3])
         if code == 0:
             holes.append(relative)
