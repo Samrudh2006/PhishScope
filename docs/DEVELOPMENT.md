@@ -1,3 +1,17 @@
+## The build stamp names the page's commit, not the tip (31 December 2026)
+
+`docs/build.json` is published as `/build.json` so a checker can tell which build it fetched:
+it carries the commit the pages came from, the sha256 of each page, and a sentence saying what
+the commit means. That commit is the **last one that changed a page**, not the commit at the tip
+of the branch, and the difference is deliberate - the hashes beside it are that commit's bytes, so
+the stamp answers a question a reader can check without a deploy log.
+
+The consequence for the flow: a push that does not change a page leaves the stamp where it is,
+and that is correct. A push that changes a page goes in two commits - the page, then
+`python3 scripts/stamp_build.py` - and the stamp names the page commit. Changing the stamp to the
+tip would make it stale on the next commit and read as a deploy that never happened, which is
+exactly the fault it was fixed for.
+
 # Development log
 
 The dated record of what was built and measured. The README keeps the current state of the tool; this file keeps the history.
