@@ -80,7 +80,8 @@ def main() -> int:
             print("  " + item)
     if missing or stale:
         return 1
-    print("docs/EXTERNAL.md relay table matches eval/results/relay_rewrite.json")
+    print("docs/EXTERNAL.md relay table matches eval/results/relay_rewrite.json: "
+          "%d figure(s) checked, %d retired figure(s) refused" % (len(required), len(RETIRED)))
     return 0
 
 

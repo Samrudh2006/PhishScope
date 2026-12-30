@@ -71,7 +71,8 @@ def main() -> int:
         for item in problems:
             print("  " + item)
         return 1
-    print("the README describes docs/data/enrichment-samples.json correctly")
+    print("the README describes docs/data/enrichment-samples.json correctly: %d claim(s) checked"
+          % len(checks))
     return 0
 
 

@@ -672,7 +672,9 @@ def main() -> int:
         for path in stale:
             print("%s is not what scripts/build_facts.py writes; run it without --check" % path)
         if not stale:
-            print("facts.html and llms.txt match the committed results")
+            print("facts.html, llms.txt and the console JSON-LD match the committed results: "
+                  "%d value(s) rendered from %d result file(s)"
+                  % (len(n), len([k for k in os.listdir(args.results) if k.endswith(".json")])))
         return 1 if stale else 0
     os.makedirs(args.site, exist_ok=True)
     with open(os.path.join(args.site, "llms.txt"), "w", encoding="utf-8") as fh:

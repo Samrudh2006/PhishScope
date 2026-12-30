@@ -68,7 +68,8 @@ def main() -> int:
         for item in bad:
             print("  " + item)
         return 1
-    print("every stated threshold matches phishscope/weights.json")
+    print("every stated threshold matches phishscope/weights.json: %d claim(s) in %d file(s)"
+          % (claims, len(TARGETS)))
     return 0
 
 

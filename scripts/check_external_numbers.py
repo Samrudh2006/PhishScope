@@ -101,7 +101,8 @@ def main() -> int:
             print("  " + item)
     if missing or stale:
         return 1
-    print("docs/EXTERNAL.md matches eval/results/external_messages.json and escalated_evidence.json")
+    print("docs/EXTERNAL.md matches eval/results/external_messages.json and escalated_evidence.json: "
+          "%d number(s) checked, %d retired number(s) refused" % (len(required), len(RETIRED)))
     return 0
 
 

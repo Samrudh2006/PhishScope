@@ -193,7 +193,8 @@ def main() -> int:
               % (os.path.relpath(args.out, ROOT), json.dumps(committed, sort_keys=True),
                  json.dumps(measured, sort_keys=True)))
         return 1
-    print("%s matches the measurement" % os.path.relpath(args.out, ROOT))
+    print("%s matches the measurement: %d key(s) compared"
+          % (os.path.relpath(args.out, ROOT), len(measured)))
     return 0
 
 

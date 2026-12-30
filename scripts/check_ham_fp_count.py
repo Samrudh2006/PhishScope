@@ -66,7 +66,8 @@ def main() -> int:
         for item in problems:
             print("  " + item)
         return 1
-    print("every ham count and rate on a page agrees with eval/results/metrics.json")
+    print("every ham count and rate on a page agrees with eval/results/metrics.json: "
+          "%d count(s) checked against %d ham" % (checked, ham))
     return 0
 
 

@@ -134,7 +134,8 @@ def main() -> int:
         for item in problems:
             print("  " + item)
         return 1
-    print("every committed prediction is the score the shipped engine produces")
+    print("every committed prediction is the score the shipped engine produces: %d checked "
+          "against the cache, %d re-scored through the engine" % (cache_checked, fresh_checked))
     return 0
 
 

@@ -72,7 +72,8 @@ def main() -> int:
               "restructured and this generator would be writing nowhere", file=sys.stderr)
         return 1
     if found.group(0) == wanted:
-        print("relay table: both rows and the cutoff match eval/results/relay_rewrite.json")
+        print("relay table: %d row(s) and the cutoff match eval/results/relay_rewrite.json"
+          % (len(wanted.splitlines()) - 2))
         return 0
     if not args.write:
         print("relay table: docs/EXTERNAL.md does not carry the recomputed table - run --write",

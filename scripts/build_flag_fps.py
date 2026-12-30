@@ -127,7 +127,8 @@ def main() -> int:
         print("docs/FALSE-POSITIVES.md does not match the committed rows; "
               "run scripts/build_flag_fps.py --write")
         return 1
-    print("the per-flag false-positive page matches the committed URL rows")
+    print("the per-flag false-positive page matches the committed URL rows: %d row(s)"
+          % len(json.load(open(ROWS, encoding="utf-8"))["rows"]))
     return 0
 
 

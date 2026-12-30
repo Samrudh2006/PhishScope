@@ -74,7 +74,8 @@ def main() -> int:
             print("  " + item)
     if missing or stale:
         return 1
-    print("docs/EXTERNAL.md slice table matches eval/results/slice_transfer.json")
+    print("docs/EXTERNAL.md slice table matches eval/results/slice_transfer.json: "
+          "%d figure(s) checked, %d retired figure(s) refused" % (len(required), len(RETIRED)))
     return 0
 
 

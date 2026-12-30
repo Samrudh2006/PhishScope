@@ -71,7 +71,8 @@ def main() -> int:
               "restructured and this generator would be writing nowhere", file=sys.stderr)
         return 1
     if found.group(0) == wanted:
-        print("slice table: both rows match eval/results/slice_transfer.json at the shipped line")
+        print("slice table: %d row(s) match eval/results/slice_transfer.json at the shipped line"
+          % (len(wanted.splitlines()) - 2))
         return 0
     if not args.write:
         print("slice table: docs/EXTERNAL.md does not carry the recomputed table - run --write",
