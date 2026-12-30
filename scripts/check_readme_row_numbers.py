@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
 """Report README table rows that state a number their own named source file does not carry.
 
-This is a report, not a guard, until it has been refined and tested: its resolver is still
-naive about percentages stored as fractions, JSON pointers that stop short of the node holding
-the number, and a source cell that is prose. A guard that reports 37 problems, most of them
-noise, is one people switch off. docs/readme-check-findings.md records the first run.
+This runs in the suite and fails on a problem, so it is a guard now; docs/readme-check-findings.md
+records the first run, when it reported 37 problems and most of them were the resolver's fault.
+What it does NOT cover, measured: 61 numeric table rows in the README, 4 of which name a source
+file. The other 57 can be checked by nothing, because nothing says which file their numbers came
+from. Closing that gap means giving each row a source, row by row; until then a green line here
+says the rows that name a source agree with it, and nothing about the rest.
 
 A README row is a claim with a footnote: "Read from `eval/results.json` -> `suites[0]`".
 The page guards check the built pages; this checks the markdown the pages are built from,
