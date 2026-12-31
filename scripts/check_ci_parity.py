@@ -185,6 +185,10 @@ def main(argv=None) -> int:
         "stale_declarations": stale,
         "declarations_without_a_reason": thin,
     }
+    if not ci:
+        print("FAIL no workflow invokes a check this scan could see: the comparison examined "
+              "nothing, so a pass would describe the pattern rather than the repository")
+        return 1
     if args.json:
         print(json.dumps(report, indent=1))
     else:

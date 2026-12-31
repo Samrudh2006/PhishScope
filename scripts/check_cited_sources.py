@@ -91,6 +91,12 @@ def main(argv=None) -> int:
     for p, where in sorted(missing.items()):
         state = "present but untracked" if os.path.exists(os.path.join(root, p)) else "absent"
         print(f"FAIL {p} is cited at {', '.join(where[:3])} and is {state}")
+    if not cited:
+        # A guard that examined nothing must not print success: a page that was restructured until
+        # its citations vanished looks exactly like a page whose citations are all fine.
+        print("FAIL %d of %d pages read and not one cited result path was found: this check "
+              "examined nothing, so its silence says nothing" % (len(PAGES), len(PAGES)))
+        return 1
     if missing:
         print(f"{len(missing)} of {len(cited)} cited result paths are not in the repository")
         return 1

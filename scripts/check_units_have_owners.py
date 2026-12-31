@@ -143,6 +143,10 @@ def main() -> int:
             problems.append("%s: %d number(s) with a unit have no owner, the cap is %d - a new "
                             "typed figure was added, or one that was generated stopped being"
                             % (os.path.relpath(path, ROOT), found, ceiling))
+    if not hits:
+        print("FAIL the served page's prose carries no number with a unit: either the page lost "
+              "its figures or this guard stopped reading them, and neither is a pass")
+        return 1
     if problems:
         for problem in problems:
             print("units: " + problem, file=sys.stderr)
