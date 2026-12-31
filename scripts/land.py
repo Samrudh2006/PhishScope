@@ -125,6 +125,17 @@ def main() -> int:
             return 5
 
 
+    # The environment pin above is what makes the identity right, and this reads it back before
+    # anything is staged. It is not redundant: a clone on this box inherits
+    # Instinct Agent <agent@instinct.com> from the global config, so if the pin were ever dropped
+    # the commit would be authored by the agent and the only remaining fix would rewrite history.
+    ident = run(["git", "var", "GIT_AUTHOR_IDENT"], env=env).stdout.strip()
+    if EMAIL not in ident or AUTHOR not in ident:
+        print("REFUSING: a commit here would be authored %r. Nothing was staged and nothing was "
+              "committed. The identity is pinned in this script's environment; check that the "
+              "pin is still there." % ident)
+        return 7
+
     staged = run(["git", "add", "-A"])
     if staged.returncode != 0:
         print(staged.stderr)

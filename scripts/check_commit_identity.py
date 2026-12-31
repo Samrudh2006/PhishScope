@@ -2,9 +2,11 @@
 
 The rule is his: author *and* committer are Venkata Satya Samrudh Dwivedula
 <samrudhdwivedula12@gmail.com>, with no agent, bot or tool name in either field.
-It was broken twice by accident - once by a clone with no identity configured,
-once by a co-author trailer - and both times it was caught by reading the commit
-back rather than by anything in the repository.
+It was broken twice by accident - once by a co-author trailer, and once by a clone that
+looked unconfigured and was not: this environment's global git config is
+`Instinct Agent <agent@instinct.com>`, so a fresh clone inherits the agent's identity rather
+than having none, and a plain `git commit` there records it. Both were caught by reading the
+commit back rather than by anything in the repository.
 
 This is that reading, in three places: a test that runs on every `python -m
 unittest`, a CI step that runs on every push, and a pre-commit hook for a clone
@@ -152,11 +154,12 @@ def check_history(limit: int = 0, repo: str = ROOT, rev_range: str = "") -> List
 def staged_identity(repo: str = ROOT) -> List[str]:
     """What the next commit would record, before it is made.
 
-    A clone where git cannot resolve an identity at all is the case that produced
-    the first bad commit, so it is a problem rather than a reason to skip: git
-    falls back to whatever the environment offers, and that fallback is what put
-    a tool name on the author line. CI therefore sets the identity before it runs
-    this, instead of this passing because nothing could be read.
+    A clone where git cannot resolve an identity at all is a problem rather than a reason to
+    skip, and so is one that resolves to the environment's fallback: this box's global config
+    is `Instinct Agent <agent@instinct.com>`, which every fresh clone inherits. "Nothing is
+    configured here" is therefore the wrong thing to say about a clone - the true statement is
+    that it would commit as the agent. CI sets the identity before it runs this, instead of
+    this passing because nothing could be read.
     """
     problems = []
     for role, var in (("author", "GIT_AUTHOR_IDENT"), ("committer", "GIT_COMMITTER_IDENT")):
@@ -164,8 +167,11 @@ def staged_identity(repo: str = ROOT) -> List[str]:
         if out.returncode != 0:
             problems.append(
                 "%s identity: git cannot resolve one in this clone, so a commit here would "
-                "record whatever the environment falls back to. Set user.name and user.email "
-                "to %s <%s>." % (role, NAME, EMAIL))
+                "record whatever the environment falls back to - on this box that is "
+                "Instinct Agent <agent@instinct.com>, inherited from the global config. Set "
+                "user.name and user.email to %s <%s>, or pin GIT_AUTHOR_NAME, GIT_AUTHOR_EMAIL, "
+                "GIT_COMMITTER_NAME and GIT_COMMITTER_EMAIL, which win over config."
+                % (role, NAME, EMAIL))
             continue
         # "Name <email> 1700000000 +0000"
         text = out.stdout.strip()
