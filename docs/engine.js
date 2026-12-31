@@ -51,10 +51,15 @@
       setStatus("loading", "engine: mounting phishscope");
 
       await pyodide.runPythonAsync("import os\nos.makedirs('/phishscope', exist_ok=True)");
-      for (const name of MODULES) {
-        const source = await fetchText(`./engine/${name}.py`);
-        pyodide.FS.writeFile(`/phishscope/${name}.py`, source);
-      }
+      // These fetches were a loop of awaits, so thirteen module files arrived one round trip
+      // after another: measured on the live site, the first started at 2,885 ms and the last
+      // finished at 12,774 ms - 9.9 seconds of the boot spent waiting on a queue of small files.
+      // They are independent, so they go together and the write happens once they are all here.
+      const sources = await Promise.all(
+        MODULES.map((name) => fetchText(`./engine/${name}.py`)));
+      MODULES.forEach((name, index) => {
+        pyodide.FS.writeFile(`/phishscope/${name}.py`, sources[index]);
+      });
       try {
         const weights = await fetchText("./engine/weights.json");
         pyodide.FS.writeFile("/phishscope/weights.json", weights);
