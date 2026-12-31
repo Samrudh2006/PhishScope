@@ -84,3 +84,28 @@ def test_the_named_commit_is_the_last_one_that_changed_the_pages():
     assert data["commit"] == last, (
         "build.json names %s; the last commit that changed a page is %s"
         % (data["commit"][:7], last[:7]))
+
+def test_a_shallow_clone_refuses_to_stamp(tmp_path):
+    """The stamp is a claim about history, so a clone that cannot see it has to say so.
+
+    A truncated clone answers `git log -- pages` with the clone boundary, which is a real commit
+    and the wrong one. The working copy of the script is copied into the clone because the clone
+    is taken from the last commit, and the point is to test the code in the tree.
+    """
+    import shutil
+    import subprocess
+    import sys
+
+    clone = tmp_path / "shallow"
+    made = subprocess.run(["git", "clone", "-q", "--depth", "1", "file://" + ROOT, str(clone)],
+                          capture_output=True, text=True)
+    assert made.returncode == 0, made.stderr
+    shallow = subprocess.run(["git", "-C", str(clone), "rev-parse", "--is-shallow-repository"],
+                             capture_output=True, text=True).stdout.strip()
+    assert shallow == "true", "the clone this test made is not shallow, so it proves nothing"
+    shutil.copy(os.path.join(ROOT, "scripts", "stamp_build.py"),
+                str(clone / "scripts" / "stamp_build.py"))
+    run = subprocess.run([sys.executable, "scripts/stamp_build.py"], cwd=str(clone),
+                         capture_output=True, text=True)
+    assert run.returncode != 0, "a shallow clone stamped a commit it cannot justify"
+    assert "shallow" in (run.stdout + run.stderr), run.stdout + run.stderr

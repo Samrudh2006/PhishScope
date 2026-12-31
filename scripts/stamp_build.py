@@ -47,6 +47,16 @@ def page_commit() -> str:
     all. Naming the commit the pages came from is the claim a reader can check: the hashes beside
     it are that commit's bytes.
     """
+    shallow = subprocess.run(["git", "-C", ROOT, "rev-parse", "--is-shallow-repository"],
+                             capture_output=True, text=True).stdout.strip()
+    if shallow == "true":
+        # In a truncated clone, `git log -- pages` stops at the boundary and returns the oldest
+        # commit the clone has, which is a plausible commit and the wrong one. The stamp is a
+        # claim about history, so a checkout that cannot see the history has to refuse rather
+        # than answer with what it can see.
+        raise SystemExit("this clone is shallow, so the last commit that changed a page cannot be "
+                         "told apart from the clone boundary: run git fetch --unshallow, or stamp "
+                         "from a full clone")
     result = subprocess.run(["git", "-C", ROOT, "log", "-1", "--format=%H", "--"] + list(PAGES),
                             capture_output=True, text=True)
     if result.returncode != 0:
