@@ -465,7 +465,7 @@ Everything below comes from files in this repository. Nothing is estimated.
 | [Apache public list archives](https://www.apache.org/foundation/public-archives) — 2024-2026 mailing-list mail, `modern_ham` | 582 | ham | ASF Public Forum Archive Policy (published without conditions; copyright stays with senders) |
 | SpamAssassin public corpus — spam, spam_2 | 1,846 | spam | Apache-2.0 |
 
-Split: **11,675 dev / 5,112 test**, grouped by (registrable From domain, first six words of the normalised subject) so campaign variants cannot sit on both sides. Weights are fitted on dev only (`scripts/fit_weights.py`), frozen into `phishscope/weights.json`, and the test split is scored once (`scripts/report_eval.py`).
+Split: **11,674 dev / 5,112 test**, grouped by (registrable From domain, first six words of the normalised subject) so campaign variants cannot sit on both sides. Weights are fitted on dev only (`scripts/fit_weights.py`), frozen into `phishscope/weights.json`, and the test split is scored once (`scripts/report_eval.py`).
 
 Two test row sets appear in this README and they are not the same set. **5,112** is the full held-out split today, including the 191 `modern_ham` rows. **4,921** is the same split without `modern_ham` - the row set the TF-IDF baseline in the comparison section was fitted and scored on. The comparison table therefore quotes PhishScope on the 4,921 rows too, so both columns describe the same messages; the measured-results table above uses all 5,112.
 

@@ -67,13 +67,18 @@ def main() -> int:
             #       until the push deploys; it is re-run after the push below
             # Every other failure refuses the commit, and these three are named
             # rather than skipped, so a new failure cannot hide behind them.
-            deferred = {"check_staged", "check_worktree_matches_index", "check_live",
-                        "the"}  # "FAIL the test suite" is pytest's line, and it was green
+            deferred = {"check_staged", "check_worktree_matches_index", "check_live"}
             failed = set()
             for line in ((gate.stdout or "") + "\n" + (gate.stderr or "")).splitlines():
-                if line.startswith("FAIL "):
-                    name = line.split()[1].split("/")[-1].replace(".py", "")
-                    failed.add(name)
+                if not line.startswith("FAIL "):
+                    continue
+                # The name is everything up to the double space the runner prints before its
+                # detail, not the first word: "FAIL the test suite  483 tests (pytest)" parsed as
+                # "the", and "the" was sitting in the deferred set, so a failing suite was
+                # deferred as if it were a pre-commit-only guard and a stale number reached a
+                # commit tonight with the gate reporting only "the" red.
+                name = line[len("FAIL "):].split("  ")[0].strip()
+                failed.add(name.split("/")[-1].replace(".py", ""))
             blocking = failed - deferred
             if blocking or not failed:
                 print("GATE FAILED: nothing was staged and nothing was committed.")
