@@ -70,6 +70,15 @@ CASES = [
     ("docs/ATTACK-MATRIX.md", ["scripts/build_attack_matrix.py", "--check"], "text"),
     ("docs/facts.html", ["scripts/build_facts.py", "--check"], "text"),
     ("docs/FALSE-POSITIVES.md", ["scripts/build_flag_fps.py", "--check"], "text"),
+    # The three renderers each own one table in docs/EXTERNAL.md, so each case changes a number
+    # inside its own table: the red is that renderer noticing, not another renderer reading the
+    # same file. The cell is quoted whole so the match is one occurrence.
+    ("docs/EXTERNAL.md", ["scripts/render_external_table.py", "--check"],
+     {"replace": ("| 3.49% (605) |", "| 3.49% (606) |")}),
+    ("docs/EXTERNAL.md", ["scripts/render_slice_table.py", "--check"],
+     {"replace": ("| 200 | 193 | 0.965 |", "| 200 | 194 | 0.965 |")}),
+    ("docs/EXTERNAL.md", ["scripts/render_relay_table.py", "--check"],
+     {"replace": ("| as shipped | 14 of 1,475 |", "| as shipped | 15 of 1,475 |")}),
     ("docs/engine/report.py", ["scripts/check_engine_copy.py"], "bytes"),
     # The runner guard's subject is check_all.py's choice of runner, so the mutation is that
     # choice: swap pytest for unittest and the guard has to go red. Nothing in the file's numbers
@@ -403,6 +412,8 @@ DROPPED = [
      "inserted one unowned figure into a page eleven under a cap of twenty"),
     ("docs/data/enrichment-samples.json", "check_enrichment_sample",
      "changed the registrar's tail; the guard compares only the first segment before the comma"),
+    ("docs/EXTERNAL.md", "render_external_table",
+     "changed the label column of the table above; the renderer owns the metric table below it"),
     ("README.md", "check_cited_sources",
      "cited a file that does not exist; the guard checks the citations it knows, not every path"),
 ]

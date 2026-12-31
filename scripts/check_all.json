@@ -14,10 +14,7 @@
     "check_guards_can_fail",
     "check_misp_export",
     "check_svg_claims",
-    "render_external_table",
-    "render_published_numbers",
-    "render_relay_table",
-    "render_slice_table"
+    "render_published_numbers"
   ],
   "note_no_failure_case": "guards with no case that makes them fail yet; the list can only shrink, and a guard that gains a case must leave it in the same commit"
 }
