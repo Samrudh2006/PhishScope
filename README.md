@@ -670,7 +670,18 @@ the publish workflow regenerates the file and attaches it to the release.
 ## Quickstart
 
 ```bash
-git clone https://github.com/Samrudh2006/PhishScope && cd PhishScope && pip install -e .
+git clone https://github.com/Samrudh2006/PhishScope && cd PhishScope
+python3 -m phishscope scan docs/samples/huntington-bank-phish.eml   # no install needed
+```
+
+The module form works from the checkout with nothing installed. If you want the `phishscope`
+command itself, install into a virtual environment - a `--user` install puts the script outside
+your PATH, and the bare name then resolves to the `phishscope/` directory in the checkout and
+fails with "Permission denied", which reads like a broken tool rather than a PATH problem:
+
+```bash
+python3 -m venv .venv && . .venv/bin/activate && pip install -e .
+phishscope scan docs/samples/huntington-bank-phish.eml
 ```
 ```bash
 phishscope scan suspicious.eml                       # text triage report
