@@ -126,6 +126,18 @@ def history(limit: int = 0, repo: str = ROOT, rev_range: str = "") -> List[Tuple
     return commits
 
 
+def shallow_clone(root: str = ROOT) -> bool:
+    """Whether this clone has a truncated history.
+
+    A guard that reads history has to know when it cannot see it. On 2026-12-31 four lanes
+    found a checkout at the default depth running this kind of check: it read one commit and
+    printed a green line, which is a true number and a false claim.
+    """
+    out = subprocess.run(["git", "-C", root, "rev-parse", "--is-shallow-repository"],
+                         capture_output=True, text=True)
+    return out.stdout.strip() == "true"
+
+
 def check_history(limit: int = 0, repo: str = ROOT, rev_range: str = "") -> List[str]:
     problems: List[str] = []
     commits = history(limit, repo, rev_range)
@@ -173,6 +185,13 @@ def main(argv=None) -> int:
                         help="read only the commits that are not on the upstream yet")
     parser.add_argument("--repo", default=ROOT, help="read a different clone (used by the tests)")
     args = parser.parse_args(argv)
+
+    if not args.staged_identity and shallow_clone():
+        print("REFUSED: this clone is shallow, so the history this check reads is a window "
+              "of it. A shallow clone answers with the commits it has and reads green while "
+              "seeing one. Fetch the full history - actions/checkout with fetch-depth: 0, or "
+              "git fetch --unshallow - and run again.", file=sys.stderr)
+        return 3
 
     rev_range = ""
     if args.unpushed:
