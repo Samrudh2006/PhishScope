@@ -97,6 +97,24 @@ def main() -> int:
     })
     env.pop("GIT_CONFIG_PARAMETERS", None)  # it forces core.hookspath=/dev/null
 
+    # Ask whether the push can work before anything is staged. A commit that lands on disk and
+    # cannot reach origin is the one state that must never exist: the work looks done, the remote
+    # never heard of it, and the next run's "tree clean" says nothing about either.
+    #
+    # The probe is a dry-run push, not `ls-remote`: this repository is public, so ls-remote
+    # succeeds anonymously and says nothing about whether this credential may write. Measured -
+    # with a deliberately broken askpass, ls-remote returned refs/heads/main and exit 0 while the
+    # real push failed on credentials. A probe that cannot see the thing it is checking is worse
+    # than none, because it is a green line in the log.
+    if args.push:
+        probe = run(["git", "push", "--dry-run", "-q", "origin", "HEAD:main"], env=env)
+        if probe.returncode != 0:
+            print("REFUSING: origin/main is not reachable with these credentials, so this "
+                  "commit could not be pushed. Nothing was staged and nothing was committed.")
+            print((probe.stderr or probe.stdout or "").strip())
+            return 5
+
+
     staged = run(["git", "add", "-A"])
     if staged.returncode != 0:
         print(staged.stderr)
@@ -124,10 +142,16 @@ def main() -> int:
         return 3
 
     if args.push:
+        head = run(["git", "rev-parse", "HEAD"]).stdout.strip()
         pushed = run(["git", "push", "-q", "origin", "HEAD:main"], env=env)
-        if pushed.returncode != 0:
+        # Verify by asking the remote what it holds, not by reading the push's exit status: a
+        # push that printed nothing and returned zero is a claim, and the ref is the fact.
+        remote = run(["git", "ls-remote", "--heads", "origin", "main"], env=env).stdout or ""
+        if pushed.returncode != 0 or head not in remote:
             print(pushed.stderr)
-            return pushed.returncode
+            print("COMMITTED LOCALLY BUT NOT PUSHED: %s is on disk and not on origin. Nothing "
+                  "was lost; fix the credentials and run: git push origin HEAD:main" % head[:7])
+            return pushed.returncode or 6
         print("pushed")
         # The served page lags a push by up to the deploy window, so this is a
         # wait-and-verify rather than a gate: it reports, it does not unpush.
