@@ -59,7 +59,13 @@ def test_a_served_page_with_the_result_rows_stripped_fails(monkeypatch):
 
 
 def test_a_failed_fetch_is_unverified_rather_than_a_failure(monkeypatch):
-    assert _run(monkeypatch, None) == 0
+    """Unverified has its own answer: 2, not 0 and not 1.
+
+    It used to be 0, and the landing path reads 0 as "the served page matches this commit" - so a
+    fetch failure printed a match for a page the check never saw. 1 would be wrong the other way:
+    a site that is briefly unreachable is not a page that disagrees with the commit.
+    """
+    assert _run(monkeypatch, None) == 2
 
 
 def test_a_page_that_changed_inside_the_deploy_window_is_unverified(monkeypatch):

@@ -122,15 +122,23 @@ def main(argv=None) -> int:
 
     local_path = os.path.join(ROOT, "docs", args.page)
     if not os.path.exists(local_path):
-        print("unverified: no committed page at docs/%s" % args.page)
-        return 0
+        # A page this checkout does not have is a caller error, not an unverifiable deploy: the
+        # argument is wrong, and passing would hide a typo in a deploy check forever.
+        print("FAIL docs/%s does not exist in this checkout, so there is nothing to compare"
+              % args.page, file=sys.stderr)
+        return 1
     with open(local_path, encoding="utf-8") as handle:
         committed = handle.read()
 
     served = _fetch("%s%s?check-live=1" % (BASE, args.page))
     if served is None:
-        print("unverified: could not fetch %s%s" % (BASE, args.page))
-        return 0
+        # The third answer, with its own exit code: this check did not see the served page, so it
+        # has nothing to say about whether the deploy landed. Returning 0 here made a fetch
+        # failure read as "the served page matches this commit" in the landing log, which is the
+        # one sentence a deploy check exists to earn.
+        print("unverified: could not fetch %s%s, so this run saw no served page"
+              % (BASE, args.page))
+        return 2
 
     commit, changed_at = _page_commit(args.page)
     import time
@@ -158,6 +166,9 @@ def main(argv=None) -> int:
         return 0
 
     if in_window:
+        # Not a failure and not a pass: the deploy is inside its window, which is what the window
+        # is for. The wording says so and the exit code stays 0 so CI does not fail every push
+        # that changes a page; the landing path reports it as "not verified yet" and retries.
         print("unverified: the page changed %d seconds ago (%s) and Pages may still be deploying"
               % (age, commit[:7] if commit else "unknown commit"))
         return 0

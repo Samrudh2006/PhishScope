@@ -183,7 +183,11 @@ def main() -> int:
             if live.returncode == 0:
                 print("live: the served page matches this commit")
                 return 0
-            print("live: not deployed yet (attempt %d of 6)" % (attempt + 1))
+            # 2 means the check could not see the served page. That is not a failure and it is
+            # certainly not a match: say which it is, so the log cannot be read as a verification
+            # that never happened.
+            reason = "could not fetch the served page" if live.returncode == 2 else "not deployed"
+            print("live: %s (attempt %d of 6)" % (reason, attempt + 1))
         print("live: still not serving this commit after three minutes; check the deploy")
         return 4
     return 0
