@@ -84,6 +84,10 @@ CASES = [
     # importable here, so "it is missing" cannot be the reason it has no case.
     ("scripts/check_all.json", ["scripts/check_guards_can_fail.py", "--coverage"],
      {"replace": ('"value": "pymisp"', '"value": "json"')}),
+    # The shipped copy has to import on its own: the same fault that broke the live demo, made
+    # by pointing one shipped module at another that is not shipped.
+    ("docs/engine/eml.py", ["scripts/check_engine_imports.py"],
+     {"replace": ("from .params import EXTRACTION", "from .paramz import EXTRACTION")}),
     # The engine module list: dropping a module the engine imports is exactly the fault that
     # broke the live demo, and the guard has to be red for it.
     ("docs/engine.js", ["scripts/check_engine_modules.py"],
