@@ -92,8 +92,9 @@ def main(argv=None) -> int:
         state = "present but untracked" if os.path.exists(os.path.join(root, p)) else "absent"
         print(f"FAIL {p} is cited at {', '.join(where[:3])} and is {state}")
     if not cited:
-        # A guard that examined nothing must not print success: a page that was restructured until
-        # its citations vanished looks exactly like a page whose citations are all fine.
+        # A guard that examined nothing must not print success. The reason, in the words that make
+        # it obvious: a page restructured until its citations vanished reads exactly like a page
+        # whose citations are all correct.
         print("FAIL %d of %d pages read and not one cited result path was found: this check "
               "examined nothing, so its silence says nothing" % (len(PAGES), len(PAGES)))
         return 1
