@@ -74,7 +74,17 @@ CASES = [
     # exists. That is the drift the coverage report exists to name, and it is the one branch of
     # this file a normal run cannot reach - a clean run has no such declaration.
     ("scripts/check_all.json", ["scripts/check_guards_can_fail.py", "--coverage"],
-     {"replace": ('"build_sbom",', '"build_sbom",\n    "check_asset_versions",')}),
+     {"replace": ('"check_misp_export",', '"check_misp_export",\n    "check_asset_versions",')}),
+    # The other branch the coverage report gained: a reason naming a dependency the guard does
+    # not mention. A declaration whose reason is a sentence nobody checks is the fault this
+    # branch exists for, so a false reason has to be red.
+    ("scripts/check_all.json", ["scripts/check_guards_can_fail.py", "--coverage"],
+     {"replace": ('"value": "pymisp"', '"value": "openpyxl"')}),
+    # The SBOM guard regenerates the file and diffs it, so the fault is a stale field in it. The
+    # declared reason said a dependency was missing; the dependency is installed here and the
+    # guard runs, which is what makes a case possible at all.
+    ("sbom.cdx.json", ["scripts/build_sbom.py", "--check"],
+     {"replace": ('"value": ">=3.10"', '"value": ">=3.9"')}),
     # The console guard reads a record, not a browser: it recomputes the sample with this engine
     # and compares. A verdict the engine does not produce is the fault it claims to catch, so the
     # declared reason ("needs a browser") was wrong about its own subject.
@@ -475,6 +485,51 @@ def guards_with_a_case(exercised: set | None = None) -> set:
     return covered
 
 
+def unverifiable_reasons(declared: list, config: dict) -> list:
+    """Check each declaration's reason against the thing it names.
+
+    A declaration is a claim, and until now nothing checked it: three of the six reasons in this
+    repository were false when they were first read - a guard said to need a browser that reads a
+    record, a guard said to need a fixture that needs a repository, and two renderers said to be
+    proven by tests that do not exist. A list of reasons nobody verifies reads as honest and
+    protects nothing, so every reason has to name something this report can go and look at.
+    """
+    import importlib.util
+
+    reasons = config.get("no_failure_reasons") or {}
+    problems = []
+    for name in declared:
+        entry = reasons.get(name)
+        if not isinstance(entry, dict):
+            problems.append("%s is declared with no reason: add one to no_failure_reasons" % name)
+            continue
+        why = str(entry.get("why") or "").strip()
+        if len(why) < 20:
+            problems.append("%s has a reason too short to say anything: %r" % (name, why))
+        needs = entry.get("needs") or {}
+        kind, value = needs.get("kind"), str(needs.get("value") or "")
+        if kind == "test":
+            path = os.path.join(ROOT, value)
+            if not os.path.exists(path):
+                problems.append("%s says %s drives it, and there is no such file" % (name, value))
+            elif name not in open(path, encoding="utf-8", errors="replace").read():
+                problems.append("%s says %s drives it, and that file never names it" % (name, value))
+        elif kind == "module":
+            source = os.path.join(ROOT, "scripts", name + ".py")
+            text = open(source, encoding="utf-8", errors="replace").read() if os.path.exists(source) else ""
+            if value not in text:
+                problems.append("%s names %r as the missing dependency and its own source never "
+                                "mentions it" % (name, value))
+            elif importlib.util.find_spec(value) is not None:
+                problems.append("%s is declared unable to run without %r, and %r is importable "
+                                "here - the reason is not why it has no case"
+                                % (name, value, value))
+        else:
+            problems.append("%s declares needs.kind %r, which this report cannot verify; use "
+                            "test or module" % (name, kind))
+    return problems
+
+
 def coverage_report(exercised: set | None = None) -> int:
     """Which guards have never been shown to fail, against the list in check_all.json.
 
@@ -500,6 +555,7 @@ def coverage_report(exercised: set | None = None) -> int:
     for name in declared:
         if name not in every:
             problems.append("%s is declared but is not a guard" % name)
+    problems += unverifiable_reasons(declared, config)
     print("failure cases: %d of %d guard(s) have been shown to fail; %d declared as never "
           "having failed. Only a case that ran counts: a case that skipped proves as much as a "
           "check that never failed. %d attempt(s) are recorded as having proved the guard right "

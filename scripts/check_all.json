@@ -9,9 +9,25 @@
     "scripts/check_live.py": "compares the page GitHub Pages serves, which lags the push; the live job in ci.yml runs it after the build instead"
   },
   "no_failure_case": [
-    "build_sbom",
     "check_misp_export",
     "render_published_numbers"
   ],
-  "note_no_failure_case": "guards with no case that makes them fail yet; the list can only shrink, and a guard that gains a case must leave it in the same commit"
+  "note_no_failure_case": "guards with no case that makes them fail yet; the list can only shrink, and a guard that gains a case must leave it in the same commit",
+  "no_failure_reasons": {
+    "check_misp_export": {
+      "why": "the exporter needs pymisp, which this environment does not have, so every path exits before it writes or compares an export",
+      "needs": {
+        "kind": "module",
+        "value": "pymisp"
+      }
+    },
+    "render_published_numbers": {
+      "why": "the suite drives the renderer directly through apply_cells, so the failure path is executed by a test rather than by this harness",
+      "needs": {
+        "kind": "test",
+        "value": "tests/test_published_numbers.py"
+      }
+    }
+  },
+  "note_no_failure_reasons": "every declaration carries a reason and a need this report verifies: a test file that names the guard, a module the guard mentions, or a fixture that exists. A reason nobody checks is a sentence, and three of the six declarations here were false when they were first read"
 }
