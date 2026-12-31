@@ -70,6 +70,16 @@ CASES = [
     ("docs/ATTACK-MATRIX.md", ["scripts/build_attack_matrix.py", "--check"], "text"),
     ("docs/facts.html", ["scripts/build_facts.py", "--check"], "text"),
     ("docs/FALSE-POSITIVES.md", ["scripts/build_flag_fps.py", "--check"], "text"),
+    # The harness's own branch: a guard declared as never having failed while a case for it
+    # exists. That is the drift the coverage report exists to name, and it is the one branch of
+    # this file a normal run cannot reach - a clean run has no such declaration.
+    ("scripts/check_all.json", ["scripts/check_guards_can_fail.py", "--coverage"],
+     {"replace": ('"build_sbom",', '"build_sbom",\n    "check_asset_versions",')}),
+    # The console guard reads a record, not a browser: it recomputes the sample with this engine
+    # and compares. A verdict the engine does not produce is the fault it claims to catch, so the
+    # declared reason ("needs a browser") was wrong about its own subject.
+    ("eval/results/console_browser.json", ["scripts/check_console_browser.py"],
+     {"replace": ('"verdict": "malicious"', '"verdict": "benign"')}),
     # The three renderers each own one table in docs/EXTERNAL.md, so each case changes a number
     # inside its own table: the red is that renderer noticing, not another renderer reading the
     # same file. The cell is quoted whole so the match is one occurrence.
@@ -336,6 +346,15 @@ TEMP_REPO_CASES = [
     # The parity guard's subject is the distance between what CI runs and what the runner runs, so
     # its case is a repository where that distance exists: a workflow naming a check that no
     # runner, guard, test or declaration accounts for.
+    # The svg guard reads its artefacts at HEAD, so its case is a repository: a picture that
+    # draws 2.5 under a label whose figure says 1.5. The control fixture, drawing 1.5, exits 0 -
+    # measured by hand before this case was written, so the red is the staleness and not the
+    # fixture's shape.
+    (["scripts/check_svg_claims.py", "--repo", "{repo}"], {
+        "docs/header.svg": "<svg><g><text>2.5</text><text>OTHER</text></g></svg>\n",
+        "results/figures.json": '{"figures":[{"name":"other","value":"1.5"}]}\n',
+        "docs/svg-claims.json": '{"docs/header.svg":["other"]}\n',
+    }),
     # The cited-sources guard's subject is a citation a reader cannot reach: a page names a
     # result file and the repository does not track it. All three pages it reads are present, so
     # the red comes from the citation rather than from a missing page.
