@@ -71,6 +71,20 @@ def load_raw(ids: set) -> dict:
     return out
 
 
+def score_of(value):
+    """A committed score, as a number, or None when the cell is not one.
+
+    int() on the raw cell raised on "101.0" and on anything else a rebuild might write, and a
+    traceback exits non-zero exactly like a rejection - so a case that crashed would have counted
+    as a case that proved the guard. A cell that is not a number is a finding to report, not a
+    reason to stop.
+    """
+    try:
+        return int(float(str(value).strip()))
+    except (TypeError, ValueError):
+        return None
+
+
 def main() -> int:
     model = load_model()
     threshold = flag_threshold((model or {}).get("thresholds", {}))
@@ -91,7 +105,17 @@ def main() -> int:
         if cached is None:
             continue
         cache_checked += 1
-        if int(row["score"]) != int(cached["score"]):
+        committed_score = score_of(row["score"])
+        cached_score = score_of(cached["score"])
+        if committed_score is None:
+            problems.append("cache: %s has %r in predictions_test.csv, which is not a score"
+                            % (row["id"], row["score"]))
+            continue
+        if cached_score is None:
+            problems.append("cache: %s has %r recorded, which is not a score"
+                            % (row["id"], cached["score"]))
+            continue
+        if committed_score != cached_score:
             problems.append(
                 "cache: %s says %s in predictions_test.csv, the cache recorded %s (%s)"
                 % (row["id"], row["score"], cached["score"], ",".join(cached.get("codes") or [])
@@ -110,7 +134,11 @@ def main() -> int:
                 continue
             analysis = analyze_bytes(raw, source=row["id"])
             fresh_checked += 1
-            committed = int(row["score"])
+            committed = score_of(row["score"])
+            if committed is None:
+                problems.append("fresh: %s has %r in predictions_test.csv, which is not a score"
+                                % (row["id"], row["score"]))
+                continue
             if committed >= threshold:
                 flagged_committed += 1
             if analysis.score >= threshold:

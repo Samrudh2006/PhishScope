@@ -609,6 +609,15 @@ def main(argv=None) -> int:
             print("FAIL %s was not restored; the tree is dirty" % relative, file=sys.stderr)
             return 1
         checked += 1
+        # A crash is not a verdict. A guard that raises exits non-zero, which reads exactly like
+        # a guard that rejected the artefact - and the difference matters, because the rejection
+        # is the thing the case exists to prove. The traceback is the tell.
+        crashed = "Traceback (most recent call last)" in (result.stdout or "") + (result.stderr or "")
+        if crashed:
+            print("FAIL %s crashed instead of rejecting a broken %s; a crash is not a verdict"
+                  % (relative, what), file=sys.stderr)
+            holes.append(relative)
+            continue
         if code != 0:
             checker = "--check" in command
             for part in command:
@@ -636,6 +645,11 @@ def main(argv=None) -> int:
             shutil.rmtree(root, ignore_errors=True)
         checked += 1
         name = os.path.basename(command[0])[:-3]
+        if "Traceback (most recent call last)" in (result.stdout or "") + (result.stderr or ""):
+            print("FAIL %s crashed against a planted repository instead of rejecting it; a crash "
+                  "is not a verdict" % command[0], file=sys.stderr)
+            holes.append(command[0])
+            continue
         if result.returncode == 0:
             holes.append(command[0])
             first = next(iter(files), "nothing")
