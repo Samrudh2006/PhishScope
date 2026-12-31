@@ -68,6 +68,11 @@ CASES = [
     ("phishscope/weights.json", ["-m", "pytest", "-q", "tests/test_shipped_threshold.py"],
      ["thresholds.malicious"]),
     ("docs/ATTACK-MATRIX.md", ["scripts/build_attack_matrix.py", "--check"], "text"),
+    # A stamped hash that no longer describes the page, and a page edited without the
+    # stamp: the first is a hand edit, the second is the ordering failure the pairing
+    # rule exists to refuse.
+    ("docs/build.json", ["scripts/check_page_stamp.py"], ["files.docs/index.html"]),
+    ("docs/index.html", ["scripts/check_page_stamp.py"], "text"),
     ("docs/facts.html", ["scripts/build_facts.py", "--check"], "text"),
     ("docs/FALSE-POSITIVES.md", ["scripts/build_flag_fps.py", "--check"], "text"),
     # The harness's own branch: a guard declared as never having failed while a case for it
