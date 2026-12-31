@@ -1,22 +1,24 @@
 {
-  "checked_on": "2026-12-28",
-  "url": "https://samrudh2006.github.io/PhishScope/console.html",
-  "browser": "Chrome, a server-side tab with no install, no account and no key",
-  "sample": "docs/samples/huntington-bank-phish.eml",
-  "what_was_done": "opened the console, waited for the engine, pressed Load sample message, pressed Analyze message, read the result card",
-  "verdict": "malicious",
-  "score": 100,
-  "analysis_ms": 6,
-  "engine_ready_ms": 3285,
-  "engine_ready_note": "the warm figure is the runtime already cached in the tab; the cold figure is the same browser before it had ever loaded the runtime, measured by the click that a stranger makes",
-  "engine_version": "1.0.2",
-  "caveat": "two runs, two tabs, two days. This is a spot check that the demo runs from one click, not a benchmark of the browser.",
-  "engine_ready_s": 3.3,
-  "cold_load": {
-    "analysis_ms": 11318,
-    "what": "the first analysis in a browser that had never loaded the Python runtime, including the runtime fetch and start",
-    "how": "clicked Use now on the live landing page, which lands on console.html?run=1 and analyses the bundled sample",
-    "checked_on": "2026-12-29",
-    "analysis_s": 11.3
-  }
+ "checked_on": "2026-12-31",
+ "url": "https://samrudh2006.github.io/PhishScope/console.html",
+ "browser": "Chrome, a server-side tab with no install, no account and no key",
+ "sample": "docs/samples/huntington-bank-phish.eml",
+ "what_was_done": "opened the console with a cache-busting query, waited for engine: ready, pressed Live scan, Load sample message, Analyze message, read the result card",
+ "verdict": "malicious",
+ "score": 100,
+ "analysis_ms": 6,
+ "engine_ready_ms": 4172,
+ "engine_ready_note": "the warm figure is the runtime already cached in the tab; the cold figure is the same browser before it had ever loaded the runtime, measured by the click that a stranger makes",
+ "engine_version": "1.0.2",
+ "caveat": "two runs, two tabs, two days of measurement history. This is a spot check that the demo runs from one click, not a benchmark of the browser; the warm figure moves with the tab, and the cold figure is kept from the run that measured it.",
+ "engine_ready_s": 4.2,
+ "cold_load": {
+  "analysis_ms": 11318,
+  "what": "the first analysis in a browser that had never loaded the Python runtime, including the runtime fetch and start",
+  "how": "clicked Use now on the live landing page, which lands on console.html?run=1 and analyses the bundled sample",
+  "checked_on": "2026-12-29",
+  "analysis_s": 11.3,
+  "measured_on": "2026-12-28"
+ },
+ "engine_ready_method": "performance.now() at the moment window.PhishScope.engine.ready turned true, on a tab whose HTTP cache already held the runtime, after a cache-busting navigation"
 }
