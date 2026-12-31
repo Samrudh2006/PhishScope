@@ -261,7 +261,9 @@ the packed corpus today and refitting produces a model trained on 11,674 dev row
 `phishscope/weights.json` records 11,675. The missing row is `modern_ham:MANIFEST.jsonl`: the
 corpus's own manifest was scored as if it were a message until the packer learned to skip it, so
 a pack built now carries one fewer record than the cache the committed weights were fitted on.
-`eval/corpus_manifest.json` still counts it, and its total of 16,787 is that older count.
+The manifest has since been regenerated from the pack and counts 16,786 messages; the committed
+model still records 11,675 dev rows because that is what it was fitted on, and the two numbers
+differ by exactly this row.
 
 What that does and does not move, measured rather than assumed:
 

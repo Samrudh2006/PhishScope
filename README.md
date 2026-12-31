@@ -455,7 +455,7 @@ Everything below comes from files in this repository. Nothing is estimated.
 **Facts page:** [samrudh2006.github.io/PhishScope/facts.html](https://samrudh2006.github.io/PhishScope/facts.html) - what it does, what was measured and on what, what it does not do, and how to reproduce. Machine-readable summary: [llms.txt](https://samrudh2006.github.io/PhishScope/llms.txt).
 **False positives per flag:** [`docs/FALSE-POSITIVES.md`](https://github.com/Samrudh2006/PhishScope/blob/main/docs/FALSE-POSITIVES.md) - every URL flag with how often it fires on the 300 phishing URLs and the 300 top-100k domains, so the aggregate 54.3% at 1.0% can be read flag by flag.
 
-**Corpus** (`docs/DATASET.md`; the per-message manifest is generated into `eval/corpus_manifest.json` by `phishscope build-manifest` and is not committed): 16,787 real messages after de-duplication.
+**Corpus** (`docs/DATASET.md`; the per-message manifest is generated into `eval/corpus_manifest.json` by `phishscope build-manifest` and committed beside the packs it describes): 16,786 real messages after de-duplication.
 
 | Source | Messages | Label | Licence |
 | --- | ---: | --- | --- |

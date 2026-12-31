@@ -21,7 +21,7 @@ Held-out test split of 5,112 messages (3,094 phishing, 1,475 ham, 543 spam), at 
 - ham false positives 0.95% (14 of 1,475)
 - spam caught at the phishing cutoff: 15.47% (it is not a spam filter)
 
-Corpus: 16,787 de-duplicated real messages from the Apache SpamAssassin public corpus (2002-2005), Jose Nazario's phishing corpus, rf-peixoto/phishing_pot and 581 messages from the Apache public mailing-list archives (2024-2026). Split 11,675 dev / 5,112 test, grouped by sender domain and normalised subject so campaign variants cannot straddle the split.
+Corpus: 16,786 de-duplicated real messages from the Apache SpamAssassin public corpus (2002-2005), Jose Nazario's phishing corpus, rf-peixoto/phishing_pot and 581 messages from the Apache public mailing-list archives (2024-2026). Split 11,674 dev / 5,112 test, grouped by sender domain and normalised subject so campaign variants cannot straddle the split.
 
 Cross-corpus (fit on one corpus, score another): phishing_pot -> Nazario F1 0.413, ROC AUC 0.851 [0.837&ndash;0.865]; Nazario -> phishing_pot F1 0.259, ROC AUC 0.649 [0.630&ndash;0.667]. Intervals are a seeded bootstrap of the test set; the two do not overlap.
 
