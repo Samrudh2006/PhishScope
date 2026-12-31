@@ -182,6 +182,34 @@ def staged_identity(repo: str = ROOT) -> List[str]:
     return problems
 
 
+def tag_problems(repo: str = ROOT) -> Tuple[List[str], int]:
+    """Every annotated tag carries its own tagger, and a tag is not covered by a commit check.
+
+    An annotated tag is a separate object with its own name and address, written at the moment
+    the tag is created from whatever identity the environment resolves to. This box's system
+    config says Instinct Agent <agent@instinct.com>, so a `git tag -a` in a clone that has not
+    set its own identity stamps the agent on the tag while every commit under it is clean.
+    Lightweight tags have no tagger at all, which is why they are counted and skipped rather
+    than treated as a pass.
+    """
+    out = subprocess.run(["git", "-C", repo, "for-each-ref", "refs/tags",
+                          "--format=%(refname:short)%00%(objecttype)%00%(taggername)%00%(taggeremail)"],
+                         capture_output=True, text=True)
+    problems: List[str] = []
+    examined = 0
+    for line in (out.stdout or "").splitlines():
+        parts = line.split("\x00")
+        if len(parts) != 4:
+            continue
+        name, kind, tagger_name, tagger_email = parts
+        if kind != "tag":
+            continue          # a lightweight tag has no tagger to check
+        examined += 1
+        problems += identity_problems(tagger_name, tagger_email.strip("<>"), "tagger",
+                                      "tag %s" % name)
+    return problems, examined
+
+
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description="fail when a commit is not his")
     parser.add_argument("--limit", type=int, default=0,
@@ -211,6 +239,12 @@ def main(argv=None) -> int:
         problems = staged_identity(args.repo)
     else:
         problems = check_history(args.limit, args.repo)
+        tag_issues, tags_read = tag_problems(args.repo)
+        problems += tag_issues
+        merges = subprocess.run(["git", "-C", args.repo, "rev-list", "--merges", "--count", "HEAD"],
+                                capture_output=True, text=True).stdout.strip() or "0"
+        print("objects read: commits, %d annotated tag(s), %s merge commit(s) whose committer is "
+              "checked with every other commit" % (tags_read, merges))
     if problems:
         for problem in problems:
             print("FAIL: %s" % problem, file=sys.stderr)
