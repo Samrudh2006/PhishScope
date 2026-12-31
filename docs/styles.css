@@ -273,7 +273,11 @@ textarea.raw {
   body { font-size: 13.5px; }
   .topbar { height: 50px; padding: 0 12px; gap: 10px; }
   .brand .version { display: none; }
-  .engine-status { font-size: 10.5px; }
+  /* The engine status is the one element on this screen saying the analyser is alive, so at a
+     phone's width it gets the room and wraps rather than running off the edge. It used to be
+     clipped at 390, which read as a broken pill rather than a two-line label. */
+  .engine-status { font-size: 10.5px; flex: 1; min-width: 0; justify-content: flex-end; }
+  .engine-status #engineLabel { white-space: normal; text-align: right; line-height: 1.25; }
   .app { grid-template-columns: 1fr; grid-template-rows: auto 1fr; height: calc(100% - 50px); }
   .rail {
     flex-direction: row; align-items: center; gap: 6px; overflow-x: auto;
