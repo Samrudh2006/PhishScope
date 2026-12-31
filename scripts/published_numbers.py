@@ -63,6 +63,9 @@ FORMATS = {
     "rate4": lambda v: "%.4f" % float(v),
     "pct1": lambda v: "%.1f%%" % (100 * float(v)),
     "pct2": lambda v: "%.2f%%" % (100 * float(v)),
+    # docs/METHOD.md states the ablation's modern-ham flag rate as a whole percent
+    # ("flagging 27% of modern list mail"), so the cell that states it needs one too.
+    "pct0": lambda v: "%.0f%%" % (100 * float(v)),
     # Trailing zeros are dropped, so a capture median of 1.50 reads "1.5 ms" - the
     # form scripts/check_readme_claims.py derives from the same file. Two guards
     # disagreeing about a string is a formatting decision, and it belongs here.
@@ -149,6 +152,26 @@ def values():
     v["tests_count"] = FORMATS["count"](_field(tests, "count", "test_count.json"))
     v["ham_hard_lo"] = FORMATS["pct1"](sources["spamassassin_hard_ham"]["fp_rate_ci_low"])
     v["ham_hard_hi"] = FORMATS["pct1"](sources["spamassassin_hard_ham"]["fp_rate_ci_high"])
+
+    # The body-vocabulary negative result in docs/METHOD.md. It went stale the way these
+    # numbers do: a re-run on the deduped corpus moved pot->nazario body AUC from 0.456 to
+    # 0.410, README recorded the change, and METHOD kept quoting the old value as the
+    # current one - so the page argued its own point with a superseded number.
+    ablation = _read("eval/results/baseline_ablation.json")
+    v["abl_body_auc"] = FORMATS["rate3"](
+        _field(ablation, "cross_corpus.pot_to_nazario.body.roc_auc", "baseline_ablation.json"))
+    v["abl_body_f1"] = FORMATS["rate3"](
+        _field(ablation, "cross_corpus.pot_to_nazario.body.f1", "baseline_ablation.json"))
+    v["abl_body_f1_within"] = FORMATS["rate3"](
+        _field(ablation, "views.body.f1", "baseline_ablation.json"))
+    v["abl_body_modern_pct"] = FORMATS["pct0"](
+        _field(ablation, "modern_ham_false_positive_rate.body.rate", "baseline_ablation.json"))
+    v["abl_body_other_auc"] = FORMATS["rate3"](
+        _field(ablation, "cross_corpus.nazario_to_pot.body.roc_auc", "baseline_ablation.json"))
+    v["abl_body_other_f1"] = FORMATS["rate3"](
+        _field(ablation, "cross_corpus.nazario_to_pot.body.f1", "baseline_ablation.json"))
+    v["abl_modern_n"] = FORMATS["count"](
+        _field(ablation, "modern_rows", "baseline_ablation.json"))
     return v
 
 
@@ -234,6 +257,23 @@ CELLS = [
      "| Accuracy (`test_pooled.accuracy`) | {accuracy3} |"),
     ("README.md", r"better F1 than \d\.\d+ with a lower\nfalse-positive rate than \d+\.\d+%",
      "better F1 than {f13} with a lower\nfalse-positive rate than {ham_pct}"),
+    # The body-vocabulary paragraph: every number in it comes from the ablation file, so
+    # the paragraph is generated rather than typed. Anchored to its sentence - "0.988" and
+    # "27%" appear elsewhere on the page in other roles.
+    ("docs/METHOD.md",
+     r"reaching F1 \d\.\d+ within the corpus while\nflagging \d+% of modern list mail",
+     "reaching F1 {abl_body_f1_within} within the corpus while\nflagging {abl_body_modern_pct} "
+     "of modern list mail"),
+    ("docs/METHOD.md", r"ranks at chance \(ROC AUC \d\.\d+, F1 \d\.\d+\)",
+     "ranks at chance (ROC AUC {abl_body_auc}, F1 {abl_body_f1})"),
+    ("docs/METHOD.md",
+     r"it reaches AUC \d\.\d+ but no message clears its 0\.5 threshold \(F1 \d\.\d+\)",
+     "it reaches AUC {abl_body_other_auc} but no message clears its 0.5 threshold "
+     "(F1 {abl_body_other_f1})"),
+    ("docs/METHOD.md", r"within-corpus \d\.\d+ is a property of one corpus",
+     "within-corpus {abl_body_f1_within} is a property of one corpus"),
+    ("docs/METHOD.md", r"appears in more than 1% of the \d+\n  modern messages",
+     "appears in more than 1% of the {abl_modern_n}\n  modern messages"),
     ("docs/METHOD.md", r"Thresholds: malicious >= \d+(?:\.\d+)?, suspicious >= \d+(?:\.\d+)?",
      "Thresholds: malicious >= {fit_malicious}, suspicious >= {fit_suspicious}"),
     ("docs/index.html", r"a median of [\d.]+ ms of engine time",

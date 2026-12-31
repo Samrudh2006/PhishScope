@@ -116,7 +116,7 @@ flagging 27% of modern list mail, which looked like vocabulary signal the rule
 engine was leaving on the table. Two measurements say it is not:
 
 * **It does not transfer.** Fitted on phishing_pot and scored on Nazario, the
-  body-only view ranks at chance (ROC AUC 0.456, F1 0.021). Fitted the other way
+  body-only view ranks at chance (ROC AUC 0.410, F1 0.020). Fitted the other way
   it reaches AUC 0.956 but no message clears its 0.5 threshold (F1 0.000). The
   within-corpus 0.988 is a property of one corpus, not of phishing language.
 * **What it learned is brand density and 2002-era markup.** Taking the strongest

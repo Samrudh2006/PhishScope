@@ -41,6 +41,9 @@ FIXTURE = {
     "fit_malicious": "47.5", "fit_suspicious": "37.5", "held_out": "5,112",
     "xcorpus_nazario_to_pot": "0.649", "xcorpus_pot_to_nazario": "0.851",
     "spam_pct": "18.4%", "accuracy3": "0.922",
+    "abl_body_auc": "0.410", "abl_body_f1": "0.020", "abl_body_f1_within": "0.988",
+    "abl_body_modern_pct": "27%", "abl_body_other_auc": "0.956",
+    "abl_body_other_f1": "0.000", "abl_modern_n": "581",
 }
 
 SAMPLES = [
@@ -66,6 +69,25 @@ SAMPLES = [
      "cross-corpus AUC 0.700 one way and 0.800 the other, against 0.990 in-corpus\"",
      "alt=\"PhishScope: precision 0.951 on 5,112 messages, 1.49% of ham flagged (22 of 1,475), "
      "cross-corpus AUC 0.649 one way and 0.851 the other, against 0.972 in-corpus\""),
+    # The body-vocabulary paragraph, which argued its point with a superseded AUC until it
+    # was generated. The before-strings are the stale text it carried.
+    ("docs/METHOD.md",
+     "The ablation showed the body-only view reaching F1 0.991 within the corpus while\n"
+     "flagging 31% of modern list mail",
+     "The ablation showed the body-only view reaching F1 0.988 within the corpus while\n"
+     "flagging 27% of modern list mail"),
+    ("docs/METHOD.md",
+     "body-only view ranks at chance (ROC AUC 0.456, F1 0.021). Fitted the other way",
+     "body-only view ranks at chance (ROC AUC 0.410, F1 0.020). Fitted the other way"),
+    ("docs/METHOD.md",
+     "it reaches AUC 0.951 but no message clears its 0.5 threshold (F1 0.011)",
+     "it reaches AUC 0.956 but no message clears its 0.5 threshold (F1 0.000)"),
+    ("docs/METHOD.md",
+     "The\nwithin-corpus 0.991 is a property of one corpus",
+     "The\nwithin-corpus 0.988 is a property of one corpus"),
+    ("docs/METHOD.md",
+     "appears in more than 1% of the 540\n  modern messages",
+     "appears in more than 1% of the 581\n  modern messages"),
     # The fitted lines are the model's own numbers, not the integer cutoff the engine
     # compares against: a page that showed 47 for both would hide a threshold move.
     ("docs/METHOD.md", "Thresholds: malicious >= 50, suspicious >= 40.",
