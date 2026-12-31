@@ -138,7 +138,10 @@ def main(argv=None) -> int:
         # one sentence a deploy check exists to earn.
         print("unverified: could not fetch %s%s, so this run saw no served page"
               % (BASE, args.page))
-        return 2
+        # 3 is the fleet's "could not decide", beside 0 verified and 1 contradiction. 2 belongs to
+        # argparse, which returns it for a bad flag, so a caller testing 2 for "I invoked this
+        # wrong" would read a fetch failure as its own mistake.
+        return 3
 
     commit, changed_at = _page_commit(args.page)
     import time

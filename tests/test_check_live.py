@@ -63,9 +63,11 @@ def test_a_failed_fetch_is_unverified_rather_than_a_failure(monkeypatch):
 
     It used to be 0, and the landing path reads 0 as "the served page matches this commit" - so a
     fetch failure printed a match for a page the check never saw. 1 would be wrong the other way:
-    a site that is briefly unreachable is not a page that disagrees with the commit.
+    a site that is briefly unreachable is not a page that disagrees with the commit. 2 is what
+    argparse returns for a bad flag, so the cannot-decide answer is 3, as it is in the rest of
+    the fleet.
     """
-    assert _run(monkeypatch, None) == 2
+    assert _run(monkeypatch, None) == 3
 
 
 def test_a_page_that_changed_inside_the_deploy_window_is_unverified(monkeypatch):
