@@ -88,6 +88,10 @@ CASES = [
     # by pointing one shipped module at another that is not shipped.
     ("docs/engine/eml.py", ["scripts/check_engine_imports.py"],
      {"replace": ("from .params import EXTRACTION", "from .paramz import EXTRACTION")}),
+    # A sha citation that loses its repository: the row used to read "past the cap at 9b76669",
+    # which resolves to nothing in this checkout.
+    ("docs/EXTERNAL.md", ["scripts/check_sha_citations.py"],
+     {"replace": ("past the cap at rf-peixoto/phishing_pot@9b76669", "past the cap at 9b76669")}),
     # The engine module list: dropping a module the engine imports is exactly the fault that
     # broke the live demo, and the guard has to be red for it.
     ("docs/engine.js", ["scripts/check_engine_modules.py"],
