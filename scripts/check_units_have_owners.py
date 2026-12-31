@@ -47,6 +47,10 @@ ALLOWED = {
     "4.6 %": "eval/results/cross_corpus.json nazario_to_pot.bootstrap.recall_at_fpr_1pct[1] 0.046",
     "13.0 %": "eval/results/calibration.json pot_to_nazario.recall_at_fpr_1pct 0.1304",
     "3.4 %": "eval/results/calibration.json nazario_to_pot.recall_at_fpr_1pct 0.0343",
+    # The interval beside the weakest ham slice: six messages out of seventy, so the point
+    # estimate on its own reads as more than the data supports. Both bounds come from the row.
+    "4.0 %": "eval/results/per_source_test.csv spamassassin_hard_ham fp_rate_ci_low 0.0399",
+    "17.5 %": "eval/results/per_source_test.csv spamassassin_hard_ham fp_rate_ci_high 0.1747",
     # A confidence level, not a measurement: the page says which interval it is quoting.
     "95 %": "a confidence level: 'the 95% Wilson interval' names the interval, not a figure",
 }
