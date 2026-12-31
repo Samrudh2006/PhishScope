@@ -255,3 +255,20 @@ python3 scripts/baseline_tfidf.py --mode cross
 ```
 
 Every command is deterministic: no sampling, no shuffling, no seeds to lose.
+
+**One measured difference between a refit and the committed model, and its cause.** Re-scoring
+the packed corpus today and refitting produces a model trained on 11,674 dev rows where
+`phishscope/weights.json` records 11,675. The missing row is `modern_ham:MANIFEST.jsonl`: the
+corpus's own manifest was scored as if it were a message until the packer learned to skip it, so
+a pack built now carries one fewer record than the cache the committed weights were fitted on.
+`eval/corpus_manifest.json` still counts it, and its total of 16,787 is that older count.
+
+What that does and does not move, measured rather than assumed:
+
+- **the published test numbers do not move** - all 5,112 rows of `eval/results/predictions_test.csv`
+  score identically from a fresh pack (0 differences), which is what `scripts/reproduce_scores.py`
+  lets a reader check;
+- **the shipped thresholds do not move** - malicious 50.5, suspicious 40.5, unchanged;
+- the coefficients move at the fourth and fifth decimal, and the alternative candidate cutoff
+  shifts from 46.5 to 50.5, which is why that number is reported as a candidate rather than as the
+  shipped line.
