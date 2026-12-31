@@ -151,6 +151,25 @@ def main() -> int:
         print((staged_check.stderr or staged_check.stdout or "").strip())
         return staged_check.returncode
 
+    # A commit that deletes tests is a commit that shrinks the evidence, and nothing else in the
+    # gate can see it: the suite is green because the tests are gone, the count guard is green
+    # because it reads the count it just measured, and a `cat >` over an existing test file takes
+    # thirteen tests with it while every number agrees with the tree. The staged diff against HEAD
+    # is where a removal is visible, so it is asked here, and the message has to say so.
+    removed = run(["git", "diff", "--cached", "HEAD", "--", "tests/"]).stdout or ""
+    gone = [line for line in removed.splitlines()
+            if line.startswith("-") and not line.startswith("---") and "def test_" in line]
+    if gone:
+        declaration = "tests removed" in message.lower()
+        if not declaration:
+            print("REFUSING: this commit removes %d test function(s) and the message does not say "
+                  "so. Nothing was committed. If the removal is intended, add a line like "
+                  "'tests removed: %d - <why>' to the message." % (len(gone), len(gone)))
+            for line in gone[:5]:
+                print("  " + line.strip())
+            return 8
+        print("tests removed: %d, declared in the message" % len(gone))
+
     commit = run(["git", "commit", "-F", args.message_file], env=env)
     print((commit.stdout or "").strip() or (commit.stderr or "").strip())
     if commit.returncode != 0:
