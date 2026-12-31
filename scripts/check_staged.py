@@ -177,11 +177,38 @@ def main(argv: list[str] | None = None) -> int:
             return 1
         print("%d tracked file(s) examined, each identical to its index blob" % len(tracked))
         return 0
+    # A commit that intends every change has to see files HEAD does not have. The list above is
+    # derived from a diff against HEAD, so a brand-new file never appears in it, and a commit can
+    # ship without the file its own message describes. Ask git for the untracked set separately.
+    untracked_all = [line[3:].strip() for line in subprocess.run(
+        ["git", "-C", REPO, "status", "--porcelain", "--untracked-files=all"],
+        capture_output=True, text=True).stdout.splitlines() if line.startswith("??")]
+    if untracked_all:
+        print("STAGING: %d untracked file(s) are not in the index and this check cannot see them "
+              "in a diff against HEAD: %s" % (len(untracked_all), ", ".join(untracked_all[:6])),
+              file=sys.stderr)
+        print("STAGING: stage them with git add, or the commit will ship without them",
+              file=sys.stderr)
+        return 1
+
     if not intended:
-        # --intends-all with an empty list: the tree is identical to HEAD, so there is nothing to
-        # commit. Say so and fail, because a hook that passes here is a hook that never ran.
-        print("STAGING: --intends-all named no files: the tree matches HEAD, so there is nothing "
-              "to check and nothing to commit", file=sys.stderr)
+        # --intends-all with an empty list. The honest reason matters here: an empty list can mean
+        # the tree matches HEAD, or it can mean every change is a file HEAD has never heard of,
+        # because this routine derives its list from a diff against HEAD. Those are opposite
+        # states and only one of them means "nothing to commit".
+        untracked = subprocess.run(["git", "-C", REPO, "status", "--porcelain", "--untracked-files=all"],
+                                   capture_output=True, text=True).stdout.splitlines()
+        new_files = [line[3:].strip() for line in untracked if line.startswith("??")]
+        if new_files:
+            print("STAGING: %d untracked file(s) are not in the index, and this check derives its "
+                  "list from a diff against HEAD, which cannot see a file HEAD does not have: %s"
+                  % (len(new_files), ", ".join(new_files[:6])), file=sys.stderr)
+            print("STAGING: stage them with git add, or the commit will ship without them",
+                  file=sys.stderr)
+            return 1
+        print("STAGING: --intends-all named no files, and the tree is clean against HEAD with no "
+              "untracked files, so there is nothing to check and nothing to commit",
+              file=sys.stderr)
         return 1
 
     # core.checkStat=false is the setting that makes this environment dangerous: git stops
