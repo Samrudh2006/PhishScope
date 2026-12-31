@@ -109,9 +109,19 @@ def main() -> int:
     if args.push:
         probe = run(["git", "push", "--dry-run", "-q", "origin", "HEAD:main"], env=env)
         if probe.returncode != 0:
+            detail = (probe.stderr or probe.stdout or "").strip()
+            # Two different refusals wear the same exit code. "Rejected, fetch first" means the
+            # remote moved and the landing needs integrating; anything else is the credential.
+            # Saying "credentials" for a non-fast-forward sends the next person to the token for
+            # a problem the token cannot fix.
+            if "non-fast-forward" in detail or "fetch first" in detail or "rejected" in detail:
+                print("REFUSING: origin/main has moved ahead of this checkout, so this commit "
+                      "could not be pushed. Nothing was staged and nothing was committed. "
+                      "Integrate it first: git fetch origin && git rebase origin/main")
+                return 6
             print("REFUSING: origin/main is not reachable with these credentials, so this "
                   "commit could not be pushed. Nothing was staged and nothing was committed.")
-            print((probe.stderr or probe.stdout or "").strip())
+            print(detail)
             return 5
 
 

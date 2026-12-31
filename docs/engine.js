@@ -4,9 +4,13 @@
   "use strict";
 
   const CDN = "https://cdn.jsdelivr.net/pyodide/v0.26.4/full/";
+  // Every module the engine imports has to be listed here, because this list is what gets
+  // written into the browser's filesystem. "params" was missing and the console booted to
+  // "engine: failed to load" for every visitor, while the precomputed queue rendered normally
+  // and hid it. scripts/check_engine_modules.py now compares this list with the imports.
   const MODULES = ["__init__", "analyzer", "auth", "content", "eml", "htmlscan",
     "intel", "urls", "attachments", "scoring", "report", "dnsq", "campaign", "dom",
-    "redact"];
+    "redact", "params"];
 
   const dot = document.getElementById("engineDot");
   const label = document.getElementById("engineLabel");
