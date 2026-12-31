@@ -20,6 +20,7 @@ import html
 import json
 import os
 import re
+import subprocess
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -114,6 +115,20 @@ def unaccounted_figures(page: str) -> list:
         if raw not in missing:
             missing.append(raw)
     return missing
+
+
+def _collected_tests():
+    """How many tests pytest collects right now, or None when it cannot say."""
+    try:
+        # The same command scripts/test_count.py runs, so the file and this check cannot
+        # disagree about how to count: -q prints per-file counts and no summary line.
+        out = subprocess.run([sys.executable, "-m", "pytest", "--collect-only"],
+                             cwd=ROOT, capture_output=True, text=True, timeout=300)
+    except (OSError, subprocess.SubprocessError):
+        return None
+    match = (re.search(r"(\d+) tests? collected", out.stdout)
+             or re.search(r"collected (\d+) items", out.stdout))
+    return int(match.group(1)) if match else None
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -278,6 +293,18 @@ def main(argv: list[str] | None = None) -> int:
         failures.append("eval/results/test_count.json is missing: run scripts/test_count.py")
     else:
         collected = json.load(open(counts_file, encoding="utf-8"))["count"]
+        # ... and the file against the suite itself. Until this line existed the page and
+        # the file agreed with each other and nothing compared either with pytest: the page
+        # said 457 tests while the suite collected 483, and every guard stayed green because
+        # both halves of the comparison were the same stale file.
+        actual = _collected_tests()
+        checks += 1
+        if actual is None:
+            failures.append("could not collect the test count from pytest, so the page's "
+                            "count is unverified rather than correct")
+        elif actual != collected:
+            failures.append(f"eval/results/test_count.json says {collected} tests, pytest "
+                            f"collects {actual}: run scripts/test_count.py")
         stated = re.findall(r"([0-9][0-9,]*) tests", page)
         checks += 1
         if not stated:
