@@ -700,6 +700,15 @@ cat suspicious.eml | phishscope scan - --fail-on 70    # exit 1 when malicious (
 phishscope scan-dir corpus/ --out triage.csv           # batch
 ```
 
+Check the published predictions against a fresh scoring, once the pack exists - a sample by
+default, and every message it reads is named if it disagrees (exit 3 means there is no pack here,
+which is not a pass):
+
+```bash
+python3 scripts/reproduce_scores.py                 # 200 messages, seed 20261231
+python3 scripts/reproduce_scores.py --sample 2000
+```
+
 Reproduce the evaluation (needs the corpora downloaded, see `docs/DATASET.md`):
 
 ```bash
