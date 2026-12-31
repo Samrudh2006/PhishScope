@@ -274,6 +274,13 @@ CELLS = [
      "within-corpus {abl_body_f1_within} is a property of one corpus"),
     ("docs/METHOD.md", r"appears in more than 1% of the \d+\n  modern messages",
      "appears in more than 1% of the {abl_modern_n}\n  modern messages"),
+    # The roadmap promised the lexical model "would earn its place", which the ablation above
+    # contradicts. Same fields as the METHOD paragraph, so the two cannot disagree again.
+    ("README.md",
+     r"reaches F1 \d\.\d+ inside phishing_pot,\n  then ranks at chance across corpora "
+     r"\(AUC \d\.\d+, F1 \d\.\d+\)",
+     "reaches F1 {abl_body_f1_within} inside phishing_pot,\n  then ranks at chance across "
+     "corpora (AUC {abl_body_auc}, F1 {abl_body_f1})"),
     ("docs/METHOD.md", r"Thresholds: malicious >= \d+(?:\.\d+)?, suspicious >= \d+(?:\.\d+)?",
      "Thresholds: malicious >= {fit_malicious}, suspicious >= {fit_suspicious}"),
     ("docs/index.html", r"a median of [\d.]+ ms of engine time",

@@ -88,6 +88,12 @@ SAMPLES = [
     ("docs/METHOD.md",
      "appears in more than 1% of the 540\n  modern messages",
      "appears in more than 1% of the 581\n  modern messages"),
+    # The roadmap bullet that promised the lexical model would earn its place.
+    ("README.md",
+     "  unrestricted version is measured and not shipped: it reaches F1 0.991 inside phishing_pot,\n"
+     "  then ranks at chance across corpora (AUC 0.456, F1 0.021), and its strongest surviving",
+     "  unrestricted version is measured and not shipped: it reaches F1 0.988 inside phishing_pot,\n"
+     "  then ranks at chance across corpora (AUC 0.410, F1 0.020), and its strongest surviving"),
     # The fitted lines are the model's own numbers, not the integer cutoff the engine
     # compares against: a page that showed 47 for both would hide a threshold move.
     ("docs/METHOD.md", "Thresholds: malicious >= 50, suspicious >= 40.",

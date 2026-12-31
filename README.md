@@ -790,7 +790,12 @@ Every decision below was measured on the dev split, then confirmed once on the h
 - **Modern ham.** Find or build a licensed modern legitimate-mail corpus; it is the single biggest measurement gap.
 - **DKIM public-key verification** with a resolver cache, so signatures are verified rather than only structurally checked.
 - **Redirect-chain expansion** behind an opt-in network flag, with the same evidence model so scores stay comparable.
-- **A lexical model as an additional evidence code**, measured the same way; the baseline results above show it would earn its place.
+- **A lexical model restricted to vocabulary that carries weight in both directions.** The
+  unrestricted version is measured and not shipped: it reaches F1 0.988 inside phishing_pot,
+  then ranks at chance across corpora (AUC 0.410, F1 0.020), and its strongest surviving
+  tokens are brand names and the HTML boilerplate of one generation of phishing kits
+  (`docs/METHOD.md`). What is untested is a lexical view built only from tokens that keep
+  their weight in both directions.
 
 ---
 
