@@ -88,6 +88,10 @@ CASES = [
     # by pointing one shipped module at another that is not shipped.
     ("docs/engine/eml.py", ["scripts/check_engine_imports.py"],
      {"replace": ("from .params import EXTRACTION", "from .paramz import EXTRACTION")}),
+    # The console's DOM contract: renaming an id the scripts reach for breaks a control without
+    # breaking the page.
+    ("docs/console.html", ["scripts/check_console_dom.py"],
+     {"replace": ('id="engineLabel"', 'id="engineLabelRenamed"')}),
     # A sha citation that loses its repository: the row used to read "past the cap at 9b76669",
     # which resolves to nothing in this checkout.
     ("docs/EXTERNAL.md", ["scripts/check_sha_citations.py"],
