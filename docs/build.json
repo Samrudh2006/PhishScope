@@ -1,11 +1,11 @@
 {
-  "commit": "9558e9744937dd6e6c2edd01185c92004c92a4ab",
-  "short": "9558e97",
+  "commit": "e2c0e737ce70fa12fd2a93ab76a6e3203d60ec9c",
+  "short": "e2c0e73",
   "page_sha256": "bb4c88c7ac11dc8ae74cfad96013e01b1548bccfd4aca59aa0d29b9a8112a552",
-  "stamped_at": "2026-12-31T03:04:48Z",
+  "stamped_at": "2026-12-31T03:05:41Z",
   "files": {
     "docs/index.html": "bb4c88c7ac11dc8ae74cfad96013e01b1548bccfd4aca59aa0d29b9a8112a552",
-    "docs/facts.html": "454d8ac01148a458a74274001991ab58bced0cc0012d07cfea274b2b4ccf1212",
+    "docs/facts.html": "0a6bff0f383ea390053386e0585c83332466dd726ab6857decbcf184ed50e3a0",
     "docs/console.html": "3c34068c5f8d3039e8a0b034327339fcc418c29c59cad67d706ff2b9bf1bc554"
   },
   "how": "python3 scripts/stamp_build.py, run after the commit that changed the page",
