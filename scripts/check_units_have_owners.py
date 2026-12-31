@@ -34,7 +34,7 @@ FIGURES = os.path.join(ROOT, "results", "figures.json")
 # then cannot silently drift to a number no file produces.
 ALLOWED = {
     # engine_ready_ms in eval/results/console_browser.json, rounded in the sentence
-    "4.2 s": "eval/results/console_browser.json engine_ready_ms 4172",
+    "3.3 s": "eval/results/console_browser.json engine_ready_ms 3290",
     # The ablation's modern_ham column is a rate per view, stored as a fraction; the comparison
     # table states the percentage, which no generator writes into the page.
     "75.2 %": "eval/results/baseline_ablation.json modern_ham_false_positive_rate.full 0.7522",
