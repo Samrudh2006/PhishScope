@@ -80,6 +80,10 @@ CASES = [
     # branch exists for, so a false reason has to be red.
     ("scripts/check_all.json", ["scripts/check_guards_can_fail.py", "--coverage"],
      {"replace": ('"value": "pymisp"', '"value": "openpyxl"')}),
+    # And the other half of the module branch: a dependency the guard does mention but which is
+    # importable here, so "it is missing" cannot be the reason it has no case.
+    ("scripts/check_all.json", ["scripts/check_guards_can_fail.py", "--coverage"],
+     {"replace": ('"value": "pymisp"', '"value": "json"')}),
     # The SBOM guard regenerates the file and diffs it, so the fault is a stale field in it. The
     # declared reason said a dependency was missing; the dependency is installed here and the
     # guard runs, which is what makes a case possible at all.
