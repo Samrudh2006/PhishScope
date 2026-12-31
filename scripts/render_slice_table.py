@@ -46,11 +46,19 @@ def build_table() -> str:
     line = _field(_field(data, "thresholds", "slice_transfer.json"), "malicious", "slice_transfer.json")
     packed = _field(_field(data, "packed_slice", "slice_transfer.json"), "at_line", "slice_transfer.json")
     excluded = _field(_field(data, "excluded_slice", "slice_transfer.json"), "at_line", "slice_transfer.json")
+    # The tail is defined at a commit in the corpus repository, not in this one, so the citation
+    # has to carry the repository: a bare sha resolves to nothing here and a reader cannot check
+    # where the slice's boundary came from. Both parts come from the results file, which records
+    # what the run fetched, rather than from a literal in this generator.
+    upstream = data.get("upstream") or {}
+    repo = upstream.get("repo") or "unknown"
+    ref = upstream.get("ref") or ""
+    where = "%s@%s" % (repo, ref[:7]) if ref else repo
     lines = [
         "| slice | phishing scored | flagged at %s | recall | benign scored | flagged | benign FPR |" % line,
         "| --- | --- | --- | --- | --- | --- | --- |",
         "| packed slice, the first 6,000 packed messages | " + row(packed).strip("| ") + " |",
-        "| excluded slice, past the cap at 9b76669a | " + row(excluded).strip("| ") + " |",
+        "| excluded slice, past the cap at %s | " % where + row(excluded).strip("| ") + " |",
     ]
     return "\n".join(lines)
 

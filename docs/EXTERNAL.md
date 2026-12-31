@@ -350,13 +350,13 @@ files, so 4,171 were never scored; at the commit pinned below it holds 14,182, s
 8,182 sit past the cap. `scripts/slice_transfer.py` rebuilds both sides of this
 test and records the sha256 of every message it scores: 200 drawn from the pack
 itself (what the product was scored on) and 200 drawn from the tail past the cap
-at commit `9b76669a`, dropping any whose bytes are already in the pack (none
+at commit `9b76669a` in `rf-peixoto/phishing_pot`, dropping any whose bytes are already in the pack (none
 were). The benign side is every message in the modern ham set this project built.
 
 | slice | phishing scored | flagged at 50.5 | recall | benign scored | flagged | benign FPR |
 | --- | --- | --- | --- | --- | --- | --- |
 | packed slice, the first 6,000 packed messages | 200 | 193 | 0.965 | 581 | 5 | 0.0086 |
-| excluded slice, past the cap at 9b76669a | 200 | 181 | 0.905 | 581 | 5 | 0.0086 |
+| excluded slice, past the cap at rf-peixoto/phishing_pot@9b76669 | 200 | 181 | 0.905 | 581 | 5 | 0.0086 |
 
 At the module constant of 70 the same two slices read 0.730 and 0.705, with no
 benign message flagged. Both rows use the shipped model's line, read from
