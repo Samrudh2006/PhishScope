@@ -256,7 +256,14 @@ def pipeline_diagram() -> str:
     return svg(width, height, out)
 
 
-def main() -> int:
+def main(argv=None) -> int:
+    import argparse
+
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--check", action="store_true",
+                        help="draw every chart in memory and compare it with the committed file, "
+                             "writing nothing")
+    args = parser.parse_args(argv)
     os.makedirs(OUT, exist_ok=True)
     charts = {
         "chart-per-source.svg": per_source_chart,
@@ -266,10 +273,35 @@ def main() -> int:
         "chart-cost.svg": cost_chart,
         "chart-pipeline.svg": pipeline_diagram,
     }
+    stale = []
     for name, build in charts.items():
         path = os.path.join(OUT, name)
-        write_text(path, build())
+        drawn = build()
+        if args.check:
+            # The drawn bytes are the claim: a committed chart that no longer equals what this
+            # script draws is a picture stating a number the result files have moved past, and
+            # nothing else on the page reads it. Compared byte for byte rather than by size or
+            # mtime, because a changed number is usually the same length as the old one.
+            try:
+                with open(path, encoding="utf-8") as handle:
+                    on_disk = handle.read()
+            except OSError:
+                stale.append((name, "is missing"))
+                continue
+            if on_disk != drawn:
+                stale.append((name, "does not match what this script draws"))
+                continue
+            print(f"ok    docs/img/{name} matches what this script draws")
+            continue
+        write_text(path, drawn)
         print(f"wrote docs/img/{name} ({os.path.getsize(path)} bytes)")
+    if args.check:
+        for name, why in stale:
+            print("CHART: docs/img/%s %s; run python3 scripts/build_landing_charts.py"
+                  % (name, why), file=sys.stderr)
+        if stale:
+            return 1
+        print("charts: %d drawn figure(s) match the committed files byte for byte" % len(charts))
     return 0
 
 
