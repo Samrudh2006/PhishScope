@@ -50,6 +50,24 @@ def run(args: list[str], env: dict | None = None, capture: bool = True):
                           capture_output=capture)
 
 
+def record_state(tag: str) -> None:
+    """What the record looks like at this point in the landing: hash, size, mtime, git's view.
+
+    Three of these around an add and a check are the difference between a landing path that
+    refuses and says why, and one that refuses and leaves the next person to guess which step
+    rewrote the file.
+    """
+    path = os.path.join(ROOT, "docs", "build.json")
+    if not os.path.exists(path):
+        print("record[%s]: absent" % tag)
+        return
+    raw = open(path, "rb").read()
+    stat = os.stat(path)
+    status = run(["git", "status", "--porcelain", "--", "docs/build.json"]).stdout.strip() or "clean"
+    print("record[%s]: sha256 %s size %d mtime %.3f status %r"
+          % (tag, hashlib.sha256(raw).hexdigest()[:12], stat.st_size, stat.st_mtime, status))
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--message-file", required=True,
@@ -229,12 +247,22 @@ def main() -> int:
     # calls it unchanged, so a plain `git add` stages the previous bytes. That is the trap
     # check_staged exists to catch, and here it is the landing path creating it. This was three
     # identical calls in a row; one call does the same work and the exit status is now checked.
+    # Instrumented rather than guessed. A landing tonight refused four times with "docs/build.json
+    # is staged with X but the working tree now holds Y", a different Y each time, and the record
+    # really is rewritten with a fresh `generated` on every stamp. The same sequence run by hand -
+    # stamp, add -A, check_staged - passes, so the writer is inside this path, and the states
+    # printed below are what will say which step it is. `git rm --cached` was tried here first and
+    # did not fix it; it is gone, because an unproven change in the landing path is cargo.
+    record_state("before the record add")
     forced = run(["git", "add", "-f", "docs/build.json"])
+    record_state("after the record add")
     if forced.returncode != 0:
         print("REFUSING: git add -f docs/build.json failed, so the index does not carry the "
               "record:\n%s" % (forced.stderr or forced.stdout or "").strip())
         return forced.returncode
+    record_state("before check_staged")
     staged_check = run([sys.executable, "scripts/check_staged.py", "--intends-all"])
+    record_state("after check_staged")
     if staged_check.returncode != 0:
         print("REFUSING: the index does not carry every file this commit intends to change.")
         print((staged_check.stderr or staged_check.stdout or "").strip())
@@ -285,7 +313,9 @@ def main() -> int:
             print("REFUSING: the page is committed and its record could not be written. The tree "
                   "is not broken; run scripts/stamp_build.py and commit docs/build.json.")
             return stamp.returncode
+        record_state("before the second record add")
         run(["git", "add", "-f", "docs/build.json"])
+        record_state("after the second record add")
         record = run(["git", "commit", "-m",
                       "Stamp %s: the record for the page commit" % short], env=env)
         print((record.stdout or "").strip() or (record.stderr or "").strip())

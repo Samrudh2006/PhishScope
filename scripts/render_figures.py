@@ -44,7 +44,7 @@ FIGURES = [
      "de-duplicated real messages, grouped so campaign variants cannot straddle the split",
      "Held-out test messages"),
     ("Precision", "eval/results/metrics.json", "test_pooled.precision", "rate3",
-     "at the shipped cutoff of 50"),
+     "at the shipped cutoff of {cutoff}"),
     ("Recall", "eval/results/metrics.json", "test_pooled.recall", "rate3", "at the same cutoff"),
     ("F1", "eval/results/metrics.json", "test_pooled.f1", "rate3", "harmonic mean of the two above"),
     ("ROC AUC", "eval/results/metrics.json", "test_pooled.roc_auc", "rate3",
@@ -58,8 +58,8 @@ FIGURES = [
      "ham messages flagged at the shipped cutoff, the numerator of the rate above; not the "
      "pooled false-positive count, which also carries spam"),
     ("Deployed cutoff", "eval/results/metrics.json", "test_pooled.threshold", "int",
-     "the integer cutoff the shipped verdict uses; the model's own boundary is 49.5 and scores "
-     "are integers, so the two agree at 50", "Deployed cutoff"),
+     "the integer cutoff the shipped verdict uses; scores are integers and the engine compares "
+     "against this, while the fitted lines above are the model's own numbers", "Deployed cutoff"),
     ("Tests", "eval/results/test_count.json", "count", "int", "collected by the build, run by CI"),
     ("Cross-corpus AUC, phishing_pot to Nazario", "eval/results/cross_corpus.json",
      "pot_to_nazario.test_auc", "rate3", "fit on one corpus, scored on the other"),
@@ -139,6 +139,13 @@ def formatted(value, kind: str) -> str:
 
 
 def build() -> dict:
+    # A note that names a number beside the value is a claim about that value, and nothing
+    # compared the two: the precision note read "at the shipped cutoff of 50" beside a value
+    # computed at 51, and the hub reproduces a note verbatim, so the deployed page carried the
+    # wrong cutoff while the metrics said otherwise. The cutoff now comes from the same file the
+    # value does, so the two cannot disagree.
+    with open(os.path.join(ROOT, "eval/results/metrics.json"), encoding="utf-8") as handle:
+        cutoff = formatted(resolve(json.load(handle), "test_pooled.threshold"), "int")
     figures = []
     for entry in FIGURES:
         name, rel, key, kind, note = entry[:5]
@@ -146,6 +153,9 @@ def build() -> dict:
         with open(os.path.join(ROOT, rel), encoding="utf-8") as handle:
             document = json.load(handle)
         computed = resolve(document, key)
+        note = note.replace("{cutoff}", cutoff)
+        if "{cutoff}" in note:
+            raise SystemExit("a note placeholder was left unresolved: %r" % note)
         figure = {
             "name": name,
             "value": formatted(computed, kind),

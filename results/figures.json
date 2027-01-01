@@ -23,7 +23,7 @@
     "test_pooled.precision"
    ],
    "computed": 0.968,
-   "note": "at the shipped cutoff of 50",
+   "note": "at the shipped cutoff of 51",
    "derivable": true
   },
   {
@@ -101,7 +101,7 @@
     "test_pooled.threshold"
    ],
    "computed": 51,
-   "note": "the integer cutoff the shipped verdict uses; the model's own boundary is 49.5 and scores are integers, so the two agree at 50",
+   "note": "the integer cutoff the shipped verdict uses; scores are integers and the engine compares against this, while the fitted lines above are the model's own numbers",
    "derivable": true,
    "hub_name": "Deployed cutoff"
   },
@@ -173,12 +173,12 @@
   },
   {
    "name": "Cost per link",
-   "value": "0.163 ms",
+   "value": "0.291 ms",
    "file": "eval/results/url_cost.json",
    "keys": [
     "ms_per_link_median"
    ],
-   "computed": 0.163,
+   "computed": 0.291,
    "note": "CPython, flat across 100 to 10,000 links",
    "derivable": true
   },

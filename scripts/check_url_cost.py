@@ -34,6 +34,31 @@ from phishscope.eml import MAX_TEXT_CHARS  # noqa: E402
 OUT = os.path.join(ROOT, "eval", "results", "url_cost.json")
 COUNTS = (100, 500, 1000, 3000, 10000)
 TOLERANCE = 3.0
+# How far this machine's own speed may sit from the one that wrote the committed figure before
+# the comparison stops being a statement about the code. Beyond this the guard cannot judge.
+MACHINE_LIMIT = 10.0
+CALIBRATION_ITERATIONS = 200_000
+
+
+def calibrate() -> float:
+    """Milliseconds for a fixed pure-Python workload, measured here and now.
+
+    The per-link cost is wall-clock, so it moves with the machine and with the load on it. On a
+    shared CI runner it moved by 3x and the guard called that a regression in the code, which is
+    the guard measuring the runner. This workload has no I/O, no imports and no allocation; it
+    tracks interpreter speed, which is the part of the ratio that is not about the engine.
+    """
+    def once() -> float:
+        started = time.perf_counter()
+        total = 0
+        for i in range(CALIBRATION_ITERATIONS):
+            total = (total + (i * 3) % 7) % 1000003
+        elapsed = (time.perf_counter() - started) * 1000
+        if total < 0:  # unreachable; keeps the loop's result live
+            raise AssertionError(total)
+        return elapsed
+
+    return round(statistics.median(once() for _ in range(3)), 3)
 
 
 def message(links: int) -> bytes:
@@ -43,6 +68,7 @@ def message(links: int) -> bytes:
 
 
 def measure() -> dict:
+    calibration = calibrate()
     rows = []
     for links in COUNTS:
         raw = message(links)
@@ -63,6 +89,8 @@ def measure() -> dict:
     # unread, and the number of links that survive says how much: it is a limit of the
     # tool, so it is measured rather than described.
     over = next((row for row in rows if row["links_in_message"] > row["analysed_urls"]), None)
+    median_rate = round(statistics.median(rates), 3)
+    max_rate = round(max(rates), 3)
     return {
         "body_cap_chars": MAX_TEXT_CHARS,
         "body_cap_measured": ({"links_in_message": over["links_in_message"],
@@ -73,9 +101,15 @@ def measure() -> dict:
         "runtime": "CPython, on the machine that ran it",
         "source": "scripts/check_url_cost.py",
         "rows": rows,
-        "ms_per_link_median": round(statistics.median(rates), 3),
-        "ms_per_link_max": round(max(rates), 3),
+        "ms_per_link_median": median_rate,
+        "ms_per_link_max": max_rate,
+        # The raw figure above is wall-clock on one machine. These two carry the machine with it,
+        # so the comparison below can be about the code rather than about the runner.
+        "calibration_ms": calibration,
+        "ms_per_link_per_calibration": round(median_rate / calibration, 6),
+        "ms_per_link_max_per_calibration": round(max_rate / calibration, 6),
         "tolerance_factor": TOLERANCE,
+        "machine_limit": MACHINE_LIMIT,
         "caveat": ("Cost grows with the number of links, not with the message's size alone. "
                    "A message carrying 10,000 links is not in the held-out split and would "
                    "cost several seconds under WebAssembly in the browser tab."),
@@ -111,14 +145,42 @@ def main(argv=None) -> int:
                   f"{committed['ms_per_link_max']} ms is below its median "
                   f"{committed['ms_per_link_median']} ms")
             return 1
-        worst = max(fresh["ms_per_link_max"], committed["ms_per_link_max"])
-        best = min(fresh["ms_per_link_median"], committed["ms_per_link_median"])
+        # Compare normalised, not raw. A raw comparison against a figure measured on another
+        # machine reports the machine: it failed on a 3.10 CI runner at 0.484 ms against 0.163 ms
+        # while passing on 3.11 and 3.12, which says nothing about the engine.
+        for key in ("calibration_ms", "ms_per_link_per_calibration",
+                    "ms_per_link_max_per_calibration"):
+            if not committed.get(key):
+                print(f"cannot judge: eval/results/url_cost.json carries no {key}, so the committed "
+                      f"per-link cost cannot be separated from the machine that measured it. "
+                      f"Regenerate it: scripts/check_url_cost.py --write")
+                return 3
+        now_calibration = fresh["calibration_ms"]
+        was_calibration = committed["calibration_ms"]
+        if now_calibration > was_calibration * MACHINE_LIMIT:
+            print(f"cannot judge on this machine: the calibration workload took "
+                  f"{now_calibration} ms against {was_calibration} ms when the file was written, "
+                  f"{now_calibration / was_calibration:.1f}x slower. The normalised comparison "
+                  f"assumes the two are within {MACHINE_LIMIT}x.")
+            return 3
+        worst = max(fresh["ms_per_link_max_per_calibration"],
+                    committed["ms_per_link_max_per_calibration"])
+        best = min(fresh["ms_per_link_per_calibration"],
+                   committed["ms_per_link_per_calibration"])
+        raw = (f"raw committed {committed['ms_per_link_median']} ms, now "
+               f"{fresh['ms_per_link_median']} ms; calibration {was_calibration} ms vs "
+               f"{now_calibration} ms")
         if best > 0 and worst / best > TOLERANCE:
-            print(f"the per-link cost moved by more than {TOLERANCE}x since it was committed: "
-                  f"committed {committed['ms_per_link_median']} ms, now {fresh['ms_per_link_median']} ms")
+            print(f"the per-link cost moved by more than {TOLERANCE}x since it was committed, "
+                  f"after normalising for the machine: committed "
+                  f"{committed['ms_per_link_per_calibration']} and now "
+                  f"{fresh['ms_per_link_per_calibration']} ms per link per ms of calibration. "
+                  f"({raw})")
             return 1
-        print(f"ok  per-link cost within {TOLERANCE}x of the committed figure: "
-              f"committed {committed['ms_per_link_median']} ms, now {fresh['ms_per_link_median']} ms")
+        print(f"ok  per-link cost within {TOLERANCE}x of the committed figure, normalised: "
+              f"committed {committed['ms_per_link_per_calibration']}, now "
+              f"{fresh['ms_per_link_per_calibration']} ms per link per ms of calibration "
+              f"({raw})")
         return 0
 
     with open(OUT, "w", encoding="utf-8") as fh:

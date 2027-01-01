@@ -12,12 +12,16 @@ from __future__ import annotations
 import json
 import os
 import statistics
+import sys
 import time
 
 from phishscope.analyzer import analyze_bytes
 from phishscope.eml import MAX_TEXT_CHARS
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(ROOT, "scripts"))
+
+import check_url_cost  # noqa: E402  (the guard's own calibration, so this normalises the same way)
 COMMITTED = os.path.join(ROOT, "eval", "results", "url_cost.json")
 
 
@@ -57,12 +61,23 @@ def test_the_cap_actually_bites():
 
 
 def test_the_per_link_cost_is_still_in_the_band_it_was_measured_at():
+    """Normalised by the same calibration workload the guard uses, so this measures the engine
+    and not the machine. A raw comparison here would repeat the guard's own defect: it went red
+    on a 3.10 CI runner while the code was unchanged."""
     committed = _committed()
+    assert committed.get("calibration_ms"), (
+        "the committed file carries no calibration figure, so this cannot be compared across "
+        "machines: run scripts/check_url_cost.py --write")
+    calibration = check_url_cost.calibrate()
     elapsed, analysed = _time(1000)
     rate = elapsed / max(1, analysed)
-    assert rate <= committed["ms_per_link_max"] * committed["tolerance_factor"], (
-        f"{rate:.3f} ms per link, committed {committed['ms_per_link_max']} ms "
-        f"with a {committed['tolerance_factor']}x tolerance")
+    normalised = rate / calibration
+    ceiling = committed["ms_per_link_max_per_calibration"] * committed["tolerance_factor"]
+    assert normalised <= ceiling, (
+        f"{normalised:.6f} ms per link per ms of calibration ({rate:.3f} ms per link on a "
+        f"machine whose calibration took {calibration} ms), committed "
+        f"{committed['ms_per_link_max_per_calibration']} with a "
+        f"{committed['tolerance_factor']}x tolerance")
 
 
 def test_cost_grows_with_links_and_not_faster_than_linearly():

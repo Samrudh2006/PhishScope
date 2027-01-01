@@ -79,6 +79,9 @@ FORMATS = {
     # has to use the same precision or the guard and the generator disagree about the string.
     "ms1": lambda v: "%.1f ms" % float(v),
     "count": lambda v: "{:,}".format(int(v)),
+    # The per-link cost is quoted to three decimals in the README, so the cell that states it
+    # has to keep them: 0.291 must not render as 0.29.
+    "ms3": lambda v: "%.3f" % float(v),
     "int": lambda v: "%d" % int(v),
     # A fitted threshold as the model file holds it: 49.5, not the 50 the engine compares
     # against. Trailing zeros dropped, so 47.0 reads 47.
@@ -90,6 +93,7 @@ def values():
     """Every name a template may use, formatted, from the committed results files."""
     metrics = _read("eval/results/metrics.json")
     speed = _read("eval/results/engine_speed.json")
+    url_cost = _read("eval/results/url_cost.json")
     sources = _per_source()
 
     pooled = metrics["test_pooled"]
@@ -116,6 +120,9 @@ def values():
         "modern_precision3": FORMATS["rate3"](modern["precision"]),
         "modern_recall3": FORMATS["rate3"](modern["recall"]),
         "modern_ham_pct": FORMATS["pct2"](modern["ham_false_positive_rate"]),
+        # The README's per-link sentence was hand-typed and drifted from the file when the cost
+        # was re-measured; check_readme_claims caught it. It is generated now.
+        "url_cost_ms": FORMATS["ms3"](_field(url_cost, "ms_per_link_median", "url_cost.json")),
         "capture_median": FORMATS["ms2"](captured["median_ms"]),
         "capture_p95": FORMATS["ms2"](captured["p95_ms"]),
         "capture_max": FORMATS["ms1"](captured["max_ms"]),
@@ -269,6 +276,12 @@ CELLS = [
     ("README.md",
      r"\| Spam caught at the phishing threshold \(`test_pooled\.spam_detection_rate`\) \| \d+\.\d+% \|",
      "| Spam caught at the phishing threshold (`test_pooled.spam_detection_rate`) | {spam_pct} |"),
+    ("README.md", r"about \d+\.\d+ ms per link in CPython",
+     "about {url_cost_ms} ms per link in CPython"),
+    # The chart's alt text names the shipped cutoff, and it was typed: it still read 50 after the
+    # cutoff moved to 51, so a screen reader announced a number the metrics did not support.
+    ("docs/index.html", r"crossing near the shipped cutoff of \d+\.", 
+     "crossing near the shipped cutoff of {threshold}."),
     ("docs/index.html", r"it catches \d+\.\d+% of the spam", "it catches {spam_pct} of the spam"),
     ("docs/index.html",
      r"easy_ham \d+\.\d+%, easy_ham_2 \d+\.\d+%, modern_ham \d+\.\d+% \(\d+ of \d+\), "

@@ -457,7 +457,7 @@ def _facts_html(n: dict) -> str:
     </tbody>
   </table>
   <p class="note">The tool also has to keep saying the true thing, not only stop saying false ones: two real held-out
-  messages are committed as canaries. One scores 75 against a cutoff of 50 and must stay flagged, carried by a risky
+  messages are committed as canaries. One scores 75 against a cutoff of {n['threshold']} and must stay flagged, carried by a risky
   URL and absent authentication; the other scores 45 and must stay below, so the boundary is proved where the policy
   says it is rather than merely that something above it flags. A score that moves fails the check and has to be
   looked at and re-recorded on purpose (<code>scripts/check_canary.py</code>).</p>
