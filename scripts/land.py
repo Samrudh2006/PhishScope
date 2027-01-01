@@ -56,11 +56,10 @@ def main() -> int:
                         help="only for a commit that cannot affect a guarded number")
     args = parser.parse_args()
 
-    # A published page and its stamp land in one commit, and this is what makes that true rather
-    # than remembered: the stamp is generated here, before the gate, so the tree the guards read
-    # is the tree that will be committed. scripts/check_page_stamp.py still refuses a commit
-    # where the two disagree, so this cannot paper over a mismatch - it removes the chance of
-    # never running the generator at all.
+    # If a page is in the change set, stamp before the gate: the guards compare the record's
+    # hashes with the page on disk, so a stale record would fail a tree that is perfectly fine.
+    # This first stamp is only to make the tree self-consistent for the gate; the record that is
+    # committed is written after the page commit, so it names that commit.
     PAGES = ("docs/index.html", "docs/facts.html", "docs/console.html")
     changed = run(["git", "status", "--porcelain", "--untracked-files=no"]).stdout
     if any(page in changed for page in PAGES):
@@ -198,10 +197,38 @@ def main() -> int:
             return 8
         print("tests removed: %d, declared in the message" % len(gone))
 
-    commit = run(["git", "commit", "-F", args.message_file], env=env)
+    # A page and its record are TWO commits, not one. The record names the commit whose page
+    # bytes the site serves, and a record inside that same commit could only name it by amending,
+    # which is a history rewrite. So when a page is staged, the change is committed on its own and
+    # the record is written against it and committed next: the change, then the record alone.
+    pages_staged = [page for page in PAGES
+                    if run(["git", "diff", "--cached", "--name-only", "--", page]).stdout.strip()]
+    if pages_staged:
+        # Unstage the record rather than asking `git commit` for a pathspec exclusion: the
+        # pathspec form committed both files when it was tried, and a rule that depends on the
+        # exact spelling of an exclusion is a rule nobody can check by reading it.
+        run(["git", "reset", "-q", "docs/build.json"])
+        commit = run(["git", "commit", "-F", args.message_file], env=env)
+    else:
+        commit = run(["git", "commit", "-F", args.message_file], env=env)
     print((commit.stdout or "").strip() or (commit.stderr or "").strip())
     if commit.returncode != 0:
         return commit.returncode
+
+    if pages_staged:
+        short = run(["git", "rev-parse", "--short", "HEAD"]).stdout.strip()
+        stamp = run([sys.executable, "scripts/stamp_build.py"], env=env)
+        print((stamp.stdout or "").strip() or (stamp.stderr or "").strip())
+        if stamp.returncode != 0:
+            print("REFUSING: the page is committed and its record could not be written. The tree "
+                  "is not broken; run scripts/stamp_build.py and commit docs/build.json.")
+            return stamp.returncode
+        run(["git", "add", "docs/build.json"])
+        record = run(["git", "commit", "-m",
+                      "Stamp %s: the record for the page commit" % short], env=env)
+        print((record.stdout or "").strip() or (record.stderr or "").strip())
+        if record.returncode != 0:
+            return record.returncode
 
     identity = run(["git", "log", "-1", "--format=%h %an <%ae> / %cn <%ce>"])
     print(identity.stdout.strip())
