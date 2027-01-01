@@ -298,8 +298,9 @@ CELLS = [
      r"\d+ tests\. Measured on a held-out split of 5,112 real messages: precision 0\.\d+, recall 0\.\d+, \d+\.\d+% of ham flagged\.",
      "{tests_count} tests. Measured on a held-out split of 5,112 real messages: precision {precision3}, "
      "recall {recall3}, {ham_pct} of ham flagged."),
-    ("docs/index.html", r"<b>\d+</b><span>tests, collected by the build</span>",
-     "<b>{tests_count}</b><span>tests, collected by the build</span>"),
+    ("docs/index.html", r"<b>\d+</b><span>tests, collected by the build[^<]*</span>",
+     "<b>{tests_count}</b><span>tests, collected by the build in the "
+     "full-dependency environment</span>"),
     ("docs/index.html", r"<b>0\.\d+</b><span>precision at the shipped cutoff</span>",
      "<b>{precision3}</b><span>precision at the shipped cutoff</span>"),
     ("docs/index.html", r"<b>\d+\.\d+%</b><span>of ham flagged</span>",

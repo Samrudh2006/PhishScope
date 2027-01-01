@@ -43,10 +43,13 @@ class PageNumberTests(unittest.TestCase):
 
     def test_the_guard_fails_when_only_the_stat_strip_is_stale(self):
         """The prose keeps the right count, so only the strip is wrong."""
-        marker = f"<b>{self.collected}</b><span>tests, collected by the build</span>"
+        # The label carries the environment the count belongs to; only the number moves here,
+        # so the guard has to catch a wrong number under a correct label.
+        label = "tests, collected by the build in the full-dependency environment"
+        marker = f"<b>{self.collected}</b><span>{label}</span>"
         self.assertIn(marker, self.page)
         result = self.broken_page(
-            self.page.replace(marker, f"<b>{self.collected - 1}</b><span>tests, collected by the build</span>"))
+            self.page.replace(marker, f"<b>{self.collected - 1}</b><span>{label}</span>"))
         self.assertNotEqual(result.returncode, 0, "a stale stat strip passed")
         self.assertIn("strip", result.stdout)
 

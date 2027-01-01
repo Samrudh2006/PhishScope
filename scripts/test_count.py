@@ -32,6 +32,14 @@ def main() -> int:
         "count": int(match.group(1)),
         "collected_at": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "command": "python -m pytest --collect-only",
+        # The count is a property of an environment, not of the repository: four tests in
+        # this suite need optional dependencies (pymisp for the MISP export, playwright for
+        # the console), and a checkout without them collects 479 of the 483. A bare number
+        # published as "483 tests" reads as a property of the code, so the environment it
+        # was collected in goes beside it.
+        "environment": "pip install -e . pytest pyyaml numpy pymisp playwright",
+        "environment_note": "a checkout without the optional dependencies collects fewer "
+                            "tests and cannot verify this record",
     }
     json.dump(record, open(OUT, "w"), indent=2)
     open(OUT, "a").write("\n")
