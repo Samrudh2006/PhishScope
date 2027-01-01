@@ -172,7 +172,20 @@ def main() -> int:
     # them), and a file staged before the gate can be stale by the time the check reads it. This
     # is idempotent, and it is the difference between "the index is stale" and "the file did not
     # stage" - the second is what check_staged exists to catch.
-    run(["git", "add", "-A"])
+    # Check every add's exit status. A failed add - a stale .git/index.lock left by a killed run is
+    # the realistic case - leaves the index holding the previous bytes, and the staged-versus-tree
+    # check then blames the file instead of the add. That is exactly how three landings tonight
+    # refused with "docs/build.json is staged with <old> but the working tree now holds <new>".
+    for args_ in (["git", "add", "-A"], ["git", "add", "-f", "docs/build.json"]):
+        result = run(args_)
+        if result.returncode != 0:
+            print("REFUSING: %s failed, so the index does not carry this tree:\n%s"
+                  % (" ".join(args_), (result.stderr or result.stdout or "").strip()))
+            lock = os.path.join(ROOT, ".git", "index.lock")
+            if os.path.exists(lock):
+                print("  .git/index.lock exists - a previous git process was killed. Remove it only "
+                      "when no git command is running: rm .git/index.lock")
+            return result.returncode
     # -f on the record: the stamp rewrites it within the same second, and git's stat cache then
     # calls it unchanged, so a plain `git add` stages the previous bytes. That is the trap
     # check_staged exists to catch, and here it is the landing path creating it.
