@@ -96,3 +96,41 @@ def test_an_unpushed_bad_commit_is_caught_before_it_leaves(tmp_path):
     assert rev_range.endswith("..HEAD")
     problems = check_history(repo=repo, rev_range=rev_range)
     assert problems, "an unpushed commit with a tool name must be refused before the push"
+
+
+# --- the fleet rule: the bare handle is his only beside GitHub's noreply address ----------
+
+HANDLE_GMAIL = {"GIT_AUTHOR_NAME": "Samrudh2006", "GIT_AUTHOR_EMAIL": EMAIL,
+                "GIT_COMMITTER_NAME": "Samrudh2006", "GIT_COMMITTER_EMAIL": EMAIL}
+HANDLE_NOREPLY = {"GIT_AUTHOR_NAME": "Samrudh2006",
+                  "GIT_AUTHOR_EMAIL": "Samrudh2006@users.noreply.github.com",
+                  "GIT_COMMITTER_NAME": "Samrudh2006",
+                  "GIT_COMMITTER_EMAIL": "Samrudh2006@users.noreply.github.com"}
+
+
+def _identity_problems(name, email, when):
+    from scripts.check_commit_identity import identity_problems
+    return identity_problems(name, email, "author", "test", when)
+
+
+def test_the_bare_handle_with_his_gmail_is_refused_on_a_new_commit():
+    """The handle beside his real address is a clone whose user.name was never set, which is the
+    case the push helper refuses. A guard that accepted it would pass what push.sh blocks."""
+    problems = _identity_problems("Samrudh2006", EMAIL, None)
+    assert problems and "noreply" in problems[0]
+
+
+def test_the_bare_handle_with_githubs_noreply_address_is_his():
+    assert _identity_problems("Samrudh2006", "Samrudh2006@users.noreply.github.com", None) == []
+
+
+def test_the_legacy_names_pass_at_or_before_the_cutoff_and_not_after():
+    from scripts.check_commit_identity import LEGACY_UNTIL
+    for name in ("Samrudh Dwivedula", "Samrudh", "Samrudh2006"):
+        assert _identity_problems(name, EMAIL, LEGACY_UNTIL) == [], name
+        assert _identity_problems(name, EMAIL, LEGACY_UNTIL + 1), name
+
+
+def test_the_canonical_identity_passes_at_any_time():
+    assert _identity_problems(NAME, EMAIL, None) == []
+    assert _identity_problems(NAME, EMAIL, 4102444800) == []

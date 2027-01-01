@@ -37,16 +37,36 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 NAME = "Venkata Satya Samrudh Dwivedula"
 EMAIL = "samrudhdwivedula12@gmail.com"
 
-# Other names that are still him, each valid only with EMAIL below - the name check
-# is separate from the email check, and the email check is unconditional, so a
-# commit that uses one of these with any other address still fails.
-#   Samrudh2006  the GitHub handle, which the web editor writes as the author name
-#   Samrudh      his first name alone; seven commits on 25 Dec between 01:27 and
-#                02:08 used it as the committer, in the same hours the sandbox was
-#                committing under an identity nobody had set. It is his name and his
-#                address, so it passes; it is here rather than widened further,
-#                because the next variant after a first name is somebody else.
-ALSO_HIS_NAMES = ("Samrudh2006", "Samrudh", "Samrudh Dwivedula")
+# Names other than NAME are legal only for commits at or before this one: it is the newest commit
+# that already carries a legacy name (1524ed7), so every published sha keeps passing and everything
+# after it is strict. Measured in this history: 78 commits carry "Samrudh2006" as the author, 75 as
+# the committer, 36 carry "Samrudh Dwivedula" as both, and 3 carry "Samrudh" as the committer - all
+# of them at or before this timestamp, all of them already published. It is a time, not a name list, because a name
+# list cannot be tightened without rewriting history. Do not move it forward and do not delete it:
+# moving it forward blesses new commits under a name the push helper refuses, and deleting it fails
+# twelve published commits whose shas other things pin.
+LEGACY_UNTIL = 1798144688  # 2026-12-25T21:58:08Z, the commit 1524ed7
+
+# "Samrudh Dwivedula" appears exactly once in this history: the first commit, 8e7ffd3 on
+# 2026-12-22, authored and committed with Samrudh2006@users.noreply.github.com. It is not his
+# name and it is not accepted for anything new - it is here only so a published sha keeps passing,
+# which is what LEGACY_UNTIL is for. A reader who greps the history will find it; this line is why
+# the guard does not refuse it.
+LEGACY_NAMES = ("Samrudh Dwivedula",)
+
+# The bare GitHub handle. Legal with GitHub's noreply address - the web editor writes the handle
+# as the author name - and legal for a new commit with his gmail only by the grandfather clause
+# above, because the handle beside his real address is a clone whose user.name was never set,
+# which push.sh refuses. "Samrudh Dwivedula" used to be listed here and has never appeared on a
+# commit: a name the guard accepts but nobody uses is a name it would one day wave through.
+HANDLE = "Samrudh2006"
+
+# Other names that are still him, legal only at or before LEGACY_UNTIL.
+#   Samrudh  his first name alone, used as the committer on 25 Dec while the sandbox was
+#            committing under an identity nobody had set. It is his name and his address, and it
+#            is here rather than widened further, because the next variant after a first name is
+#            somebody else.
+ALSO_HIS_NAMES = ("Samrudh",)
 
 # The address GitHub's web editor writes for him: his profile name against the
 # noreply address of his own handle. 36 commits carry it, made in the browser on
@@ -67,7 +87,8 @@ MERGE_COMMITTER = ("GitHub", "noreply@github.com")
 FORBIDDEN_NAME = re.compile(r"\b(instinct|agent|claude|copilot|openai|anthropic|bot|gpt|llm)\b", re.I)
 
 
-def identity_problems(name: str, email: str, role: str, ref: str = "") -> List[str]:
+def identity_problems(name: str, email: str, role: str, ref: str = "",
+                      committed_at: int | None = None) -> List[str]:
     """Everything wrong with one identity, as sentences a person can act on."""
     problems = []
     where = (" (%s)" % ref) if ref else ""
@@ -83,11 +104,28 @@ def identity_problems(name: str, email: str, role: str, ref: str = "") -> List[s
             "%s name%s is %r, which names an agent or a bot; it must be %r"
             % (role, where, name, NAME)
         )
-    if (name or "").strip() not in (NAME,) + ALSO_HIS_NAMES and not FORBIDDEN_NAME.search(name or ""):
-        problems.append(
-            "%s name%s is %r, and every commit on this repository must be %r or %s"
-            % (role, where, name, NAME, " or ".join(repr(n) for n in ALSO_HIS_NAMES))
-        )
+    legacy = committed_at is not None and committed_at <= LEGACY_UNTIL
+    stripped = (name or "").strip()
+    if stripped != NAME and not FORBIDDEN_NAME.search(name or ""):
+        if stripped == HANDLE:
+            noreply = email.strip().lower().endswith("users.noreply.github.com")
+            if not (noreply or legacy):
+                problems.append(
+                    "%s name%s is %r with %r: the bare handle is only his beside GitHub's noreply "
+                    "address, and with his real address it means a clone whose user.name was never "
+                    "set, which the push helper refuses. Use %r or the noreply address."
+                    % (role, where, name, email, NAME))
+        elif stripped in ALSO_HIS_NAMES + LEGACY_NAMES and not legacy:
+            problems.append(
+                "%s name%s is %r, which is only accepted on commits at or before %d (%s); every "
+                "commit after that must be %r."
+                % (role, where, name, LEGACY_UNTIL, "2026-12-25T21:58:08Z", NAME))
+        elif stripped not in ALSO_HIS_NAMES + LEGACY_NAMES:
+            problems.append(
+                "%s name%s is %r, and every commit on this repository must be %r or %s"
+                % (role, where, name, NAME,
+                   " or ".join(repr(n) for n in ALSO_HIS_NAMES + LEGACY_NAMES))
+            )
     return problems
 
 
@@ -101,8 +139,8 @@ def unpushed_range(repo: str) -> Tuple[str, str]:
     return "", ""
 
 
-def history(limit: int = 0, repo: str = ROOT, rev_range: str = "") -> List[Tuple[str, str, str, str, str]]:
-    """(ref, author name, author email, committer name, committer email) per commit.
+def history(limit: int = 0, repo: str = ROOT, rev_range: str = "") -> List[Tuple[str, str, str, str, str, str]]:
+    """(ref, author name, author email, committer name, committer email, commit time) per commit.
 
     ``limit`` 0 means the whole history, which is the default. A window is the wrong
     shape for this check: in a long session the commits that matter most are exactly
@@ -111,19 +149,19 @@ def history(limit: int = 0, repo: str = ROOT, rev_range: str = "") -> List[Tuple
     """
     if rev_range:
         command = ["git", "-C", repo, "log", rev_range,
-                   "--format=%h%x00%an%x00%ae%x00%cn%x00%ce"]
+                   "--format=%h%x00%an%x00%ae%x00%cn%x00%ce%x00%ct"]
     elif limit:
         command = ["git", "-C", repo, "log", "-n", str(limit),
-                   "--format=%h%x00%an%x00%ae%x00%cn%x00%ce"]
+                   "--format=%h%x00%an%x00%ae%x00%cn%x00%ce%x00%ct"]
     else:
-        command = ["git", "-C", repo, "log", "--format=%h%x00%an%x00%ae%x00%cn%x00%ce"]
+        command = ["git", "-C", repo, "log", "--format=%h%x00%an%x00%ae%x00%cn%x00%ce%x00%ct"]
     out = subprocess.run(command, capture_output=True, text=True)
     if out.returncode != 0:
         return []
     commits = []
     for line in out.stdout.splitlines():
         parts = line.split("\x00")
-        if len(parts) == 5:
+        if len(parts) == 6:
             commits.append(tuple(parts))
     return commits
 
@@ -145,9 +183,10 @@ def check_history(limit: int = 0, repo: str = ROOT, rev_range: str = "") -> List
     commits = history(limit, repo, rev_range)
     if not commits:
         return problems
-    for ref, an, ae, cn, ce in commits:
-        problems += identity_problems(an, ae, "author", ref)
-        problems += identity_problems(cn, ce, "committer", ref)
+    for ref, an, ae, cn, ce, when in commits:
+        committed_at = int(when) if when.strip().isdigit() else None
+        problems += identity_problems(an, ae, "author", ref, committed_at)
+        problems += identity_problems(cn, ce, "committer", ref, committed_at)
     return problems
 
 
@@ -259,8 +298,21 @@ def main(argv=None) -> int:
               % (rev_range, NAME, EMAIL))
     else:
         read = len(history(args.limit))
+        if read == 0:
+            # A check that examined nothing is not a pass. This printed a green line reading
+            # "0 commits" once, during the change that added the commit time to the log format,
+            # and a green line about nothing is worse than a red one.
+            print("cannot judge: the history read returned no commits, so nothing was checked",
+                  file=sys.stderr)
+            return 3
         scope = "the whole history (%d commits)" % read if not args.limit else "the last %d commits" % read
-        print("every commit in %s has %s <%s> as author and committer" % (scope, NAME, EMAIL))
+        # The line says what was actually true: some commits carry a legacy name, which is why
+        # LEGACY_UNTIL exists, so claiming they all carry the canonical identity would be a green
+        # sentence that a reader can falsify in one grep.
+        legacy_count = sum(1 for _ref, an, _ae, cn, _ce, when in history(args.limit)
+                           if (an != NAME and an != "GitHub") or (cn != NAME and cn != "GitHub"))
+        print("every commit in %s passes: %s <%s>, or a legacy name on the %d commit(s) at or "
+              "before %d" % (scope, NAME, EMAIL, legacy_count, LEGACY_UNTIL))
     return 0
 
 
