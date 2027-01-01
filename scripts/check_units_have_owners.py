@@ -34,7 +34,7 @@ FIGURES = os.path.join(ROOT, "results", "figures.json")
 # then cannot silently drift to a number no file produces.
 ALLOWED = {
     # engine_ready_ms in eval/results/console_browser.json, rounded in the sentence
-    "3.3 s": "eval/results/console_browser.json engine_ready_ms 3290",
+    "2.35 s": "eval/results/console_browser.json engine_ready_ms 2346",
     # analysis_ms for the bundled sample, same file: the sentence says the demo scored it in 6 ms
     "6 ms": "eval/results/console_browser.json analysis_ms 6",
     # The ablation's modern_ham column is a rate per view, stored as a fraction; the comparison

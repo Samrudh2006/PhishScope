@@ -10,6 +10,7 @@ was taken and what it does not cover.
 from __future__ import annotations
 
 import json
+import re
 import os
 
 from phishscope.analyzer import __version__ as engine_version
@@ -39,7 +40,9 @@ def test_the_engine_reproduces_what_the_browser_showed():
 
 def test_the_record_carries_a_date_and_says_what_it_does_not_cover():
     record = _record()
-    assert record["checked_on"].startswith("2026-")
+    # A date, not a year: the record is refreshed when the demo is re-measured, and pinning the
+    # year turned a correct refresh into a failure.
+    assert re.fullmatch(r"\d{4}-\d{2}-\d{2}", record["checked_on"]), record["checked_on"]
     assert "spot check" in record["caveat"]
     assert "cold" in record["engine_ready_note"], (
         "the record has to say which figure is warm and which is cold")

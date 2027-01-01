@@ -162,12 +162,12 @@
   },
   {
    "name": "First analysis in a browser, cold",
-   "value": "11,318 ms",
+   "value": "4,529 ms",
    "file": "eval/results/console_browser.json",
    "keys": [
     "cold_load.analysis_ms"
    ],
-   "computed": 11318,
+   "computed": 4529,
    "note": "runtime fetch included, measured from one click",
    "derivable": true
   },
