@@ -141,6 +141,18 @@ def main() -> int:
               "pin is still there." % ident)
         return 7
 
+    # A published page and its stamp land in one commit, and this is what makes that true
+    # rather than remembered: the stamp is generated here, in the landing path, so a stale
+    # docs/build.json cannot be committed by forgetting a step. The generator is deterministic
+    # given the page bytes and HEAD, and scripts/check_page_stamp.py still refuses the commit if
+    # the two disagree, so this cannot paper over a real mismatch - it can only remove the
+    # chance of not running it.
+    PAGES = ("docs/index.html", "docs/facts.html", "docs/console.html")
+    changed = run(["git", "status", "--porcelain", "--untracked-files=no"]).stdout
+    if any(page in changed for page in PAGES):
+        stamp = run([sys.executable, "scripts/stamp_build.py"], env=env)
+        print(stamp.stdout.strip() or stamp.stderr.strip())
+
     staged = run(["git", "add", "-A"])
     if staged.returncode != 0:
         print(staged.stderr)
