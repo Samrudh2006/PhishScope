@@ -282,7 +282,16 @@ def _phishscope_url(text):
       }, {capture: true});
     }
     const idle = window.requestIdleCallback || ((fn) => setTimeout(fn, 2000));
-    idle(() => warm(), {timeout: 5000});
+    // After the queue has actually painted, not merely when the thread first looks idle: an idle
+    // callback fires during the network wait, and measured that way the runtime was back at
+    // t=629 ms, in front of the queue's own fetches - which is the cost this change exists to
+    // remove.
+    const warmAfterQueue = () => {
+      const body = document.getElementById("queueBody");
+      if (body && body.children.length) { idle(() => warm(), {timeout: 5000}); return; }
+      setTimeout(warmAfterQueue, 100);
+    };
+    setTimeout(warmAfterQueue, 300);
     // ?run=1 is the one-click path the landing page's Use now points at: load the bundled
     // sample and analyse it, so a stranger's first click produces a verdict rather than a
     // page that scrolls. ?sample is the older spelling of the same thing and still works.
