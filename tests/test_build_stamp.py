@@ -71,29 +71,23 @@ def test_the_named_commit_is_the_commit_the_page_came_from():
 
     data = stamp()
     named = data["commit"]
-    # The two properties a reader relies on, and both are true before the commit and after it.
-    #
-    # 1. The named commit is a real publish: it exists, it is an ancestor of HEAD, and it
-    #    changed a published page. A stamp naming a commit that never touched a page is a
-    #    pointer at nothing, which is the failure this catches.
-    # 2. The hashes describe the page you are looking at - the separate test above checks that.
-    #
-    # What is deliberately NOT asserted is whether the named commit is the newest one: the stamp
-    # is written before the commit that carries it, so at that moment the newest page change is
-    # either the named commit or the one about to be made. Three earlier versions of this test
-    # tried to pin that down and each was wrong in one of the two states.
-    exists = subprocess.run(["git", "-C", ROOT, "cat-file", "-e", "%s^{commit}" % named],
-                            capture_output=True).returncode == 0
-    assert exists, "build.json names %s, which is not a commit in this repository" % named[:7]
+    served = sorted((data.get("files") or {}))
+    assert served, "build.json lists no served files, so it describes nothing"
+
+    # The invariant is about content, not commit arithmetic: the named commit is an ancestor of
+    # HEAD, and no file the record lists changed between that commit and HEAD. A later commit
+    # that touches only tests, scripts or docs nobody is served leaves the record true; a later
+    # commit that changes a served page breaks it, correctly. An earlier version asserted "the
+    # diff between the named commit and HEAD is the record alone", which is true for exactly one
+    # commit and then false forever - a description of an instant, not an invariant.
     ancestor = subprocess.run(["git", "-C", ROOT, "merge-base", "--is-ancestor", named, "HEAD"],
                               capture_output=True).returncode == 0
     assert ancestor, "build.json names %s, which is not an ancestor of HEAD" % named[:7]
-    touched = subprocess.run(["git", "-C", ROOT, "log", "-1", "--format=%H", named, "--",
-                              "docs/index.html", "docs/facts.html", "docs/console.html"],
-                             capture_output=True, text=True).stdout.strip()
-    assert touched == named, (
-        "build.json names %s, which never changed a published page; the last page change at "
-        "that commit is %s" % (named[:7], (touched or "none")[:7]))
+    changed = subprocess.run(["git", "-C", ROOT, "diff", "--name-only", named, "HEAD", "--"]
+                             + served, capture_output=True, text=True).stdout.split()
+    assert not changed, (
+        "build.json names %s, but these served files changed between it and HEAD: %s"
+        % (named[:7], ", ".join(changed)))
 
 
 def test_a_shallow_clone_refuses_to_stamp(tmp_path):
