@@ -30,5 +30,13 @@
       }
     }
   },
-  "note_no_failure_reasons": "every declaration carries a reason and a need this report verifies: a test file that names the guard, a module the guard mentions, or a fixture that exists. A reason nobody checks is a sentence, and three of the six declarations here were false when they were first read"
+  "note_no_failure_reasons": "every declaration carries a reason and a need this report verifies: a test file that names the guard, a module the guard mentions, or a fixture that exists. A reason nobody checks is a sentence, and three of the six declarations here were false when they were first read",
+  "no_failure_case_conditional": {
+    "check_misp_export": {
+      "requires": "pymisp",
+      "why": "the exporter needs pymisp; where it is installed the guard has a case in check_guards_can_fail.py, and this declaration holds only where it is absent",
+      "case": "eval/results/misp_export.json"
+    }
+  },
+  "note_no_failure_case_conditional": "a declaration that a guard cannot run because a dependency is missing is only true where that dependency is missing. The report checks the environment: where the dependency is present the declaration is not in force and the guard must have a case; where it is absent the declaration holds and the case is skipped"
 }

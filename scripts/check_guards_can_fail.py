@@ -28,6 +28,7 @@ from __future__ import annotations
 import argparse
 import csv
 import hashlib
+import importlib.util
 import io
 import json
 import os
@@ -41,6 +42,14 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # first one that exists is used, so a renamed field fails loudly here rather than
 # silently weakening the case.
 CASES = [
+    # check_misp_export needs pymisp. Where it is installed the guard runs, so it gets a case: a
+    # count in the committed record that the corpus does not produce is the drift it exists to
+    # refuse. Where it is absent the case is skipped and the conditional declaration in
+    # check_all.json holds instead. A declaration that says "this cannot run because X is missing"
+    # is only true in an environment where X really is missing, so that is checked against the
+    # environment rather than trusted.
+    ("eval/results/misp_export.json", ["scripts/check_misp_export.py", "--require"],
+     ["events", "attributes"], "pymisp"),
     ("eval/results/metrics.json", ["scripts/check_page.py"],
      ["test_pooled.precision", "test_pooled.recall"]),
     ("eval/results/cross_corpus.json", ["scripts/check_page.py"],
@@ -502,7 +511,8 @@ def guards_with_a_case(exercised: set | None = None) -> set:
     evidence that the failure branch works.
     """
     covered = set()
-    for _relative, command, _spec in CASES:
+    for case in CASES:
+        command = case[1]
         # A builder is a guard when it answers --check: the case runs the builder against the
         # artefact, so the builder is what was proven to fail, and counting only check_*.py
         # undercounted the coverage by every builder the suite enumerates.
@@ -575,6 +585,24 @@ def unverifiable_reasons(declared: list, config: dict) -> list:
     return problems
 
 
+def effective_declarations(config, find_spec=None):
+    """Which "no failure case" declarations are in force in this environment, and why.
+
+    A declaration that says a guard cannot run because dependency X is missing is only true where
+    X really is missing. So the environment decides: where X is present the declaration is not in
+    force and the guard must be covered by a case that ran; where X is absent the declaration holds
+    and its case is skipped. The same config therefore reads correctly on a box that has the
+    dependency and in a build that does not, which is the fault this replaces - a declaration that
+    was true in the build and false everywhere else.
+    """
+    find = find_spec or importlib.util.find_spec
+    declared_all = sorted(config.get("no_failure_case") or [])
+    conditional = config.get("no_failure_case_conditional") or {}
+    in_force = {name for name, entry in conditional.items()
+                if find(str(entry.get("requires") or "")) is None}
+    return declared_all, conditional, in_force
+
+
 def coverage_report(exercised: set | None = None) -> int:
     """Which guards have never been shown to fail, against the list in check_all.json.
 
@@ -590,7 +618,14 @@ def coverage_report(exercised: set | None = None) -> int:
     covered = guards_with_a_case(exercised) | (exercised or set())
     uncovered = sorted(every - covered)
     config = check_all._config() or {}
-    declared = sorted(config.get("no_failure_case") or [])
+    declared_all, conditional, in_force = effective_declarations(config)
+    for name in conditional:
+        if name not in declared_all:
+            problems_prefix = ("%s has a conditional declaration and is not in no_failure_case, so "
+                               "the environment where its dependency is missing has nothing to "
+                               "fall back on" % name)
+            config.setdefault("_problems", []).append(problems_prefix)
+    declared = [name for name in declared_all if name not in conditional or name in in_force]
     problems = []
     for name in sorted(set(uncovered) - set(declared)):
         problems.append("%s has no case that makes it fail, and is not declared" % name)
@@ -600,6 +635,7 @@ def coverage_report(exercised: set | None = None) -> int:
     for name in declared:
         if name not in every:
             problems.append("%s is declared but is not a guard" % name)
+    problems += config.pop("_problems", [])
     problems += unverifiable_reasons(declared, config)
     print("failure cases: %d of %d guard(s) have been shown to fail; %d declared as never "
           "having failed. Only a case that ran counts: a case that skipped proves as much as a "
@@ -624,7 +660,14 @@ def main(argv=None) -> int:
     checked = 0
     holes: list[str] = []
     exercised: set = set()
-    for relative, command, spec in CASES:
+    for case in CASES:
+        relative, command, spec = case[:3]
+        requires = case[3] if len(case) > 3 else None
+        if requires and importlib.util.find_spec(requires) is None:
+            print("skip %s  %s is not installed here, so this case cannot run; where the "
+                  "dependency is missing the conditional declaration in check_all.json is what "
+                  "holds the guard" % (relative, requires))
+            continue
         path = os.path.join(ROOT, relative)
         if not os.path.exists(path):
             print("skip %s  not present" % relative)
