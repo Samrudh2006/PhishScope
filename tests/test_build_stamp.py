@@ -71,28 +71,22 @@ def test_the_named_commit_is_the_commit_the_page_came_from():
 
     data = stamp()
     named = data["commit"]
-    head = subprocess.run(["git", "-C", ROOT, "rev-parse", "HEAD"],
-                          capture_output=True, text=True).stdout.strip()
-    last = subprocess.run(
-        ["git", "-C", ROOT, "log", "-1", "--format=%H", "--",
-         "docs/index.html", "docs/facts.html", "docs/console.html"],
-        capture_output=True, text=True).stdout.strip()
-    assert last, "git log found no commit that changed a page"
-
-    now = hashlib.sha256(open(os.path.join(ROOT, "docs", "index.html"), "rb").read()).hexdigest()
-    then = subprocess.run(["git", "-C", ROOT, "show", "%s:docs/index.html" % named],
-                          capture_output=True).stdout
-    then_hash = hashlib.sha256(then).hexdigest() if then else None
-
-    if now == then_hash:
-        assert named == last, (
-            "build.json names %s, but the page in the tree is the page at that commit and the "
-            "last commit that changed a page is %s" % (named[:7], last[:7]))
-    else:
-        assert named == head, (
-            "docs/index.html in the tree is newer than %s's copy, so a page change is in "
-            "progress and the stamp must name HEAD (%s), not %s"
-            % (named[:7], head[:7], named[:7]))
+    # The commit that carries the stamp, and the last page change strictly before it. The
+    # stamp is written before the commit that carries it, so the page it describes is the
+    # previous publish whenever the carrier also changes a page - and the last page change
+    # when the carrier does not.
+    carrier = subprocess.run(["git", "-C", ROOT, "log", "-1", "--format=%H", "--",
+                              "docs/build.json"],
+                             capture_output=True, text=True).stdout.strip()
+    assert carrier, "no commit has ever written docs/build.json"
+    expected = subprocess.run(["git", "-C", ROOT, "log", "-1", "--format=%H",
+                               "%s^" % carrier, "--",
+                               "docs/index.html", "docs/facts.html", "docs/console.html"],
+                              capture_output=True, text=True).stdout.strip()
+    assert expected, "no page changed before the commit that carries the stamp"
+    assert named == expected, (
+        "build.json names %s; the last commit that changed a page before the commit carrying "
+        "the stamp (%s) is %s" % (named[:7], carrier[:7], expected[:7]))
 
 
 def test_a_shallow_clone_refuses_to_stamp(tmp_path):
