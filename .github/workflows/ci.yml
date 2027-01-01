@@ -145,3 +145,8 @@ jobs:
           pip install -e .
       - name: The page GitHub Pages serves matches this commit
         run: python scripts/check_live.py
+      # The build record proves a file is in the tree and the reader check proves the page renders;
+      # neither proves the server hands the file over. This asks the deployed site for every path
+      # the page fetches at runtime.
+      - name: Every file the page fetches is served
+        run: python scripts/check_served_files.py

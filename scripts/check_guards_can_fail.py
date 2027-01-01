@@ -68,6 +68,10 @@ CASES = [
     ("phishscope/weights.json", ["-m", "pytest", "-q", "tests/test_shipped_threshold.py"],
      ["thresholds.malicious"]),
     ("docs/ATTACK-MATRIX.md", ["scripts/build_attack_matrix.py", "--check"], "text"),
+    # The hosting-rule check: a path the page fetches that the deployed site does not serve. The
+    # planted name starts with an underscore, which is exactly the shape GitHub Pages drops.
+    ("docs/app.js", ["scripts/check_served_files.py"],
+     {"replace": ('fetch("./data/replay.json"', 'fetch("./data/_probe.json"')}),
     # The relay table in docs/EXTERNAL.md is generated from the rewrite measurement, and nothing
     # had ever shown the table's guard can fail: it entered the pipeline tonight.
     ("eval/results/relay_rewrite.json", ["scripts/render_relay_table.py", "--check"],

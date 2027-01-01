@@ -6,7 +6,8 @@
   "note_subject_count": "guards that do not yet print how many subjects they examined; removing a name is the fix, adding one is a regression",
   "expected_dependencies": [],
   "excluded_ci": {
-    "scripts/check_live.py": "compares the page GitHub Pages serves, which lags the push; the live job in ci.yml runs it after the build instead"
+    "scripts/check_live.py": "compares the page GitHub Pages serves, which lags the push; the live job in ci.yml runs it after the build instead",
+    "scripts/check_served_files.py": "fetches the page's runtime files from the deployed site, which lags the push and needs the network; the live job in ci.yml runs it after the build instead"
   },
   "no_failure_case": [
     "check_misp_export",
