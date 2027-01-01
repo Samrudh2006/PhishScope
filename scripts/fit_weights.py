@@ -11,6 +11,10 @@ solved with Newton/IRLS in numpy. No scikit-learn dependency.
 Usage:
     python3 scripts/fit_weights.py --scores eval/results/scores.jsonl \
         --out phishscope/weights.json
+
+After this runs, the score cache is stale: the engine fingerprint includes
+``weights.json``, so re-score before reporting (see ``scripts/report_eval.py``
+for the full order and the refusal that catches the skip).
 """
 
 from __future__ import annotations

@@ -8,6 +8,23 @@ metrics, sweeps, per-source tables and error lists to ``eval/results``.
 Nothing here refits anything: the weights file is the only source of
 coefficients, so a number in the README can always be traced back to
 ``scripts/fit_weights.py`` and the dev split.
+
+A change to what the engine sees - a phrase list, a rule, a weight in
+``phishscope/`` - runs score, fit, score, report, in that order:
+
+    python3 scripts/score_pack.py --pack data/pack --cache eval/results/scores.jsonl
+    python3 scripts/fit_weights.py
+    python3 scripts/score_pack.py --pack data/pack --cache eval/results/scores.jsonl
+    python3 scripts/report_eval.py
+
+The second score is not a duplicate. The cache is keyed on the engine
+fingerprint, and that fingerprint includes ``weights.json``, so the refit
+invalidates every cached row the moment it writes: this script then refuses with
+"the score cache holds 0 rows and the corpus manifest has 16786". The refusal is
+right and it is the point - the alternative is reporting the previous model's
+scores under the new model's name, which is how a refit once published numbers
+that described weights no longer on disk. Skipping the second score costs 81
+seconds and nothing else.
 """
 
 from __future__ import annotations
