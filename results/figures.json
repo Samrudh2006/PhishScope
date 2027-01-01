@@ -140,23 +140,23 @@
   },
   {
    "name": "Analysis cost, median",
-   "value": "2.34 ms",
+   "value": "1.66 ms",
    "file": "eval/results/engine_speed.json",
    "keys": [
     "held_out.median_ms"
    ],
-   "computed": 2.34,
+   "computed": 1.66,
    "note": "one message on the held-out split, CPython",
    "derivable": true
   },
   {
    "name": "Analysis cost, 95th percentile",
-   "value": "20.62 ms",
+   "value": "20.82 ms",
    "file": "eval/results/engine_speed.json",
    "keys": [
     "held_out.p95_ms"
    ],
-   "computed": 20.62,
+   "computed": 20.82,
    "note": "the tail a queue feels",
    "derivable": true
   },
@@ -173,12 +173,12 @@
   },
   {
    "name": "Cost per link",
-   "value": "0.291 ms",
+   "value": "0.058 ms",
    "file": "eval/results/url_cost.json",
    "keys": [
     "ms_per_link_median"
    ],
-   "computed": 0.291,
+   "computed": 0.058,
    "note": "CPython, flat across 100 to 10,000 links",
    "derivable": true
   },
