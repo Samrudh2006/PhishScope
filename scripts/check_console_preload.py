@@ -31,9 +31,15 @@ def main() -> int:
         return 1
     base = cdn.group(1)
 
-    preloads = re.findall(r'<link[^>]+rel="preload"[^>]+href="([^"]+)"', page)
+    # The preloads are created by an inline script now, and only on the one-click path, so the
+    # check reads the URLs out of the page text rather than out of markup.
+    preloads = re.findall(r'"(https://cdn\.jsdelivr\.net/pyodide/[^"]+)"', page)
     if not preloads:
-        print("console.html has no runtime preloads: the cold start pays for it")
+        print("console.html names no runtime URL: the one-click path pays for the cold start")
+        return 1
+    if 'has("run")' not in page:
+        print("PROBLEM the runtime preloads are unconditional: a reader who came for the queue "
+              "pays 5.4 MB for a page whose verdicts are precomputed")
         return 1
     wrong = [url for url in preloads if not url.startswith(base)]
     for url in wrong:
@@ -43,7 +49,8 @@ def main() -> int:
     if 'rel="preconnect"' not in page:
         print("PROBLEM no preconnect: the TLS handshake to the CDN is paid inside the first fetch")
         return 1
-    print("ok  %d runtime preload(s) and a preconnect, all under %s" % (len(preloads), base))
+    print("ok  %d runtime URL(s) under %s, preloaded only on the one-click path, with a preconnect"
+          % (len(preloads), base))
     return 0
 
 

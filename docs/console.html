@@ -26,8 +26,22 @@
      scripts/check_console_preload.py fails if the two drift apart - and crossorigin is what makes
      the preloaded response the one the CORS fetch reuses rather than a second download. -->
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin="anonymous" />
-<link rel="preload" as="fetch" crossorigin="anonymous" href="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.asm.wasm" />
-<link rel="preload" as="fetch" crossorigin="anonymous" href="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/python_stdlib.zip" />
+<script>
+  // Only the one-click path (?run=1, what the landing page's "Use now" points at) needs the
+  // Python runtime before the visitor asks for anything. Everywhere else these preloads made a
+  // reader pay 5.4 MB for a page whose queue is precomputed, so they are asked for here instead
+  // of in markup. The URLs must stay under the CDN constant in ./engine.js;
+  // scripts/check_console_preload.py fails if they drift.
+  if (new URLSearchParams(location.search).has("run") || new URLSearchParams(location.search).has("sample")) {
+    const base = "https://cdn.jsdelivr.net/pyodide/v0.26.4/full/";
+    for (const file of ["pyodide.asm.wasm", "python_stdlib.zip"]) {
+      const link = document.createElement("link");
+      link.rel = "preload"; link.as = "fetch"; link.crossOrigin = "anonymous";
+      link.href = base + file;
+      document.head.appendChild(link);
+    }
+  }
+</script>
 <link rel="stylesheet" href="./styles.css?v=0ff20b23" />
 <link rel="alternate" type="text/plain" href="./llms.txt" title="PhishScope facts for language models" />
 <script type="application/ld+json">
@@ -337,7 +351,7 @@
 <div class="toast" id="toast"></div>
 
 <script src="./app.js?v=575f79d6"></script>
-<script src="./engine.js?v=af7aa371"></script>
+<script src="./engine.js?v=c6a8ec2c"></script>
 <script src="./replay.js?v=cd716898"></script>
 </body>
 </html>

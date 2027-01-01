@@ -258,8 +258,31 @@ def _phishscope_url(text):
       resultEl.hidden = true;
       statusEl.textContent = "";
     });
-    // warm the runtime in the background so the first scan feels quick
-    setTimeout(() => { init().catch(() => {}); }, 1200);
+    // The runtime is 5.4 MB and a visitor who came to read the queue never needs it: that queue is
+    // precomputed. This used to start it 1.2 s after load for everyone, which meant the plain
+    // console page fetched 5,437 KB and ran a Python start for a page that needs neither. Now it
+    // starts when something is about to use it, or when the tab is idle after the queue has
+    // painted - in that order, so the queue's own fetches never compete with it.
+    const warm = () => { init().catch(() => {}); };
+    window.PhishScope = window.PhishScope || {};
+    window.PhishScope.warmEngine = warm;
+    // The press that needs the engine says so while it waits: a click that looks like nothing
+    // happened for four seconds reads as broken, and that is worse than the four seconds.
+    const analyzeBtn = document.getElementById("btnAnalyze");
+    if (analyzeBtn) {
+      const label = analyzeBtn.textContent;
+      analyzeBtn.addEventListener("click", () => {
+        if (engine.ready) return;
+        analyzeBtn.disabled = true;
+        analyzeBtn.textContent = "starting engine...";
+        init().catch(() => {}).finally(() => {
+          analyzeBtn.disabled = false;
+          analyzeBtn.textContent = label;
+        });
+      }, {capture: true});
+    }
+    const idle = window.requestIdleCallback || ((fn) => setTimeout(fn, 2000));
+    idle(() => warm(), {timeout: 5000});
     // ?run=1 is the one-click path the landing page's Use now points at: load the bundled
     // sample and analyse it, so a stranger's first click produces a verdict rather than a
     // page that scrolls. ?sample is the older spelling of the same thing and still works.

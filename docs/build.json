@@ -2,11 +2,11 @@
   "commit": "a367573d7c1d54acbcee2fe5a0a4ccae619fbcff",
   "short": "a367573",
   "page_sha256": "bfdc97a39ca5adddad60ca36b2b87baebe0b8fc439bf47eddfa8510f557c1a85",
-  "generated": "2027-01-01T21:04:23Z",
+  "generated": "2027-01-01T22:28:28Z",
   "files": {
     "docs/index.html": "bfdc97a39ca5adddad60ca36b2b87baebe0b8fc439bf47eddfa8510f557c1a85",
     "docs/facts.html": "7f33eec3bd47e98ddeeea0a41de139d90a9b3d15ecc3fe5a7a30261b8c33bd5d",
-    "docs/console.html": "5d8cb6653c8b55065441ce11884e1359514267a5fc07d801fb02e1b834869f5a"
+    "docs/console.html": "c74462465763912f9393a48d9cbd8fd2de7846012ee1a6780dc37db8232ab94c"
   },
   "how": "python3 scripts/stamp_build.py, run after the commit that changed the page",
   "means": "the last commit that changed these pages; a branch that has moved without changing them keeps this stamp, so it is older than the tip by design"
