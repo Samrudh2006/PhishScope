@@ -1,0 +1,29 @@
+{
+  "message": "tests/fixtures/signals/phish-dmarc_fail.eml",
+  "sha256": "023c85f240d4e08780af17cdb826230b2176c4abe16b536927447ba13a8c0107",
+  "score": 100,
+  "score_shown": "100",
+  "verdict": "malicious",
+  "findings_total": 12,
+  "findings": [
+    {
+      "code": "spf_fail",
+      "note": "SPF failed: sending IP is not authorised",
+      "contribution": 6.646057,
+      "shown": "+6.6"
+    },
+    {
+      "code": "dmarc_fail",
+      "note": "DMARC failed (action=none)",
+      "contribution": 6.417785,
+      "shown": "+6.4"
+    },
+    {
+      "code": "reward_language",
+      "note": "reward/lottery framing: claim your",
+      "contribution": 3.994531,
+      "shown": "+4.0"
+    }
+  ],
+  "source": "scripts/build_hero.py"
+}

@@ -67,6 +67,9 @@ CASES = [
      ["variants.drop_negatives.test.precision", "variants.sign_lock.test.precision"]),
     ("phishscope/weights.json", ["-m", "pytest", "-q", "tests/test_shipped_threshold.py"],
      ["thresholds.malicious"]),
+    # The hero card is a measurement on the page, so it gets a case like any other: change the
+    # recorded score and the guard must refuse the card that quotes it.
+    ("eval/results/hero_scan.json", ["scripts/check_hero.py"], ["score"]),
     ("docs/ATTACK-MATRIX.md", ["scripts/build_attack_matrix.py", "--check"], "text"),
     # The hosting-rule check: a path the page fetches that the deployed site does not serve. The
     # planted name starts with an underscore, which is exactly the shape GitHub Pages drops.

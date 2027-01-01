@@ -207,6 +207,23 @@ footer{padding:26px 0 40px;border-top:1px solid var(--line);color:var(--muted);f
  .mech-hud .wide{display:none}
  .mech-hud .narrow{display:inline}
 }
+
+.hscan{margin:0 0 14px;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--panel,#fff)}
+.hscan-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.hscan-k{font:var(--fs-1)/1.4 var(--mono);color:var(--muted);letter-spacing:.02em}
+.hscan-v{font:700 var(--fs-1)/1.4 var(--mono);letter-spacing:.06em}
+.hscan-v-malicious{color:#b42318}
+.hscan-v-suspicious{color:#b54708}
+.hscan-v-benign{color:#067647}
+.hscan-subject{margin:6px 0 2px;font:var(--fs-2)/1.35 var(--serif);font-style:italic;color:var(--ink,#111)}
+.hscan-score{display:flex;align-items:baseline;gap:4px;margin:2px 0 8px}
+.hscan-score b{font:700 30px/1 var(--mono)}
+.hscan-score span{font:var(--fs-1)/1 var(--mono);color:var(--muted)}
+.hscan-why{list-style:none;margin:0;padding:0;display:grid;gap:5px}
+.hscan-why li{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:baseline;font:var(--fs-1)/1.35 var(--mono)}
+.hcode{color:#b42318}
+.hnote{color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hscan-foot{margin:10px 0 0;font:var(--fs-1)/1.5 var(--mono);color:var(--muted)}
 </style>
 <script type="application/ld+json">
 {
@@ -288,7 +305,19 @@ footer{padding:26px 0 40px;border-top:1px solid var(--line);color:var(--muted);f
 </div></div>
 <main id="top">
 <div class="wrap"><div class="hero-mark">
-  <div class="markbox"><span class="glyph">0&ndash;100</span><span class="te" style="font-family:var(--serif);font-style:normal">one verdict</span><span class="sub">every point names its evidence</span><div class="row" style="margin-top:18px"><span>Precision</span><b>0.968</b></div><div class="row"><span>Recall</span><b>0.918</b></div><div class="row"><span>Ham flagged</span><b>0.81%</b></div><div class="row"><span>Cutoff</span><b>51</b></div><p style="margin:12px 0 0;font:var(--fs-2)/1.6 var(--mono);color:var(--muted)">eval/results/metrics.json &middot; test_pooled &middot; n = 5,112</p></div>
+  <div class="markbox"><!-- hero-scan:start -->
+<div class="hscan">
+  <div class="hscan-head"><span class="hscan-k">scanned, committed fixture</span><span class="hscan-v hscan-v-malicious">MALICIOUS</span></div>
+  <p class="hscan-subject">Military Doctors Hid THIS Nerve Protocol</p>
+  <div class="hscan-score"><b>100</b><span>/100</span></div>
+  <ul class="hscan-why">
+    <li><span class="hcode">spf_fail</span><span class="hnote">SPF failed: sending IP is not authorised</span><b>+6.6</b></li>
+    <li><span class="hcode">dmarc_fail</span><span class="hnote">DMARC failed (action=none)</span><b>+6.4</b></li>
+    <li><span class="hcode">reward_language</span><span class="hnote">reward/lottery framing: claim your</span><b>+4.0</b></li>
+  </ul>
+  <p class="hscan-foot">12 finding(s) fired; the three that carried the most weight are above. <a href="./console.html?run=1">run your own .eml</a></p>
+</div>
+  <!-- hero-scan:end --><span class="glyph">0&ndash;100</span><span class="te" style="font-family:var(--serif);font-style:normal">one verdict</span><span class="sub">every point names its evidence</span><div class="row" style="margin-top:18px"><span>Precision</span><b>0.968</b></div><div class="row"><span>Recall</span><b>0.918</b></div><div class="row"><span>Ham flagged</span><b>0.81%</b></div><div class="row"><span>Cutoff</span><b>51</b></div><p style="margin:12px 0 0;font:var(--fs-2)/1.6 var(--mono);color:var(--muted)">eval/results/metrics.json &middot; test_pooled &middot; n = 5,112</p></div>
   <div>
     <p class="k">phishing triage &middot; runs in the tab</p>
     <h1>A verdict with<br>the evidence<br><em>attached.</em></h1>
