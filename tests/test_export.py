@@ -112,3 +112,15 @@ def test_export_is_deterministic(phish):
 def test_stix_is_json_serialisable(phish):
     text = json.dumps(to_stix(phish))
     assert json.loads(text)["type"] == "bundle"
+
+
+def test_the_export_timestamp_is_the_message_date_and_not_the_clock(phish):
+    """The bundle's timestamps come from the message, so the same bytes export the same bytes.
+
+    They were written from the clock until the nightly caught two analyses of one file a
+    second apart producing different bundles. The fixture's own Date header is
+    Sat, 18 Apr 2026 20:58:15 +0000.
+    """
+    bundle = to_stix(phish)
+    assert bundle["objects"][0]["created"] == "2026-04-18T20:58:15Z"
+    assert to_sigma(phish).count("date: 2026/04/18") == 1

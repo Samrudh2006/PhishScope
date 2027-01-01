@@ -107,12 +107,12 @@
   },
   {
    "name": "Tests",
-   "value": "495",
+   "value": "496",
    "file": "eval/results/test_count.json",
    "keys": [
     "count"
    ],
-   "computed": 495,
+   "computed": 496,
    "note": "collected by the build, run by CI",
    "derivable": true
   },

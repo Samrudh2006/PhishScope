@@ -20,6 +20,7 @@ from __future__ import annotations
 import hashlib
 import json
 import re
+import datetime
 import time
 import uuid
 
@@ -62,6 +63,33 @@ def _iso(ts: float | None = None) -> str:
     return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(ts))
 
 
+def _message_time(analysis) -> float | None:
+    """The message's own Date header, as a timestamp.
+
+    An export is supposed to be a function of the message: the same bytes out of the same
+    analyser should give the same bundle. Writing `created` from the clock broke that - two
+    analyses of one file a second apart produced different bundles, and the nightly caught it
+    as a failed determinism test on a runner slow enough for the two calls to straddle a
+    second. The message's own date is stable, it is the timestamp a reader expects on an
+    indicator derived from that message, and it makes the export reproducible.
+    """
+    parsed = getattr(analysis, "parsed", None)
+    raw = getattr(parsed, "date", None) if parsed is not None else None
+    if not raw:
+        return None
+    from email.utils import parsedate_to_datetime
+
+    try:
+        moment = parsedate_to_datetime(raw)
+    except (TypeError, ValueError):
+        return None
+    if moment is None:
+        return None
+    if moment.tzinfo is None:
+        moment = moment.replace(tzinfo=datetime.timezone.utc)
+    return moment.timestamp()
+
+
 def _yaml_scalar(value: str) -> str:
     """Quote a scalar only when a YAML reader would otherwise misread it."""
     text = str(value)
@@ -96,7 +124,7 @@ def to_sigma(analysis) -> str:
         "references:",
         "  - https://samrudh2006.github.io/PhishScope/facts.html",
         "author: PhishScope",
-        f"date: {time.strftime('%Y/%m/%d', time.gmtime())}",
+        f"date: {time.strftime('%Y/%m/%d', time.gmtime(_message_time(analysis) or 0))}",
         "logsource:",
         "  product: phishscope",
         "  category: email",
@@ -171,7 +199,8 @@ def _observables(analysis) -> list[dict]:
 
 def to_stix(analysis) -> dict:
     """A STIX 2.1 bundle: identity, one indicator per observable, one report."""
-    now = _iso()
+    # From the message, never the clock: an export of the same bytes has to be the same bytes.
+    now = _iso(_message_time(analysis) or 0)
     identity_id = _stix_id("identity", analysis, "phishscope")
     report_id = _stix_id("report", analysis)
     objects: list[dict] = [{
