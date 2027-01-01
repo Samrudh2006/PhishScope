@@ -16,7 +16,8 @@
     streamRows: [],           // findings from `phishscope stream --jsonl`
   };
 
-  const $ = (sel) => document.querySelector(sel);
+  const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
+const $ = (sel) => document.querySelector(sel);
   const $$ = (sel) => Array.from(document.querySelectorAll(sel));
   const esc = (value) => String(value == null ? "" : value)
     .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
@@ -467,7 +468,7 @@
     const dkim = (auth.dkim || []).length ? (dkimPass ? "pass" : auth.dkim[0].result) : "none";
     $("#dAuth").innerHTML = [
       ["SPF", spf, auth.spf && auth.spf.domain ? `identity ${auth.spf.domain}` : "no identity recorded"],
-      ["DKIM", dkim, `${(auth.signatures || []).length} signature(s), aligned=${auth.dkim_aligned === null ? "n/a" : auth.dkim_aligned}`],
+      ["DKIM", dkim, `${plural((auth.signatures || []).length, "signature")}, aligned=${auth.dkim_aligned === null ? "n/a" : auth.dkim_aligned}`],
       ["DMARC", dmarc, auth.dmarc && auth.dmarc.detail ? auth.dmarc.detail : "no action recorded"],
       ["Composite", auth.compauth || "none", "Outlook compauth"],
     ].map(([mech, result, note]) => `<div class="authrow"><span class="mech">${mech}</span>${authPill(result)}<span class="meta">${esc(note)}</span></div>`).join("");

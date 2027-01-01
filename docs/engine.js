@@ -164,7 +164,7 @@ def _phishscope_url(text):
       <div class="section">
         <h3>Authentication</h3>
         <div class="authrow"><span class="mech">SPF</span>${pill(auth.spf && auth.spf.result)}<span class="meta">${window.PhishScope.esc((auth.spf && auth.spf.domain) || "no identity")}</span></div>
-        <div class="authrow"><span class="mech">DKIM</span>${pill((auth.dkim || []).some((d) => d.result === "pass") ? "pass" : ((auth.dkim || [])[0] || {}).result)}<span class="meta">${(auth.signatures || []).length} signature(s)</span></div>
+        <div class="authrow"><span class="mech">DKIM</span>${pill((auth.dkim || []).some((d) => d.result === "pass") ? "pass" : ((auth.dkim || [])[0] || {}).result)}<span class="meta">${(auth.signatures || []).length} signature${(auth.signatures || []).length === 1 ? "" : "s"}</span></div>
         <div class="authrow"><span class="mech">DMARC</span>${pill(auth.dmarc && auth.dmarc.result)}<span class="meta">${window.PhishScope.esc((auth.dmarc && auth.dmarc.detail) || "")}</span></div>
       </div>
       <div class="section">
