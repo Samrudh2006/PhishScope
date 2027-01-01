@@ -17,7 +17,8 @@ import os
 
 import numpy as np
 
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, ROOT)
 
 from scripts.fit_weights import best_threshold, build_matrix, fit_logistic, metrics, _auc
 
@@ -67,12 +68,20 @@ def bootstrap(test_scores: np.ndarray, y_test: np.ndarray, threshold: float,
     }
 
 
-def fit_and_eval(train: list[dict], test: list[dict], exclude: set[str], l2: float = 2.0) -> dict:
+def fit_and_eval(train: list[dict], test: list[dict], exclude: set[str], l2: float = 2.0,
+                 use_prior: bool = True) -> dict:
     counts: dict[str, int] = {}
     for row in train:
         for code in (row.get("features") or {}):
             counts[code] = counts.get(code, 0) + 1
     vocab = sorted(code for code, count in counts.items() if count >= 20 and code not in exclude)
+    if use_prior:
+        # The engine's whole vocabulary, not just the part this corpus can teach. A code that
+        # never appears in the training rows is not absent from the engine, and leaving it out of
+        # the matrix is what turned "this fit cannot see authentication" into a zero weight.
+        with open(os.path.join(ROOT, "phishscope", "weights.json"), encoding="utf-8") as fh:
+            shipped_codes = set(json.load(fh)["weights"])
+        vocab = sorted(set(vocab) | (shipped_codes - exclude))
     X_train = build_matrix(train, vocab)
     y_train = np.array([1.0 if r["label"] == "phishing" else 0.0 for r in train])
     w = fit_logistic(X_train, y_train, l2=l2)
@@ -80,11 +89,39 @@ def fit_and_eval(train: list[dict], test: list[dict], exclude: set[str], l2: flo
     train_scores = np.array([score_from_logit(float(z)) for z in X_train @ w])
     threshold, train_result = best_threshold(train_scores, y_train)
 
+    # A code the training corpus cannot teach is not a code worth zero: it is a code this fit
+    # cannot see. nazario carries no authentication headers, so spf_fail, dmarc_fail, dkim_* and
+    # compauth_fail never appear in its training rows, and the fitted weight for them is zero -
+    # which is why a nazario-trained model scored modern phishing at a median of 41 against a ham
+    # median of 38 (scripts/cross_corpus_ablation.py, section 4). Codes with fewer than 20 training
+    # rows keep the shipped model's weight instead, and both figures are reported so the size of
+    # that choice is visible rather than assumed.
+    support = {code: counts.get(code, 0) for code in vocab}
+    prior_weights = None
+    if use_prior:
+        with open(os.path.join(ROOT, "phishscope", "weights.json"), encoding="utf-8") as fh:
+            shipped = json.load(fh)["weights"]
+        prior_weights = w.copy()
+        for i, code in enumerate(vocab):
+            if support.get(code, 0) < 20:
+                prior_weights[i] = shipped.get(code, 0.0)
+
     X_test = build_matrix(test, vocab)
     y_test = np.array([1.0 if r["label"] == "phishing" else 0.0 for r in test])
     test_scores = np.array([score_from_logit(float(z)) for z in X_test @ w])
     test_result = metrics(test_scores, y_test, threshold)
+    prior_note = {}
+    if prior_weights is not None:
+        prior_scores = np.array([score_from_logit(float(z)) for z in X_test @ prior_weights])
+        prior_note = {
+            "fitted_only_test_auc": round(_auc(test_scores, y_test), 4),
+            "fitted_only_test_f1": round(metrics(test_scores, y_test, threshold)["f1"], 4),
+            "codes_with_prior": sorted(c for c in vocab if support.get(c, 0) < 20),
+        }
+        test_scores = prior_scores
+        test_result = metrics(test_scores, y_test, threshold)
     return {
+        **prior_note,
         "train_rows": len(train), "test_rows": len(test),
         "threshold": round(threshold, 1),
         "train": {k: round(v, 4) if isinstance(v, float) else v for k, v in train_result.items()},

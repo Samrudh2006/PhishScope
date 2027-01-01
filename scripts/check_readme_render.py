@@ -36,6 +36,15 @@ TIMEOUT = 10
 # camo return when a CI runner asks too often, so they are counted as unverified
 # rather than as a broken image - otherwise a busy afternoon turns every repo red.
 UNVERIFIABLE = {403, 429}
+# A 5xx is the host failing this check, not the badge missing. zenodo.org answers 500 to a
+# scripted fetch of its DOI badge and 403 to curl, while a browser renders it; calling that a
+# broken image made the whole gate red for a reason no commit could fix. A 404 is still a
+# failure - that is a file that is gone - so the distinction is "could not read" versus "read
+# it, and it is missing". Every unverified URL is printed, so rot cannot hide in the count.
+
+
+def unreadable(code) -> bool:
+    return code in UNVERIFIABLE or (code is not None and 500 <= code <= 599)
 SEP = re.compile(r"^\s*\|[\s:\-|]+\|\s*$")
 MD_IMAGE = re.compile(r"!\[[^\]]*\]\(\s*([^)\s]+)")
 HTML_IMAGE = re.compile(r"<img[^>]+src=[\"']([^\"']+)[\"']", re.I)
@@ -49,6 +58,7 @@ class Net:
         self.offline = offline
         self.cache: dict[str, object] = {}
         self.skipped = 0
+        self.unseen: list[tuple[str, object, str]] = []
 
     def status(self, url: str):
         if url in self.cache:
@@ -140,8 +150,9 @@ def main(argv=None) -> int:
         if src.startswith(("http://", "https://")):
             remote += 1
             code = net.status(src)
-            if code in UNVERIFIABLE:
+            if unreadable(code):
                 net.skipped += 1
+                net.unseen.append(("image", code, src))
             elif code is not None and code >= 400:
                 problems.append((line_no, "image answers %d" % code, src[:70]))
         else:
@@ -155,10 +166,14 @@ def main(argv=None) -> int:
     live = sorted({u.rstrip('.,;:') for u in LIVE.findall(text)})
     for url in live:
         code = net.status(url)
-        if code in UNVERIFIABLE:
+        if unreadable(code):
             net.skipped += 1
+            net.unseen.append(("link", code, url))
         elif code is not None and code >= 400:
             problems.append((0, "live link answers %d" % code, url[:70]))
+
+    for kind, code, url in net.unseen:
+        print("UNSEEN  %-7s %-38s %s" % (kind, "answers %s" % code, url[:70]))
 
     for line_no, what, detail in sorted(problems):
         where = "line %d" % line_no if line_no else "link"
@@ -167,7 +182,8 @@ def main(argv=None) -> int:
     print("%d images (%d local, %d remote), %d table lines scanned, %d live links%s"
           % (len(images), local, remote, len(lines), len(live),
              "" if not net.skipped else
-             " - %d remote checks skipped (no network, or a rate limit)" % net.skipped))
+             " - %d remote checks unverified, listed above (no network, a rate limit, or a 5xx)"
+             % net.skipped))
     if not images and not live:
         print("the README references no images and no live link: the check would pass on nothing")
         return 1

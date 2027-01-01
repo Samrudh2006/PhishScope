@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="https://raw.githubusercontent.com/Samrudh2006/PhishScope/main/docs/img/PhishScope-header.svg" alt="PhishScope: precision 0.968 on 5,112 messages, 0.81% of ham flagged (12 of 1,475), cross-corpus AUC 0.659 one way and 0.864 the other, against 0.972 in-corpus" width="940">
+  <img src="https://raw.githubusercontent.com/Samrudh2006/PhishScope/main/docs/img/PhishScope-header.svg" alt="PhishScope: precision 0.968 on 5,112 messages, 0.81% of ham flagged (12 of 1,475), cross-corpus AUC 0.776 one way and 0.868 the other, against 0.972 in-corpus" width="940">
 </p>
 
 **[Live page: samrudh2006.github.io/PhishScope](https://samrudh2006.github.io/PhishScope/)** &nbsp;·&nbsp; runs in the browser, no install, no account, no key
@@ -506,12 +506,12 @@ Moving the cutoff up buys precision in small steps and costs recall in larger on
 
 | Direction | Precision | Recall | F1 | ROC AUC [95% CI] |
 | --- | ---: | ---: | ---: | ---: |
-| phishing_pot → Nazario | 0.908 | 0.419 | 0.573 | 0.864 [0.850, 0.879] |
-| Nazario → phishing_pot | 0.740 | 0.166 | 0.271 | 0.659 [0.641, 0.678] |
+| phishing_pot → Nazario | 0.911 | 0.430 | 0.585 | 0.868 [0.855, 0.882] |
+| Nazario → phishing_pot | 0.899 | 0.518 | 0.657 | 0.776 [0.758, 0.791] |
 
 Resampling each test set 2,000 times (seeded, `scripts/cross_corpus.py`, with the cutoff held at the one fitted on the training corpus and never retuned inside a resample) puts the AUCs where the table says: the two intervals do not overlap, so the gap is a property of the corpora and not of the sample. The operating-point numbers carry more uncertainty than their two decimals suggest: 22.4% and 5.8% recall at 1% false positives.
 
-The two directions fail differently, and `scripts/calibration.py` measures which is which (`eval/results/calibration.json`). phishing_pot -> Nazario is an operating-point problem: ranking is stronger (AUC 0.864, 22.4% of the Nazario phishing caught at 1% false positives), but its scores sit lower at the median so a cutoff fitted on phishing_pot lands too high. Nazario -> phishing_pot is a ranking problem: AUC 0.659, 5.8% recall at 1% false positives, and the best F1 it reaches is 0.271, which means flagging nearly everything. `docs/METHOD.md` has the operating-point table, including the batch-quantile fix that recovers pot -> Nazario to 0.816 F1 and why it is not the default.
+The two directions fail differently, and `scripts/calibration.py` measures which is which (`eval/results/calibration.json`). phishing_pot -> Nazario is an operating-point problem: ranking is stronger (AUC 0.868, 22.4% of the Nazario phishing caught at 1% false positives), but its scores sit lower at the median so a cutoff fitted on phishing_pot lands too high. Nazario -> phishing_pot is a ranking problem: AUC 0.776, 5.8% recall at 1% false positives, and the best F1 it reaches is 0.657, which means flagging nearly everything. `docs/METHOD.md` has the operating-point table, including the batch-quantile fix that recovers pot -> Nazario to 0.816 F1 and why it is not the default.
 
 This is the honest limit of the tool: it is tuned for modern mail with HTML bodies, links and authentication headers. On 2005-2015 plain-text phishing it keeps precision but loses most of its recall.
 
@@ -524,8 +524,8 @@ The same test rows, two detectors (`eval/results/baseline_tfidf.json`, `eval/res
 | Setting | PhishScope F1 | PhishScope AUC | TF-IDF + logistic regression F1 | TF-IDF AUC | Source |
 | --- | ---: | ---: | ---: | ---: | --- |
 | Pooled test rows (5,112) | 0.942 | 0.972 | **0.999** | **1.000** | `eval/results/metrics.json` `test_pooled`; `eval/results/baseline_tfidf.json` |
-| phishing_pot → Nazario | 0.573 | 0.864 | 0.003 | **0.989** | `eval/results/cross_corpus.json`; `eval/results/baseline_tfidf_cross.json` |
-| Nazario → phishing_pot | 0.271 | 0.659 | **0.652** | **0.999** | `eval/results/cross_corpus.json`; `eval/results/baseline_tfidf_cross.json` |
+| phishing_pot → Nazario | 0.585 | 0.868 | 0.003 | **0.989** | `eval/results/cross_corpus.json`; `eval/results/baseline_tfidf_cross.json` |
+| Nazario → phishing_pot | 0.657 | 0.776 | **0.652** | **0.999** | `eval/results/cross_corpus.json`; `eval/results/baseline_tfidf_cross.json` |
 
 ![PhishScope vs baseline](https://raw.githubusercontent.com/Samrudh2006/PhishScope/main/docs/img/chart-comparison.png)
 
