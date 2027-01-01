@@ -102,6 +102,14 @@ jobs:
         run: |
           git config user.name "Venkata Satya Samrudh Dwivedula"
           git config user.email "samrudhdwivedula12@gmail.com"
+      # check_page compares eval/results/test_count.json with the suite itself, so this
+      # job needs pytest. It ran with the runner's bare python before, and the comparison
+      # could not be made at all: the guard reported "could not collect the test count",
+      # which is the honest answer to a missing tool and a red build for the wrong reason.
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e . pytest
       - name: identity and citation guards
         run: |
           python scripts/check_commit_identity.py
