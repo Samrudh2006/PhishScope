@@ -215,7 +215,7 @@ def main() -> int:
     # the realistic case - leaves the index holding the previous bytes, and the staged-versus-tree
     # check then blames the file instead of the add. That is exactly how three landings tonight
     # refused with "docs/build.json is staged with <old> but the working tree now holds <new>".
-    for args_ in (["git", "add", "-A"], ["git", "add", "-f", "docs/build.json"]):
+    for args_ in (["git", "add", "-A"],):
         result = run(args_)
         if result.returncode != 0:
             print("REFUSING: %s failed, so the index does not carry this tree:\n%s"
@@ -227,12 +227,13 @@ def main() -> int:
             return result.returncode
     # -f on the record: the stamp rewrites it within the same second, and git's stat cache then
     # calls it unchanged, so a plain `git add` stages the previous bytes. That is the trap
-    # check_staged exists to catch, and here it is the landing path creating it.
-    run(["git", "add", "-f", "docs/build.json"])
-    # -f on the record: the stamp rewrites it within the same second, so git's stat cache can call
-    # it unchanged and a plain add stages the previous bytes. That is the trap check_staged exists
-    # to catch, and here the landing path would be creating it.
-    run(["git", "add", "-f", "docs/build.json"])
+    # check_staged exists to catch, and here it is the landing path creating it. This was three
+    # identical calls in a row; one call does the same work and the exit status is now checked.
+    forced = run(["git", "add", "-f", "docs/build.json"])
+    if forced.returncode != 0:
+        print("REFUSING: git add -f docs/build.json failed, so the index does not carry the "
+              "record:\n%s" % (forced.stderr or forced.stdout or "").strip())
+        return forced.returncode
     staged_check = run([sys.executable, "scripts/check_staged.py", "--intends-all"])
     if staged_check.returncode != 0:
         print("REFUSING: the index does not carry every file this commit intends to change.")
@@ -288,6 +289,16 @@ def main() -> int:
         record = run(["git", "commit", "-m",
                       "Stamp %s: the record for the page commit" % short], env=env)
         print((record.stdout or "").strip() or (record.stderr or "").strip())
+        # "Nothing staged for the record" means the stamp is already current, which is not a
+        # failure and must not stop the push: a lane that aborts here reports a sha that never
+        # left the machine. Anything else is a real refusal.
+        record_out = (record.stdout or "") + (record.stderr or "")
+        if record.returncode != 0 and "nothing to commit" in record_out.lower():
+            print("the record was already current for %s; carrying on to the push" % short)
+        elif record.returncode != 0:
+            print("REFUSING: the page is committed but its record could not be committed. The "
+                  "tree is not broken; commit docs/build.json by hand.")
+            return record.returncode
         if record.returncode != 0:
             return record.returncode
 
