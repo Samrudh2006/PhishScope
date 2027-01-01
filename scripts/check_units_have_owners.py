@@ -35,6 +35,8 @@ FIGURES = os.path.join(ROOT, "results", "figures.json")
 ALLOWED = {
     # engine_ready_ms in eval/results/console_browser.json, rounded in the sentence
     "3.3 s": "eval/results/console_browser.json engine_ready_ms 3290",
+    # analysis_ms for the bundled sample, same file: the sentence says the demo scored it in 6 ms
+    "6 ms": "eval/results/console_browser.json analysis_ms 6",
     # The ablation's modern_ham column is a rate per view, stored as a fraction; the comparison
     # table states the percentage, which no generator writes into the page.
     "75.2 %": "eval/results/baseline_ablation.json modern_ham_false_positive_rate.full 0.7522",
@@ -138,11 +140,14 @@ def main() -> int:
         else:
             with open(path, encoding="utf-8") as fh:
                 text = fh.read()
-        found = len(set(unowned_in(text, owned_numbers)))
+        stray = sorted(set(unowned_in(text, owned_numbers)))
+        found = len(stray)
         if found > ceiling:
+            # Name them. A guard that reports a count and not the item leaves the reader to
+            # hunt through the page for something the guard already knew.
             problems.append("%s: %d number(s) with a unit have no owner, the cap is %d - a new "
-                            "typed figure was added, or one that was generated stopped being"
-                            % (os.path.relpath(path, ROOT), found, ceiling))
+                            "typed figure was added, or one that was generated stopped being: %s"
+                            % (os.path.relpath(path, ROOT), found, ceiling, ", ".join(stray[:8])))
     if not hits:
         print("FAIL the served page's prose carries no number with a unit: either the page lost "
               "its figures or this guard stopped reading them, and neither is a pass")

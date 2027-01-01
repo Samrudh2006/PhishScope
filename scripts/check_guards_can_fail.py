@@ -68,6 +68,10 @@ CASES = [
     ("phishscope/weights.json", ["-m", "pytest", "-q", "tests/test_shipped_threshold.py"],
      ["thresholds.malicious"]),
     ("docs/ATTACK-MATRIX.md", ["scripts/build_attack_matrix.py", "--check"], "text"),
+    # The relay table in docs/EXTERNAL.md is generated from the rewrite measurement, and nothing
+    # had ever shown the table's guard can fail: it entered the pipeline tonight.
+    ("eval/results/relay_rewrite.json", ["scripts/render_relay_table.py", "--check"],
+     ["by_label.ham.before.flagged", "by_label.phishing.after.tp"]),
     # A stamped hash that no longer describes the page, and a page edited without the
     # stamp: the first is a hand edit, the second is the ordering failure the pairing
     # rule exists to refuse.

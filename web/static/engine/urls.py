@@ -62,17 +62,33 @@ def _is_http(url: str) -> bool:
 
 
 def _brand_hit(label_text: str) -> tuple[str, tuple[str, ...]] | None:
-    """Find a brand token in a host label or path segment."""
-    text = label_text.lower()
-    text = re.sub(r"[^a-z0-9]+", " ", text)
-    tokens = set(text.split())
+    """Find a brand token in a host label or path segment.
+
+    Two ways to match, and only two: the brand is a token of its own, or it is
+    spelled across adjacent tokens because the kit inserted a separator
+    ("pay-pal", "micro soft"). The separator tolerance used to be a substring
+    search over the joined text, which matched a brand inside any word that
+    happened to contain it: "/network/sales/purchase.pxt" on rhn.redhat.com
+    carried "chase" and scored as a Chase phish (+9), and a Hotmail theme GIF
+    at "/themes/pby/img/mail/mlstar.gif" carried "gmail" across "img"+"mail".
+    Six of the seventy hard_ham messages were flagged, and those two were among
+    the causes.
+    """
+    text = re.sub(r"[^a-z0-9]+", " ", label_text.lower()).strip()
+    tokens = text.split()
     for brand, domains in intel.BRANDS.items():
         if brand in tokens:
             return brand, domains
-        # tolerate separators used to dodge token matching: pay-pal, micro_soft
-        if brand in text.replace(" ", ""):
-            if len(brand) >= 5:
-                return brand, domains
+        if len(brand) < 5:
+            continue
+        for i in range(len(tokens)):
+            joined = ""
+            for j in range(i, min(i + 3, len(tokens))):
+                joined += tokens[j]
+                if joined == brand:
+                    return brand, domains
+                if len(joined) >= len(brand):
+                    break
     return None
 
 

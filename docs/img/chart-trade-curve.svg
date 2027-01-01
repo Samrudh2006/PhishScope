@@ -11,10 +11,10 @@
   <text x="48" y="88.5" font-family="'JetBrains Mono',ui-monospace,Menlo,monospace" font-size="10" fill="#6B6B70" text-anchor="end" font-weight="400">0.75</text>
   <line x1="56" y1="34.0" x2="700" y2="34.0" stroke="#DCD6C8"/>
   <text x="48" y="38.0" font-family="'JetBrains Mono',ui-monospace,Menlo,monospace" font-size="10" fill="#6B6B70" text-anchor="end" font-weight="400">1.00</text>
-  <polyline points="120.4,113.7 152.6,113.7 184.8,113.7 217.0,113.6 249.2,112.8 281.4,108.2 313.6,65.3 345.8,50.4 378.0,41.5 410.2,39.5 442.4,37.0 474.6,35.4 506.8,34.8 539.0,34.3 571.2,34.1 603.4,34.1 635.6,34.0 667.8,34.0" fill="none" stroke="#E2542B" stroke-width="2" opacity="0.9"/>
+  <polyline points="120.4,113.7 152.6,113.7 184.8,113.7 217.0,113.6 249.2,112.8 281.4,108.0 313.6,65.3 345.8,51.0 378.0,41.0 410.2,39.4 442.4,36.6 474.6,35.5 506.8,34.8 539.0,34.6 571.2,34.1 603.4,34.1 635.6,34.0 667.8,34.0" fill="none" stroke="#E2542B" stroke-width="2" opacity="0.9"/>
   <text x="188.8" y="105.74960000000002" font-family="'JetBrains Mono',ui-monospace,Menlo,monospace" font-size="10" fill="#E2542B" text-anchor="start" font-weight="400">precision</text>
-  <polyline points="120.4,34.0 152.6,34.0 184.8,34.0 217.0,34.0 249.2,34.1 281.4,35.2 313.6,38.0 345.8,42.4 378.0,50.1 410.2,56.5 442.4,90.0 474.6,102.9 506.8,111.4 539.0,121.7 571.2,130.9 603.4,140.7 635.6,148.0 667.8,176.5" fill="none" stroke="#141826" stroke-width="2" opacity="0.9"/>
-  <text x="575.2" y="146.87920000000003" font-family="'JetBrains Mono',ui-monospace,Menlo,monospace" font-size="10" fill="#141826" text-anchor="start" font-weight="400">recall</text>
+  <polyline points="120.4,34.0 152.6,34.0 184.8,34.0 217.0,34.0 249.2,34.1 281.4,35.2 313.6,37.8 345.8,42.3 378.0,50.1 410.2,56.8 442.4,89.3 474.6,100.5 506.8,111.8 539.0,120.8 571.2,129.8 603.4,138.8 635.6,146.6 667.8,174.9" fill="none" stroke="#141826" stroke-width="2" opacity="0.9"/>
+  <text x="575.2" y="145.849" font-family="'JetBrains Mono',ui-monospace,Menlo,monospace" font-size="10" fill="#141826" text-anchor="start" font-weight="400">recall</text>
   <line x1="384.4" y1="28" x2="384.4" y2="236" stroke="#141826" stroke-width="1.5" stroke-dasharray="4 3"/>
   <text x="376.44" y="226" font-family="'JetBrains Mono',ui-monospace,Menlo,monospace" font-size="10" fill="#141826" text-anchor="end" font-weight="400">shipped cutoff 51</text>
   <text x="56.0" y="252" font-family="'JetBrains Mono',ui-monospace,Menlo,monospace" font-size="10" fill="#6B6B70" text-anchor="middle" font-weight="400">0</text>

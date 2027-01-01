@@ -1,46 +1,46 @@
 {
  "after": {
-  "flagged": 2939,
-  "fp": 97,
-  "fpr": 0.0481,
+  "flagged": 2934,
+  "fp": 93,
+  "fpr": 0.0461,
   "neg": 2018,
   "pos": 3094,
-  "recall": 0.9186,
-  "tp": 2842
+  "recall": 0.9182,
+  "tp": 2841
  },
  "before": {
-  "flagged": 2940,
-  "fp": 98,
-  "fpr": 0.0486,
+  "flagged": 2935,
+  "fp": 94,
+  "fpr": 0.0466,
   "neg": 2018,
   "pos": 3094,
-  "recall": 0.9186,
-  "tp": 2842
+  "recall": 0.9182,
+  "tp": 2841
  },
  "by_label": {
   "ham": {
    "after": {
-    "flagged": 13,
-    "fp": 13,
-    "fpr": 0.0088,
+    "flagged": 11,
+    "fp": 11,
+    "fpr": 0.0075,
     "neg": 1475,
     "pos": 0,
     "recall": null,
     "tp": 0
    },
    "before": {
-    "flagged": 14,
-    "fp": 14,
-    "fpr": 0.0095,
+    "flagged": 12,
+    "fp": 12,
+    "fpr": 0.0081,
     "neg": 1475,
     "pos": 0,
     "recall": null,
     "tp": 0
    },
    "strict_after": {
-    "flagged": 13,
-    "fp": 13,
-    "fpr": 0.0088,
+    "flagged": 11,
+    "fp": 11,
+    "fpr": 0.0075,
     "neg": 1475,
     "pos": 0,
     "recall": null,
@@ -49,56 +49,56 @@
   },
   "phishing": {
    "after": {
-    "flagged": 2842,
+    "flagged": 2841,
     "fp": 0,
     "fpr": null,
     "neg": 0,
     "pos": 3094,
-    "recall": 0.9186,
-    "tp": 2842
+    "recall": 0.9182,
+    "tp": 2841
    },
    "before": {
-    "flagged": 2842,
+    "flagged": 2841,
     "fp": 0,
     "fpr": null,
     "neg": 0,
     "pos": 3094,
-    "recall": 0.9186,
-    "tp": 2842
+    "recall": 0.9182,
+    "tp": 2841
    },
    "strict_after": {
-    "flagged": 2842,
+    "flagged": 2841,
     "fp": 0,
     "fpr": null,
     "neg": 0,
     "pos": 3094,
-    "recall": 0.9186,
-    "tp": 2842
+    "recall": 0.9182,
+    "tp": 2841
    }
   },
   "spam": {
    "after": {
-    "flagged": 84,
-    "fp": 84,
-    "fpr": 0.1547,
+    "flagged": 82,
+    "fp": 82,
+    "fpr": 0.151,
     "neg": 543,
     "pos": 0,
     "recall": null,
     "tp": 0
    },
    "before": {
-    "flagged": 84,
-    "fp": 84,
-    "fpr": 0.1547,
+    "flagged": 82,
+    "fp": 82,
+    "fpr": 0.151,
     "neg": 543,
     "pos": 0,
     "recall": null,
     "tp": 0
    },
    "strict_after": {
-    "flagged": 84,
-    "fp": 84,
-    "fpr": 0.1547,
+    "flagged": 82,
+    "fp": 82,
+    "fpr": 0.151,
     "neg": 543,
     "pos": 0,
     "recall": null,
@@ -130,64 +130,64 @@
   },
   "nazario_0": {
    "after": {
-    "flagged": 78,
+    "flagged": 75,
     "fp": 0,
     "fpr": null,
     "neg": 0,
     "pos": 91,
-    "recall": 0.8571,
-    "tp": 78
+    "recall": 0.8242,
+    "tp": 75
    },
    "before": {
-    "flagged": 78,
+    "flagged": 75,
     "fp": 0,
     "fpr": null,
     "neg": 0,
     "pos": 91,
-    "recall": 0.8571,
-    "tp": 78
+    "recall": 0.8242,
+    "tp": 75
    },
    "relay_points_applied": 0
   },
   "nazario_1": {
    "after": {
-    "flagged": 105,
+    "flagged": 106,
     "fp": 0,
     "fpr": null,
     "neg": 0,
     "pos": 124,
-    "recall": 0.8468,
-    "tp": 105
+    "recall": 0.8548,
+    "tp": 106
    },
    "before": {
-    "flagged": 105,
+    "flagged": 106,
     "fp": 0,
     "fpr": null,
     "neg": 0,
     "pos": 124,
-    "recall": 0.8468,
-    "tp": 105
+    "recall": 0.8548,
+    "tp": 106
    },
    "relay_points_applied": 0
   },
   "nazario_2": {
    "after": {
-    "flagged": 379,
+    "flagged": 378,
     "fp": 0,
     "fpr": null,
     "neg": 0,
     "pos": 457,
-    "recall": 0.8293,
-    "tp": 379
+    "recall": 0.8271,
+    "tp": 378
    },
    "before": {
-    "flagged": 379,
+    "flagged": 378,
     "fp": 0,
     "fpr": null,
     "neg": 0,
     "pos": 457,
-    "recall": 0.8293,
-    "tp": 379
+    "recall": 0.8271,
+    "tp": 378
    },
    "relay_points_applied": 0
   },
@@ -235,39 +235,39 @@
   },
   "phishing_pot": {
    "after": {
-    "flagged": 1635,
+    "flagged": 1637,
     "fp": 0,
     "fpr": null,
     "neg": 0,
     "pos": 1721,
-    "recall": 0.95,
-    "tp": 1635
+    "recall": 0.9512,
+    "tp": 1637
    },
    "before": {
-    "flagged": 1635,
+    "flagged": 1637,
     "fp": 0,
     "fpr": null,
     "neg": 0,
     "pos": 1721,
-    "recall": 0.95,
-    "tp": 1635
+    "recall": 0.9512,
+    "tp": 1637
    },
    "relay_points_applied": 21
   },
   "spamassassin_easy_ham": {
    "after": {
-    "flagged": 5,
-    "fp": 5,
-    "fpr": 0.0067,
+    "flagged": 4,
+    "fp": 4,
+    "fpr": 0.0053,
     "neg": 751,
     "pos": 0,
     "recall": null,
     "tp": 0
    },
    "before": {
-    "flagged": 5,
-    "fp": 5,
-    "fpr": 0.0067,
+    "flagged": 4,
+    "fp": 4,
+    "fpr": 0.0053,
     "neg": 751,
     "pos": 0,
     "recall": null,
@@ -298,18 +298,18 @@
   },
   "spamassassin_hard_ham": {
    "after": {
-    "flagged": 6,
-    "fp": 6,
-    "fpr": 0.0857,
+    "flagged": 5,
+    "fp": 5,
+    "fpr": 0.0714,
     "neg": 70,
     "pos": 0,
     "recall": null,
     "tp": 0
    },
    "before": {
-    "flagged": 6,
-    "fp": 6,
-    "fpr": 0.0857,
+    "flagged": 5,
+    "fp": 5,
+    "fpr": 0.0714,
     "neg": 70,
     "pos": 0,
     "recall": null,
@@ -340,18 +340,18 @@
   },
   "spamassassin_spam_2": {
    "after": {
-    "flagged": 61,
-    "fp": 61,
-    "fpr": 0.1533,
+    "flagged": 59,
+    "fp": 59,
+    "fpr": 0.1482,
     "neg": 398,
     "pos": 0,
     "recall": null,
     "tp": 0
    },
    "before": {
-    "flagged": 61,
-    "fp": 61,
-    "fpr": 0.1533,
+    "flagged": 59,
+    "fp": 59,
+    "fpr": 0.1482,
     "neg": 398,
     "pos": 0,
     "recall": null,
@@ -366,31 +366,31 @@
  "messages_with_list_headers": 1229,
  "modern_slice": {
   "after": {
-   "flagged": 1642,
+   "flagged": 1644,
    "fp": 1,
    "fpr": 0.0067,
    "neg": 150,
    "pos": 1727,
-   "recall": 0.9502,
-   "tp": 1641
+   "recall": 0.9514,
+   "tp": 1643
   },
   "before": {
-   "flagged": 1643,
+   "flagged": 1645,
    "fp": 2,
    "fpr": 0.0133,
    "neg": 150,
    "pos": 1727,
-   "recall": 0.9502,
-   "tp": 1641
+   "recall": 0.9514,
+   "tp": 1643
   },
   "strict_after": {
-   "flagged": 1642,
+   "flagged": 1644,
    "fp": 1,
    "fpr": 0.0067,
    "neg": 150,
    "pos": 1727,
-   "recall": 0.9502,
-   "tp": 1641
+   "recall": 0.9514,
+   "tp": 1643
   }
  },
  "n": 5112,
@@ -402,47 +402,47 @@
   },
   {
    "id": "phishing_pot:sample-10651.eml",
-   "score": 99,
+   "score": 98,
    "source": "phishing_pot"
   },
   {
    "id": "phishing_pot:sample-10662.eml",
-   "score": 99,
+   "score": 98,
    "source": "phishing_pot"
   },
   {
    "id": "phishing_pot:sample-10684.eml",
-   "score": 99,
+   "score": 98,
    "source": "phishing_pot"
   },
   {
    "id": "phishing_pot:sample-10751.eml",
-   "score": 99,
+   "score": 98,
    "source": "phishing_pot"
   },
   {
    "id": "phishing_pot:sample-10829.eml",
-   "score": 99,
+   "score": 98,
    "source": "phishing_pot"
   },
   {
    "id": "phishing_pot:sample-10962.eml",
-   "score": 99,
+   "score": 98,
    "source": "phishing_pot"
   },
   {
    "id": "phishing_pot:sample-11607.eml",
-   "score": 99,
+   "score": 98,
    "source": "phishing_pot"
   },
   {
    "id": "phishing_pot:sample-10484.eml",
-   "score": 96,
+   "score": 95,
    "source": "phishing_pot"
   },
   {
    "id": "phishing_pot:sample-1736.eml",
-   "score": 92,
+   "score": 91,
    "source": "phishing_pot"
   },
   {
@@ -472,32 +472,32 @@
   },
   {
    "id": "phishing_pot:sample-13159.eml",
-   "score": 42,
+   "score": 45,
    "source": "phishing_pot"
   },
   {
    "id": "phishing_pot:sample-13161.eml",
-   "score": 42,
+   "score": 45,
    "source": "phishing_pot"
   },
   {
    "id": "phishing_pot:sample-13138.eml",
-   "score": 36,
+   "score": 39,
    "source": "phishing_pot"
   },
   {
    "id": "phishing_pot:sample-13156.eml",
-   "score": 31,
+   "score": 33,
    "source": "phishing_pot"
   },
   {
    "id": "phishing_pot:sample-13162.eml",
-   "score": 31,
+   "score": 33,
    "source": "phishing_pot"
   },
   {
    "id": "phishing_pot:sample-13164.eml",
-   "score": 31,
+   "score": 33,
    "source": "phishing_pot"
   }
  ],
@@ -512,21 +512,21 @@
     "threat_language"
    ],
    "id": "modern_ham:flink-user-2024-05-1ccf6cc0ae69.eml",
-   "new_score": 46,
-   "score": 51,
+   "new_score": 47,
+   "score": 52,
    "source": "modern_ham"
   }
  ],
  "split": "test",
  "strict_variant": {
   "after": {
-   "flagged": 2939,
-   "fp": 97,
-   "fpr": 0.0481,
+   "flagged": 2934,
+   "fp": 93,
+   "fpr": 0.0461,
    "neg": 2018,
    "pos": 3094,
-   "recall": 0.9186,
-   "tp": 2842
+   "recall": 0.9182,
+   "tp": 2841
   },
   "lost_true_positives": 0,
   "rule": "same, but the list domain must also appear in a Received header",

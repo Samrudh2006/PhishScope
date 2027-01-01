@@ -52,6 +52,11 @@ def _field(document, dotted, source):
     return node
 
 
+def _csv(rel):
+    with open(os.path.join(ROOT, rel), newline="", encoding="utf-8") as fh:
+        return list(csv.DictReader(fh))
+
+
 def _per_source():
     path = os.path.join(ROOT, "eval", "results", "per_source_test.csv")
     with open(path, newline="", encoding="utf-8") as fh:
@@ -172,6 +177,16 @@ def values():
         _field(ablation, "cross_corpus.nazario_to_pot.body.f1", "baseline_ablation.json"))
     v["abl_modern_n"] = FORMATS["count"](
         _field(ablation, "modern_rows", "baseline_ablation.json"))
+
+    # The cutoff sweep rows. They cite eval/results/sweep_test.csv in their own source cell and
+    # still drifted from it, which is the shape a source cell is supposed to prevent: the citation
+    # was right and the numbers beside it were from an older sweep.
+    sweep = {row["threshold"]: row for row in _csv("eval/results/sweep_test.csv")}
+    for threshold in ("45", "55"):
+        row = sweep.get(threshold) or _missing("sweep_test.csv", "threshold " + threshold)
+        v["sweep_%s_prec" % threshold] = FORMATS["rate3"](row["precision"])
+        v["sweep_%s_rec" % threshold] = FORMATS["rate3"](row["recall"])
+        v["sweep_%s_f1" % threshold] = FORMATS["rate3"](row["f1"])
 
     # The cross-corpus row: four measurements per direction, two files. It was hand-typed
     # until the corpus correction moved all eight and the page kept stating the old fit -
@@ -346,6 +361,32 @@ CELLS = [
      r"well, and the cutoff fitted on the other corpus does not travel at all\.",
      "Nazario &rarr; phishing_pot is AUC {xc_naz_pot_auc}: the ranking survives less than "
      "half as well, and the cutoff fitted on the other corpus does not travel at all."),
+    ("README.md",
+     r"\| PhishScope \(rules \+ fitted weights\) \| 0\.\d+ \| 0\.\d+ \|",
+     "| PhishScope (rules + fitted weights) | {f13} | {auc3} |"),
+    ("README.md", r"\| 45 \| 0\.\d+ \| 0\.\d+ \| 0\.\d+ \| `eval/results/sweep_test\.csv` \|",
+     "| 45 | {sweep_45_prec} | {sweep_45_rec} | {sweep_45_f1} | `eval/results/sweep_test.csv` |"),
+    ("README.md", r"\| 55 \| 0\.\d+ \| 0\.\d+ \| 0\.\d+ \| `eval/results/sweep_test\.csv` \|",
+     "| 55 | {sweep_55_prec} | {sweep_55_rec} | {sweep_55_f1} | `eval/results/sweep_test.csv` |"),
+    # The hard_ham count, stated in the page's limits list and its evidence row. It is a count of
+    # messages, so it moves when a rule stops flagging one, and nothing owned it.
+    ("docs/index.html",
+     r"hard_ham is the weakest slice at \d+\.\d+% \(\d+ of \d+, 95% CI [\d.]+% to [\d.]+%\)",
+     "hard_ham is the weakest slice at {ham_hard_pct} ({ham_hard_fp} of {ham_hard_n}, 95% CI "
+     "{ham_hard_lo} to {ham_hard_hi})"),
+    ("docs/index.html", r"<b>hard_ham \d+\.\d+%</b> \(\d+ of \d+\)",
+     "<b>hard_ham {ham_hard_pct}</b> ({ham_hard_fp} of {ham_hard_n})"),
+    ("docs/index.html", r"hard_ham \d+\.\d+% &middot; \d+ of \d+",
+     "hard_ham {ham_hard_pct} &middot; {ham_hard_fp} of {ham_hard_n}"),
+    # The same slice, stated twice in the same README paragraph: once in the per-source list and
+    # again in the sentence that draws the conclusion from it.
+    ("README.md",
+     r"slice is still the weakest: \d+ of \d+ messages \(\d+\.\d+%\) score above the malicious line",
+     "slice is still the weakest: {ham_hard_fp} of {ham_hard_n} messages ({ham_hard_pct}) score "
+     "above the malicious line"),
+    # The README's test count, which check_test_count reads directly.
+    ("README.md", r"\*\*\d+ tests\*\*, CI green",
+     "**{tests_count} tests**, CI green"),
     # The roadmap promised the lexical model "would earn its place", which the ablation above
     # contradicts. Same fields as the METHOD paragraph, so the two cannot disagree again.
     ("README.md",

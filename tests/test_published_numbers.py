@@ -47,6 +47,8 @@ FIXTURE = {
     "xc_pot_naz_auc": "0.846", "xc_pot_naz_lo": "0.831", "xc_pot_naz_hi": "0.862",
     "xc_pot_naz_rec": "17.4%", "xc_naz_pot_auc": "0.656", "xc_naz_pot_lo": "0.637",
     "xc_naz_pot_hi": "0.675", "xc_naz_pot_rec": "4.4%",
+    "sweep_45_prec": "0.916", "sweep_45_rec": "0.959", "sweep_45_f1": "0.937",
+    "sweep_55_prec": "0.973", "sweep_55_rec": "0.887", "sweep_55_f1": "0.928",
     "xc_pot_naz_prec": "0.896", "xc_pot_naz_reca": "0.396", "xc_pot_naz_f1": "0.549",
     "xc_naz_pot_prec": "0.718", "xc_naz_pot_reca": "0.150", "xc_naz_pot_f1": "0.249",
 }
@@ -99,6 +101,23 @@ SAMPLES = [
      "  then ranks at chance across corpora (AUC 0.456, F1 0.021), and its strongest surviving",
      "  unrestricted version is measured and not shipped: it reaches F1 0.988 inside phishing_pot,\n"
      "  then ranks at chance across corpora (AUC 0.410, F1 0.020), and its strongest surviving"),
+    ("docs/index.html",
+     "hard_ham is the weakest slice at 8.57% (6 of 70, 95% CI 4.0% to 17.5%)",
+     "hard_ham is the weakest slice at 12.86% (9 of 70, 95% CI 6.9% to 22.7%)"),
+    ("docs/index.html", "<b>hard_ham 8.57%</b> (6 of 70)", "<b>hard_ham 12.86%</b> (9 of 70)"),
+    ("README.md", "**483 tests**, CI green", "**459 tests**, CI green"),
+    ("README.md",
+     "slice is still the weakest: 6 of 70 messages (8.57%) score above the malicious line",
+     "slice is still the weakest: 9 of 70 messages (12.86%) score above the malicious line"),
+    ("docs/index.html", "hard_ham 8.57% &middot; 6 of 70",
+     "hard_ham 12.86% &middot; 9 of 70"),
+    # The cutoff sweep rows, which cite their own source and had still drifted from it.
+    ("README.md", "| PhishScope (rules + fitted weights) | 0.942 | 0.971 |",
+     "| PhishScope (rules + fitted weights) | 0.943 | 0.972 |"),
+    ("README.md", "| 45 | 0.919 | 0.958 | 0.938 | `eval/results/sweep_test.csv` |",
+     "| 45 | 0.916 | 0.959 | 0.937 | `eval/results/sweep_test.csv` |"),
+    ("README.md", "| 55 | 0.973 | 0.889 | 0.929 | `eval/results/sweep_test.csv` |",
+     "| 55 | 0.973 | 0.887 | 0.928 | `eval/results/sweep_test.csv` |"),
     # The README's cross-corpus tables, which stated the pre-correction fit in seven cells.
     ("README.md",
      "| phishing_pot → Nazario | 0.896 | 0.269 | 0.413 | 0.851 [0.837, 0.865] |",

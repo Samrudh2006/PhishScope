@@ -1,16 +1,16 @@
 {
  "nazario_to_pot": {
-  "auc": 0.6561,
+  "auc": 0.6592,
   "codes": [
    {
     "code": "high_risk_link",
     "flips_side": true,
-    "shift_points": 2.8,
+    "shift_points": 3.1,
     "test_ham_rate": 0.0,
-    "test_phishing_rate": 0.207,
+    "test_phishing_rate": 0.19,
     "train_ham_rate": 0.0,
-    "train_phishing_rate": 0.684,
-    "weight": -1.288
+    "train_phishing_rate": 0.679,
+    "weight": -1.387
    },
    {
     "code": "credential_request",
@@ -20,7 +20,7 @@
     "test_phishing_rate": 0.028,
     "train_ham_rate": 0.0,
     "train_phishing_rate": 0.367,
-    "weight": 0.878
+    "weight": 0.918
    },
    {
     "code": "risky_url",
@@ -29,8 +29,8 @@
     "test_ham_rate": 0.0,
     "test_phishing_rate": 0.47,
     "train_ham_rate": 0.0,
-    "train_phishing_rate": 0.876,
-    "weight": 0.57
+    "train_phishing_rate": 0.873,
+    "weight": 0.59
    },
    {
     "code": "hidden_text",
@@ -40,17 +40,17 @@
     "test_phishing_rate": 0.365,
     "train_ham_rate": 0.0,
     "train_phishing_rate": 0.004,
-    "weight": -0.372
+    "weight": -0.378
    },
    {
     "code": "urgency_language",
     "flips_side": false,
-    "shift_points": -0.5,
+    "shift_points": -0.4,
     "test_ham_rate": 0.0,
     "test_phishing_rate": 0.042,
     "train_ham_rate": 0.0,
     "train_phishing_rate": 0.318,
-    "weight": 0.359
+    "weight": 0.337
    },
    {
     "code": "generic_greeting",
@@ -60,7 +60,7 @@
     "test_phishing_rate": 0.006,
     "train_ham_rate": 0.0,
     "train_phishing_rate": 0.081,
-    "weight": 0.58
+    "weight": 0.585
    },
    {
     "code": "link_only_body",
@@ -70,7 +70,7 @@
     "test_phishing_rate": 0.226,
     "train_ham_rate": 0.0,
     "train_phishing_rate": 0.043,
-    "weight": 0.243
+    "weight": 0.242
    },
    {
     "code": "reply_to_mismatch",
@@ -80,7 +80,7 @@
     "test_phishing_rate": 0.216,
     "train_ham_rate": 0.0,
     "train_phishing_rate": 0.034,
-    "weight": -0.22
+    "weight": -0.224
    },
    {
     "code": "reward_language",
@@ -90,7 +90,7 @@
     "test_phishing_rate": 0.476,
     "train_ham_rate": 0.0,
     "train_phishing_rate": 0.042,
-    "weight": 0.123
+    "weight": 0.124
    },
    {
     "code": "brand_in_body_offdomain",
@@ -100,7 +100,7 @@
     "test_phishing_rate": 0.009,
     "train_ham_rate": 0.0,
     "train_phishing_rate": 0.059,
-    "weight": -0.263
+    "weight": -0.326
    },
    {
     "code": "display_name_brand_spoof",
@@ -110,7 +110,7 @@
     "test_phishing_rate": 0.003,
     "train_ham_rate": 0.0,
     "train_phishing_rate": 0.035,
-    "weight": 0.516
+    "weight": 0.545
    },
    {
     "code": "fake_reply",
@@ -120,17 +120,7 @@
     "test_phishing_rate": 0.034,
     "train_ham_rate": 0.0,
     "train_phishing_rate": 0.006,
-    "weight": -0.568
-   },
-   {
-    "code": "multiple_risky_urls",
-    "flips_side": false,
-    "shift_points": -0.1,
-    "test_ham_rate": 0.0,
-    "test_phishing_rate": 0.127,
-    "train_ham_rate": 0.0,
-    "train_phishing_rate": 0.073,
-    "weight": -0.301
+    "weight": -0.499
    },
    {
     "code": "return_path_mismatch",
@@ -140,7 +130,7 @@
     "test_phishing_rate": 0.169,
     "train_ham_rate": 0.0,
     "train_phishing_rate": 0.241,
-    "weight": 0.288
+    "weight": 0.295
    },
    {
     "code": "threat_language",
@@ -150,7 +140,7 @@
     "test_phishing_rate": 0.085,
     "train_ham_rate": 0.0,
     "train_phishing_rate": 0.169,
-    "weight": -0.177
+    "weight": -0.176
    },
    {
     "code": "advance_fee_fraud",
@@ -180,7 +170,7 @@
     "test_phishing_rate": 0.004,
     "train_ham_rate": 0.0,
     "train_phishing_rate": 0.025,
-    "weight": 0.131
+    "weight": 0.127
    },
    {
     "code": "links_off_sender_domain",
@@ -190,7 +180,7 @@
     "test_phishing_rate": 0.056,
     "train_ham_rate": 0.0,
     "train_phishing_rate": 0.201,
-    "weight": -0.074
+    "weight": -0.075
    },
    {
     "code": "list_relay_exempt",
@@ -203,14 +193,24 @@
     "weight": 0.0
    },
    {
-    "code": "reply_to_freemail",
+    "code": "multiple_risky_urls",
     "flips_side": false,
     "shift_points": -0.0,
+    "test_ham_rate": 0.0,
+    "test_phishing_rate": 0.11,
+    "train_ham_rate": 0.0,
+    "train_phishing_rate": 0.068,
+    "weight": -0.218
+   },
+   {
+    "code": "reply_to_freemail",
+    "flips_side": false,
+    "shift_points": 0.0,
     "test_ham_rate": 0.0,
     "test_phishing_rate": 0.008,
     "train_ham_rate": 0.0,
     "train_phishing_rate": 0.004,
-    "weight": -0.051
+    "weight": 0.095
    },
    {
     "code": "subject_brand",
@@ -220,7 +220,7 @@
     "test_phishing_rate": 0.001,
     "train_ham_rate": 0.0,
     "train_phishing_rate": 0.024,
-    "weight": 0.029
+    "weight": 0.125
    },
    {
     "code": "subject_caps",
@@ -230,68 +230,68 @@
     "test_phishing_rate": 0.027,
     "train_ham_rate": 0.0,
     "train_phishing_rate": 0.033,
-    "weight": -0.07
+    "weight": -0.065
    }
   ],
   "operating_points": {
    "fpr_match_oracle": {
-    "f1": 0.2912,
-    "fn": 1408,
-    "fp": 116,
-    "precision": 0.7296,
-    "recall": 0.1819,
+    "f1": 0.2963,
+    "fn": 1402,
+    "fp": 113,
+    "precision": 0.7384,
+    "recall": 0.1854,
     "threshold": 49.0,
-    "tn": 1711,
-    "tp": 313
+    "tn": 1714,
+    "tp": 319
    },
    "fpr_target_1pct": {
-    "f1": 0.0941,
-    "fn": 1635,
-    "fp": 21,
-    "precision": 0.8037,
-    "recall": 0.05,
-    "threshold": 60.0,
-    "tn": 1806,
-    "tp": 86
+    "f1": 0.1084,
+    "fn": 1621,
+    "fp": 24,
+    "precision": 0.8065,
+    "recall": 0.0581,
+    "threshold": 61.0,
+    "tn": 1803,
+    "tp": 100
    },
    "quantile": {
-    "f1": 0.6748,
-    "fn": 648,
-    "fp": 386,
-    "precision": 0.7354,
-    "quantile": 0.611,
-    "recall": 0.6235,
+    "f1": 0.6694,
+    "fn": 651,
+    "fp": 406,
+    "precision": 0.7249,
+    "quantile": 0.612,
+    "recall": 0.6217,
     "threshold": 41.0,
-    "tn": 1441,
-    "tp": 1073
+    "tn": 1421,
+    "tp": 1070
    },
    "test_oracle": {
-    "f1": 0.7428,
-    "fn": 452,
+    "f1": 0.7468,
+    "fn": 441,
     "fp": 427,
-    "precision": 0.7482,
-    "recall": 0.7374,
+    "precision": 0.7499,
+    "recall": 0.7438,
     "threshold": 38.5,
     "tn": 1400,
-    "tp": 1269
+    "tp": 1280
    },
    "train_f1": {
-    "f1": 0.2488,
-    "fn": 1462,
-    "fp": 102,
-    "precision": 0.7175,
-    "recall": 0.1505,
+    "f1": 0.2707,
+    "fn": 1436,
+    "fp": 100,
+    "precision": 0.7403,
+    "recall": 0.1656,
     "threshold": 49.5,
-    "tn": 1725,
-    "tp": 259
+    "tn": 1727,
+    "tp": 285
    }
   },
-  "recall_at_fpr_1pct": 0.0442,
-  "recall_at_fpr_5pct": 0.1395,
+  "recall_at_fpr_1pct": 0.0581,
+  "recall_at_fpr_5pct": 0.1656,
   "score_median_test": 38.0,
   "score_median_train": 41.0,
   "test_rows": 3548,
-  "train_fpr": 0.0569,
+  "train_fpr": 0.0549,
   "train_rows": 7010,
   "train_threshold": 49.5
  },
@@ -302,7 +302,7 @@
    "risky_url"
   ],
   "nazario_to_pot": {
-   "auc": 0.4623,
+   "auc": 0.4661,
    "codes": [
     {
      "code": "credential_request",
@@ -322,7 +322,7 @@
      "test_phishing_rate": 0.042,
      "train_ham_rate": 0.0,
      "train_phishing_rate": 0.318,
-     "weight": 0.439
+     "weight": 0.438
     },
     {
      "code": "generic_greeting",
@@ -332,7 +332,7 @@
      "test_phishing_rate": 0.006,
      "train_ham_rate": 0.0,
      "train_phishing_rate": 0.081,
-     "weight": 0.834
+     "weight": 0.837
     },
     {
      "code": "hidden_text",
@@ -342,7 +342,7 @@
      "test_phishing_rate": 0.365,
      "train_ham_rate": 0.0,
      "train_phishing_rate": 0.004,
-     "weight": -0.099
+     "weight": -0.1
     },
     {
      "code": "reply_to_mismatch",
@@ -352,7 +352,7 @@
      "test_phishing_rate": 0.216,
      "train_ham_rate": 0.0,
      "train_phishing_rate": 0.034,
-     "weight": -0.219
+     "weight": -0.218
     },
     {
      "code": "display_name_brand_spoof",
@@ -362,7 +362,7 @@
      "test_phishing_rate": 0.003,
      "train_ham_rate": 0.0,
      "train_phishing_rate": 0.035,
-     "weight": 0.538
+     "weight": 0.539
     },
     {
      "code": "fake_reply",
@@ -372,7 +372,7 @@
      "test_phishing_rate": 0.034,
      "train_ham_rate": 0.0,
      "train_phishing_rate": 0.006,
-     "weight": -0.641
+     "weight": -0.643
     },
     {
      "code": "link_only_body",
@@ -382,7 +382,7 @@
      "test_phishing_rate": 0.226,
      "train_ham_rate": 0.0,
      "train_phishing_rate": 0.043,
-     "weight": 0.151
+     "weight": 0.152
     },
     {
      "code": "links_off_sender_domain",
@@ -392,7 +392,7 @@
      "test_phishing_rate": 0.056,
      "train_ham_rate": 0.0,
      "train_phishing_rate": 0.201,
-     "weight": -0.092
+     "weight": -0.093
     },
     {
      "code": "return_path_mismatch",
@@ -412,7 +412,7 @@
      "test_phishing_rate": 0.085,
      "train_ham_rate": 0.0,
      "train_phishing_rate": 0.169,
-     "weight": 0.168
+     "weight": 0.172
     },
     {
      "code": "advance_fee_fraud",
@@ -432,7 +432,7 @@
      "test_phishing_rate": 0.009,
      "train_ham_rate": 0.0,
      "train_phishing_rate": 0.059,
-     "weight": -0.202
+     "weight": -0.201
     },
     {
      "code": "bulk_marketing",
@@ -452,7 +452,7 @@
      "test_phishing_rate": 0.004,
      "train_ham_rate": 0.0,
      "train_phishing_rate": 0.025,
-     "weight": 0.199
+     "weight": 0.197
     },
     {
      "code": "list_relay_exempt",
@@ -469,10 +469,10 @@
      "flips_side": false,
      "shift_points": 0.0,
      "test_ham_rate": 0.0,
-     "test_phishing_rate": 0.127,
+     "test_phishing_rate": 0.11,
      "train_ham_rate": 0.0,
-     "train_phishing_rate": 0.073,
-     "weight": 0.035
+     "train_phishing_rate": 0.068,
+     "weight": 0.055
     },
     {
      "code": "reply_to_freemail",
@@ -492,7 +492,7 @@
      "test_phishing_rate": 0.001,
      "train_ham_rate": 0.0,
      "train_phishing_rate": 0.024,
-     "weight": 0.16
+     "weight": 0.156
     },
     {
      "code": "subject_caps",
@@ -502,40 +502,40 @@
      "test_phishing_rate": 0.027,
      "train_ham_rate": 0.0,
      "train_phishing_rate": 0.033,
-     "weight": -0.05
+     "weight": -0.051
     }
    ],
    "operating_points": {
     "fpr_match_oracle": {
-     "f1": 0.3057,
-     "fn": 1345,
-     "fp": 363,
-     "precision": 0.5088,
-     "recall": 0.2185,
+     "f1": 0.3049,
+     "fn": 1344,
+     "fp": 375,
+     "precision": 0.5013,
+     "recall": 0.2191,
      "threshold": 47.0,
-     "tn": 1464,
-     "tp": 376
+     "tn": 1452,
+     "tp": 377
     },
     "fpr_target_1pct": {
-     "f1": 0.0825,
-     "fn": 1646,
+     "f1": 0.0719,
+     "fn": 1656,
      "fp": 23,
-     "precision": 0.7653,
-     "recall": 0.0436,
+     "precision": 0.7386,
+     "recall": 0.0378,
      "threshold": 56.0,
      "tn": 1804,
-     "tp": 75
+     "tp": 65
     },
     "quantile": {
-     "f1": 0.5414,
-     "fn": 481,
+     "f1": 0.5433,
+     "fn": 475,
      "fp": 1620,
-     "precision": 0.4336,
-     "quantile": 0.697,
-     "recall": 0.7205,
+     "precision": 0.4348,
+     "quantile": 0.696,
+     "recall": 0.724,
      "threshold": 44.0,
      "tn": 207,
-     "tp": 1240
+     "tp": 1246
     },
     "test_oracle": {
      "f1": 0.6535,
@@ -558,17 +558,17 @@
      "tp": 200
     }
    },
-   "recall_at_fpr_1pct": 0.0436,
-   "recall_at_fpr_5pct": 0.0866,
+   "recall_at_fpr_1pct": 0.0378,
+   "recall_at_fpr_5pct": 0.0872,
    "score_median_test": 44.0,
    "score_median_train": 44.0,
    "test_rows": 3548,
-   "train_fpr": 0.0772,
+   "train_fpr": 0.0779,
    "train_rows": 7010,
    "train_threshold": 48.5
   },
   "pot_to_nazario": {
-   "auc": 0.6287,
+   "auc": 0.6407,
    "codes": [
     {
      "code": "spf_fail",
@@ -578,7 +578,7 @@
      "test_phishing_rate": 0.0,
      "train_ham_rate": 0.0,
      "train_phishing_rate": 0.352,
-     "weight": 1.166
+     "weight": 1.163
     },
     {
      "code": "hidden_text",
@@ -588,7 +588,7 @@
      "test_phishing_rate": 0.008,
      "train_ham_rate": 0.0,
      "train_phishing_rate": 0.333,
-     "weight": 0.886
+     "weight": 0.892
     },
     {
      "code": "compauth_fail",
@@ -598,7 +598,7 @@
      "test_phishing_rate": 0.0,
      "train_ham_rate": 0.0,
      "train_phishing_rate": 0.207,
-     "weight": 0.865
+     "weight": 0.868
     },
     {
      "code": "dmarc_pass",
@@ -608,27 +608,27 @@
      "test_phishing_rate": 0.0,
      "train_ham_rate": 0.0,
      "train_phishing_rate": 0.218,
-     "weight": -0.789
+     "weight": -0.792
     },
     {
      "code": "urgency_language",
      "flips_side": false,
-     "shift_points": -0.7,
+     "shift_points": -0.6,
      "test_ham_rate": 0.0,
      "test_phishing_rate": 0.317,
      "train_ham_rate": 0.0,
      "train_phishing_rate": 0.045,
-     "weight": -0.529
+     "weight": -0.512
     },
     {
      "code": "credential_request",
      "flips_side": false,
-     "shift_points": 0.4,
+     "shift_points": 0.5,
      "test_ham_rate": 0.0,
      "test_phishing_rate": 0.336,
      "train_ham_rate": 0.0,
      "train_phishing_rate": 0.026,
-     "weight": 0.317
+     "weight": 0.348
     },
     {
      "code": "dkim_fail",
@@ -638,7 +638,7 @@
      "test_phishing_rate": 0.0,
      "train_ham_rate": 0.0,
      "train_phishing_rate": 0.094,
-     "weight": 0.364
+     "weight": 0.382
     },
     {
      "code": "generic_greeting",
@@ -648,7 +648,7 @@
      "test_phishing_rate": 0.089,
      "train_ham_rate": 0.0,
      "train_phishing_rate": 0.011,
-     "weight": -0.613
+     "weight": -0.639
     },
     {
      "code": "spf_unaligned",
@@ -658,7 +658,7 @@
      "test_phishing_rate": 0.0,
      "train_ham_rate": 0.0,
      "train_phishing_rate": 0.055,
-     "weight": 0.833
+     "weight": 0.82
     },
     {
      "code": "dkim_unaligned",
@@ -668,7 +668,7 @@
      "test_phishing_rate": 0.0,
      "train_ham_rate": 0.0,
      "train_phishing_rate": 0.088,
-     "weight": 0.217
+     "weight": 0.242
     },
     {
      "code": "link_only_body",
@@ -678,7 +678,7 @@
      "test_phishing_rate": 0.031,
      "train_ham_rate": 0.0,
      "train_phishing_rate": 0.23,
-     "weight": 0.126
+     "weight": 0.155
     },
     {
      "code": "links_off_sender_domain",
@@ -688,7 +688,7 @@
      "test_phishing_rate": 0.174,
      "train_ham_rate": 0.0,
      "train_phishing_rate": 0.05,
-     "weight": 0.17
+     "weight": 0.173
     },
     {
      "code": "return_path_mismatch",
@@ -698,7 +698,7 @@
      "test_phishing_rate": 0.24,
      "train_ham_rate": 0.0,
      "train_phishing_rate": 0.182,
-     "weight": 0.204
+     "weight": 0.263
     },
     {
      "code": "spf_neutral",
@@ -708,7 +708,7 @@
      "test_phishing_rate": 0.0,
      "train_ham_rate": 0.0,
      "train_phishing_rate": 0.012,
-     "weight": 1.139
+     "weight": 1.125
     },
     {
      "code": "spf_softfail",
@@ -718,7 +718,7 @@
      "test_phishing_rate": 0.0,
      "train_ham_rate": 0.0,
      "train_phishing_rate": 0.029,
-     "weight": 0.999
+     "weight": 0.985
     },
     {
      "code": "threat_language",
@@ -728,7 +728,7 @@
      "test_phishing_rate": 0.173,
      "train_ham_rate": 0.0,
      "train_phishing_rate": 0.1,
-     "weight": 0.181
+     "weight": 0.182
     },
     {
      "code": "advance_fee_fraud",
@@ -748,7 +748,7 @@
      "test_phishing_rate": 0.045,
      "train_ham_rate": 0.0,
      "train_phishing_rate": 0.009,
-     "weight": -0.091
+     "weight": -0.102
     },
     {
      "code": "bulk_marketing",
@@ -768,7 +768,7 @@
      "test_phishing_rate": 0.0,
      "train_ham_rate": 0.0,
      "train_phishing_rate": 0.026,
-     "weight": 0.343
+     "weight": 0.331
     },
     {
      "code": "fake_reply",
@@ -778,7 +778,7 @@
      "test_phishing_rate": 0.008,
      "train_ham_rate": 0.0,
      "train_phishing_rate": 0.024,
-     "weight": -0.622
+     "weight": -0.608
     },
     {
      "code": "list_relay_exempt",
@@ -795,10 +795,10 @@
      "flips_side": false,
      "shift_points": -0.0,
      "test_ham_rate": 0.0,
-     "test_phishing_rate": 0.095,
+     "test_phishing_rate": 0.093,
      "train_ham_rate": 0.0,
-     "train_phishing_rate": 0.129,
-     "weight": 0.116
+     "train_phishing_rate": 0.106,
+     "weight": 0.011
     },
     {
      "code": "reply_to_freemail",
@@ -808,7 +808,7 @@
      "test_phishing_rate": 0.005,
      "train_ham_rate": 0.0,
      "train_phishing_rate": 0.009,
-     "weight": 0.064
+     "weight": 0.069
     },
     {
      "code": "reply_to_mismatch",
@@ -818,7 +818,7 @@
      "test_phishing_rate": 0.031,
      "train_ham_rate": 0.0,
      "train_phishing_rate": 0.2,
-     "weight": 0.019
+     "weight": 0.001
     },
     {
      "code": "stale_signature",
@@ -828,7 +828,7 @@
      "test_phishing_rate": 0.0,
      "train_ham_rate": 0.0,
      "train_phishing_rate": 0.083,
-     "weight": 0.005
+     "weight": 0.003
     },
     {
      "code": "subject_caps",
@@ -838,74 +838,74 @@
      "test_phishing_rate": 0.021,
      "train_ham_rate": 0.0,
      "train_phishing_rate": 0.029,
-     "weight": -0.411
+     "weight": -0.423
     }
    ],
    "operating_points": {
     "fpr_match_oracle": {
-     "f1": 0.2683,
-     "fn": 1159,
-     "fp": 8,
-     "precision": 0.964,
-     "recall": 0.1559,
-     "threshold": 51.0,
-     "tn": 1819,
-     "tp": 214
+     "f1": 0.3331,
+     "fn": 1096,
+     "fp": 13,
+     "precision": 0.9552,
+     "recall": 0.2017,
+     "threshold": 49.0,
+     "tn": 1814,
+     "tp": 277
     },
     "fpr_target_1pct": {
-     "f1": 0.3474,
-     "fn": 1077,
-     "fp": 35,
-     "precision": 0.8943,
-     "recall": 0.2156,
+     "f1": 0.4693,
+     "fn": 930,
+     "fp": 72,
+     "precision": 0.8602,
+     "recall": 0.3227,
      "threshold": 47.0,
-     "tn": 1792,
-     "tp": 296
+     "tn": 1755,
+     "tp": 443
     },
     "quantile": {
-     "f1": 0.549,
-     "fn": 262,
-     "fp": 1563,
-     "precision": 0.4155,
-     "quantile": 0.553,
-     "recall": 0.8092,
+     "f1": 0.5509,
+     "fn": 260,
+     "fp": 1555,
+     "precision": 0.4172,
+     "quantile": 0.554,
+     "recall": 0.8106,
      "threshold": 41.0,
-     "tn": 264,
-     "tp": 1111
+     "tn": 272,
+     "tp": 1113
     },
     "test_oracle": {
-     "f1": 0.6014,
-     "fn": 1,
-     "fp": 1818,
-     "precision": 0.4301,
-     "recall": 0.9993,
-     "threshold": 22.5,
-     "tn": 9,
-     "tp": 1372
+     "f1": 0.6011,
+     "fn": 0,
+     "fp": 1822,
+     "precision": 0.4297,
+     "recall": 1.0,
+     "threshold": 21.5,
+     "tn": 5,
+     "tp": 1373
     },
     "train_f1": {
-     "f1": 0.2802,
-     "fn": 1148,
-     "fp": 8,
-     "precision": 0.9657,
-     "recall": 0.1639,
+     "f1": 0.3109,
+     "fn": 1119,
+     "fp": 7,
+     "precision": 0.9732,
+     "recall": 0.185,
      "threshold": 49.5,
-     "tn": 1819,
-     "tp": 225
+     "tn": 1820,
+     "tp": 254
     }
    },
-   "recall_at_fpr_1pct": 0.2003,
-   "recall_at_fpr_5pct": 0.3379,
+   "recall_at_fpr_1pct": 0.3227,
+   "recall_at_fpr_5pct": 0.394,
    "score_median_test": 41.0,
    "score_median_train": 43.0,
    "test_rows": 3200,
-   "train_fpr": 0.0041,
+   "train_fpr": 0.0065,
    "train_rows": 8407,
    "train_threshold": 49.5
   }
  },
  "pot_to_nazario": {
-  "auc": 0.8463,
+  "auc": 0.8642,
   "codes": [
    {
     "code": "reward_language",
@@ -915,7 +915,17 @@
     "test_phishing_rate": 0.063,
     "train_ham_rate": 0.0,
     "train_phishing_rate": 0.524,
-    "weight": 1.041
+    "weight": 1.034
+   },
+   {
+    "code": "hidden_text",
+    "flips_side": false,
+    "shift_points": -1.6,
+    "test_ham_rate": 0.0,
+    "test_phishing_rate": 0.008,
+    "train_ham_rate": 0.0,
+    "train_phishing_rate": 0.333,
+    "weight": 1.055
    },
    {
     "code": "spf_fail",
@@ -925,27 +935,17 @@
     "test_phishing_rate": 0.0,
     "train_ham_rate": 0.0,
     "train_phishing_rate": 0.352,
-    "weight": 1.011
+    "weight": 0.991
    },
    {
-    "code": "hidden_text",
-    "flips_side": false,
-    "shift_points": -1.5,
+    "code": "high_risk_link",
+    "flips_side": true,
+    "shift_points": -1.4,
     "test_ham_rate": 0.0,
-    "test_phishing_rate": 0.008,
+    "test_phishing_rate": 0.645,
     "train_ham_rate": 0.0,
-    "train_phishing_rate": 0.333,
-    "weight": 1.035
-   },
-   {
-    "code": "urgency_language",
-    "flips_side": false,
-    "shift_points": -1.0,
-    "test_ham_rate": 0.0,
-    "test_phishing_rate": 0.317,
-    "train_ham_rate": 0.0,
-    "train_phishing_rate": 0.045,
-    "weight": -0.789
+    "train_phishing_rate": 0.179,
+    "weight": -0.678
    },
    {
     "code": "compauth_fail",
@@ -955,7 +955,7 @@
     "test_phishing_rate": 0.0,
     "train_ham_rate": 0.0,
     "train_phishing_rate": 0.207,
-    "weight": 0.973
+    "weight": 0.98
    },
    {
     "code": "dmarc_pass",
@@ -965,37 +965,37 @@
     "test_phishing_rate": 0.0,
     "train_ham_rate": 0.0,
     "train_phishing_rate": 0.218,
-    "weight": -0.881
+    "weight": -0.91
    },
    {
-    "code": "high_risk_link",
-    "flips_side": true,
-    "shift_points": -0.7,
+    "code": "urgency_language",
+    "flips_side": false,
+    "shift_points": -0.9,
     "test_ham_rate": 0.0,
-    "test_phishing_rate": 0.653,
+    "test_phishing_rate": 0.317,
     "train_ham_rate": 0.0,
-    "train_phishing_rate": 0.202,
-    "weight": -0.363
+    "train_phishing_rate": 0.045,
+    "weight": -0.74
    },
    {
     "code": "credential_request",
     "flips_side": false,
-    "shift_points": 0.6,
+    "shift_points": 0.7,
     "test_ham_rate": 0.0,
     "test_phishing_rate": 0.336,
     "train_ham_rate": 0.0,
     "train_phishing_rate": 0.026,
-    "weight": 0.433
+    "weight": 0.483
    },
    {
     "code": "risky_url",
     "flips_side": true,
-    "shift_points": 0.5,
+    "shift_points": 0.7,
     "test_ham_rate": 0.0,
-    "test_phishing_rate": 0.871,
+    "test_phishing_rate": 0.865,
     "train_ham_rate": 0.0,
     "train_phishing_rate": 0.401,
-    "weight": 0.244
+    "weight": 0.323
    },
    {
     "code": "link_only_body",
@@ -1005,7 +1005,7 @@
     "test_phishing_rate": 0.031,
     "train_ham_rate": 0.0,
     "train_phishing_rate": 0.23,
-    "weight": 0.328
+    "weight": 0.337
    },
    {
     "code": "generic_greeting",
@@ -1015,7 +1015,7 @@
     "test_phishing_rate": 0.089,
     "train_ham_rate": 0.0,
     "train_phishing_rate": 0.011,
-    "weight": -0.531
+    "weight": -0.605
    },
    {
     "code": "spf_softfail",
@@ -1025,7 +1025,7 @@
     "test_phishing_rate": 0.0,
     "train_ham_rate": 0.0,
     "train_phishing_rate": 0.029,
-    "weight": 1.303
+    "weight": 1.241
    },
    {
     "code": "spf_unaligned",
@@ -1035,7 +1035,7 @@
     "test_phishing_rate": 0.0,
     "train_ham_rate": 0.0,
     "train_phishing_rate": 0.055,
-    "weight": 0.85
+    "weight": 0.79
    },
    {
     "code": "dkim_fail",
@@ -1045,7 +1045,7 @@
     "test_phishing_rate": 0.0,
     "train_ham_rate": 0.0,
     "train_phishing_rate": 0.094,
-    "weight": 0.274
+    "weight": 0.245
    },
    {
     "code": "links_off_sender_domain",
@@ -1055,7 +1055,7 @@
     "test_phishing_rate": 0.174,
     "train_ham_rate": 0.0,
     "train_phishing_rate": 0.05,
-    "weight": 0.165
+    "weight": 0.128
    },
    {
     "code": "reply_to_mismatch",
@@ -1065,7 +1065,7 @@
     "test_phishing_rate": 0.031,
     "train_ham_rate": 0.0,
     "train_phishing_rate": 0.2,
-    "weight": 0.11
+    "weight": 0.077
    },
    {
     "code": "return_path_mismatch",
@@ -1075,7 +1075,7 @@
     "test_phishing_rate": 0.24,
     "train_ham_rate": 0.0,
     "train_phishing_rate": 0.182,
-    "weight": 0.333
+    "weight": 0.397
    },
    {
     "code": "spf_neutral",
@@ -1085,7 +1085,7 @@
     "test_phishing_rate": 0.0,
     "train_ham_rate": 0.0,
     "train_phishing_rate": 0.012,
-    "weight": 1.184
+    "weight": 1.135
    },
    {
     "code": "advance_fee_fraud",
@@ -1105,7 +1105,7 @@
     "test_phishing_rate": 0.045,
     "train_ham_rate": 0.0,
     "train_phishing_rate": 0.009,
-    "weight": -0.086
+    "weight": -0.174
    },
    {
     "code": "bulk_marketing",
@@ -1125,7 +1125,7 @@
     "test_phishing_rate": 0.0,
     "train_ham_rate": 0.0,
     "train_phishing_rate": 0.088,
-    "weight": 0.014
+    "weight": 0.018
    },
    {
     "code": "dmarc_fail",
@@ -1135,7 +1135,7 @@
     "test_phishing_rate": 0.0,
     "train_ham_rate": 0.0,
     "train_phishing_rate": 0.026,
-    "weight": 0.39
+    "weight": 0.385
    },
    {
     "code": "fake_reply",
@@ -1145,7 +1145,7 @@
     "test_phishing_rate": 0.008,
     "train_ham_rate": 0.0,
     "train_phishing_rate": 0.024,
-    "weight": -0.567
+    "weight": -0.536
    },
    {
     "code": "list_relay_exempt",
@@ -1162,10 +1162,10 @@
     "flips_side": false,
     "shift_points": 0.0,
     "test_ham_rate": 0.0,
-    "test_phishing_rate": 0.095,
+    "test_phishing_rate": 0.093,
     "train_ham_rate": 0.0,
-    "train_phishing_rate": 0.129,
-    "weight": -0.026
+    "train_phishing_rate": 0.106,
+    "weight": -0.082
    },
    {
     "code": "reply_to_freemail",
@@ -1175,7 +1175,7 @@
     "test_phishing_rate": 0.005,
     "train_ham_rate": 0.0,
     "train_phishing_rate": 0.009,
-    "weight": -0.156
+    "weight": -0.114
    },
    {
     "code": "stale_signature",
@@ -1195,7 +1195,7 @@
     "test_phishing_rate": 0.021,
     "train_ham_rate": 0.0,
     "train_phishing_rate": 0.029,
-    "weight": -0.66
+    "weight": -0.688
    },
    {
     "code": "threat_language",
@@ -1205,70 +1205,70 @@
     "test_phishing_rate": 0.173,
     "train_ham_rate": 0.0,
     "train_phishing_rate": 0.1,
-    "weight": -0.136
+    "weight": -0.133
    }
   ],
   "operating_points": {
    "fpr_match_oracle": {
-    "f1": 0.5686,
-    "fn": 801,
-    "fp": 67,
-    "precision": 0.8951,
-    "recall": 0.4166,
-    "threshold": 48.0,
-    "tn": 1760,
-    "tp": 572
+    "f1": 0.5856,
+    "fn": 778,
+    "fp": 64,
+    "precision": 0.9029,
+    "recall": 0.4334,
+    "threshold": 49.0,
+    "tn": 1763,
+    "tp": 595
    },
    "fpr_target_1pct": {
-    "f1": 0.3289,
-    "fn": 1098,
-    "fp": 24,
-    "precision": 0.9197,
-    "recall": 0.2003,
+    "f1": 0.3624,
+    "fn": 1065,
+    "fp": 19,
+    "precision": 0.9419,
+    "recall": 0.2243,
     "threshold": 58.0,
-    "tn": 1803,
-    "tp": 275
+    "tn": 1808,
+    "tp": 308
    },
    "quantile": {
-    "f1": 0.7826,
+    "f1": 0.7865,
     "fn": 192,
-    "fp": 464,
-    "precision": 0.7179,
-    "quantile": 0.489,
+    "fp": 449,
+    "precision": 0.7245,
+    "quantile": 0.492,
     "recall": 0.8602,
-    "threshold": 33.0,
-    "tn": 1363,
+    "threshold": 34.0,
+    "tn": 1378,
     "tp": 1181
    },
    "test_oracle": {
-    "f1": 0.7878,
-    "fn": 228,
-    "fp": 389,
-    "precision": 0.7464,
-    "recall": 0.8339,
-    "threshold": 35.5,
-    "tn": 1438,
-    "tp": 1145
+    "f1": 0.816,
+    "fn": 282,
+    "fp": 210,
+    "precision": 0.8386,
+    "recall": 0.7946,
+    "threshold": 38.5,
+    "tn": 1617,
+    "tp": 1091
    },
    "train_f1": {
-    "f1": 0.5495,
-    "fn": 829,
-    "fp": 63,
-    "precision": 0.8962,
-    "recall": 0.3962,
-    "threshold": 48.5,
-    "tn": 1764,
-    "tp": 544
+    "f1": 0.5733,
+    "fn": 798,
+    "fp": 58,
+    "precision": 0.9084,
+    "recall": 0.4188,
+    "threshold": 49.5,
+    "tn": 1769,
+    "tp": 575
    }
   },
-  "recall_at_fpr_1pct": 0.1741,
-  "recall_at_fpr_5pct": 0.5623,
-  "score_median_test": 35.0,
-  "score_median_train": 53.0,
+  "recall_at_fpr_1pct": 0.2243,
+  "recall_at_fpr_5pct": 0.6322,
+  "score_median_test": 34.0,
+  "score_median_train": 54.0,
   "test_rows": 3200,
-  "train_fpr": 0.0353,
+  "train_fpr": 0.0329,
   "train_rows": 8407,
-  "train_threshold": 48.5
+  "train_threshold": 49.5
  },
  "task": "is the cross-corpus loss calibration or ranking, and which codes carry it"
 }

@@ -25,7 +25,7 @@
     "price": "0",
     "priceCurrency": "USD"
   },
-  "description": "PhishScope is an open source phishing email analyzer for .eml phishing triage. It checks the SPF, DKIM and DMARC results recorded in the message, extracts and scores URLs and attachments, and returns an explainable phishing verdict from 0 to 100 with every point attached to named evidence. Measured on a held-out split of 5,112 real messages at the shipped cutoff of 51: precision 0.967, recall 0.919, F1 0.942, ROC AUC 0.971, ham false positives 0.95%. Limits: it flags 1.05% of held-out 2024-2026 mailing-list mail, and it is not a spam filter.",
+  "description": "PhishScope is an open source phishing email analyzer for .eml phishing triage. It checks the SPF, DKIM and DMARC results recorded in the message, extracts and scores URLs and attachments, and returns an explainable phishing verdict from 0 to 100 with every point attached to named evidence. Measured on a held-out split of 5,112 real messages at the shipped cutoff of 51: precision 0.968, recall 0.918, F1 0.942, ROC AUC 0.972, ham false positives 0.81%. Limits: it flags 1.05% of held-out 2024-2026 mailing-list mail, and it is not a spam filter.",
   "featureList": [
     "SPF, DKIM and DMARC header authentication checks with alignment",
     "URL extraction and per-link risk scoring",
@@ -84,20 +84,20 @@
     
     <tbody>
       <tr><th>Messages</th><td>5,112 (3,094 phishing, 1,475 ham, 543 spam)</td></tr>
-      <tr><th>Precision</th><td>0.967</td></tr>
-      <tr><th>Recall</th><td>0.919</td></tr>
+      <tr><th>Precision</th><td>0.968</td></tr>
+      <tr><th>Recall</th><td>0.918</td></tr>
       <tr><th>F1</th><td>0.942</td></tr>
-      <tr><th>Accuracy</th><td>0.931</td></tr>
-      <tr><th>ROC AUC</th><td>0.971</td></tr>
-      <tr><th>Ham false positives</th><td>0.95% (14 of 1,475)</td></tr>
-      <tr><th>Spam caught at the phishing cutoff</th><td>15.47%</td></tr>
+      <tr><th>Accuracy</th><td>0.932</td></tr>
+      <tr><th>ROC AUC</th><td>0.972</td></tr>
+      <tr><th>Ham false positives</th><td>0.81% (12 of 1,475)</td></tr>
+      <tr><th>Spam caught at the phishing cutoff</th><td>15.10%</td></tr>
     </tbody>
   </table></div>
 
   <p class="tcap">Every slice in the held-out split, with its 95% interval (Wilson)</p><div class="tscroll"><table>
     
     <thead><tr><th>Source</th><th>Messages</th><th>Phishing</th><th>Recall [95% CI]</th><th>Ham flagged [95% CI]</th></tr></thead>
-    <tbody><tr><td>phishing_pot</td><td>1,721</td><td>1,721</td><td>0.950 [0.939&ndash;0.959]</td><td>&mdash;</td></tr><tr><td>nazario_0</td><td>91</td><td>91</td><td>0.857 [0.771&ndash;0.915]</td><td>&mdash;</td></tr><tr><td>nazario_1</td><td>124</td><td>124</td><td>0.847 [0.773&ndash;0.900]</td><td>&mdash;</td></tr><tr><td>nazario_2</td><td>457</td><td>457</td><td>0.829 [0.792&ndash;0.861]</td><td>&mdash;</td></tr><tr><td>nazario_3</td><td>693</td><td>693</td><td>0.925 [0.903&ndash;0.942]</td><td>&mdash;</td></tr><tr><td>nazario_2005</td><td>8</td><td>8</td><td>0.500 [0.215&ndash;0.785]</td><td>&mdash;</td></tr><tr><td>spamassassin_easy_ham</td><td>751</td><td>0</td><td>&mdash;</td><td>0.67% [0.28&ndash;1.55%]</td></tr><tr><td>spamassassin_easy_ham_2</td><td>463</td><td>0</td><td>&mdash;</td><td>0.22% [0.04&ndash;1.21%]</td></tr><tr><td>spamassassin_hard_ham</td><td>70</td><td>0</td><td>&mdash;</td><td>8.57% [3.99&ndash;17.47%]</td></tr><tr><td>modern_ham</td><td>191</td><td>0</td><td>&mdash;</td><td>1.05% [0.29&ndash;3.74%]</td></tr><tr><td>spamassassin_spam</td><td>145</td><td>0</td><td>&mdash;</td><td>15.86% [10.81&ndash;22.68%]</td></tr><tr><td>spamassassin_spam_2</td><td>398</td><td>0</td><td>&mdash;</td><td>15.33% [12.12&ndash;19.20%]</td></tr></tbody>
+    <tbody><tr><td>phishing_pot</td><td>1,721</td><td>1,721</td><td>0.951 [0.940&ndash;0.960]</td><td>&mdash;</td></tr><tr><td>nazario_0</td><td>91</td><td>91</td><td>0.824 [0.733&ndash;0.889]</td><td>&mdash;</td></tr><tr><td>nazario_1</td><td>124</td><td>124</td><td>0.855 [0.782&ndash;0.906]</td><td>&mdash;</td></tr><tr><td>nazario_2</td><td>457</td><td>457</td><td>0.827 [0.790&ndash;0.859]</td><td>&mdash;</td></tr><tr><td>nazario_3</td><td>693</td><td>693</td><td>0.925 [0.903&ndash;0.942]</td><td>&mdash;</td></tr><tr><td>nazario_2005</td><td>8</td><td>8</td><td>0.500 [0.215&ndash;0.785]</td><td>&mdash;</td></tr><tr><td>spamassassin_easy_ham</td><td>751</td><td>0</td><td>&mdash;</td><td>0.53% [0.21&ndash;1.36%]</td></tr><tr><td>spamassassin_easy_ham_2</td><td>463</td><td>0</td><td>&mdash;</td><td>0.22% [0.04&ndash;1.21%]</td></tr><tr><td>spamassassin_hard_ham</td><td>70</td><td>0</td><td>&mdash;</td><td>7.14% [3.09&ndash;15.66%]</td></tr><tr><td>modern_ham</td><td>191</td><td>0</td><td>&mdash;</td><td>1.05% [0.29&ndash;3.74%]</td></tr><tr><td>spamassassin_spam</td><td>145</td><td>0</td><td>&mdash;</td><td>15.86% [10.81&ndash;22.68%]</td></tr><tr><td>spamassassin_spam_2</td><td>398</td><td>0</td><td>&mdash;</td><td>14.82% [11.67&ndash;18.65%]</td></tr></tbody>
   </table></div>
   <p class="note">The interval is part of the measurement, not a decoration on it. The smallest slice
   is nazario_2005 at 8 messages: its recall of 0.500 is
@@ -110,8 +110,8 @@
     
     <thead><tr><th>Direction</th><th>Precision</th><th>Recall</th><th>F1</th><th>ROC AUC</th><th>ROC AUC [95% CI]</th></tr></thead>
     <tbody>
-      <tr><td>phishing_pot &rarr; Nazario</td><td>0.896</td><td>0.396</td><td>0.549</td><td>0.846</td><td>0.831&ndash;0.862</td></tr>
-      <tr><td>Nazario &rarr; phishing_pot</td><td>0.718</td><td>0.150</td><td>0.249</td><td>0.656</td><td>0.637&ndash;0.675</td></tr>
+      <tr><td>phishing_pot &rarr; Nazario</td><td>0.908</td><td>0.419</td><td>0.573</td><td>0.864</td><td>0.850&ndash;0.879</td></tr>
+      <tr><td>Nazario &rarr; phishing_pot</td><td>0.740</td><td>0.166</td><td>0.271</td><td>0.659</td><td>0.641&ndash;0.678</td></tr>
     </tbody>
   </table></div>
   <p class="note">The intervals are a bootstrap of the test set (2,000 resamples, seeded in
@@ -139,7 +139,7 @@
     <thead><tr><th>Messages</th><th>Median</th><th>95th percentile</th><th>Slowest</th><th>Runtime</th></tr></thead>
     <tbody>
       <tr><td>92</td><td>1.49 ms</td><td>3.2 ms</td><td>8.32 ms</td><td>CPython, machine that built the capture</td></tr>
-      <tr><td>5,112</td><td>2.04 ms</td><td>21.46 ms</td><td>102.2 ms</td><td>CPython, whole held-out split</td></tr>
+      <tr><td>5,112</td><td>2.34 ms</td><td>20.62 ms</td><td>101.37 ms</td><td>CPython, whole held-out split</td></tr>
     </tbody>
   </table></div>
   <p class="note">The tool also has to keep saying the true thing, not only stop saying false ones: two real held-out
@@ -185,7 +185,7 @@
   10,000 links had
   7,589 analysed and
   2,411 never read. That is a limit of the tool, measured
-  in <code>eval/results/url_cost.json</code>, not a property of the mail it is given. The second row is the population the metrics above are quoted on, not a demo set: 5,112 held-out messages with a median of 2.04 ms, a 95th percentile of 21.46 ms (p99 23.0 ms) and a slowest message of 102.2 ms, so the tail is about 10.5 times the median. A median alone would hide that. The analyser times itself with <code>perf_counter</code> around the whole analysis, so every scored message carries its own cost; these are the 92 real messages in the committed console capture. The console runs the same engine under WebAssembly, which is slower, so treat this as a floor rather than as the console's speed: the console prints its own number after each scan, in the tab it ran in.</p>
+  in <code>eval/results/url_cost.json</code>, not a property of the mail it is given. The second row is the population the metrics above are quoted on, not a demo set: 5,112 held-out messages with a median of 2.34 ms, a 95th percentile of 20.62 ms (p99 23.35 ms) and a slowest message of 101.37 ms, so the tail is about 8.8 times the median. A median alone would hide that. The analyser times itself with <code>perf_counter</code> around the whole analysis, so every scored message carries its own cost; these are the 92 real messages in the committed console capture. The console runs the same engine under WebAssembly, which is slower, so treat this as a floor rather than as the console's speed: the console prints its own number after each scan, in the tab it ran in.</p>
 
   <p class="tcap">Campaigns found in real mail, computed from each message's own evidence</p><div class="tscroll"><table>
     
@@ -233,8 +233,8 @@
   sorted by id before fitting, so the same data gives the same weights, the same cutoff and the same
   numbers on every run. The move that produced is the size of the order dependence the published
   figures used to carry: the malicious line went from 51 to 51, pooled precision
-  0.959 to 0.967, recall 0.912 to 0.9186, ham false positives 1.36% to
-  0.95%. A published figure that changes when you sort the input was not reproducible,
+  0.959 to 0.968, recall 0.912 to 0.9182, ham false positives 1.36% to
+  0.81%. A published figure that changes when you sort the input was not reproducible,
   and it is better to say so than to keep quoting it.</p>
 
   <h2>The cutoff, and what the other one would cost</h2>
@@ -262,13 +262,13 @@
     were set; <code>scripts/measure_gate_pack.py</code> writes the measurement beside them and the test
     asserts the measurement, so a change is caught and the gap is stated rather than asserted away.</li>
     <li><strong>Transferring to another era's phishing at a 1% false-positive budget is weak.</strong>
-    Fitted on phishing_pot, the model finds 0.1741
+    Fitted on phishing_pot, the model finds 0.2243
     of Nazario's phishing at 1% FPR, against a 0.30 aspiration; the other direction finds
-    0.0442. Ranking holds
-    (AUC 0.8463 forward,
-    0.6561 back); the operating point does not.</li>
+    0.0581. Ranking holds
+    (AUC 0.8642 forward,
+    0.6592 back); the operating point does not.</li>
     <li><strong>Campaign grouping only groups what the evidence supports.</strong> A message with no HTML body, no attachment and a generic subject is a campaign of one (4,745 of 6,000 phishing_pot messages are), and legitimate mailing-list mail groups into list threads rather than campaigns.</li>
-    <li><strong>It is not a spam filter.</strong> Bulk advertising is out of scope; it catches 15.47% of the spam in this corpus by accident, not by design.</li>
+    <li><strong>It is not a spam filter.</strong> Bulk advertising is out of scope; it catches 15.10% of the spam in this corpus by accident, not by design.</li>
     <li><strong>Authentication is read, not resolved.</strong> SPF, DKIM and DMARC results come from the message as the receiving server recorded them; the CLI can resolve DNS live with a flag, and does not by default.</li>
     <li><strong>A bag of words beats it here.</strong> The baseline reaches F1 0.998 on this corpus because the ham is 2002-2005 mail and the phishing is modern. On 581 modern legitimate messages it flags 78%; PhishScope flags 1.05%.</li>
   </ul>

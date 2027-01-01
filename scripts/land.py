@@ -157,12 +157,8 @@ def main() -> int:
     # given the page bytes and HEAD, and scripts/check_page_stamp.py still refuses the commit if
     # the two disagree, so this cannot paper over a real mismatch - it can only remove the
     # chance of not running it.
-    PAGES = ("docs/index.html", "docs/facts.html", "docs/console.html")
-    changed = run(["git", "status", "--porcelain", "--untracked-files=no"]).stdout
-    if any(page in changed for page in PAGES):
-        stamp = run([sys.executable, "scripts/stamp_build.py"], env=env)
-        print(stamp.stdout.strip() or stamp.stderr.strip())
-
+    # The stamp runs ONCE, before the gate (line 66). A second run here rewrote the record after
+    # the index had been built, which made the staged blob stale by a timestamp on every landing.
     staged = run(["git", "add", "-A"])
     if staged.returncode != 0:
         print(staged.stderr)
@@ -172,6 +168,19 @@ def main() -> int:
     # commit intends to change actually in the index with a different blob? A restored
     # file with an older mtime is skipped by `git add` silently and `git status` calls
     # the tree clean, so this cannot be read off the status output.
+    # Stage again: the gate runs generators that can rewrite a generated file (the stamp among
+    # them), and a file staged before the gate can be stale by the time the check reads it. This
+    # is idempotent, and it is the difference between "the index is stale" and "the file did not
+    # stage" - the second is what check_staged exists to catch.
+    run(["git", "add", "-A"])
+    # -f on the record: the stamp rewrites it within the same second, and git's stat cache then
+    # calls it unchanged, so a plain `git add` stages the previous bytes. That is the trap
+    # check_staged exists to catch, and here it is the landing path creating it.
+    run(["git", "add", "-f", "docs/build.json"])
+    # -f on the record: the stamp rewrites it within the same second, so git's stat cache can call
+    # it unchanged and a plain add stages the previous bytes. That is the trap check_staged exists
+    # to catch, and here the landing path would be creating it.
+    run(["git", "add", "-f", "docs/build.json"])
     staged_check = run([sys.executable, "scripts/check_staged.py", "--intends-all"])
     if staged_check.returncode != 0:
         print("REFUSING: the index does not carry every file this commit intends to change.")
@@ -223,7 +232,7 @@ def main() -> int:
             print("REFUSING: the page is committed and its record could not be written. The tree "
                   "is not broken; run scripts/stamp_build.py and commit docs/build.json.")
             return stamp.returncode
-        run(["git", "add", "docs/build.json"])
+        run(["git", "add", "-f", "docs/build.json"])
         record = run(["git", "commit", "-m",
                       "Stamp %s: the record for the page commit" % short], env=env)
         print((record.stdout or "").strip() or (record.stderr or "").strip())

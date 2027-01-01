@@ -67,6 +67,18 @@ def texts_of(svg: str) -> list[str]:
     return [text.strip() for text in re.findall(r">([^<>]{1,120})<", svg) if text.strip()]
 
 
+def _states(text: str, value: str) -> bool:
+    """Is this figure stated, as a number of its own?
+
+    A plain substring test is fooled by any longer number that contains it: the alt text's
+    "5,112 messages" contains "12", so a ham count corrected from 12 to 13 still passed this
+    check. The boundary is "not preceded by a digit, comma or dot, and not followed by one",
+    which is what makes "12" a figure rather than a fragment of "5,112" or "0.12".
+    """
+    pattern = r"(?<![\d,.])" + re.escape(value) + r"(?![\d,.])"
+    return re.search(pattern, text) is not None
+
+
 def main() -> int:
     with open(FIGURES, encoding="utf-8") as fh:
         figures = {row["name"]: row["value"] for row in json.load(fh)["figures"]}
@@ -105,7 +117,7 @@ def main() -> int:
         value = figures.get(name)
         if value is None:
             problems.append(f"figures.json has no entry named {name!r}, which the alt text has to state")
-        elif value not in header_alt:
+        elif not _states(header_alt, value):
             problems.append(f"the README alt text does not state {value!r} ({name}), so a reader who "
                             f"cannot see the image is told an older number or none")
 

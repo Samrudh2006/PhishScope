@@ -17,23 +17,23 @@
   },
   {
    "name": "Precision",
-   "value": "0.967",
+   "value": "0.968",
    "file": "eval/results/metrics.json",
    "keys": [
     "test_pooled.precision"
    ],
-   "computed": 0.9667,
+   "computed": 0.968,
    "note": "at the shipped cutoff of 50",
    "derivable": true
   },
   {
    "name": "Recall",
-   "value": "0.919",
+   "value": "0.918",
    "file": "eval/results/metrics.json",
    "keys": [
     "test_pooled.recall"
    ],
-   "computed": 0.9186,
+   "computed": 0.9182,
    "note": "at the same cutoff",
    "derivable": true
   },
@@ -44,29 +44,29 @@
    "keys": [
     "test_pooled.f1"
    ],
-   "computed": 0.942,
+   "computed": 0.9424,
    "note": "harmonic mean of the two above",
    "derivable": true
   },
   {
    "name": "ROC AUC",
-   "value": "0.971",
+   "value": "0.972",
    "file": "eval/results/metrics.json",
    "keys": [
     "test_pooled.roc_auc"
    ],
-   "computed": 0.9707,
+   "computed": 0.9718,
    "note": "ranking quality, independent of the cutoff",
    "derivable": true
   },
   {
    "name": "Ham flagged",
-   "value": "0.95%",
+   "value": "0.81%",
    "file": "eval/results/metrics.json",
    "keys": [
     "test_pooled.ham_false_positive_rate"
    ],
-   "computed": 0.0095,
+   "computed": 0.0081,
    "note": "false-positive rate over ham only, not over all non-phishing mail",
    "derivable": true,
    "hub_name": "Ham false positive rate"
@@ -84,12 +84,12 @@
   },
   {
    "name": "Ham flagged, count",
-   "value": "14",
+   "value": "12",
    "file": "eval/results/metrics.json",
    "keys": [
     "test_pooled.ham_flagged"
    ],
-   "computed": 14,
+   "computed": 12,
    "note": "ham messages flagged at the shipped cutoff, the numerator of the rate above; not the pooled false-positive count, which also carries spam",
    "derivable": true
   },
@@ -107,56 +107,56 @@
   },
   {
    "name": "Tests",
-   "value": "483",
+   "value": "489",
    "file": "eval/results/test_count.json",
    "keys": [
     "count"
    ],
-   "computed": 483,
+   "computed": 489,
    "note": "collected by the build, run by CI",
    "derivable": true
   },
   {
    "name": "Cross-corpus AUC, phishing_pot to Nazario",
-   "value": "0.846",
+   "value": "0.864",
    "file": "eval/results/cross_corpus.json",
    "keys": [
     "pot_to_nazario.test_auc"
    ],
-   "computed": 0.8463,
+   "computed": 0.8642,
    "note": "fit on one corpus, scored on the other",
    "derivable": true
   },
   {
    "name": "Cross-corpus AUC, Nazario to phishing_pot",
-   "value": "0.656",
+   "value": "0.659",
    "file": "eval/results/cross_corpus.json",
    "keys": [
     "nazario_to_pot.test_auc"
    ],
-   "computed": 0.6561,
+   "computed": 0.6592,
    "note": "the direction that loses its ranking",
    "derivable": true
   },
   {
    "name": "Analysis cost, median",
-   "value": "2.04 ms",
+   "value": "2.34 ms",
    "file": "eval/results/engine_speed.json",
    "keys": [
     "held_out.median_ms"
    ],
-   "computed": 2.04,
+   "computed": 2.34,
    "note": "one message on the held-out split, CPython",
    "derivable": true
   },
   {
    "name": "Analysis cost, 95th percentile",
-   "value": "21.46 ms",
+   "value": "20.62 ms",
    "file": "eval/results/engine_speed.json",
    "keys": [
     "held_out.p95_ms"
    ],
-   "computed": 21.46,
+   "computed": 20.62,
    "note": "the tail a queue feels",
    "derivable": true
   },
@@ -206,45 +206,45 @@
   },
   {
    "name": "Recall, phishing_pot",
-   "value": "0.950",
+   "value": "0.951",
    "file": "eval/results/per_source.json",
    "keys": [
     "phishing_pot.recall"
    ],
-   "computed": 0.95,
+   "computed": 0.9512,
    "note": "the largest phishing slice, 1,721 messages",
    "derivable": true
   },
   {
    "name": "Recall, Nazario #0",
-   "value": "0.857",
+   "value": "0.824",
    "file": "eval/results/per_source.json",
    "keys": [
     "nazario_0.recall"
    ],
-   "computed": 0.8571,
+   "computed": 0.8242,
    "note": "91 messages",
    "derivable": true
   },
   {
    "name": "Recall, Nazario #1",
-   "value": "0.847",
+   "value": "0.855",
    "file": "eval/results/per_source.json",
    "keys": [
     "nazario_1.recall"
    ],
-   "computed": 0.8468,
+   "computed": 0.8548,
    "note": "124 messages",
    "derivable": true
   },
   {
    "name": "Recall, Nazario #2",
-   "value": "0.829",
+   "value": "0.827",
    "file": "eval/results/per_source.json",
    "keys": [
     "nazario_2.recall"
    ],
-   "computed": 0.8293,
+   "computed": 0.8271,
    "note": "457 messages",
    "derivable": true
   },
@@ -272,12 +272,12 @@
   },
   {
    "name": "Ham flagged, easy_ham",
-   "value": "0.67%",
+   "value": "0.53%",
    "file": "eval/results/per_source.json",
    "keys": [
     "spamassassin_easy_ham.fp_rate"
    ],
-   "computed": 0.0067,
+   "computed": 0.0053,
    "note": "751 messages",
    "derivable": true
   },
@@ -294,12 +294,12 @@
   },
   {
    "name": "Ham flagged, hard_ham",
-   "value": "8.57%",
+   "value": "7.14%",
    "file": "eval/results/per_source.json",
    "keys": [
     "spamassassin_hard_ham.fp_rate"
    ],
-   "computed": 0.0857,
+   "computed": 0.0714,
    "note": "70 deliberately spam-like newsletters; 9 of 70, the weakest slice",
    "derivable": true
   },
@@ -360,23 +360,23 @@
   },
   {
    "name": "Cross-corpus F1, phishing_pot to Nazario",
-   "value": "0.549",
+   "value": "0.573",
    "file": "eval/results/cross_corpus.json",
    "keys": [
     "pot_to_nazario.test.f1"
    ],
-   "computed": 0.5495,
+   "computed": 0.5733,
    "note": "the direction that keeps its ranking and loses its operating point",
    "derivable": true
   },
   {
    "name": "Cross-corpus F1, Nazario to phishing_pot",
-   "value": "0.249",
+   "value": "0.271",
    "file": "eval/results/cross_corpus.json",
    "keys": [
     "nazario_to_pot.test.f1"
    ],
-   "computed": 0.2488,
+   "computed": 0.2707,
    "note": "the direction that loses its ranking",
    "derivable": true
   }

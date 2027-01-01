@@ -413,8 +413,8 @@ scores, so the rule is chosen here and scored there.
 
 | Held-out split, shipped cutoff 51 | ham flagged | ham rate | spam flagged | phishing flagged | recall |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| as shipped | 14 of 1,475 | 0.95% | 84 of 543 | 2,842 of 3,094 | 0.9186 |
-| with the relay exemption | 13 of 1,475 | 0.88% | 84 of 543 | 2,842 of 3,094 | 0.9186 |
+| as shipped | 12 of 1,475 | 0.81% | 82 of 543 | 2,841 of 3,094 | 0.9182 |
+| with the relay exemption | 11 of 1,475 | 0.75% | 82 of 543 | 2,841 of 3,094 | 0.9182 |
 
 On the modern slice, the number the README calls its weakest, the same change takes
 the false positives from 2 of 150 to 0. Of the 5,112 held-out messages, 1,229 carry
