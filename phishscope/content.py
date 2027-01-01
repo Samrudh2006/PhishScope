@@ -85,6 +85,28 @@ def _count_phrases(haystack: str, phrases: tuple[str, ...]) -> list[str]:
     return [p for p in phrases if p in low]
 
 
+
+# Which policy ships for the ordinary reward words. This constant is the shipped behaviour, not a
+# switch to be turned at runtime: scripts/reward_weights_ablation.py varies it to measure the
+# alternatives and restores it, and check_reward_policy.py fails if the value here and the value
+# that script reports as shipped disagree.
+#   "always"           - full weight, the same as the lottery vocabulary. Shipped.
+#   "link"             - 1 point when the message carries links, full weight when it carries none.
+#   "link_and_content" - 1 point only when links and a credential, urgency, threat or generic
+#                        greeting also fire; full weight otherwise.
+REWARD_WEAK_POLICY = "always"
+WEAK_REWARD_FULL = 5
+
+
+def _weak_reward_points(phrases: dict, urls) -> int:
+    if REWARD_WEAK_POLICY == "link" and urls:
+        return 1
+    if REWARD_WEAK_POLICY == "link_and_content" and urls and (
+            phrases["credential"] or phrases["urgency"] or phrases["threat"] or phrases["greeting"]):
+        return 1
+    return WEAK_REWARD_FULL
+
+
 def assess(parsed: ParsedEmail, html: HTMLScanResult | None, urls,
            own_domains: set[str] | None = None) -> ContentAssessment:
     result = ContentAssessment()
@@ -155,6 +177,7 @@ def assess(parsed: ParsedEmail, html: HTMLScanResult | None, urls,
     phrases = {
         "urgency": _count_phrases(scan, intel.URGENCY_PHRASES),
         "reward": _count_phrases(scan, intel.REWARD_PHRASES),
+        "reward_weak": _count_phrases(scan, intel.WEAK_REWARD_PHRASES),
         "credential": _count_phrases(scan, intel.CREDENTIAL_PHRASES),
         "greeting": _count_phrases(scan, intel.GENERIC_GREETINGS),
         "threat": _count_phrases(scan, intel.THREAT_PHRASES),
@@ -171,6 +194,11 @@ def assess(parsed: ParsedEmail, html: HTMLScanResult | None, urls,
         result.add("urgency_language", "urgency pressure: " + ", ".join(phrases["urgency"][:3]), 4)
     if phrases["reward"]:
         result.add("reward_language", "reward/lottery framing: " + ", ".join(phrases["reward"][:3]), 5)
+    elif phrases["reward_weak"]:
+        # What the ordinary words are worth depends on what else the message carries, and the
+        # policy below says how much. scripts/reward_weights_ablation.py measures all three.
+        weak_text = "reward/prize wording, no lottery framing: " + ", ".join(phrases["reward_weak"][:3])
+        result.add("reward_language", weak_text, _weak_reward_points(phrases, urls))
     if phrases["threat"]:
         result.add("threat_language", "threat framing: " + ", ".join(phrases["threat"][:3]), 3)
     if phrases["greeting"]:

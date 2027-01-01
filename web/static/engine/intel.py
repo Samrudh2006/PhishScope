@@ -360,12 +360,18 @@ URGENCY_PHRASES = (
 )
 
 REWARD_PHRASES = (
-    "you have won", "you've won", "congratulations", "you are a winner",
-    "claim your", "claim now", "prize", "lottery", "gift card", "gift-card",
-    "unclaimed", "selected as a winner", "free iphone", "reward points",
-    "cash reward", "compensation fund", "inheritance", "beneficiary",
-    "million dollars", "usd", "wire transfer", "bank transfer",
+    "you have won", "you've won", "you are a winner", "claim your", "claim now",
+    "lottery", "gift card", "gift-card", "unclaimed", "selected as a winner",
+    "free iphone", "reward points", "cash reward", "compensation fund",
+    "inheritance", "beneficiary", "wire transfer", "bank transfer",
 )
+
+# The lottery vocabulary above is framing on its own. These four are ordinary words that also
+# appear in newsletters and news, so their weight is a policy choice, and the choice is measured
+# rather than felt: scripts/reward_weights_ablation.py runs every policy below on the same split
+# at the same cutoff and prints what each costs in false positives and recall. All three lose
+# something; "always" loses the least, which is why it is what ships.
+WEAK_REWARD_PHRASES = ("congratulations", "prize", "million dollars", "usd")
 
 CREDENTIAL_PHRASES = (
     "verify your account", "verify your email", "confirm your identity",

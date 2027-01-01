@@ -7,23 +7,23 @@ False negatives: 253 of 3094
 - `86` spamassassin_spam_2 `msn.com` Wishing you a wonderful day
   - asks the reader to verify/enter account credentials: your account will be
   - riskiest link johnson2276.itctv.com: path references 'ebay' on a non-ebay domain
-  - reward/lottery framing: claim your, prize
+  - reward/lottery framing: claim your
 - `78` spamassassin_spam_2 `yahoo.com` The Government grants you $25,000!
   - riskiest link 211.141.69.11: bare IP host; non-standard port 10411
   - 1 high-risk link(s)
-  - reward/lottery framing: claim your, million dollars
+  - reward/lottery framing: claim your
 - `75` spamassassin_spam_2 `yahoo.com` Hi Kathy, are you and your friend coming over?                   A
   - riskiest link %77%77%77.%70%72%65%73%74%69%67%65%63%61%73%69%6e%6f.%63%6f%6d: URL hides the real host behind an @ sign; heavily encoded URL; unusually long hostname
   - 3 high-risk link(s)
-  - reward/lottery framing: congratulations
+  - reward/prize wording, no lottery framing: congratulations
 - `75` spamassassin_spam_2 `yahoo.com` Hi Erin, are we going to do it again tonight?H
   - riskiest link %77%77%77.%70%72%65%73%74%69%67%65%63%61%73%69%6e%6f.%63%6f%6d: URL hides the real host behind an @ sign; heavily encoded URL; unusually long hostname
   - 3 high-risk link(s)
-  - reward/lottery framing: congratulations
+  - reward/prize wording, no lottery framing: congratulations
 - `75` spamassassin_spam_2 `netnoteinc.com` You Won $30 Dollars !
   - riskiest link %77%77%77.%70%72%65%73%74%69%67%65%63%61%73%69%6e%6f.%63%6f%6d: URL hides the real host behind an @ sign; heavily encoded URL; unusually long hostname
   - 3 high-risk link(s)
-  - reward/lottery framing: congratulations
+  - reward/prize wording, no lottery framing: congratulations
 - `73` spamassassin_spam_2 `aol.com` Eliminate Back Taxes Forever! ybf
   - riskiest link 66.231.133.72: bare IP host
   - 2 high-risk link(s)
@@ -45,11 +45,11 @@ False negatives: 253 of 3094
   - 4 high-risk link(s)
   - 4 links carry risk flags
 - `68` spamassassin_spam_2 `saintmail.net` `*Mortgage Approved !!*`
-  - reward/lottery framing: congratulations
+  - reward/prize wording, no lottery framing: congratulations
   - HTML-only message with no plain-text part
   - 2 phishing-associated words in 11 words (18.2 per 100)
 - `68` spamassassin_spam_2 `earthlink.net` The Government Grants You $25,000!
-  - reward/lottery framing: claim your, million dollars
+  - reward/lottery framing: claim your
   - riskiest link www.2003marketing.com: domain label carries a long number '2003marketing'
   - HTML-only message with no plain-text part
 - `67` spamassassin_spam `sendgreatoffers.com` FBI & IRS seized goods at 99% off! Police Auctions!
@@ -59,7 +59,7 @@ False negatives: 253 of 3094
 - `67` spamassassin_spam `freeuk.com` Congratualtions zzzz8969 ! !!
   - riskiest link 202.108.221.18: bare IP host
   - 2 high-risk link(s)
-  - reward/lottery framing: congratulations, claim your, prize
+  - reward/lottery framing: claim your
 - `67` spamassassin_spam_2 `emv2.com` Ireland's first great World Cup result
   - riskiest link 195.200.172.1: bare IP host; display text tesco.ie points elsewhere
   - 11 high-risk link(s)
@@ -69,7 +69,7 @@ False negatives: 253 of 3094
   - riskiest link www.2003marketing.com: domain label carries a long number '2003marketing'
   - none of the 1 link domains match the sender domain aol.com
 - `64` spamassassin_spam `and.ie` ---> Undervalued Company
-  - reward/lottery framing: congratulations
+  - reward/prize wording, no lottery framing: congratulations
   - HTML-only message with no plain-text part
   - urgency pressure: immediately
 - `64` spamassassin_spam_2 `hotmail.com` Internet Connectivity that beats the prices & Quality of the Big Boys!
@@ -80,7 +80,7 @@ False negatives: 253 of 3094
   - asks the reader to verify/enter account credentials: verify your information
   - 3 phishing-associated words in 209 words (1.4 per 100)
 - `64` spamassassin_spam_2 `dtk.com.tw` Let get together when you get back
-  - reward/lottery framing: congratulations
+  - reward/prize wording, no lottery framing: congratulations
   - HTML-only message with no plain-text part
   - urgency pressure: immediately
 

@@ -21,10 +21,10 @@
     "runtime": "CPython 3.10.12 on Linux-7.3.4-x86_64-with-glibc2.35",
     "runs": 1,
     "n": 5112,
-    "median_ms": 1.59,
-    "p95_ms": 19.72,
-    "p99_ms": 22.2,
-    "max_ms": 83.0,
+    "median_ms": 1.56,
+    "p95_ms": 19.42,
+    "p99_ms": 21.48,
+    "max_ms": 82.76,
     "slowest_tail_ratio": 12.4
   }
 }

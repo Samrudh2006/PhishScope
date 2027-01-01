@@ -84,7 +84,10 @@ def test_the_text_report_separates_evidence_for_from_evidence_against(analysis):
     text = report.render_text(analysis)
     for_ = _section(text, "Evidence for the verdict")
     against = _section(text, "Evidence against the verdict")
-    assert "reward/lottery" in for_
+    # "reward/" and not "reward/lottery": the code has two wordings, one for the lottery
+    # vocabulary and one for ordinary reward words, and this test is about which section the
+    # finding lands in, not which wording it uses.
+    assert "reward/" in for_
     assert "no SPF result" in against
     assert "no SPF result" not in for_
 
