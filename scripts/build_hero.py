@@ -60,8 +60,12 @@ def card() -> str:
         '  <ul class="hscan-why">',
         *rows,
         '  </ul>',
-        '  <p class="hscan-foot">%d finding(s) fired; the three that carried the most weight are '
-        'above. <a href="./console.html?run=1">run your own .eml</a></p>' % len(analysis.findings),
+        # Pluralised from the count the generator already knows. "(s)" is a form-template habit
+        # and it reads as unfinished next to a real number on the first screen of the page.
+        '  <p class="hscan-foot">%d %s fired; the %s that carried the most weight are above. '
+        '<a href="./console.html?run=1">run your own .eml</a></p>'
+        % (len(analysis.findings), "finding" if len(analysis.findings) == 1 else "findings",
+           "three" if len(reasons) >= TOP_N else ("one" if len(reasons) == 1 else "two")),
         '</div>',
     ])
 
