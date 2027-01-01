@@ -166,9 +166,16 @@ def main() -> int:
                       "could not be pushed. Nothing was staged and nothing was committed. "
                       "Integrate it first: git fetch origin && git rebase origin/main")
                 return 6
-            print("REFUSING: origin/main is not reachable with these credentials, so this "
-                  "commit could not be pushed. Nothing was staged and nothing was committed.")
-            print(detail)
+            # Name the probe that failed. The dry-run push is the only one that tests writing;
+            # `git ls-remote` succeeds anonymously on a public repo and would report a missing
+            # credential helper as healthy. That ambiguity cost a landing tonight, so the
+            # message says which probe spoke and points at the two things it can mean.
+            print("REFUSING: the write probe failed, so this commit could not be pushed. "
+                  "Nothing was staged and nothing was committed.")
+            print("  probe: git push --dry-run -q origin HEAD:main  (not ls-remote: a read "
+                  "succeeds with no credentials on a public repo and would call this healthy)")
+            print("  means: no credential helper for push, or a helper that no longer resolves")
+            print("  detail: " + (detail.splitlines()[0] if detail else "(no output)"))
             return 5
 
 
@@ -292,6 +299,10 @@ def main() -> int:
 
     if args.push:
         head = run(["git", "rev-parse", "HEAD"]).stdout.strip()
+        # Print the intent before attempting it. A wrapper that kills this process after the
+        # push leaves no log of what it was doing; the remote is the ground truth, but the log
+        # should still say what was attempted and at which sha.
+        print("pushing %s to origin main: git push -q origin HEAD:main" % head)
         pushed = run(["git", "push", "-q", "origin", "HEAD:main"], env=env)
         # Verify by asking the remote what it holds, not by reading the push's exit status: a
         # push that printed nothing and returned zero is a claim, and the ref is the fact.
