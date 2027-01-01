@@ -284,11 +284,30 @@ def main() -> int:
     record_state("before check_staged")
     # The probe that narrowed the landing refusal: land.py's own `git ls-files -s` shows the
     # record's index entry as the blob it just staged, and `check_staged` - run a moment later in
-    # the same directory - reports HEAD's blob for the same path. Kept because it is the evidence.
-    print("index says: %r" % run(["git", "ls-files", "-s", "--", "docs/build.json"]).stdout.strip())
+    # the same directory - reports a different blob for the same path. A clean clone lands through
+    # this same path, so the disagreement is repository state rather than the code, and the two
+    # readings below are what name it when it happens again.
+    index_reading = run(["git", "ls-files", "-s", "--", "docs/build.json"]).stdout.strip()
+    print("index says: %r" % index_reading)
     staged_check = run([sys.executable, "scripts/check_staged.py", "--intends-all"])
     record_state("after check_staged")
     if staged_check.returncode != 0:
+        # One retry by a different route before refusing: drop the entry and let git hash the file
+        # again. It is the documented way out of a stat-cache skip, and if it does not work the
+        # refusal below carries both readings so the next person is not left to guess.
+        run(["git", "rm", "--cached", "-q", "--", "docs/build.json"])
+        run(["git", "add", "-f", "docs/build.json"])
+        retry = run([sys.executable, "scripts/check_staged.py", "--intends-all"])
+        if retry.returncode == 0:
+            print("check_staged passed on the retry after dropping and re-adding the record")
+            staged_check = retry
+    if staged_check.returncode != 0:
+        print("land.py staged the record as %r and check_staged disagrees:"
+              % index_reading)
+        print((staged_check.stderr or staged_check.stdout or "").strip())
+        print("  a clean clone lands through this same path, so this is repository state - most "
+              "likely an index entry whose stat data survived a killed landing. Rebuilding the "
+              "index fixes it: rm .git/index && git reset --quiet")
         print("REFUSING: the index does not carry every file this commit intends to change.")
         print((staged_check.stderr or staged_check.stdout or "").strip())
         return staged_check.returncode
