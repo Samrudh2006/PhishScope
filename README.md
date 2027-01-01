@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="https://raw.githubusercontent.com/Samrudh2006/PhishScope/main/docs/img/PhishScope-header.svg" alt="PhishScope: precision 0.967 on 5,112 messages, 0.95% of ham flagged (14 of 1,475), cross-corpus AUC 0.649 one way and 0.851 the other, against 0.971 in-corpus" width="940">
+  <img src="https://raw.githubusercontent.com/Samrudh2006/PhishScope/main/docs/img/PhishScope-header.svg" alt="PhishScope: precision 0.967 on 5,112 messages, 0.95% of ham flagged (14 of 1,475), cross-corpus AUC 0.656 one way and 0.846 the other, against 0.971 in-corpus" width="940">
 </p>
 
 **[Live page: samrudh2006.github.io/PhishScope](https://samrudh2006.github.io/PhishScope/)** &nbsp;·&nbsp; runs in the browser, no install, no account, no key
@@ -506,12 +506,12 @@ Moving the cutoff up buys precision in small steps and costs recall in larger on
 
 | Direction | Precision | Recall | F1 | ROC AUC [95% CI] |
 | --- | ---: | ---: | ---: | ---: |
-| phishing_pot → Nazario | 0.896 | 0.269 | 0.413 | 0.851 [0.837, 0.865] |
-| Nazario → phishing_pot | 0.690 | 0.159 | 0.259 | 0.649 [0.630, 0.667] |
+| phishing_pot → Nazario | 0.896 | 0.396 | 0.549 | 0.846 [0.831, 0.862] |
+| Nazario → phishing_pot | 0.718 | 0.150 | 0.249 | 0.656 [0.637, 0.675] |
 
-Resampling each test set 2,000 times (seeded, `scripts/cross_corpus.py`, with the cutoff held at the one fitted on the training corpus and never retuned inside a resample) puts the AUCs where the table says: the two intervals do not overlap, so the gap is a property of the corpora and not of the sample. The operating-point numbers carry more uncertainty than their two decimals suggest: 13.0% [10.4%, 19.1%] and 3.4% [2.1%, 4.6%] recall at 1% false positives.
+Resampling each test set 2,000 times (seeded, `scripts/cross_corpus.py`, with the cutoff held at the one fitted on the training corpus and never retuned inside a resample) puts the AUCs where the table says: the two intervals do not overlap, so the gap is a property of the corpora and not of the sample. The operating-point numbers carry more uncertainty than their two decimals suggest: 17.4% and 4.4% recall at 1% false positives.
 
-The two directions fail differently, and `scripts/calibration.py` measures which is which (`eval/results/calibration.json`). phishing_pot -> Nazario is an operating-point problem: ranking is stronger (AUC 0.851, 13.0% of the Nazario phishing caught at 1% false positives), but its scores sit lower at the median so a cutoff fitted on phishing_pot lands too high. Nazario -> phishing_pot is a ranking problem: AUC 0.649, 3.4% recall at 1% false positives, and the best F1 any cutoff reaches (0.657) needs precision 0.608, which means flagging nearly everything. `docs/METHOD.md` has the operating-point table, including the batch-quantile fix that recovers pot -> Nazario to 0.816 F1 and why it is not the default.
+The two directions fail differently, and `scripts/calibration.py` measures which is which (`eval/results/calibration.json`). phishing_pot -> Nazario is an operating-point problem: ranking is stronger (AUC 0.846, 17.4% of the Nazario phishing caught at 1% false positives), but its scores sit lower at the median so a cutoff fitted on phishing_pot lands too high. Nazario -> phishing_pot is a ranking problem: AUC 0.656, 4.4% recall at 1% false positives, and the best F1 it reaches is 0.249, which means flagging nearly everything. `docs/METHOD.md` has the operating-point table, including the batch-quantile fix that recovers pot -> Nazario to 0.816 F1 and why it is not the default.
 
 This is the honest limit of the tool: it is tuned for modern mail with HTML bodies, links and authentication headers. On 2005-2015 plain-text phishing it keeps precision but loses most of its recall.
 
@@ -524,8 +524,8 @@ The same test rows, two detectors (`eval/results/baseline_tfidf.json`, `eval/res
 | Setting | PhishScope F1 | PhishScope AUC | TF-IDF + logistic regression F1 | TF-IDF AUC | Source |
 | --- | ---: | ---: | ---: | ---: | --- |
 | Pooled test rows (5,112) | 0.942 | 0.971 | **0.999** | **1.000** | `eval/results/metrics.json` `test_pooled`; `eval/results/baseline_tfidf.json` |
-| phishing_pot → Nazario | 0.413 | 0.851 | 0.003 | **0.989** | `eval/results/cross_corpus.json`; `eval/results/baseline_tfidf_cross.json` |
-| Nazario → phishing_pot | 0.259 | 0.649 | **0.652** | **0.999** | `eval/results/cross_corpus.json`; `eval/results/baseline_tfidf_cross.json` |
+| phishing_pot → Nazario | 0.549 | 0.846 | 0.003 | **0.989** | `eval/results/cross_corpus.json`; `eval/results/baseline_tfidf_cross.json` |
+| Nazario → phishing_pot | 0.249 | 0.656 | **0.652** | **0.999** | `eval/results/cross_corpus.json`; `eval/results/baseline_tfidf_cross.json` |
 
 ![PhishScope vs baseline](https://raw.githubusercontent.com/Samrudh2006/PhishScope/main/docs/img/chart-comparison.png)
 
@@ -750,7 +750,7 @@ The console is deliberately serverless: `docs/engine/` holds a copy of the Pytho
 
 Checked end to end, once: on 2026-12-28 the console was opened in a Chrome tab with no install, no account and no key, the bundled sample message was loaded and analysed, and it came back malicious 100 in 6 ms, with the engine ready 3.3 s after navigation on a cached runtime. On a browser that had never loaded the runtime, the first analysis took 11,318 ms including the fetch - the cost of a stranger's first click. One message, one tab, one day - a spot check that the demo runs rather than a benchmark, recorded in `eval/results/console_browser.json` and guarded by `scripts/check_console_browser.py`, which re-analyses the same sample here and requires the same verdict and score.
 
-What that costs, measured: the analyser times itself with `perf_counter` around every analysis, and the 92 real messages in the committed console capture took a median of 1.49 ms each (p95 3.2 ms, slowest 8.3 ms) under CPython on the machine that built the capture. Across the whole held-out split - the 5,112 messages the metrics are quoted on - the median is 1.6 ms, the 95th percentile is 18.66 ms, the 99th is 37.65 ms and the slowest message took 87.85 ms: the tail is about eleven times the median, which is the number a queue feels and a median hides. The browser runs the same engine under WebAssembly, which is slower, so that figure is a floor and not the console's speed; the console prints its own per-message time after every scan. `scripts/check_engine_speed.py` derives the number from the capture and `--check` fails when the file drifts from it.
+What that costs, measured: the analyser times itself with `perf_counter` around every analysis, and the 92 real messages in the committed console capture took a median of 1.49 ms each (p95 3.2 ms, slowest 8.3 ms) under CPython on the machine that built the capture. Across the whole held-out split - the 5,112 messages the metrics are quoted on - the median is 2.04 ms, the 95th percentile is 21.46 ms, the 99th is 23 ms and the slowest message took 87.85 ms: the tail is about eleven times the median, which is the number a queue feels and a median hides. The browser runs the same engine under WebAssembly, which is slower, so that figure is a floor and not the console's speed; the console prints its own per-message time after every scan. `scripts/check_engine_speed.py` derives the number from the capture and `--check` fails when the file drifts from it.
 
 ---
 

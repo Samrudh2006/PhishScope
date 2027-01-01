@@ -5,11 +5,11 @@
   "engine": "fdf8cfab5b08",
   "runs": 1,
   "n": 5112,
-  "median_ms": 1.6,
-  "p90_ms": 17.55,
-  "p95_ms": 18.66,
-  "p99_ms": 37.65,
-  "max_ms": 73.05,
-  "mean_ms": 4.96,
+  "median_ms": 2.04,
+  "p90_ms": 21.08,
+  "p95_ms": 21.46,
+  "p99_ms": 23.0,
+  "max_ms": 102.2,
+  "mean_ms": 5.19,
   "caveat": "one run on one machine, so this number changes between runs. It is not in predictions_test.csv for that reason: a committed file that moves on every run teaches a reader to ignore its diff."
 }

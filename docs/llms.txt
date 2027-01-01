@@ -23,7 +23,7 @@ Held-out test split of 5,112 messages (3,094 phishing, 1,475 ham, 543 spam), at 
 
 Corpus: 16,786 de-duplicated real messages from the Apache SpamAssassin public corpus (2002-2005), Jose Nazario's phishing corpus, rf-peixoto/phishing_pot and 581 messages from the Apache public mailing-list archives (2024-2026). Split 11,674 dev / 5,112 test, grouped by sender domain and normalised subject so campaign variants cannot straddle the split.
 
-Cross-corpus (fit on one corpus, score another): phishing_pot -> Nazario F1 0.413, ROC AUC 0.851 [0.837&ndash;0.865]; Nazario -> phishing_pot F1 0.259, ROC AUC 0.649 [0.630&ndash;0.667]. Intervals are a seeded bootstrap of the test set; the two do not overlap.
+Cross-corpus (fit on one corpus, score another): phishing_pot -> Nazario F1 0.549, ROC AUC 0.846 [0.831&ndash;0.862]; Nazario -> phishing_pot F1 0.249, ROC AUC 0.656 [0.637&ndash;0.675]. Intervals are a seeded bootstrap of the test set; the two do not overlap.
 
 Cost, measured (`eval/results/engine_speed.json`): the analyser times itself on every run, and the 92 real messages in the committed console capture took a median of 1.49 ms each (p95 3.2 ms, slowest 8.32 ms, 161.71 ms for all 92). That is CPython on the machine that built the capture. The console runs the same engine under WebAssembly in your tab, which is slower, so this is a floor and not the console's speed; the console prints its own per-message time after every scan.
 

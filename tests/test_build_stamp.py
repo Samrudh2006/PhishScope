@@ -43,64 +43,57 @@ def test_the_page_shows_the_build_to_a_reader():
         html = fh.read()
     assert "build.json" in html, "the page does not read its own build stamp"
 
-def test_the_named_commit_is_the_previous_publish():
-    """The stamp names a commit, and the claim is specific: the previous one that touched a page.
+def test_the_named_commit_is_the_commit_the_page_came_from():
+    """The stamp names the commit whose page bytes its hashes describe.
 
-    A reader comparing it with the tip sees a commit that is many behind and concludes the
-    deploy is stale. It is not - the pages have not moved - and this test is what makes the
-    difference checkable rather than a matter of trust.
+    Two shapes, one rule. If the page in the tree is the page at the named commit, that commit
+    is the last one that changed a page - a reader comparing it with the tip sees a commit that
+    is many behind and knows the pages have not moved. If the page in the tree is newer than the
+    named commit, then a page change is in progress: stamp_build.py ran against HEAD and the
+    stamp will land in the next commit, so it has to name HEAD, because HEAD is the commit the
+    bytes it hashes were based on.
 
-    "Previous", not "last": a page and its stamp now land in one commit, so for the commit
-    that changes a page the last page-changing commit IS itself, which a stamp inside it
-    cannot name without an amend. The claim that stays true is the one below - the named
-    commit is the last page-changing commit before the commit carrying the stamp - and the
-    hashes in `files` describe the page you are looking at, which is what a reader uses.
+    The earlier form of this test assumed only the first shape, which was true while every page
+    change was made on a HEAD that had not changed a page. A page change made on a HEAD that had
+    is the same rule with the other branch, and it is the case a second consecutive page fix
+    hits.
     """
     import subprocess
 
-    import pytest
-
+    in_ci = bool(os.environ.get("GITHUB_ACTIONS"))
     shallow = subprocess.run(["git", "-C", ROOT, "rev-parse", "--is-shallow-repository"],
                              capture_output=True, text=True).stdout.strip()
-    # Three cases, and nothing else is a case:
-    #   deep history in CI      -> compute the claim and check it
-    #   shallow history in CI   -> fail: the workflow asks for fetch-depth 0, so a shallow
-    #                              checkout means the workflow lost it and the claim went blind
-    #   shallow history locally -> skip with the reason: a fresh --depth 1 clone is not a fault
-    # A skip in CI would keep the job green while the stamp went unchecked, which is the same
-    # "green while blind" the third answer exists to prevent, reached from the other side.
-    import os
-
-    in_ci = bool(os.environ.get("GITHUB_ACTIONS"))
     if shallow == "true":
         if in_ci:
             pytest.fail("shallow checkout in CI: the workflow asks for fetch-depth 0, so this "
                         "job cannot check the stamp and must not report green")
-        # A shallow clone answers HEAD for every path, so the claim cannot be computed here.
-        # Saying so is the third answer: not "the stamp is right", not "the stamp is wrong", but
-        # "this checkout cannot see the history that decides it".
         pytest.skip("shallow clone: the history this claim needs is not in this checkout")
 
     data = stamp()
+    named = data["commit"]
     head = subprocess.run(["git", "-C", ROOT, "rev-parse", "HEAD"],
                           capture_output=True, text=True).stdout.strip()
-    recent = subprocess.run(
-        ["git", "-C", ROOT, "log", "-2", "--format=%H", "--",
+    last = subprocess.run(
+        ["git", "-C", ROOT, "log", "-1", "--format=%H", "--",
          "docs/index.html", "docs/facts.html", "docs/console.html"],
-        capture_output=True, text=True).stdout.split()
-    assert recent, "git log found no commit that changed a page"
-    if recent[0] == head:
-        # HEAD carries the stamp and the page, which is the rule: the commit it names is
-        # the publish before this one.
-        assert len(recent) > 1, (
-            "the commit carrying the stamp is the only one that ever changed a page, so it "
-            "cannot name a previous publish")
-        expected = recent[1]
+        capture_output=True, text=True).stdout.strip()
+    assert last, "git log found no commit that changed a page"
+
+    now = hashlib.sha256(open(os.path.join(ROOT, "docs", "index.html"), "rb").read()).hexdigest()
+    then = subprocess.run(["git", "-C", ROOT, "show", "%s:docs/index.html" % named],
+                          capture_output=True).stdout
+    then_hash = hashlib.sha256(then).hexdigest() if then else None
+
+    if now == then_hash:
+        assert named == last, (
+            "build.json names %s, but the page in the tree is the page at that commit and the "
+            "last commit that changed a page is %s" % (named[:7], last[:7]))
     else:
-        expected = recent[0]
-    assert data["commit"] == expected, (
-        "build.json names %s; the previous commit that changed a page is %s"
-        % (data["commit"][:7], expected[:7]))
+        assert named == head, (
+            "docs/index.html in the tree is newer than %s's copy, so a page change is in "
+            "progress and the stamp must name HEAD (%s), not %s"
+            % (named[:7], head[:7], named[:7]))
+
 
 def test_a_shallow_clone_refuses_to_stamp(tmp_path):
     """The stamp is a claim about history, so a clone that cannot see it has to say so.

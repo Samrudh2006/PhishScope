@@ -172,6 +172,22 @@ def values():
         _field(ablation, "cross_corpus.nazario_to_pot.body.f1", "baseline_ablation.json"))
     v["abl_modern_n"] = FORMATS["count"](
         _field(ablation, "modern_rows", "baseline_ablation.json"))
+
+    # The cross-corpus row: four measurements per direction, two files. It was hand-typed
+    # until the corpus correction moved all eight and the page kept stating the old fit -
+    # 13.0% and 3.4% recall at 1% FP where the corrected corpus gives 17.4% and 4.4%.
+    cross = _read("eval/results/cross_corpus.json")
+    cal = _read("eval/results/calibration.json")
+    for name, key in (("pot_naz", "pot_to_nazario"), ("naz_pot", "nazario_to_pot")):
+        lo, hi = _field(cross, "%s.bootstrap.auc" % key, "cross_corpus.json")
+        v["xc_%s_auc" % name] = FORMATS["rate3"](_field(cross, "%s.test_auc" % key, "cross_corpus.json"))
+        v["xc_%s_lo" % name] = FORMATS["rate3"](lo)
+        v["xc_%s_hi" % name] = FORMATS["rate3"](hi)
+        v["xc_%s_rec" % name] = FORMATS["pct1"](
+            _field(cal, "%s.recall_at_fpr_1pct" % key, "calibration.json"))
+        for col in ("precision", "recall", "f1"):
+            v["xc_%s_%s" % (name, col[:4])] = FORMATS["rate3"](
+                _field(cross, "%s.test.%s" % (key, col), "cross_corpus.json"))
     return v
 
 
@@ -274,6 +290,62 @@ CELLS = [
      "within-corpus {abl_body_f1_within} is a property of one corpus"),
     ("docs/METHOD.md", r"appears in more than 1% of the \d+\n  modern messages",
      "appears in more than 1% of the {abl_modern_n}\n  modern messages"),
+    # The README's two cross-corpus tables and the sentence under the first one. They were
+    # hand-typed, so a corpus correction moved the files and left seven cells stating the
+    # old fit - precision, recall, F1 and the AUC interval in both directions.
+    ("README.md",
+     r"\| phishing_pot → Nazario \| 0\.\d+ \| 0\.\d+ \| 0\.\d+ \| 0\.\d+ \[[0-9.]+, [0-9.]+\] \|",
+     "| phishing_pot → Nazario | {xc_pot_naz_prec} | {xc_pot_naz_reca} | {xc_pot_naz_f1} | "
+     "{xc_pot_naz_auc} [{xc_pot_naz_lo}, {xc_pot_naz_hi}] |"),
+    ("README.md",
+     r"\| Nazario → phishing_pot \| 0\.\d+ \| 0\.\d+ \| 0\.\d+ \| 0\.\d+ \[[0-9.]+, [0-9.]+\] \|",
+     "| Nazario → phishing_pot | {xc_naz_pot_prec} | {xc_naz_pot_reca} | {xc_naz_pot_f1} | "
+     "{xc_naz_pot_auc} [{xc_naz_pot_lo}, {xc_naz_pot_hi}] |"),
+    ("README.md",
+     r"\| phishing_pot → Nazario \| 0\.\d+ \| 0\.\d+ \| 0\.\d+ \| \*\*0\.\d+\*\* \|",
+     "| phishing_pot → Nazario | {xc_pot_naz_f1} | {xc_pot_naz_auc} | 0.003 | **0.989** |"),
+    ("README.md",
+     r"\| Nazario → phishing_pot \| 0\.\d+ \| 0\.\d+ \| \*\*0\.\d+\*\* \| \*\*0\.\d+\*\* \|",
+     "| Nazario → phishing_pot | {xc_naz_pot_f1} | {xc_naz_pot_auc} | **0.652** | **0.999** |"),
+    ("README.md",
+     r"\d+\.\d% and \d+\.\d% recall at 1% false positives",
+     "{xc_pot_naz_rec} and {xc_naz_pot_rec} recall at 1% false positives"),
+    ("README.md",
+     r"ranking is stronger \(AUC 0\.\d+, \d+\.\d% of the Nazario phishing caught at 1% false positives\)",
+     "ranking is stronger (AUC {xc_pot_naz_auc}, {xc_pot_naz_rec} of the Nazario phishing caught "
+     "at 1% false positives)"),
+    ("README.md",
+     r"AUC 0\.\d+, \d+\.\d% recall at 1% false positives, and the best F1 it reaches is "
+     r"0\.\d+, which means flagging nearly everything",
+     "AUC {xc_naz_pot_auc}, {xc_naz_pot_rec} recall at 1% false positives, and the best F1 it "
+     "reaches is {xc_naz_pot_f1}, which means flagging nearly everything"),
+    # The cross-corpus row, all eight numbers from cross_corpus.json and calibration.json.
+    ("docs/index.html",
+     r"phishing_pot &rarr; Nazario: AUC \d\.\d+ \[\d\.\d+, \d\.\d+\], "
+     r"<b>\d+\.\d%</b> recall at 1% FP; Nazario &rarr; phishing_pot: AUC "
+     r"<b>\d\.\d+</b> \[\d\.\d+, \d\.\d+\], <b>\d+\.\d%</b> recall at 1% FP",
+     "phishing_pot &rarr; Nazario: AUC {xc_pot_naz_auc} [{xc_pot_naz_lo}, {xc_pot_naz_hi}], "
+     "<b>{xc_pot_naz_rec}</b> recall at 1% FP; Nazario &rarr; phishing_pot: AUC "
+     "<b>{xc_naz_pot_auc}</b> [{xc_naz_pot_lo}, {xc_naz_pot_hi}], "
+     "<b>{xc_naz_pot_rec}</b> recall at 1% FP"),
+    # Three more places the cross-corpus numbers appear. The stat card carried bootstrap
+    # intervals that no results file produces, so it states the point values the calibration
+    # file owns instead; the chart's alt text is a published table in prose form; and the
+    # "what it gets wrong" list stated an AUC and a precision, only one of which any file
+    # carries - so it now states the one that is measured.
+    ("docs/index.html",
+     r"\d+\.\d% / \d+\.\d% recall at 1% FP",
+     "{xc_pot_naz_rec} / {xc_naz_pot_rec} recall at 1% FP"),
+    ("docs/index.html",
+     r"ROC AUC as three points: \d\.\d+ in corpus, \d\.\d+ phishing_pot to Nazario, "
+     r"\d\.\d+ Nazario to phishing_pot",
+     "ROC AUC as three points: {auc3} in corpus, {xc_pot_naz_auc} phishing_pot to Nazario, "
+     "{xc_naz_pot_auc} Nazario to phishing_pot"),
+    ("docs/index.html",
+     r"Nazario &rarr; phishing_pot is AUC \d\.\d+: the ranking survives less than half as "
+     r"well, and the cutoff fitted on the other corpus does not travel at all\.",
+     "Nazario &rarr; phishing_pot is AUC {xc_naz_pot_auc}: the ranking survives less than "
+     "half as well, and the cutoff fitted on the other corpus does not travel at all."),
     # The roadmap promised the lexical model "would earn its place", which the ablation above
     # contradicts. Same fields as the METHOD paragraph, so the two cannot disagree again.
     ("README.md",

@@ -92,14 +92,14 @@
     "spam_detection_rate": null
   },
   "dev_pooled": {
-    "n": 11675,
+    "n": 11674,
     "phishing": 7151,
     "spam": 1303,
-    "ham": 3221,
+    "ham": 3220,
     "threshold": 51,
     "tp": 6564,
     "fp": 252,
-    "tn": 4272,
+    "tn": 4271,
     "fn": 587,
     "precision": 0.963,
     "recall": 0.9179,

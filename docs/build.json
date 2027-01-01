@@ -1,11 +1,11 @@
 {
-  "commit": "f97cc6538f92e4e7c33c739800f05a9ce3eb79ba",
-  "short": "f97cc65",
-  "page_sha256": "c19f9699123a534ceea1f0e3893f1e63ae78f8b2a39d2b2e3367e637603b0f4a",
-  "stamped_at": "2027-01-01T01:24:42Z",
+  "commit": "00e29b33a777d73c8fced410052d4865a723dbc3",
+  "short": "00e29b3",
+  "page_sha256": "b1ac26f715f351318a5a6f60f9644db39ee34a89a7dca85a0fa0872384873be3",
+  "stamped_at": "2027-01-01T01:34:39Z",
   "files": {
-    "docs/index.html": "c19f9699123a534ceea1f0e3893f1e63ae78f8b2a39d2b2e3367e637603b0f4a",
-    "docs/facts.html": "72e791d6d971bf40feea1f0b1a0b94af4b6db7d04bb62e547a42976c35bde66a",
+    "docs/index.html": "b1ac26f715f351318a5a6f60f9644db39ee34a89a7dca85a0fa0872384873be3",
+    "docs/facts.html": "3bee84ad3f715082a9b66afdcac632215e8cad04c10c392c9295200894b88fd2",
     "docs/console.html": "f1682d9e8d210005440824e36d858f5697eafb98cbc344c5ea0b3baaef6ce81a"
   },
   "how": "python3 scripts/stamp_build.py, run after the commit that changed the page",

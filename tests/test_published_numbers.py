@@ -44,6 +44,11 @@ FIXTURE = {
     "abl_body_auc": "0.410", "abl_body_f1": "0.020", "abl_body_f1_within": "0.988",
     "abl_body_modern_pct": "27%", "abl_body_other_auc": "0.956",
     "abl_body_other_f1": "0.000", "abl_modern_n": "581",
+    "xc_pot_naz_auc": "0.846", "xc_pot_naz_lo": "0.831", "xc_pot_naz_hi": "0.862",
+    "xc_pot_naz_rec": "17.4%", "xc_naz_pot_auc": "0.656", "xc_naz_pot_lo": "0.637",
+    "xc_naz_pot_hi": "0.675", "xc_naz_pot_rec": "4.4%",
+    "xc_pot_naz_prec": "0.896", "xc_pot_naz_reca": "0.396", "xc_pot_naz_f1": "0.549",
+    "xc_naz_pot_prec": "0.718", "xc_naz_pot_reca": "0.150", "xc_naz_pot_f1": "0.249",
 }
 
 SAMPLES = [
@@ -94,6 +99,42 @@ SAMPLES = [
      "  then ranks at chance across corpora (AUC 0.456, F1 0.021), and its strongest surviving",
      "  unrestricted version is measured and not shipped: it reaches F1 0.988 inside phishing_pot,\n"
      "  then ranks at chance across corpora (AUC 0.410, F1 0.020), and its strongest surviving"),
+    # The README's cross-corpus tables, which stated the pre-correction fit in seven cells.
+    ("README.md",
+     "| phishing_pot → Nazario | 0.896 | 0.269 | 0.413 | 0.851 [0.837, 0.865] |",
+     "| phishing_pot → Nazario | 0.896 | 0.396 | 0.549 | 0.846 [0.831, 0.862] |"),
+    ("README.md",
+     "| Nazario → phishing_pot | 0.690 | 0.159 | 0.259 | 0.649 [0.630, 0.667] |",
+     "| Nazario → phishing_pot | 0.718 | 0.150 | 0.249 | 0.656 [0.637, 0.675] |"),
+    ("README.md",
+     "| phishing_pot → Nazario | 0.413 | 0.851 | 0.003 | **0.989** |",
+     "| phishing_pot → Nazario | 0.549 | 0.846 | 0.003 | **0.989** |"),
+    ("README.md",
+     "| Nazario → phishing_pot | 0.259 | 0.649 | **0.652** | **0.999** |",
+     "| Nazario → phishing_pot | 0.249 | 0.656 | **0.652** | **0.999** |"),
+    ("README.md",
+     "13.0% and 3.4% recall at 1% false positives",
+     "17.4% and 4.4% recall at 1% false positives"),
+    # The stat card, the chart's alt text and the "what it gets wrong" list, all of which
+    # stated cross-corpus numbers no generator owned.
+    ("docs/index.html", "13.0% / 3.4% recall at 1% FP",
+     "17.4% / 4.4% recall at 1% FP"),
+    ("docs/index.html",
+     "ROC AUC as three points: 0.975 in corpus, 0.851 phishing_pot to Nazario, "
+     "0.649 Nazario to phishing_pot",
+     "ROC AUC as three points: 0.972 in corpus, 0.846 phishing_pot to Nazario, "
+     "0.656 Nazario to phishing_pot"),
+    ("docs/index.html",
+     "Nazario &rarr; phishing_pot is AUC 0.700: the ranking survives less than "
+     "half as well, and the cutoff fitted on the other corpus does not travel at all.",
+     "Nazario &rarr; phishing_pot is AUC 0.656: the ranking survives less than "
+     "half as well, and the cutoff fitted on the other corpus does not travel at all."),
+    # The cross-corpus row, which was hand-typed and stale by four numbers.
+    ("docs/index.html",
+     "phishing_pot &rarr; Nazario: AUC 0.851 [0.837, 0.865], <b>13.0%</b> recall at 1% FP; "
+     "Nazario &rarr; phishing_pot: AUC <b>0.649</b> [0.630, 0.667], <b>3.4%</b> recall at 1% FP",
+     "phishing_pot &rarr; Nazario: AUC 0.846 [0.831, 0.862], <b>17.4%</b> recall at 1% FP; "
+     "Nazario &rarr; phishing_pot: AUC <b>0.656</b> [0.637, 0.675], <b>4.4%</b> recall at 1% FP"),
     # The fitted lines are the model's own numbers, not the integer cutoff the engine
     # compares against: a page that showed 47 for both would hide a threshold move.
     ("docs/METHOD.md", "Thresholds: malicious >= 50, suspicious >= 40.",

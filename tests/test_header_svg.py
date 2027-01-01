@@ -52,7 +52,12 @@ def test_a_superseded_number_fails(monkeypatch, tmp_path):
 
 
 def test_a_drawn_number_with_no_owner_fails(monkeypatch, tmp_path):
-    extra = open(SVG, encoding="utf-8").read().replace("0.851 THE OTHER WAY", "0.851 THE OTHER WAY 0.447")
+    # Read the drawn value instead of hardcoding it: a fixed string matches nothing the
+    # moment the number moves, and a replace that matches nothing makes this test pass
+    # while testing nothing.
+    svg = open(SVG, encoding="utf-8").read()
+    drawn = [line for line in svg.splitlines() if "THE OTHER WAY" in line][0]
+    extra = svg.replace(drawn, drawn + " 0.447")
     assert _run(monkeypatch, tmp_path, svg_text=extra) == 1
 
 

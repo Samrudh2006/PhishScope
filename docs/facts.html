@@ -110,8 +110,8 @@
     
     <thead><tr><th>Direction</th><th>Precision</th><th>Recall</th><th>F1</th><th>ROC AUC</th><th>ROC AUC [95% CI]</th></tr></thead>
     <tbody>
-      <tr><td>phishing_pot &rarr; Nazario</td><td>0.896</td><td>0.269</td><td>0.413</td><td>0.851</td><td>0.837&ndash;0.865</td></tr>
-      <tr><td>Nazario &rarr; phishing_pot</td><td>0.690</td><td>0.159</td><td>0.259</td><td>0.649</td><td>0.630&ndash;0.667</td></tr>
+      <tr><td>phishing_pot &rarr; Nazario</td><td>0.896</td><td>0.396</td><td>0.549</td><td>0.846</td><td>0.831&ndash;0.862</td></tr>
+      <tr><td>Nazario &rarr; phishing_pot</td><td>0.718</td><td>0.150</td><td>0.249</td><td>0.656</td><td>0.637&ndash;0.675</td></tr>
     </tbody>
   </table></div>
   <p class="note">The intervals are a bootstrap of the test set (2,000 resamples, seeded in
@@ -139,7 +139,7 @@
     <thead><tr><th>Messages</th><th>Median</th><th>95th percentile</th><th>Slowest</th><th>Runtime</th></tr></thead>
     <tbody>
       <tr><td>92</td><td>1.49 ms</td><td>3.2 ms</td><td>8.32 ms</td><td>CPython, machine that built the capture</td></tr>
-      <tr><td>5,112</td><td>1.6 ms</td><td>18.66 ms</td><td>73.05 ms</td><td>CPython, whole held-out split</td></tr>
+      <tr><td>5,112</td><td>2.04 ms</td><td>21.46 ms</td><td>102.2 ms</td><td>CPython, whole held-out split</td></tr>
     </tbody>
   </table></div>
   <p class="note">The tool also has to keep saying the true thing, not only stop saying false ones: two real held-out
@@ -185,7 +185,7 @@
   10,000 links had
   7,589 analysed and
   2,411 never read. That is a limit of the tool, measured
-  in <code>eval/results/url_cost.json</code>, not a property of the mail it is given. The second row is the population the metrics above are quoted on, not a demo set: 5,112 held-out messages with a median of 1.6 ms, a 95th percentile of 18.66 ms (p99 37.65 ms) and a slowest message of 73.05 ms, so the tail is about 11.7 times the median. A median alone would hide that. The analyser times itself with <code>perf_counter</code> around the whole analysis, so every scored message carries its own cost; these are the 92 real messages in the committed console capture. The console runs the same engine under WebAssembly, which is slower, so treat this as a floor rather than as the console's speed: the console prints its own number after each scan, in the tab it ran in.</p>
+  in <code>eval/results/url_cost.json</code>, not a property of the mail it is given. The second row is the population the metrics above are quoted on, not a demo set: 5,112 held-out messages with a median of 2.04 ms, a 95th percentile of 21.46 ms (p99 23.0 ms) and a slowest message of 102.2 ms, so the tail is about 10.5 times the median. A median alone would hide that. The analyser times itself with <code>perf_counter</code> around the whole analysis, so every scored message carries its own cost; these are the 92 real messages in the committed console capture. The console runs the same engine under WebAssembly, which is slower, so treat this as a floor rather than as the console's speed: the console prints its own number after each scan, in the tab it ran in.</p>
 
   <p class="tcap">Campaigns found in real mail, computed from each message's own evidence</p><div class="tscroll"><table>
     
@@ -262,11 +262,11 @@
     were set; <code>scripts/measure_gate_pack.py</code> writes the measurement beside them and the test
     asserts the measurement, so a change is caught and the gap is stated rather than asserted away.</li>
     <li><strong>Transferring to another era's phishing at a 1% false-positive budget is weak.</strong>
-    Fitted on phishing_pot, the model finds 0.1304
+    Fitted on phishing_pot, the model finds 0.1741
     of Nazario's phishing at 1% FPR, against a 0.30 aspiration; the other direction finds
-    0.0343. Ranking holds
-    (AUC 0.8507 forward,
-    0.6489 back); the operating point does not.</li>
+    0.0442. Ranking holds
+    (AUC 0.8463 forward,
+    0.6561 back); the operating point does not.</li>
     <li><strong>Campaign grouping only groups what the evidence supports.</strong> A message with no HTML body, no attachment and a generic subject is a campaign of one (4,745 of 6,000 phishing_pot messages are), and legitimate mailing-list mail groups into list threads rather than campaigns.</li>
     <li><strong>It is not a spam filter.</strong> Bulk advertising is out of scope; it catches 15.47% of the spam in this corpus by accident, not by design.</li>
     <li><strong>Authentication is read, not resolved.</strong> SPF, DKIM and DMARC results come from the message as the receiving server recorded them; the CLI can resolve DNS live with a flag, and does not by default.</li>

@@ -118,45 +118,45 @@
   },
   {
    "name": "Cross-corpus AUC, phishing_pot to Nazario",
-   "value": "0.851",
+   "value": "0.846",
    "file": "eval/results/cross_corpus.json",
    "keys": [
     "pot_to_nazario.test_auc"
    ],
-   "computed": 0.8507,
+   "computed": 0.8463,
    "note": "fit on one corpus, scored on the other",
    "derivable": true
   },
   {
    "name": "Cross-corpus AUC, Nazario to phishing_pot",
-   "value": "0.649",
+   "value": "0.656",
    "file": "eval/results/cross_corpus.json",
    "keys": [
     "nazario_to_pot.test_auc"
    ],
-   "computed": 0.6489,
+   "computed": 0.6561,
    "note": "the direction that loses its ranking",
    "derivable": true
   },
   {
    "name": "Analysis cost, median",
-   "value": "1.60 ms",
+   "value": "2.04 ms",
    "file": "eval/results/engine_speed.json",
    "keys": [
     "held_out.median_ms"
    ],
-   "computed": 1.6,
+   "computed": 2.04,
    "note": "one message on the held-out split, CPython",
    "derivable": true
   },
   {
    "name": "Analysis cost, 95th percentile",
-   "value": "18.66 ms",
+   "value": "21.46 ms",
    "file": "eval/results/engine_speed.json",
    "keys": [
     "held_out.p95_ms"
    ],
-   "computed": 18.66,
+   "computed": 21.46,
    "note": "the tail a queue feels",
    "derivable": true
   },
@@ -360,23 +360,23 @@
   },
   {
    "name": "Cross-corpus F1, phishing_pot to Nazario",
-   "value": "0.413",
+   "value": "0.549",
    "file": "eval/results/cross_corpus.json",
    "keys": [
     "pot_to_nazario.test.f1"
    ],
-   "computed": 0.4134,
+   "computed": 0.5495,
    "note": "the direction that keeps its ranking and loses its operating point",
    "derivable": true
   },
   {
    "name": "Cross-corpus F1, Nazario to phishing_pot",
-   "value": "0.259",
+   "value": "0.249",
    "file": "eval/results/cross_corpus.json",
    "keys": [
     "nazario_to_pot.test.f1"
    ],
-   "computed": 0.2587,
+   "computed": 0.2488,
    "note": "the direction that loses its ranking",
    "derivable": true
   }
