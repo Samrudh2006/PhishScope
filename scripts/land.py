@@ -89,6 +89,69 @@ def record_state(tag: str) -> None:
           % (tag, hashlib.sha256(raw).hexdigest()[:12], stat.st_size, stat.st_mtime, status))
 
 
+def git_lines(args):
+    result = subprocess.run(["git"] + args, cwd=ROOT, capture_output=True, text=True)
+    if result.returncode != 0:
+        return []
+    return [line for line in result.stdout.splitlines() if line]
+
+def index_gaps():
+    """Every tracked path whose bytes on disk differ from the blob the index holds.
+
+    `git add -A` is trusted by every lane, and it can silently skip a path: a file restored with
+    the stat the index remembers (this environment sets core.checkStat=false), a path carrying
+    assume-unchanged or skip-worktree, or an index that went stale between the add and the check.
+    check_staged then refuses with "is staged with X but the working tree now holds Y" and the lane
+    is stuck: each run of land.py re-runs the same add and gets the same refusal. So the add is no
+    longer asked to notice. The bytes on disk are hashed here and compared with the index entry,
+    and what differs is staged explicitly.
+    """
+    gaps = []
+    for path in git_lines(["ls-files"]):
+        if not os.path.exists(os.path.join(ROOT, path)):
+            continue  # a deletion is check_staged's question, not this one
+        entry = git_lines(["ls-files", "-s", "--", path])
+        if not entry:
+            continue
+        staged_blob = entry[0].split()[1]
+        on_disk = git_lines(["hash-object", "--", path])
+        if not on_disk:
+            continue
+        if staged_blob != on_disk[0]:
+            gaps.append((path, staged_blob, on_disk[0]))
+    return gaps
+
+
+def repair_index():
+    """Stage every path whose index blob is not the blob of the bytes on disk.
+
+    Three ways in, each measured: the file is restored with the stat the index remembers and the
+    add skips it; the path carries assume-unchanged or skip-worktree; or the index is stale. The
+    skip bits are cleared, the file is touched so git re-reads its stat, the path is staged, and
+    if git still will not take it the index entry is written from the hash of the bytes on disk -
+    which is the same thing the add would have written, done without asking git to notice.
+    """
+    gaps = index_gaps()
+    if not gaps:
+        return 0
+    for path, _, on_disk in gaps:
+        run(["git", "update-index", "--no-assume-unchanged", "--", path])
+        run(["git", "update-index", "--no-skip-worktree", "--", path])
+        os.utime(os.path.join(ROOT, path), None)
+        run(["git", "add", "--", path])
+    still = index_gaps()
+    for path, _, on_disk in still:
+        mode = "100755" if os.access(os.path.join(ROOT, path), os.X_OK) else "100644"
+        run(["git", "update-index", "--add", "--cacheinfo", "%s,%s,%s" % (mode, on_disk, path)])
+    left = index_gaps()
+    print("index repair: %d path(s) the add had left behind; %d repaired by re-staging, %d by "
+          "writing the index entry; %d still differ"
+          % (len(gaps), len(gaps) - len(still), len(still) - len(left), len(left)))
+    for path, want, have in left[:5]:
+        print("  %s: index %s, on disk %s" % (path, want[:12], have[:12]))
+    return len(gaps)
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--message-file", required=True,
@@ -241,6 +304,11 @@ def main() -> int:
     if staged.returncode != 0:
         print(staged.stderr)
         return staged.returncode
+
+    # The add above is not trusted to have taken every path: see index_gaps for the three ways it
+    # silently does not. The index is compared against the bytes on disk and repaired, so the check
+    # below asks whether the repair worked rather than asking the lane to run land.py again.
+    repair_index()
 
     # Staged, now ask the question the hook was supposed to ask: is every file the
     # commit intends to change actually in the index with a different blob? A restored
