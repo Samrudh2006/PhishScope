@@ -126,6 +126,11 @@ CASES = [
     # breaking the page.
     ("docs/console.html", ["scripts/check_console_dom.py"],
      {"replace": ('id="engineLabel"', 'id="engineLabelRenamed"')}),
+    # The runtime preloads: bumping the version in one place and not the other leaves the page
+    # preloading a file nothing loads, which costs the cold start and says nothing.
+    ("docs/console.html", ["scripts/check_console_preload.py"],
+     {"replace": ("pyodide/v0.26.4/full/pyodide.asm.wasm",
+                  "pyodide/v0.26.5/full/pyodide.asm.wasm")}),
     # A sha citation that loses its repository: the row used to read "past the cap at 9b76669",
     # which resolves to nothing in this checkout.
     ("docs/EXTERNAL.md", ["scripts/check_sha_citations.py"],
