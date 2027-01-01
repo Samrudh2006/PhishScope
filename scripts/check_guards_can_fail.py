@@ -67,6 +67,10 @@ CASES = [
      ["variants.drop_negatives.test.precision", "variants.sign_lock.test.precision"]),
     ("phishscope/weights.json", ["-m", "pytest", "-q", "tests/test_shipped_threshold.py"],
      ["thresholds.malicious"]),
+    # A link a reader needs, removed from the top bar: the case changes the label in the markup
+    # and the guard must refuse the page that lost it.
+    ("docs/index.html", ["scripts/check_nav_links.py"],
+     r"insert:@media\(max-width:900px\)\{|  nav a:not(.src){display:none}"),
     # The hero card is a measurement on the page, so it gets a case like any other: change the
     # recorded score and the guard must refuse the card that quotes it.
     ("eval/results/hero_scan.json", ["scripts/check_hero.py"], ["score"]),
