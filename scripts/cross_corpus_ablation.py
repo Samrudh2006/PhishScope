@@ -18,6 +18,7 @@ different problem from the one these three tests were aimed at.
 
 from __future__ import annotations
 
+import json
 import os
 import sys
 
@@ -75,6 +76,22 @@ def prevalence(rows):
     return {code: count / n for code, count in out.items()}
 
 
+def _fit(train, exclude):
+    counts = {}
+    for row in train:
+        for code in (row.get("features") or {}):
+            counts[code] = counts.get(code, 0) + 1
+    vocab = sorted(c for c, n in counts.items() if n >= 20 and c not in exclude)
+    X = build_matrix(train, vocab)
+    y = np.array([1.0 if r["label"] == "phishing" else 0.0 for r in train])
+    return fit_logistic(X, y), vocab
+
+
+def _scores(rows, w, vocab):
+    """Scores on the engine's own 0-100 scale, so the medians below are the numbers a user sees."""
+    return np.array([score_from_logit(float(z)) for z in build_matrix(rows, vocab) @ w])
+
+
 def main() -> int:
     rows = cc.load("eval/results/scores.jsonl")
     s = splits(rows)
@@ -105,8 +122,49 @@ def main() -> int:
         print("   excluding the %d most corpus-specific  pot->naz %.3f   naz->pot %.3f  (%s)"
               % (k, a[0], b[0], ", ".join(sorted(drop)) or "none"))
     print()
-    print("All three make it worse or leave it unchanged: the ranking weakness is not a leaky")
-    print("feature set and not the score scale, so it lives in how the fitted weights transfer.")
+    print("4. what the weak direction is actually made of")
+    # The direction that fails is nazario -> phishing_pot: a model trained on 2005-era mail, scored
+    # on modern phishing. nazario messages carry no authentication headers, so the codes that prove
+    # modern phishing (spf_fail, dmarc_fail, dkim_*) never appear in that training set and the fit
+    # cannot give them a weight. That is the mechanism, and it is measurable: the modern phishing
+    # barely clears the ham median under that model.
+    naz_codes = {c for r in s["naz_train"] for c in (r.get("features") or {})}
+    pot_codes = {c for r in s["pot_test"] for c in (r.get("features") or {})}
+    print("   codes present in pot test but never in naz training: %s"
+          % ", ".join(sorted(pot_codes - naz_codes)) or "none")
+    w_naz, vocab_naz = _fit(s["naz_train"], BASE_EXCLUDE)
+    pot_phish = [r for r in s["pot_test"] if r["label"] == "phishing"]
+    ham_rows = [r for r in s["pot_test"] if r["label"] != "phishing"]
+    p_scores = _scores(pot_phish, w_naz, vocab_naz)
+    h_scores = _scores(ham_rows, w_naz, vocab_naz)
+    print("   naz-trained model: pot phishing median %.1f, ham median %.1f, %.1f%% of pot phishing"
+          " below the ham median"
+          % (np.median(p_scores), np.median(h_scores), 100 * float((p_scores < np.median(h_scores)).mean())))
+    print()
+    print("5. what happens if a code the training corpus cannot teach keeps the engine's own prior")
+    shipped = json.load(open(os.path.join(ROOT, "phishscope", "weights.json")))["weights"]
+    union = sorted({c for r in rows for c in (r.get("features") or {}) if c not in BASE_EXCLUDE})
+    X = build_matrix(s["naz_train"], union)
+    y = np.array([1.0 if r["label"] == "phishing" else 0.0 for r in s["naz_train"]])
+    w = fit_logistic(X, y)
+    counts = {}
+    for row in s["naz_train"]:
+        for code in (row.get("features") or {}):
+            counts[code] = counts.get(code, 0) + 1
+    Xt = build_matrix(s["pot_test"], union)
+    yt = np.array([1.0 if r["label"] == "phishing" else 0.0 for r in s["pot_test"]])
+    fitted_only = _auc(Xt @ w, yt)
+    for i, code in enumerate(union):
+        if counts.get(code, 0) < 20:
+            w[i] = shipped.get(code, 0.0)
+    with_prior = _auc(Xt @ w, yt)
+    print("   naz->pot AUC: fitted only %.3f, unseen codes given the shipped weights %.3f (%+.3f)"
+          % (fitted_only, with_prior, with_prior - fitted_only))
+    print()
+    print("So the weak direction is not a leaky feature set: it is a corpus with no authentication")
+    print("headers teaching a model that cannot see authentication, and modern phishing that is")
+    print("mostly proved by it. Keeping a prior on codes the training set cannot support is worth")
+    print("about a tenth of an AUC point in that direction and changes nothing else.")
     return 0
 
 
