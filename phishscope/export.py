@@ -200,7 +200,14 @@ def _observables(analysis) -> list[dict]:
 def to_stix(analysis) -> dict:
     """A STIX 2.1 bundle: identity, one indicator per observable, one report."""
     # From the message, never the clock: an export of the same bytes has to be the same bytes.
-    now = _iso(_message_time(analysis) or 0)
+    # A message with no Date header gets the epoch by convention, and the bundle says so rather
+    # than leaving a reader to read 1970 as a bug - the same rule as everywhere else here: an
+    # absence is stated, never silently filled with something that looks like a measurement.
+    moment = _message_time(analysis)
+    now = _iso(moment or 0)
+    timestamp_note = None if moment else (
+        "the source message carries no Date header, so this bundle's timestamps are the epoch "
+        "by convention rather than a measured time")
     identity_id = _stix_id("identity", analysis, "phishscope")
     report_id = _stix_id("report", analysis)
     objects: list[dict] = [{
@@ -251,6 +258,11 @@ def to_stix(analysis) -> dict:
         "object_refs": indicator_ids or [identity_id],
         "labels": [analysis.verdict],
     })
+    if timestamp_note:
+        for obj in objects:
+            if obj.get("type") == "report":
+                obj["x_phishscope_timestamp_source"] = timestamp_note
+
     return {
         "type": "bundle",
         "id": _stix_id("bundle", analysis),
