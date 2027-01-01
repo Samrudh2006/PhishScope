@@ -50,6 +50,27 @@ def run(args: list[str], env: dict | None = None, capture: bool = True):
                           capture_output=capture)
 
 
+def stage_record():
+    """Put the record's current bytes in the index without asking git's stat cache.
+
+    The stamp rewrites `docs/build.json` within the same second it was last read, with the same
+    size, so `git add` sees matching stat data and leaves the previous blob in the index - the
+    instrumented landing showed the file's content hash constant across all four points while the
+    index held one blob and `hash-object` another. `git add -f` does not help: `-f` forces ignored
+    files in, it does not bypass the cache. Hashing the file and writing the entry directly does.
+    """
+    hashed = run(["git", "hash-object", "-w", "docs/build.json"])
+    blob = hashed.stdout.strip()
+    if hashed.returncode != 0 or not blob:
+        return hashed
+    updated = run(["git", "update-index", "--add", "--cacheinfo",
+                   "100644,%s,docs/build.json" % blob])
+    print("record staged as blob %s (hash-object exit %s, update-index exit %s%s)"
+          % (blob[:12], hashed.returncode, updated.returncode,
+             "" if updated.returncode == 0 else ": " + (updated.stderr or updated.stdout or "").strip()))
+    return updated
+
+
 def record_state(tag: str) -> None:
     """What the record looks like at this point in the landing: hash, size, mtime, git's view.
 
@@ -254,13 +275,17 @@ def main() -> int:
     # printed below are what will say which step it is. `git rm --cached` was tried here first and
     # did not fix it; it is gone, because an unproven change in the landing path is cargo.
     record_state("before the record add")
-    forced = run(["git", "add", "-f", "docs/build.json"])
+    forced = stage_record()
     record_state("after the record add")
     if forced.returncode != 0:
         print("REFUSING: git add -f docs/build.json failed, so the index does not carry the "
               "record:\n%s" % (forced.stderr or forced.stdout or "").strip())
         return forced.returncode
     record_state("before check_staged")
+    # The probe that narrowed the landing refusal: land.py's own `git ls-files -s` shows the
+    # record's index entry as the blob it just staged, and `check_staged` - run a moment later in
+    # the same directory - reports HEAD's blob for the same path. Kept because it is the evidence.
+    print("index says: %r" % run(["git", "ls-files", "-s", "--", "docs/build.json"]).stdout.strip())
     staged_check = run([sys.executable, "scripts/check_staged.py", "--intends-all"])
     record_state("after check_staged")
     if staged_check.returncode != 0:
@@ -314,7 +339,7 @@ def main() -> int:
                   "is not broken; run scripts/stamp_build.py and commit docs/build.json.")
             return stamp.returncode
         record_state("before the second record add")
-        run(["git", "add", "-f", "docs/build.json"])
+        stage_record()
         record_state("after the second record add")
         record = run(["git", "commit", "-m",
                       "Stamp %s: the record for the page commit" % short], env=env)
