@@ -42,6 +42,12 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # first one that exists is used, so a renamed field fails loudly here rather than
 # silently weakening the case.
 CASES = [
+    # A drawn chart states numbers nothing else reads: the caption names the result file, but the
+    # picture itself is only checked by comparing it with what its script draws. A chart edited to
+    # a number the result files do not produce is the fault that check exists to refuse, and this
+    # case is what makes the check a guard rather than a script that prints ok.
+    ("docs/img/chart-cost.svg", ["scripts/build_landing_charts.py", "--check"],
+     {"replace": (">1.56 ms<", ">1.57 ms<")}),
     # check_misp_export needs pymisp. Where it is installed the guard runs, so it gets a case: a
     # count in the committed record that the corpus does not produce is the drift it exists to
     # refuse. Where it is absent the case is skipped and the conditional declaration in
