@@ -31,10 +31,18 @@ PATTERNS = [
     re.compile(r"malicious\s*>=\s*(\d+(?:\.\d+)?)"),
     re.compile(r"suspicious\s*>=\s*(\d+(?:\.\d+)?)"),
     re.compile(r"thresholds?\s+(?:are|is)\s*(\d+(?:\.\d+)?)\s+for\s+malicious"),
+    # The two shapes the published page actually used, both of which slipped through: an arrow
+    # from the model's boundary to the integer cutoff, and "the model's own boundary is X".
+    re.compile(r"flag_threshold\s*(?:&middot;|·)\s*(\d+(?:\.\d+)?)\s*(?:&rarr;|→|->)"),
+    re.compile(r"boundary\s+is\s*(\d+(?:\.\d+)?)"),
 ]
 
 TARGETS = (
     ["README.md", "docs/METHOD.md", "docs/EXTERNAL.md"]
+    # The published pages quote the thresholds too, and they were outside this check: index.html
+    # stated the model's boundary and the integer cutoff a refit behind what the model ships. A
+    # guard that reads the prose but not the page it publishes is reading the wrong half.
+    + sorted(glob.glob(os.path.join(ROOT, "docs", "*.html")))
     + sorted(glob.glob(os.path.join(ROOT, "docs", "engine", "*.py")))
     + sorted(glob.glob(os.path.join(ROOT, "phishscope", "*.py")))
     + sorted(glob.glob(os.path.join(ROOT, "scripts", "*.py")))

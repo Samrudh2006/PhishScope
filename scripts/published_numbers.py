@@ -276,6 +276,12 @@ CELLS = [
     ("README.md",
      r"\| Spam caught at the phishing threshold \(`test_pooled\.spam_detection_rate`\) \| \d+\.\d+% \|",
      "| Spam caught at the phishing threshold (`test_pooled.spam_detection_rate`) | {spam_pct} |"),
+    # The mechanisms row and the cutoff sentence stated the model's own boundary and the integer
+    # cutoff by hand, and both were a refit behind: 49.5 and 50 while the model ships 50.5 and 51.
+    ("docs/index.html", r"flag_threshold (?:&middot;|·) \d+\.\d+ (?:&rarr;|→) \d+",
+     "flag_threshold &middot; {fit_malicious} &rarr; {threshold}"),
+    ("docs/index.html", r"the model's own boundary is \d+\.\d+ and scores are integers",
+     "the model's own boundary is {fit_malicious} and scores are integers"),
     ("README.md", r"about \d+\.\d+ ms per link in CPython",
      "about {url_cost_ms} ms per link in CPython"),
     # The chart's alt text names the shipped cutoff, and it was typed: it still read 50 after the
