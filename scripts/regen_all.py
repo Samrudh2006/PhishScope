@@ -97,6 +97,18 @@ def run(label: str, argv: list[str]) -> int:
     return proc.returncode
 
 
+# Paths that cannot be byte-identical between two runs, named with the reason, so a green
+# --check means "everything that can reproduce, does" rather than "twelve files move and
+# nobody looked". Each entry is a claim about the file: an entry that starts reproducing
+# should be removed the next time someone reads this list.
+EXPECTED = {
+    "eval/results/score_timing.json":
+        "carries measured wall-clock scoring times, which differ between runs by design",
+    "web/static/data/replay.json":
+        "carries the replay tab's measured per-message timings, same reason",
+}
+
+
 def dirty() -> list[str]:
     out = subprocess.run(["git", "status", "--porcelain"], cwd=ROOT,
                          capture_output=True, text=True)
@@ -125,12 +137,17 @@ def main() -> int:
         print("regen_all: done")
         return 0
     after = dirty()
-    if after:
+    expected = [line for line in after if line[3:].strip() in EXPECTED]
+    unexplained = [line for line in after if line[3:].strip() not in EXPECTED]
+    for line in expected:
+        print("expected to move: %s - %s" % (line[3:].strip(), EXPECTED[line[3:].strip()]))
+    if unexplained:
         print("regen_all --check: the tree moved. These committed files are not the "
-              "product of this script in this order:\n  " + "\n  ".join(after),
+              "product of this script in this order:\n  " + "\n  ".join(unexplained),
               file=sys.stderr)
         return 1
-    print("regen_all --check: regenerated everything, tree byte-identical")
+    print("regen_all --check: ran all %d steps; nothing moved that was not declared "
+          "(%d declared)" % (len(steps), len(expected)))
     return 0
 
 

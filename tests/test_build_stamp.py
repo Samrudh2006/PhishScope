@@ -43,12 +43,18 @@ def test_the_page_shows_the_build_to_a_reader():
         html = fh.read()
     assert "build.json" in html, "the page does not read its own build stamp"
 
-def test_the_named_commit_is_the_last_one_that_changed_the_pages():
-    """The stamp names a commit, and the claim is specific: the last one that touched a page.
+def test_the_named_commit_is_the_previous_publish():
+    """The stamp names a commit, and the claim is specific: the previous one that touched a page.
 
     A reader comparing it with the tip sees a commit that is many behind and concludes the
     deploy is stale. It is not - the pages have not moved - and this test is what makes the
     difference checkable rather than a matter of trust.
+
+    "Previous", not "last": a page and its stamp now land in one commit, so for the commit
+    that changes a page the last page-changing commit IS itself, which a stamp inside it
+    cannot name without an amend. The claim that stays true is the one below - the named
+    commit is the last page-changing commit before the commit carrying the stamp - and the
+    hashes in `files` describe the page you are looking at, which is what a reader uses.
     """
     import subprocess
 
@@ -76,14 +82,25 @@ def test_the_named_commit_is_the_last_one_that_changed_the_pages():
         pytest.skip("shallow clone: the history this claim needs is not in this checkout")
 
     data = stamp()
-    last = subprocess.run(
-        ["git", "-C", ROOT, "log", "-1", "--format=%H", "--",
+    head = subprocess.run(["git", "-C", ROOT, "rev-parse", "HEAD"],
+                          capture_output=True, text=True).stdout.strip()
+    recent = subprocess.run(
+        ["git", "-C", ROOT, "log", "-2", "--format=%H", "--",
          "docs/index.html", "docs/facts.html", "docs/console.html"],
-        capture_output=True, text=True).stdout.strip()
-    assert last, "git log found no commit that changed a page"
-    assert data["commit"] == last, (
-        "build.json names %s; the last commit that changed a page is %s"
-        % (data["commit"][:7], last[:7]))
+        capture_output=True, text=True).stdout.split()
+    assert recent, "git log found no commit that changed a page"
+    if recent[0] == head:
+        # HEAD carries the stamp and the page, which is the rule: the commit it names is
+        # the publish before this one.
+        assert len(recent) > 1, (
+            "the commit carrying the stamp is the only one that ever changed a page, so it "
+            "cannot name a previous publish")
+        expected = recent[1]
+    else:
+        expected = recent[0]
+    assert data["commit"] == expected, (
+        "build.json names %s; the previous commit that changed a page is %s"
+        % (data["commit"][:7], expected[:7]))
 
 def test_a_shallow_clone_refuses_to_stamp(tmp_path):
     """The stamp is a claim about history, so a clone that cannot see it has to say so.
