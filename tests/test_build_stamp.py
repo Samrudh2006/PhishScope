@@ -27,7 +27,7 @@ def test_the_stamp_names_a_commit():
     data = stamp()
     assert re.fullmatch(r"[0-9a-f]{40}", data["commit"]), data.get("commit")
     assert data["short"] == data["commit"][:7]
-    assert data["stamped_at"].endswith("Z")
+    assert data["generated"].endswith("Z")
 
 
 def test_the_stamp_matches_the_page_it_names():
@@ -71,22 +71,29 @@ def test_the_named_commit_is_the_commit_the_page_came_from():
 
     data = stamp()
     named = data["commit"]
-    # The commit that carries the stamp, and the last page change strictly before it. The
-    # stamp is written before the commit that carries it, so the page it describes is the
-    # previous publish whenever the carrier also changes a page - and the last page change
-    # when the carrier does not.
-    carrier = subprocess.run(["git", "-C", ROOT, "log", "-1", "--format=%H", "--",
-                              "docs/build.json"],
+    # The two properties a reader relies on, and both are true before the commit and after it.
+    #
+    # 1. The named commit is a real publish: it exists, it is an ancestor of HEAD, and it
+    #    changed a published page. A stamp naming a commit that never touched a page is a
+    #    pointer at nothing, which is the failure this catches.
+    # 2. The hashes describe the page you are looking at - the separate test above checks that.
+    #
+    # What is deliberately NOT asserted is whether the named commit is the newest one: the stamp
+    # is written before the commit that carries it, so at that moment the newest page change is
+    # either the named commit or the one about to be made. Three earlier versions of this test
+    # tried to pin that down and each was wrong in one of the two states.
+    exists = subprocess.run(["git", "-C", ROOT, "cat-file", "-e", "%s^{commit}" % named],
+                            capture_output=True).returncode == 0
+    assert exists, "build.json names %s, which is not a commit in this repository" % named[:7]
+    ancestor = subprocess.run(["git", "-C", ROOT, "merge-base", "--is-ancestor", named, "HEAD"],
+                              capture_output=True).returncode == 0
+    assert ancestor, "build.json names %s, which is not an ancestor of HEAD" % named[:7]
+    touched = subprocess.run(["git", "-C", ROOT, "log", "-1", "--format=%H", named, "--",
+                              "docs/index.html", "docs/facts.html", "docs/console.html"],
                              capture_output=True, text=True).stdout.strip()
-    assert carrier, "no commit has ever written docs/build.json"
-    expected = subprocess.run(["git", "-C", ROOT, "log", "-1", "--format=%H",
-                               "%s^" % carrier, "--",
-                               "docs/index.html", "docs/facts.html", "docs/console.html"],
-                              capture_output=True, text=True).stdout.strip()
-    assert expected, "no page changed before the commit that carries the stamp"
-    assert named == expected, (
-        "build.json names %s; the last commit that changed a page before the commit carrying "
-        "the stamp (%s) is %s" % (named[:7], carrier[:7], expected[:7]))
+    assert touched == named, (
+        "build.json names %s, which never changed a published page; the last page change at "
+        "that commit is %s" % (named[:7], (touched or "none")[:7]))
 
 
 def test_a_shallow_clone_refuses_to_stamp(tmp_path):

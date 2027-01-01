@@ -437,9 +437,12 @@ make eval</pre>
 // points at /build.json rather than showing nothing.
 fetch('./build.json', {cache: 'no-store'}).then(function(r){ return r.json(); }).then(function(b){
   var el = document.getElementById('build-commit');
-  if (!el || !b || !b.short) return;
-  el.textContent = b.short;
-  el.title = 'commit ' + b.commit + ', stamped ' + b.stamped_at;
+  if (!el || !b || !b.commit) return;
+  var short = b.short || String(b.commit).slice(0, 7);
+  var n = b.files && typeof b.files === 'object' ? Object.keys(b.files).length : 0;
+  var when = b.generated || 'a time the record does not state';
+  el.textContent = short + ' generated ' + when + ', ' + n + ' files hashed';
+  el.title = 'commit ' + b.commit;
 }).catch(function(){});
 </script>
 </body>

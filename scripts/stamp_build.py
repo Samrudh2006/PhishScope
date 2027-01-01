@@ -8,7 +8,10 @@ busting helps a human and nothing else - a checker fetching a URL cannot tell wh
 So the served site now carries docs/build.json, published as /build.json:
 
   {"commit": "<the commit whose tree this page came from>", "page_sha256": "<sha of index.html>",
-   "stamped_at": "<when>", "files": {...}}
+   "generated": "<when>", "files": {...}}
+
+The three keys are the standard every page in the fleet now uses - commit, generated, files - so
+one reader can ask any of them "which build is this" and get an answer in the same shape.
 
 Run it AFTER the commit that changes the page, then commit build.json on its own. That order is
 what makes it true: the stamp names a commit that already exists and hashes the page exactly as
@@ -77,7 +80,7 @@ def main() -> int:
         "commit": commit,
         "short": commit[:7],
         "page_sha256": sha256(os.path.join(ROOT, "docs/index.html")),
-        "stamped_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "generated": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "files": {name: sha256(os.path.join(ROOT, name)) for name in PAGES
                   if os.path.exists(os.path.join(ROOT, name))},
         "how": "python3 scripts/stamp_build.py, run after the commit that changed the page",

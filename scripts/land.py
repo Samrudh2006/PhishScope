@@ -56,6 +56,17 @@ def main() -> int:
                         help="only for a commit that cannot affect a guarded number")
     args = parser.parse_args()
 
+    # A published page and its stamp land in one commit, and this is what makes that true rather
+    # than remembered: the stamp is generated here, before the gate, so the tree the guards read
+    # is the tree that will be committed. scripts/check_page_stamp.py still refuses a commit
+    # where the two disagree, so this cannot paper over a mismatch - it removes the chance of
+    # never running the generator at all.
+    PAGES = ("docs/index.html", "docs/facts.html", "docs/console.html")
+    changed = run(["git", "status", "--porcelain", "--untracked-files=no"]).stdout
+    if any(page in changed for page in PAGES):
+        stamp = run([sys.executable, "scripts/stamp_build.py"])
+        print(stamp.stdout.strip() or stamp.stderr.strip())
+
     if not args.skip_gate:
         gate = run([sys.executable, "scripts/check_all.py"])
         if gate.returncode != 0:

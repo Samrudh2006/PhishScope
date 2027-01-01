@@ -73,6 +73,11 @@ CASES = [
     # rule exists to refuse.
     ("docs/build.json", ["scripts/check_page_stamp.py"], ["files.docs/index.html"]),
     ("docs/index.html", ["scripts/check_page_stamp.py"], "text"),
+    # The defect the reader check exists for: the page's script reads a key the record does not
+    # carry, so it renders "generated undefined" while every byte-level check passes.
+    ("docs/index.html", ["scripts/check_build_reader.py"],
+     {"replace": ("var when = b.generated || 'a time the record does not state';",
+                  "var when = b.stamped_at;")}),
     ("docs/facts.html", ["scripts/build_facts.py", "--check"], "text"),
     ("docs/FALSE-POSITIVES.md", ["scripts/build_flag_fps.py", "--check"], "text"),
     # The harness's own branch: a guard declared as never having failed while a case for it

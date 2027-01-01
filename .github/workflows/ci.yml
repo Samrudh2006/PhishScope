@@ -32,6 +32,11 @@ jobs:
           git config user.email "samrudhdwivedula12@gmail.com"
       - name: Signal tests and precision gate
         run: pytest -q
+      # Byte-level checks cannot see what the page renders: a script reading a key the record
+      # does not carry prints "generated undefined" while every file matches. This loads the
+      # page's own script in a stub DOM and reads the line a person meets.
+      - name: The page renders the build record it is served
+        run: python scripts/check_build_reader.py
       - name: the README's test count is the collected count
         run: python scripts/check_test_count.py
       - name: The citation metadata validates against CFF 1.2.0
