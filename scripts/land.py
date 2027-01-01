@@ -33,7 +33,10 @@ nothing on that path, so the check runs here instead.
 from __future__ import annotations
 
 import argparse
+import datetime
+import hashlib
 import os
+import re
 import subprocess
 import sys
 
@@ -53,7 +56,11 @@ def main() -> int:
                         help="file holding the commit message")
     parser.add_argument("--push", action="store_true", help="push HEAD to main after committing")
     parser.add_argument("--skip-gate", action="store_true",
-                        help="only for a commit that cannot affect a guarded number")
+                        help="only for a commit that cannot affect a guarded number; requires "
+                             "--gate-log, the captured output of the gate that was run instead")
+    parser.add_argument("--gate-log", default=None,
+                        help="path to a captured check_all.py run, required with --skip-gate so a "
+                             "skipped landing is distinguishable from a passed one in the history")
     args = parser.parse_args()
 
     # If a page is in the change set, stamp before the gate: the guards compare the record's
@@ -65,6 +72,31 @@ def main() -> int:
     if any(page in changed for page in PAGES):
         stamp = run([sys.executable, "scripts/stamp_build.py"])
         print(stamp.stdout.strip() or stamp.stderr.strip())
+
+    if args.skip_gate:
+        # A skipped landing and a clean one look identical in the log, which is the difference
+        # between a shortcut and a hole. So a skip has to carry the gate it skipped: the output
+        # file, its hash, its size and the command that produced it go into the commit message,
+        # where anyone reading the history can check them.
+        if not args.gate_log or not os.path.exists(args.gate_log):
+            print("REFUSING: --skip-gate needs --gate-log PATH, the captured output of the gate "
+                  "that was run instead. Nothing was staged.")
+            return 2
+        raw = open(args.gate_log, "rb").read()
+        text = raw.decode("utf-8", "replace")
+        if "FAIL " in text or "guard(s) failed" in text:
+            print("REFUSING: the gate log at %s records a failure, so there is nothing to skip."
+                  % args.gate_log)
+            return 1
+        stamp_line = "\n\ngate: skipped inside land.py; run separately at %s, output %s " \
+                     "(%d bytes, sha256 %s), %s" % (
+                         datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+                         args.gate_log, len(raw), hashlib.sha256(raw).hexdigest()[:16],
+                         (re.search(r"\d+ guard\(s\) ran[^\n]*", text).group(0)
+                          if re.search(r"\d+ guard\(s\) ran[^\n]*", text) else "no guard count found"))
+        with open(args.message_file, "a", encoding="utf-8") as fh:
+            fh.write(stamp_line)
+        print("gate: skipped, recorded in the commit message (%s)" % args.gate_log)
 
     if not args.skip_gate:
         gate = run([sys.executable, "scripts/check_all.py"])
