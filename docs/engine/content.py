@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import functools
 import re
 from dataclasses import dataclass, field
 
@@ -68,8 +69,19 @@ def _brand_in(text: str) -> str | None:
     return None
 
 
+@functools.lru_cache(maxsize=8)
+def _lower(haystack: str) -> str:
+    """The lowercased haystack, kept for the phrase sets that read the same text.
+
+    assess() asks several phrase groups about the same body, and lowercasing a 400 KB body per
+    group was 5% of the analyser's time. Eight entries, because a message has a handful of
+    distinct texts (body, subject, display name) and the cache must not hold a corpus.
+    """
+    return haystack.lower()
+
+
 def _count_phrases(haystack: str, phrases: tuple[str, ...]) -> list[str]:
-    low = haystack.lower()
+    low = _lower(haystack)
     return [p for p in phrases if p in low]
 
 
