@@ -1,5 +1,7 @@
 # Guards
 
+> Fleet-wide rules - the ones that are about how a guard, a landing or an edit goes wrong in any repository - live in the canonical set at https://github.com/Samrudh2006/soc-suite/blob/main/docs/FLEET-NOTES.md. This file carries only the rules specific to this project.
+
 This file is the home for what this repository's gate checks and how to read its result. It starts with
 the fleet reference, because the rules that decide what a green means are the same in every repository here.
 
