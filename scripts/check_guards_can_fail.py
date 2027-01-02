@@ -202,6 +202,10 @@ CASES = [
     # does not load. That is exactly how two files were deleted on 2 January with nothing going red.
     ("docs/engine.js", ["scripts/check_engine_copy.py"],
      {"replace": ('"dom",\n    "params"]', '"dom"]')}),
+    # A hand-edited part in the runtime-start record: the stack must stop summing, which is the
+    # only thing a script can check about a number measured in a browser.
+    ("eval/results/runtime_start.json", ["scripts/check_runtime_start.py"],
+     {"replace": ('"after_fetch_ms": 2638', '"after_fetch_ms": 2538')}),
     # The runner guard's subject is check_all.py's choice of runner, so the mutation is that
     # choice: swap pytest for unittest and the guard has to go red. Nothing in the file's numbers
     # is what it reads.

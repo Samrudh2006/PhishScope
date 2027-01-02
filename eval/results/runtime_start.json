@@ -1,0 +1,90 @@
+{
+ "what": "where the console's first verdict goes, split into the parts a page can see, and the two parts of it that are floors",
+ "engine_version": "1.0.2",
+ "checked_on": "2027-01-02",
+ "console": {
+  "what": "console.html?run=1, first verdict stamp in the DOM, measured with performance.now()",
+  "cold": {
+   "ready_ms": 4420,
+   "page_ms": 442,
+   "fetch_ms": 1340,
+   "after_fetch_ms": 2638
+  },
+  "warm": {
+   "ready_ms": 1963,
+   "page_ms": 105,
+   "fetch_ms": 320,
+   "after_fetch_ms": 1538
+  },
+  "big_files_cold": {
+   "pyodide.asm.wasm": {
+    "bytes": 2992022,
+    "ms": 1277
+   },
+   "python_stdlib.zip": {
+    "bytes": 2306644,
+    "ms": 1332
+   },
+   "pyodide.asm.js": {
+    "bytes": 241135,
+    "ms": 298
+   }
+  }
+ },
+ "spike": {
+  "what": "a bare page on the same origin that loads Pyodide and then the engine modules itself, so loadPyodide can be separated from this project's import graph; nothing shipped was changed for it (cached_fetch_ms is what loadPyodide spends fetching, taken from the resource timings: the wasm and stdlib downloads, which overlap)",
+  "cold": {
+   "script_ms": 385,
+   "loadPyodide_ms": 3227,
+   "mkdir_ms": 13,
+   "module_fetch_ms": 293,
+   "write_ms": 110,
+   "import_ms": 416,
+   "total_ms": 4444,
+   "cached_fetch_ms": 1420
+  },
+  "warm": {
+   "script_ms": 3,
+   "loadPyodide_ms": 1252,
+   "mkdir_ms": 6,
+   "module_fetch_ms": 25,
+   "write_ms": 6,
+   "import_ms": 379,
+   "total_ms": 1671,
+   "cached_fetch_ms": 110
+  }
+ },
+ "after_mount_cut": {
+  "what": "the same console after report.py and redact.py stopped being mounted, which is the only change this measurement has driven",
+  "warm_ms": 1936,
+  "cold_ms": [
+   4049,
+   4278
+  ],
+  "modules_mounted": 14,
+  "verdict": "malicious, score 100"
+ },
+ "floors": {
+  "inside_pyodide_ms": 1140,
+  "engine_imports_ms": 379,
+  "how": "inside Pyodide is the warm loadPyodide minus the fetch it does itself: 1252 - 110 = 1142, rounded to 1140; the engine's own imports are the warm import step of the spike, 379 ms, which is Python compiling source at runtime and does not shrink with any cache",
+  "why_it_matters": "these are the two parts of the warm start that cannot be removed without leaving Pyodide or cutting features; everything else in the warm start is cache and DOM"
+ },
+ "method": {
+  "console": "a server-side Chrome tab navigated to console.html?run=1, polling performance.now() for window.PhishScope.engine.ready and for the verdict stamp",
+  "spike": "the same browser on facts.html, injecting pyodide.js, timing loadPyodide, then fetching the 16 engine modules in parallel, writing them into the FS and importing phishscope.analyzer, each step with performance.now()",
+  "mount_cut": "same tab, two navigations: the first fills the cache, the second is measured",
+  "connection": {
+   "effectiveType": "4g",
+   "downlink_mbps": 1.3,
+   "rtt_ms": 100
+  },
+  "browser": "Chrome 159.0.0.0, server-side, Windows build string"
+ },
+ "does_not_cover": [
+  "one machine, one browser binary, one network: a visitor on a fast link sees a smaller fetch and a larger share of the Pyodide block, and a phone sees worse of both",
+  "one run per point: the two cold console figures differ by 371 ms across sessions, so any single number here is a sample, not a bound",
+  "compile and Python init are one block inside loadPyodide because Pyodide marks no boundary between them; the spike separates them from this project's imports, not from each other",
+  "the console's own DOM and render are inside after_fetch_ms and are not separated from the engine work"
+ ]
+}
