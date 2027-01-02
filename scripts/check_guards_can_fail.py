@@ -217,11 +217,33 @@ CASES = [
     # makes "the page reads the generated file" a claim with a red behind it.
     ("docs/app.js", ["scripts/check_console_reasons.py"],
      {"replace": ('./data/negative_reasons.json', './data/negative_reasons_old.json')}),
-    # The served capture: a code carrying a negative weight that the map does not explain. The map
-    # can be complete and the page can still print a number with nothing under it, which is the
-    # state this guard exists to refuse.
-    ("docs/data/replay.json", ["scripts/check_console_reasons.py"],
-     {"replace": ('"code": "threat_language"', '"code": "threat_phrasing"')}),
+    # A code carrying a negative weight that the map no longer explains. The served capture has no
+    # code that occurs exactly once - every one appears in several items - so the mutation is the
+    # map losing an entry instead of the capture gaining one, which is the same state from the
+    # other side: a row that prints its number with nothing under it.
+    ("docs/data/negative_reasons.json", ["scripts/check_console_reasons.py"],
+     {"replace": ('"threat_language": "the urgency', '"threat_phrasing": "the urgency')}),
+    # The builder behind the scale record: a record that no longer matches the engine. This is the
+    # generator check the runner enumerates, and it needs its own case, not the reader's.
+    ("docs/data/score_scale.json", ["scripts/build_score_arithmetic.py", "--check"],
+     {"replace": ('"logit_span": 11.0', '"logit_span": 10.0')}),
+    # The scale the page prints from: a span that is not the engine's. The console would then
+    # explain every score with a bridge no model on disk uses, which is the failure the generated
+    # record exists to prevent.
+    ("docs/data/score_scale.json", ["scripts/check_score_arithmetic.py"],
+     {"replace": ('"logit_span": 11.0', '"logit_span": 10.0')}),
+    # The served capture's own arithmetic: one contribution moved in the third decimal, so the
+    # stated parts no longer add up to the stated raw. This is the half that reads what is served
+    # rather than the engine.
+    # A contribution moved by 0.01, not by 0.001: the record publishes the parts rounded to three
+    # decimals, so a one-thousandth move is indistinguishable from that rounding and would prove
+    # nothing about the check. A hundredth is a disagreement no rounding explains.
+    ("docs/data/replay.json", ["scripts/check_score_arithmetic.py"],
+     {"replace": ('"contributions_total": 17.486', '"contributions_total": 17.496')}),
+    # The browser record's contrast: an ink that is not the stylesheet's, which fails AA. The
+    # record is the only evidence the explanation can be read, so it has to reconcile.
+    ("eval/results/console_reasons.json", ["scripts/check_console_reasons.py"],
+     {"replace": ('"fg": "#6d6045"', '"fg": "#9d9075"')}),
     ("docs/data/replay.json", ["scripts/check_replay_fresh.py"],
      {"replace": ('"counts": {"phishing": 56', '"counts": {"phishing": 55')}),
     # The runner guard's subject is check_all.py's choice of runner, so the mutation is that

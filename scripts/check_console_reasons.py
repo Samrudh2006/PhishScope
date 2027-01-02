@@ -34,6 +34,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import re
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -41,8 +42,115 @@ REASONS = os.path.join(ROOT, "docs", "data", "negative_reasons.json")
 CAPTURE = os.path.join(ROOT, "docs", "data", "replay.json")
 SCRIPT = os.path.join(ROOT, "docs", "app.js")
 RECORD = os.path.join(ROOT, "eval", "results", "console_reasons.json")
+STYLES = os.path.join(ROOT, "docs", "styles.css")
 
 FETCH = "./data/negative_reasons.json"
+
+
+def _luminance(hex_colour: str) -> float:
+    h = hex_colour.lstrip("#")
+    channels = [int(h[i:i + 2], 16) / 255 for i in (0, 2, 4)]
+    linear = [c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4 for c in channels]
+    return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2]
+
+
+def _contrast(fg: str, bg: str) -> float:
+    a, b = _luminance(fg), _luminance(bg)
+    hi, lo = max(a, b), min(a, b)
+    return round((hi + 0.05) / (lo + 0.05), 2)
+
+
+def _css_variable(name: str) -> str:
+    match = re.search(r"--%s:\s*(#[0-9a-fA-F]{6})" % re.escape(name),
+                      open(STYLES, encoding="utf-8").read())
+    return match.group(1).lower() if match else ""
+
+
+def record_checks(record: dict) -> list:
+    """What the record claims, against the files that decide whether it can be true.
+
+    The record is the only evidence that the text reaches the screen, and a record nobody
+    checks is a sentence. So its arithmetic has to close, its two surfaces have to say the same
+    thing, its contrast has to reconcile with the colours it names and with the stylesheet those
+    colours come from, and every picture it points at has to be the picture it measured.
+    """
+    problems = []
+
+    contrast = record.get("reason_contrast") or {}
+    fg, bg = contrast.get("fg", ""), contrast.get("bg", "")
+    if not fg or not bg:
+        problems.append("eval/results/console_reasons.json records no reason contrast: the text "
+                        "that explains the numbers is the lowest-contrast text on the page, so the "
+                        "ratio is the measurement that says whether it can be read")
+    else:
+        measured = _contrast(fg, bg)
+        if abs(measured - float(contrast.get("ratio", 0))) > 0.01:
+            problems.append("the record says the reason text measures %r:1 and its own two "
+                            "colours %s on %s give %r:1"
+                            % (contrast.get("ratio"), fg, bg, measured))
+        if measured < 4.5:
+            problems.append("the reason text measures %r:1 on %s, below the 4.5:1 WCAG AA asks "
+                            "for text this size" % (measured, bg))
+        if fg != _css_variable("ink-3"):
+            problems.append("the record measured %s for the reason text and docs/styles.css "
+                            "--ink-3 is %s: the stylesheet moved and the record describes the "
+                            "previous colours" % (fg, _css_variable("ink-3")))
+        if bg != _css_variable("paper"):
+            problems.append("the record measured the reason text on %s and docs/styles.css --paper "
+                            "is %s" % (bg, _css_variable("paper")))
+
+    arithmetic = record.get("arithmetic") or {}
+    if not arithmetic:
+        problems.append("eval/results/console_reasons.json records no arithmetic sentence")
+    else:
+        parts = (float(arithmetic.get("contributions", 0)), float(arithmetic.get("intercept", 0)))
+        raw = float(arithmetic.get("raw", 0))
+        if abs(round(parts[0] + parts[1], 3) - raw) > 0.0015:
+            problems.append("the record's own sentence does not close: %r + %r is %r and it "
+                            "states %r raw" % (parts[0], parts[1], round(parts[0] + parts[1], 3), raw))
+        panel = arithmetic.get("panel_text", "")
+        ticket = arithmetic.get("ticket_line", "")
+        if not panel:
+            problems.append("the record carries no panel_text for the arithmetic sentence")
+        else:
+            for label, value in (("contributions", parts[0]), ("intercept", parts[1]),
+                                 ("raw", raw)):
+                shown = ("%g" % value)
+                if shown not in panel:
+                    problems.append("the panel text does not state the %s it records (%s)"
+                                    % (label, shown))
+            if ticket and ticket != "- Score arithmetic: " + panel:
+                problems.append("the panel and the ticket do not say the same thing: %r against %r"
+                                % (panel, ticket))
+        if not arithmetic.get("not_fitted_says_nothing"):
+            problems.append("the record does not state that a non-fitted model prints no "
+                            "arithmetic, which is the branch that keeps the page from describing "
+                            "the wrong bridge")
+
+    links = record.get("links_table") or {}
+    if links.get("text_lines_after") != 1:
+        problems.append("the record says the host cell renders on %r line(s): a bare IPv4 broken "
+                        "mid-address reads as two values"
+                        % (links.get("text_lines_after"),))
+    if "#dUrlsSection table.mini td:nth-child(2) { white-space: nowrap" not in open(
+            STYLES, encoding="utf-8").read():
+        problems.append("docs/styles.css no longer holds the host cell on one line, so the "
+                        "measurement in the record describes a rule that is gone")
+
+    for field in ("screenshot", "arithmetic_screenshot", "links_screenshot"):
+        path = record.get(field)
+        digest_field = field + "_sha256"
+        if not path:
+            problems.append("eval/results/console_reasons.json names no %s" % field)
+            continue
+        full = os.path.join(ROOT, path)
+        if not os.path.exists(full):
+            problems.append("the record names %s and it is not in the repository" % path)
+            continue
+        if hashlib.sha256(open(full, "rb").read()).hexdigest() != record.get(digest_field):
+            problems.append("the record's %s does not match %s: the picture and the record are of "
+                            "different runs" % (digest_field, path))
+    return problems
 
 
 def main() -> int:
@@ -113,23 +221,12 @@ def main() -> int:
                   "negatives_in_data", "negatives_rendered", "reason_left_px", "note_left_px"):
         if field not in record:
             problems.append("eval/results/console_reasons.json has no %s" % field)
-    shot = record.get("screenshot")
-    if shot:
-        path = os.path.join(ROOT, shot)
-        if not os.path.exists(path):
-            problems.append("the record names %s as the screenshot and it is not in the repository, "
-                            "so the picture it describes cannot be opened" % shot)
-        else:
-            digest = hashlib.sha256(open(path, "rb").read()).hexdigest()
-            if digest != record.get("screenshot_sha256"):
-                problems.append("the record's screenshot_sha256 does not match %s: the picture and "
-                                "the record are of different runs" % shot)
-    else:
-        problems.append("eval/results/console_reasons.json names no screenshot")
     shown = record.get("reason_shown")
     if shown is not None and shown not in reasons.values():
         problems.append("the record says the browser showed %r, which is not one of the reasons "
                         "the page can print from docs/data/negative_reasons.json" % (shown,))
+
+    problems.extend(record_checks(record))
 
     if problems:
         for problem in problems:

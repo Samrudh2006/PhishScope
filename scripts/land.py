@@ -224,9 +224,13 @@ def main() -> int:
             #       then run again below in --intends-all mode, which is stricter
             #   check_live  compares the served page with the local one, so it is red
             #       until the push deploys; it is re-run after the push below
-            # Every other failure refuses the commit, and these three are named
+            #   check_served_files  fetches every runtime file the pages ask for from the
+            #       deployed site, so it 404s until that deploy lands - a new data file is
+            #       exactly what it catches, and it is re-run after the push below
+            # Every other failure refuses the commit, and these four are named
             # rather than skipped, so a new failure cannot hide behind them.
-            deferred = {"check_staged", "check_worktree_matches_index", "check_live"}
+            deferred = {"check_staged", "check_worktree_matches_index", "check_live",
+                        "check_served_files"}
             failed = set()
             for line in ((gate.stdout or "") + "\n" + (gate.stderr or "")).splitlines():
                 if not line.startswith("FAIL "):
@@ -503,14 +507,24 @@ def main() -> int:
         for attempt in range(6):
             time.sleep(30)
             live = run([sys.executable, "scripts/check_live.py"])
-            if live.returncode == 0:
-                print("live: the served page matches this commit")
+            # The pages' runtime files are a second claim, and a separate one: the page can match
+            # this commit while a file it fetches is a 404, and the console then renders without
+            # its explanation because app.js treats a failed fetch as "say nothing". That is a
+            # silent loss of a published sentence, so the landing path waits for both.
+            served = run([sys.executable, "scripts/check_served_files.py"])
+            if live.returncode == 0 and served.returncode == 0:
+                print("live: the served page matches this commit and every runtime file the pages "
+                      "ask for is served")
                 return 0
             # 2 means the check could not see the served page. That is not a failure and it is
             # certainly not a match: say which it is, so the log cannot be read as a verification
             # that never happened.
             reason = "could not fetch the served page" if live.returncode == 3 else "not deployed"
             print("live: %s (attempt %d of 6)" % (reason, attempt + 1))
+            if served.returncode != 0:
+                tail = ((served.stdout or "") + (served.stderr or "")).strip().splitlines()
+                print("served files: %s (attempt %d of 6)"
+                      % (tail[-1] if tail else "no output", attempt + 1))
         print("live: still not serving this commit after three minutes; check the deploy")
         return 4
     return 0

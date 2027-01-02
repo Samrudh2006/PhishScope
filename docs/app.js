@@ -15,6 +15,7 @@
     sensorFilter: "all",      // "all" or one sensor name from a loaded findings file
     streamRows: [],           // findings from `phishscope stream --jsonl`
     negativeReasons: {},      // code -> why that flag carries a negative weight
+    scoreScale: null,         // the engine's bridge from contributions to the 0-100 score
   };
 
   const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
@@ -96,9 +97,112 @@ const $ = (sel) => document.querySelector(sel);
     }
   }
 
+  async function loadScoreScale() {
+    try {
+      const res = await fetch("./data/score_scale.json", { cache: "no-store" });
+      if (!res.ok) throw new Error(`score_scale.json ${res.status}`);
+      state.scoreScale = await res.json();
+    } catch (err) {
+      console.warn("score scale unavailable", err);
+    }
+  }
+
   function negativeReason(f) {
     if (!(Number(f.contribution || 0) < 0)) return "";
     return state.negativeReasons[f.code] || "";
+  }
+
+  // The evidence contributions add up to a number that is not the score: 17.49 of them under a
+  // verdict of 100. The bridge is the engine's - a clamped logit mapped linearly onto 0-100, then
+  // two ceilings - and none of it is typed here: docs/data/score_scale.json carries the span, the
+  // anchor scores, the thresholds and the ceilings, rendered from phishscope/scoring.py by
+  // scripts/build_score_arithmetic.py. When the analysis says its model is not the fitted one this
+  // returns null and the page says nothing, because the fallback maps raw through a different
+  // curve and a sentence built on this one would describe a model the reader is not looking at.
+  function ceilingFor(a, scale, linear, score) {
+    if (!(score < linear)) return null;
+    const ceilings = scale.ceilings || {};
+    const thresholds = scale.thresholds || {};
+    const noEvidence = new Set(scale.no_evidence_codes || []);
+    const anchors = new Set(scale.anchor_codes || []);
+    const findings = a.findings || [];
+    const argued = evidenceFor(findings);
+    if (!argued.length) {
+      return {
+        why: `no signal argues for risk, and the suspicious threshold is ${thresholds.suspicious}, less one`,
+        value: ceilings.no_substantive_evidence,
+      };
+    }
+    if (argued.every((f) => noEvidence.has(f.code))) {
+      return {
+        why: `the only signal is that the message has no body, and the malicious threshold is ${thresholds.malicious}, less one`,
+        value: ceilings.only_no_evidence_codes,
+      };
+    }
+    if (findings.some((f) => f.code === "bulk_marketing") && !findings.some((f) => anchors.has(f.code))) {
+      return {
+        why: `the message is bulk marketing with nothing anchoring it to a false identity or a failed check, and the malicious threshold is ${thresholds.malicious}, less one`,
+        value: ceilings.bulk_marketing_no_anchor,
+      };
+    }
+    return { why: "a ceiling this page cannot name from the served data", value: score };
+  }
+
+  function scoreArithmetic(a) {
+    const sd = (a && a.score_detail) || {};
+    const scale = state.scoreScale;
+    if (!scale || !scale.logit_span) return null;
+    if (sd.model && scale.model && sd.model !== scale.model) return null;
+    if (sd.raw_points == null || sd.intercept == null || sd.contributions_total == null) return null;
+    const span = Number(scale.logit_span);
+    if (!isFinite(span) || span <= 0) return null;
+    const contributions = Number(sd.contributions_total);
+    const intercept = Number(sd.intercept);
+    // The raw logit is the sum of the two parts as the record publishes them, three decimals
+    // each, so the sentence adds up for a reader who does the addition. score_detail.raw_points
+    // is the same sum before those two roundings and can differ from it in the third decimal;
+    // that gap is the published rounding width, not a different number, and the score below is
+    // the engine's.
+    const raw = Number((contributions + intercept).toFixed(3));
+    const clamped = Math.max(-span, Math.min(span, raw));
+    const linear = Math.round(100 * (clamped + span) / (2 * span));
+    const score = Number(a.score);
+    return {
+      contributions,
+      intercept,
+      raw,
+      statedRaw: Number(sd.raw_points),
+      span,
+      clamped,
+      linear,
+      score,
+      ceiling: ceilingFor(a, scale, linear, score),
+    };
+  }
+
+  function scoreArithmeticSentence(a) {
+    const m = scoreArithmetic(a);
+    if (!m) return "";
+    // Three decimals, which is the precision the record publishes the parts at, and no trailing
+    // zeros: the reader is going to add these numbers, so they have to add up as printed.
+    const n = (x) => String(Number(Number(x).toFixed(3)));
+    const head = `${n(m.contributions)} in contributions plus an intercept of ${n(m.intercept)} `
+      + `gives ${n(m.raw)} raw`;
+    const scaleText = `the scale runs linearly from -${n(m.span)} to +${n(m.span)}`;
+    if (m.ceiling) {
+      return `${head}; ${scaleText} and maps that to ${m.linear}/100, but ${m.ceiling.why}, so `
+        + `the score is held at ${m.score}.`;
+    }
+    if (m.raw > m.span) {
+      return `${head}; ${scaleText}, so that is above the top of the scale and the score is `
+        + `${m.score}/100 - the top of the scale, not a percentage.`;
+    }
+    if (m.raw < -m.span) {
+      return `${head}; ${scaleText}, so that is below the bottom of the scale and the score is `
+        + `${m.score}/100.`;
+    }
+    return `${head}; ${scaleText}, so the score is ${m.score}/100 - the position on that scale, `
+      + `not a percentage.`;
   }
 
   function addIncident(analysis, origin, suppliedAs) {
@@ -510,6 +614,12 @@ const $ = (sel) => document.querySelector(sel);
           : line;
       }).join("")
       : '<div class="meta">No positive findings.</div>';
+    const mathSentence = scoreArithmeticSentence(a);
+    const mathEl = document.getElementById("dScoreMath");
+    if (mathEl) {
+      mathEl.hidden = !mathSentence;
+      mathEl.textContent = mathSentence;
+    }
 
     const urls = (a.urls || []).filter((u) => u.flags && u.flags.length).slice(0, 12);
     $("#dUrlsSection").hidden = urls.length === 0;
@@ -685,6 +795,8 @@ const $ = (sel) => document.querySelector(sel);
       `- SPF: ${auth.spf ? auth.spf.result : "none"}`,
       `- DKIM: ${(auth.dkim || []).length ? (auth.dkim.some((d) => d.result === "pass") ? "pass" : auth.dkim[0].result) : "none"} (${(auth.signatures || []).length} signatures)`,
       `- DMARC: ${auth.dmarc ? auth.dmarc.result : "none"}`,
+      "",
+      ...(scoreArithmeticSentence(a) ? ["", `- Score arithmetic: ${scoreArithmeticSentence(a)}`] : []),
       "",
       "## Evidence for the verdict",
       "",
@@ -871,11 +983,12 @@ const $ = (sel) => document.querySelector(sel);
   window.PhishScope.ruleFromForm = ruleFromForm;
   window.PhishScope.validateRule = validateRule;
   window.PhishScope.ruleSlug = ruleSlug;
+  window.PhishScope.scoreArithmeticSentence = scoreArithmeticSentence;
 
   async function boot() {
     loadStore();
     bind();
-    await Promise.all([loadReplay(), loadNegativeReasons()]);
+    await Promise.all([loadReplay(), loadNegativeReasons(), loadScoreScale()]);
     renderAll();
     if (state.incidents.length) selectIncident(state.incidents[0].id);
     // A deep link (#sensors, #author, #replay) opens that view directly.

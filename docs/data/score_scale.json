@@ -1,0 +1,55 @@
+{
+ "what": "how the per-finding contributions become the 0-100 score the console prints. Rendered from phishscope/scoring.py by scripts/build_score_arithmetic.py; do not edit by hand.",
+ "model": "fitted",
+ "engine_version": "1.0.2",
+ "model_digest": "d7c87858e50d",
+ "logit_span": 11.0,
+ "anchors": {
+  "at_minus_span": 0,
+  "at_zero": 50,
+  "at_plus_span": 100
+ },
+ "map": "score = round(100 * (clamp(raw, -span, +span) + span) / (2 * span))",
+ "thresholds": {
+  "malicious": 50.5,
+  "suspicious": 40.5
+ },
+ "ceilings": {
+  "no_substantive_evidence": 39,
+  "only_no_evidence_codes": 49,
+  "bulk_marketing_no_anchor": 49
+ },
+ "anchor_codes": [
+  "base_href_offsite",
+  "brand_from_freemail",
+  "brand_in_body_offdomain",
+  "brand_lookalike_host",
+  "compauth_fail",
+  "credential_request",
+  "display_name_brand_spoof",
+  "display_name_email_mismatch",
+  "dkim_fail",
+  "dkim_unaligned",
+  "dmarc_fail",
+  "form_posts_offsite",
+  "html_attachment_credential_form",
+  "ip_literal",
+  "links_off_sender_domain",
+  "password_form",
+  "reply_to_freemail",
+  "reply_to_mismatch",
+  "return_path_mismatch",
+  "risky_attachment",
+  "spf_fail",
+  "spf_softfail",
+  "spf_unaligned",
+  "subject_brand",
+  "typosquat",
+  "unsigned_from"
+ ],
+ "no_evidence_codes": [
+  "empty_body"
+ ],
+ "provenance": "phishscope/scoring.py: LOGIT_SPAN, score_from_logit, finalize_score, evidence_ceiling, ANCHOR_CODES, NO_EVIDENCE_CODES; thresholds from phishscope/weights.json",
+ "not_covered": "the hand-weights fallback, which maps a capped point total through 100*(1-exp(-raw/52)); the console renders no arithmetic line when the analysis says its model is not the fitted one"
+}

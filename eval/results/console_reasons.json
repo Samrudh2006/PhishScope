@@ -1,5 +1,5 @@
 {
- "what": "the browser check behind the console's negative-weight reasons: on this run the console printed a reason under every negative evidence row, and the sentence it printed is the one docs/data/negative_reasons.json carries",
+ "what": "the browser check behind the console's explanatory text: the reason under each negative evidence row, the arithmetic that turns the contributions into the score, and the two layout defects the same screenshot showed",
  "checked_on": "2027-01-02",
  "url": "http://127.0.0.1:8791/console.html - docs/ served by python3 -m http.server, the same bytes the repository commits",
  "browser": "Google Chrome 159.0.8154.58 headless (--headless=new), driven over the DevTools protocol",
@@ -14,5 +14,38 @@
  "ticket_lines_with_reason": 3,
  "screenshot": "eval/evidence/console-reasons-1280.png",
  "screenshot_sha256": "a91a3ea50d97d6b25fa086e3b7a3b313c25e426a857d2ea827244b047dc7b847",
- "not_covered": "one viewport, one incident, one browser. The alignment is a pixel measurement of this layout and does not survive a stylesheet change on its own - that is what the screenshot beside this record is for. And the reasons are the model's account of why a weight is negative; no test here can prove that account correct, which is the limit stated in phishscope/report.py."
+ "not_covered": "one viewport, one incident, one browser. The alignment and the line counts are pixel measurements of this layout and do not survive a stylesheet change on their own - that is what the screenshots beside this record are for. The ceiling branch of the arithmetic sentence is not reachable from the served capture, so it was driven synthetically; the reasons and the mechanism behind them are the model's account, which no test here can prove correct - see the limit in phishscope/report.py.",
+ "reason_contrast": {
+  "ratio": 6.06,
+  "fg": "#6d6045",
+  "bg": "#fffdf7",
+  "standard": "WCAG 2.1 AA asks 4.5:1 for text below 18.66px bold or 24px regular; this text is 11.5px regular, so it passes with room",
+  "method": "relative luminance over sRGB, from the computed color of .finding-why and the nearest non-transparent ancestor background, in the same run as the screenshot"
+ },
+ "arithmetic": {
+  "incident": "replay-0",
+  "contributions": 17.486,
+  "intercept": -2.69,
+  "raw": 14.796,
+  "score": 100,
+  "panel_text": "17.486 in contributions plus an intercept of -2.69 gives 14.796 raw; the scale runs linearly from -11 to +11, so that is above the top of the scale and the score is 100/100 - the top of the scale, not a percentage.",
+  "ticket_line": "- Score arithmetic: 17.486 in contributions plus an intercept of -2.69 gives 14.796 raw; the scale runs linearly from -11 to +11, so that is above the top of the scale and the score is 100/100 - the top of the scale, not a percentage.",
+  "ceiling_branch": {
+   "driven_by": "a synthetic analysis, because 0 of the 92 served rows reach a ceiling",
+   "text": "5.69 in contributions plus an intercept of -2.69 gives 3 raw; the scale runs linearly from -11 to +11 and maps that to 64/100, but no signal argues for risk, and the suspicious threshold is 40.5, less one, so the score is held at 39."
+  },
+  "not_fitted_says_nothing": true,
+  "contrast_ratio": 6.06
+ },
+ "links_table": {
+  "host": "203.198.164.122",
+  "text_lines_before": 2,
+  "text_lines_after": 1,
+  "flags_wrap": "at the commas between items, not inside a token",
+  "method": "client rects of the host cell at 1280 wide, measured with the rule in place and again with it removed in the same checkout"
+ },
+ "arithmetic_screenshot": "eval/evidence/console-arithmetic-1280.png",
+ "arithmetic_screenshot_sha256": "1142aa65118fd95431f341a9d8352f16d3ecc10134ea78a1c1e106428a735372",
+ "links_screenshot": "eval/evidence/console-links-1280.png",
+ "links_screenshot_sha256": "58ea1ff15d820e7e2efb89dbe83b45236427ddc8df4dc7cca6a36a78e1a82f76"
 }
