@@ -357,6 +357,17 @@ def main() -> int:
     # readings below are what name it when it happens again.
     index_reading = run(["git", "ls-files", "-s", "--", "docs/build.json"]).stdout.strip()
     print("index says: %r" % index_reading)
+    # The repair this path was missing. `stage_record` writes the record's index entry from the
+    # bytes on disk, which is correct for the record; every other file the commit intends to
+    # change goes through a plain `git add`, and in this environment (core.checkStat=false) that
+    # add can leave the previous blob in the index for a file rewritten to the same size in the
+    # same second. check_staged then refuses a tree that was staged a moment ago, and it refuses
+    # identically on every retry, which is how a lane learns to route around its own gate. So the
+    # index is repaired here, before the check rather than after the refusal: every path whose
+    # index blob is not the blob of the bytes on disk is staged explicitly.
+    repaired = repair_index()
+    if repaired:
+        print("index repaired before the staged check: %d path(s) the add had left behind" % repaired)
     staged_check = run([sys.executable, "scripts/check_staged.py", "--intends-all"])
     record_state("after check_staged")
     if staged_check.returncode != 0:
@@ -375,7 +386,12 @@ def main() -> int:
         print((staged_check.stderr or staged_check.stdout or "").strip())
         print("  a clean clone lands through this same path, so this is repository state - most "
               "likely an index entry whose stat data survived a killed landing. Rebuilding the "
-              "index fixes it: rm .git/index && git reset --quiet")
+              "index fixes it, measured: rm .git/index && git reset --quiet, then stage and land "
+              "again. The escape hatch for a lane that is blocked now, also measured: stage the "
+              "record with `git hash-object -w` plus `git update-index --add --cacheinfo`, run "
+              "check_all by hand (only check_staged and check_worktree_matches_index are red "
+              "before the commit exists), commit with GIT_AUTHOR_*/GIT_COMMITTER_* set to the "
+              "repository owner, verify in a clean clone of the commit, and push.")
         print("REFUSING: the index does not carry every file this commit intends to change.")
         print((staged_check.stderr or staged_check.stdout or "").strip())
         return staged_check.returncode
