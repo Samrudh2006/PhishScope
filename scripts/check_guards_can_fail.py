@@ -198,6 +198,10 @@ CASES = [
     # auth.py rather than report.py: report and redact are no longer mounted, so their copies are
     # gone and a case that breaks a file the page does not load proves nothing.
     ("docs/engine/auth.py", ["scripts/check_engine_copy.py"], "bytes"),
+    # The orphan branch: drop a module from the mount list and its copy becomes a file the console
+    # does not load. That is exactly how two files were deleted on 2 January with nothing going red.
+    ("docs/engine.js", ["scripts/check_engine_copy.py"],
+     {"replace": ('"dom",\n    "params"]', '"dom"]')}),
     # The runner guard's subject is check_all.py's choice of runner, so the mutation is that
     # choice: swap pytest for unittest and the guard has to go red. Nothing in the file's numbers
     # is what it reads.

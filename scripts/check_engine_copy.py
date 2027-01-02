@@ -73,6 +73,42 @@ def main() -> int:
                     f"{name}.py differs: {rel}/ is {len(left)} bytes, phishscope/ is {len(right)}"
                 )
         shipped = os.path.join(COPY_DIR, f"{name}.py")
+    # A copy the page does not mount is invisible: check_engine_copy read the mount list and
+    # ignored everything else in the directory, so on 2 January two files were deleted from here
+    # while another project imported them, and nothing in this repository went red. The directory
+    # is the console's payload, not a library, and it now has to say so exactly.
+    for directory in copy_dirs:
+        rel = os.path.relpath(directory, ROOT)
+        present = sorted(f[: -len(".py")] for f in os.listdir(directory) if f.endswith(".py"))
+        for orphan in present:
+            if orphan not in names:
+                problems.append(
+                    f"{rel}/{orphan}.py is not in the page's module list: a copy nothing loads "
+                    f"drifts unwatched, and anything importing it is importing a file this "
+                    f"console does not carry"
+                )
+
+    # The same class of silent break, one step in: a mounted module that imports something the
+    # page does not mount. It would fail only in the browser, on the code path that reaches the
+    # import, and only for a visitor. auth.py imports dnsq from inside a function, which is why
+    # the mount list cannot be derived from a module-level grep of the imports.
+    import_re = re.compile(r"^\s*from\s+(?:\.|phishscope\.)(\w*)\s+import", re.M)
+    for directory in copy_dirs:
+        rel = os.path.relpath(directory, ROOT)
+        for name in names:
+            path = os.path.join(directory, f"{name}.py")
+            if not os.path.exists(path):
+                continue
+            with open(path, encoding="utf-8") as fh:
+                source = fh.read()
+            for target in import_re.findall(source):
+                target = target or name
+                if target and target not in names:
+                    problems.append(
+                        f"{rel}/{name}.py imports .{target}, which the page does not mount: it "
+                        f"would fail in the browser on the path that reaches it"
+                    )
+
     if problems:
         for problem in problems:
             print(f"FAIL {problem}")
