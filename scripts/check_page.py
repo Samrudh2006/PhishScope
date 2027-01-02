@@ -361,11 +361,18 @@ def main(argv: list[str] | None = None) -> int:
 
     cross = json.load(open(os.path.join(ROOT, "eval", "results", "cross_corpus.json"),
                            encoding="utf-8"))
-    for key in ("pot_to_nazario", "nazario_to_pot"):
+    for key, label in (("pot_to_nazario", "phishing_pot &rarr; Nazario"),
+                       ("nazario_to_pot", "Nazario &rarr; phishing_pot")):
         checks += 1
         value = f"{cross[key]['test_auc']:.3f}"
-        if value not in page:
-            failures.append(f"page does not carry the {key} AUC {value}")
+        # Scoped to the label's own segment, not the whole page. A page-wide search passes when
+        # the same three decimals appear anywhere else - the per-corpus transfer row carries
+        # 0.917 for modern_ham, so a bumped 0.9175 in this file was accepted while this check
+        # was searching the whole document. A check that finds its number somewhere is not a
+        # check that the row states it.
+        segment = page.split(label, 1)[1][:200] if label in page else ""
+        if value not in segment:
+            failures.append(f"the cross-corpus row does not carry the {key} AUC {value}")
 
     if others:
         print("also read from per_source_test.csv, cross_corpus.json and calibration.json: "

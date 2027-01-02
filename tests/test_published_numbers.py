@@ -38,6 +38,12 @@ FIXTURE = {
     "capture_max": "8.22 ms", "held_median": "1.87 ms", "held_p95": "19.75 ms",
     "held_p99": "22.38 ms", "ps_pot": "0.954", "ps_0": "0.835", "ps_1": "0.847",
     "ps_2": "0.812", "ps_3": "0.915", "ps_2005": "0.500", "ps_max_n": "1,721",
+    # The per-corpus transfer row: the worst cell with its interval, the four ham-side means, and
+    # the thin source. Pinned here so a rounding change in that row shows up as a diff.
+    "tm_worst_auc": "0.729", "tm_worst_lo": "0.669", "tm_worst_hi": "0.787",
+    "tm_worst_f1": "0.878", "tm_ham_hard": "0.777", "tm_ham_easy": "0.930",
+    "tm_ham_easy2": "0.949", "tm_ham_modern": "0.917", "tm_thin_f1": "0.082",
+    "tm_thin_lo": "0.027", "tm_thin_hi": "0.147",
     "ps_min_n": "8", "ps2005_flag": "4", "ps2005_n": "8", "ps2005_lo": "0.215",
     "ps2005_hi": "0.785", "ham_easy_pct": "1.33%", "ham_easy_fp": "10", "ham_easy_n": "751",
     "ham_easy2_pct": "0.86%", "ham_easy2_fp": "4", "ham_easy2_n": "463",

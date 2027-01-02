@@ -228,6 +228,24 @@ def values():
         for col in ("precision", "recall", "f1"):
             v["xc_%s_%s" % (name, col[:4])] = FORMATS["rate3"](
                 _field(cross, "%s.test.%s" % (key, col), "cross_corpus.json"))
+    # The per-corpus transfer row: 24 cells and the two things the pooled row hides. The worst
+    # cell is named rather than computed by search, because a page that quotes "the worst cell"
+    # has to say which one it is; the check that reconciles the record would otherwise let a
+    # different cell become the worst and the page would go on quoting this one.
+    tm = _read("eval/results/transfer_matrix.json")
+    worst = "cells.phishing_pot__spamassassin_hard_ham"
+    v["tm_worst_auc"] = FORMATS["rate3"](_field(tm, worst + ".test_auc", "transfer_matrix.json"))
+    lo, hi = _field(tm, worst + ".bootstrap.auc", "transfer_matrix.json")
+    v["tm_worst_lo"], v["tm_worst_hi"] = FORMATS["rate3"](lo), FORMATS["rate3"](hi)
+    v["tm_worst_f1"] = FORMATS["rate3"](_field(tm, worst + ".test.f1", "transfer_matrix.json"))
+    for key, name in (("spamassassin_hard_ham", "hard"), ("spamassassin_easy_ham", "easy"),
+                      ("spamassassin_easy_ham_2", "easy2"), ("modern_ham", "modern")):
+        v["tm_ham_" + name] = FORMATS["rate3"](
+            _field(tm, "ham_source_means." + key, "transfer_matrix.json"))
+    thin = "cells.nazario_2005__spamassassin_easy_ham"
+    v["tm_thin_f1"] = FORMATS["rate3"](_field(tm, thin + ".test.f1", "transfer_matrix.json"))
+    lo, hi = _field(tm, thin + ".bootstrap.f1", "transfer_matrix.json")
+    v["tm_thin_lo"], v["tm_thin_hi"] = FORMATS["rate3"](lo), FORMATS["rate3"](hi)
     return v
 
 
@@ -389,6 +407,17 @@ CELLS = [
      r"0\.\d+, which means flagging nearly everything",
      "AUC {xc_naz_pot_auc}, {xc_naz_pot_rec} recall at 1% false positives, and the best F1 it "
      "reaches is {xc_naz_pot_f1}, which means flagging nearly everything"),
+    # The per-corpus transfer row: the worst cell with its interval and its F1, the four ham-side
+    # means, and the thin source whose threshold does not travel.
+    ("docs/index.html",
+     r"worst cell <b>\d\.\d+</b> \[\d\.\d+, \d\.\d+\] \(phishing_pot against hard_ham, "
+     r"F1 still \d\.\d+\); mean AUC by ham source: hard_ham <b>\d\.\d+</b>, easy_ham "
+     r"\d\.\d+, easy_ham_2 \d\.\d+, modern_ham \d\.\d+; nazario_2005 \(45 messages\) "
+     r"F1 <b>\d\.\d+</b> \[\d\.\d+, \d\.\d+\] against easy_ham",
+     "worst cell <b>{tm_worst_auc}</b> [{tm_worst_lo}, {tm_worst_hi}] (phishing_pot against "
+     "hard_ham, F1 still {tm_worst_f1}); mean AUC by ham source: hard_ham <b>{tm_ham_hard}</b>, "
+     "easy_ham {tm_ham_easy}, easy_ham_2 {tm_ham_easy2}, modern_ham {tm_ham_modern}; nazario_2005 "
+     "(45 messages) F1 <b>{tm_thin_f1}</b> [{tm_thin_lo}, {tm_thin_hi}] against easy_ham"),
     # The cross-corpus row, all eight numbers from cross_corpus.json and calibration.json.
     ("docs/index.html",
      r"phishing_pot &rarr; Nazario: AUC \d\.\d+ \[\d\.\d+, \d\.\d+\], "
