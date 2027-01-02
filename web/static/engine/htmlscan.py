@@ -72,6 +72,20 @@ _HIDDEN_STYLE = re.compile(
 MIN_HIDDEN_CHARS = 12
 
 
+# One message in the held-out corpus carries 125,000 start tags: the body cap is 200 KB and that
+# message spends 71% of its analysis walking them through html.parser. Every signal this scanner
+# produces - a password field, an iframe, a meta refresh, hidden text, an obfuscated script, a base
+# href - is decided by the first part of a document, so the walk is bounded here and the partial
+# result is kept. The bound is not a guess about safety: the codes every message produces are
+# compared with and without it, and the check that guards this file fails if any message's findings
+# change.
+MAX_START_TAGS = 20000
+
+
+class _TagBudgetReached(StopIteration):
+    """Raised inside the parser to stop walking a document that will not end."""
+
+
 VOID_TAGS = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link",
              "meta", "param", "source", "track", "wbr"}
 
@@ -88,9 +102,13 @@ class _Scanner(HTMLParser):
         self._in_style = False
         self._current_form: Form | None = None
         self._form_depth = 0
+        self._tags = 0
 
     # -- tags -----------------------------------------------------------
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        self._tags += 1
+        if self._tags > MAX_START_TAGS:
+            raise _TagBudgetReached()
         a = {k.lower(): (v or "") for k, v in attrs}
         style = a.get("style", "")
         hidden = "hidden" in a or _HIDDEN_STYLE.search(style or "") is not None

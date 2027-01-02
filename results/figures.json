@@ -107,12 +107,12 @@
   },
   {
    "name": "Tests",
-   "value": "504",
+   "value": "507",
    "file": "eval/results/test_count.json",
    "keys": [
     "count"
    ],
-   "computed": 504,
+   "computed": 507,
    "note": "collected by the build, run by CI",
    "derivable": true
   },
@@ -140,23 +140,23 @@
   },
   {
    "name": "Analysis cost, median",
-   "value": "1.56 ms",
+   "value": "1.57 ms",
    "file": "eval/results/engine_speed.json",
    "keys": [
     "held_out.median_ms"
    ],
-   "computed": 1.56,
+   "computed": 1.57,
    "note": "one message on the held-out split, CPython",
    "derivable": true
   },
   {
    "name": "Analysis cost, 95th percentile",
-   "value": "19.42 ms",
+   "value": "19.59 ms",
    "file": "eval/results/engine_speed.json",
    "keys": [
     "held_out.p95_ms"
    ],
-   "computed": 19.42,
+   "computed": 19.59,
    "note": "the tail a queue feels",
    "derivable": true
   },
