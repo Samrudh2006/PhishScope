@@ -30,11 +30,19 @@ TOLERANCE = 0.0006
 
 
 def main() -> int:
-    for path in (RECORD, CACHE):
-        if not os.path.exists(path):
-            print("PROBLEM %s is missing: the matrix has no subject to check"
-                  % os.path.relpath(path, ROOT))
-            return 1
+    if not os.path.exists(RECORD):
+        print("PROBLEM eval/results/transfer_matrix.json is missing: the measurement this checks "
+              "is not in the repository, so there is nothing to verify")
+        return 1
+    if not os.path.exists(CACHE):
+        # The cache is 13 MB of per-message scores and is not committed, so a fresh checkout -
+        # which is every CI run - cannot recompute the matrix at all. That is cannot-decide, not
+        # red: a guard that reports a missing instrument as a failure teaches a lane to ignore it.
+        print("skip: eval/results/scores.jsonl")
+        print("cannot decide: eval/results/scores.jsonl is not in this checkout and is not "
+              "committed, so 0 of the 24 cells can be recomputed here. Produce it with the scoring "
+              "run that writes the cache, then run this again.")
+        return 77
 
     import transfer_matrix
 
