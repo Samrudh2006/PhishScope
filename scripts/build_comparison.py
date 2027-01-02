@@ -55,9 +55,12 @@ def pack_fingerprint(pack_dir: str = PACK) -> str:
 def render() -> str:
     metrics = load(METRICS)["test_pooled"]
     tfidf = load(TFIDF)
-    on_disk = pack_fingerprint()
+    # data/pack is not committed - a clone has the records and not the corpus - so the comparison
+    # runs only where the corpus is present. That is why this guard failed in CI the first time it
+    # was pushed: it called os.listdir on a directory a fresh checkout does not have.
+    on_disk = pack_fingerprint() if os.path.isdir(PACK) else None
     measured_on = tfidf.get("corpus_sha256")
-    if measured_on != on_disk:
+    if on_disk is not None and measured_on != on_disk:
         raise SystemExit(
             "PROBLEM eval/results/baseline_tfidf.json was measured on corpus %s but data/pack is "
             "%s: re-run scripts/baseline_tfidf.py --pack data/pack "
@@ -102,7 +105,9 @@ def render() -> str:
         "re-running the baseline on the current pack returns {n}. The old record was measured on "
         "an older pack and never regenerated. A record now carries the fingerprint of the corpus "
         "it was measured on, and this page fails when that fingerprint and `data/pack` disagree, "
-        "so a stale row cannot sit beside a fresh one again. What the fingerprint covers: the "
+        "so a stale row cannot sit beside a fresh one again, in a checkout that has the corpus: "
+        "`data/pack` is not committed, so a clone carries the record and not the bytes, and the "
+        "check says which of the two it did. What the fingerprint covers: the "
         "indexes carry each message's own sha256 and its split, so a changed body or a moved "
         "split changes it. What it does not cover: the trainer, the vectoriser or the sklearn "
         "version, which the record states separately as `sklearn_version`.".format(
@@ -168,8 +173,11 @@ def main(argv=None) -> int:
                   "scripts/build_comparison.py --write")
             return 1
         metrics = load(METRICS)["test_pooled"]
+        where = ("matched against data/pack" if os.path.isdir(PACK)
+                 else "not checked against data/pack, which is not in this checkout")
         print("ok  docs/COMPARISON.md matches the result files it names: %d tool rows, 2 corpora, "
-              "%d held-out messages" % (2, metrics["n"]))
+              "%d held-out messages, baseline corpus fingerprint %s"
+              % (2, metrics["n"], where))
         return 0
     print(text)
     return 0
