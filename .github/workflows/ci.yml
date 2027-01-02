@@ -2,7 +2,9 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    # ci-annotation-probe is temporary: it exists so the failure annotation can be tested from a
+    # branch, which needs the branch to trigger CI at all. It comes back out in the next commit.
+    branches: [main, ci-annotation-probe]
   pull_request:
 
 jobs:
