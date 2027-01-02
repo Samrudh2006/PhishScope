@@ -166,3 +166,21 @@ def test_a_pipe_inside_a_cell_does_not_open_a_column():
     # Escaped pipes are text; only the three that delimit the row are structure.
     structural = subject_row[0].count("|") - subject_row[0].count("\\|")
     assert structural == 3, subject_row[0]
+
+def test_a_negative_weight_is_explained_rather_than_left_reading_as_nonsense():
+    """The sample's "against" bucket opens with a high-risk link at a negative weight.
+
+    That line is correct arithmetic and terrible explanation: the link is scored in full in the
+    "for" bucket, and the fitted model gives the redundant flag a negative weight so the evidence is
+    not counted twice. The report has to say so, or a reader concludes the tool is confused.
+    """
+    from phishscope.analyzer import analyze_bytes
+    from phishscope.report import render_markdown, render_text
+
+    sample = os.path.join(HERE, "..", "docs", "samples", "huntington-bank-phish.eml")
+    raw = open(sample, "rb").read()
+    analysis = analyze_bytes(raw)
+    for rendered in (render_text(analysis), render_markdown(analysis)):
+        assert "Evidence against the verdict" in rendered
+        flat = " ".join(rendered.split())
+        assert "not a reason for innocence" in flat, rendered[:800]

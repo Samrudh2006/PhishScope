@@ -177,6 +177,14 @@ def render_text(analysis) -> str:
         lines.append("  none")
     lines.append("")
     lines.append(f"Evidence against the verdict ({len(against)} signal(s))")
+    if against:
+        # A negative weight is not an argument for innocence. On this sample the strongest line
+        # here is "1 high-risk link(s)" at -5.28, which reads as nonsense beside a malicious verdict
+        # until the reader knows what the number is: the same link is scored in full above, and the
+        # fitted model gives the redundant flag a negative weight so the evidence is not counted
+        # twice. Saying that is the difference between an explanation and a contradiction.
+        lines.append("  (a negative weight is the model counting evidence it already has above, not a")
+        lines.append("   reason for innocence: the link itself is scored in full, so this flag is redundant)")
     for finding in against[:10]:
         lines.append(f"  {_argue(finding, argued):>6}  [{finding.category}] {_clip(finding.note)}")
     if not against:
@@ -268,6 +276,11 @@ def render_markdown(analysis) -> str:
     lines.append("")
     lines.append(f"## Evidence against the verdict ({len(against)})")
     lines.append("")
+    if against:
+        lines.append("_A negative weight is the model counting evidence it already has above, not a "
+                     "reason for innocence: the link itself is scored in full, so this flag is "
+                     "redundant._")
+        lines.append("")
     for finding in against:
         lines.append(f"- **{_argue(finding, argued)}** `{_md(finding.code)}` {_md(_clip(finding.note))}")
     if not against:
