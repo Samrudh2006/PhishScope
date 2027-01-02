@@ -114,6 +114,55 @@ def _clip(text: str, limit: int = EVIDENCE_PREVIEW_CHARS) -> str:
     return text[:limit] + " ... (%d characters)" % len(text)
 
 
+# Why a flag can carry a negative weight, per flag, in the reader's terms.
+#
+# A fitted model with correlated features puts negative weights on flags whose text sounds
+# incriminating, because the same evidence is already carried by a stronger signal and the model
+# discounts the duplicate. Printed without that reason, the line reads as the tool arguing with
+# itself: "1 high-risk link(s) -5.28" under "evidence against" beside a malicious verdict. So the
+# reason is required data, not a nicety - the renderer refuses to print a negative contribution it
+# has no explanation for, and tests/test_output_formats.py fails when a flag gains a negative weight
+# without one. Each reason names the mechanism (which signal carries the same evidence), because
+# "the model weights it down" explains nothing a reader can check.
+NEGATIVE_WEIGHT_REASONS = {
+    "high_risk_link": "each flagged link is scored in full under Links, so this flag repeats URLs "
+                      "the reader has already seen",
+    "spf_absent": "the Authentication section already states the SPF result, and absence alone is "
+                  "common in the ham corpus",
+    "iframe": "the HTML scan already reports the structural findings an iframe implies",
+    "link_flood": "every link carries its own risk score, so the count adds nothing to them",
+    "subject_exclaim": "the subject is already scored by the urgency and brand rules, so "
+                       "punctuation alone repeats them",
+    "subject_caps": "the subject is already scored by the urgency and brand rules, so "
+                    "capitalisation alone repeats them",
+    "fake_reply": "the same subject claim is covered by the reply-to and thread checks",
+    "many_link_domains": "the per-link scores already name every host the message links to",
+    "links_off_sender_domain": "the per-link evidence already reports display text that points "
+                               "elsewhere",
+    "multiple_risky_urls": "each risky link is scored individually, so this tally repeats those "
+                           "scores",
+    "subject_brand": "the identity evidence already reports the brand and domain mismatch",
+    "brand_in_body_offdomain": "the identity evidence already reports the brand and domain "
+                               "mismatch",
+    "reply_to_mismatch": "the Authentication section already prints the Reply-To beside the From "
+                         "domain",
+    "threat_language": "the urgency wording is already scored by the urgency rule, so this phrase "
+                       "list repeats it",
+}
+
+
+def _why_negative(finding) -> str:
+    """The mechanism behind a negative contribution, or a refusal to print it without one."""
+    reason = NEGATIVE_WEIGHT_REASONS.get(finding.code)
+    if not reason:
+        raise ValueError(
+            "the flag %r carries a negative weight and no explanation. Add one to "
+            "NEGATIVE_WEIGHT_REASONS in phishscope/report.py naming which signal already carries "
+            "the same evidence: a negative contribution printed without a reason reads as the tool "
+            "arguing with itself." % finding.code)
+    return reason
+
+
 def render_text(analysis) -> str:
     email = analysis.parsed
     auth = analysis.auth
@@ -177,16 +226,9 @@ def render_text(analysis) -> str:
         lines.append("  none")
     lines.append("")
     lines.append(f"Evidence against the verdict ({len(against)} signal(s))")
-    if against:
-        # A negative weight is not an argument for innocence. On this sample the strongest line
-        # here is "1 high-risk link(s)" at -5.28, which reads as nonsense beside a malicious verdict
-        # until the reader knows what the number is: the same link is scored in full above, and the
-        # fitted model gives the redundant flag a negative weight so the evidence is not counted
-        # twice. Saying that is the difference between an explanation and a contradiction.
-        lines.append("  (a negative weight is the model counting evidence it already has above, not a")
-        lines.append("   reason for innocence: the link itself is scored in full, so this flag is redundant)")
     for finding in against[:10]:
         lines.append(f"  {_argue(finding, argued):>6}  [{finding.category}] {_clip(finding.note)}")
+        lines.append(f"          already counted: {_clip(_why_negative(finding))}")
     if not against:
         lines.append("  none: every signal above argues for this verdict")
     if neutral:
@@ -276,13 +318,9 @@ def render_markdown(analysis) -> str:
     lines.append("")
     lines.append(f"## Evidence against the verdict ({len(against)})")
     lines.append("")
-    if against:
-        lines.append("_A negative weight is the model counting evidence it already has above, not a "
-                     "reason for innocence: the link itself is scored in full, so this flag is "
-                     "redundant._")
-        lines.append("")
     for finding in against:
-        lines.append(f"- **{_argue(finding, argued)}** `{_md(finding.code)}` {_md(_clip(finding.note))}")
+        lines.append(f"- **{_argue(finding, argued)}** `{_md(finding.code)}` {_md(_clip(finding.note))}"
+                     f" - _already counted: {_md(_clip(_why_negative(finding)))}_")
     if not against:
         lines.append("None: every signal above argues for this verdict.")
     lines.append("")

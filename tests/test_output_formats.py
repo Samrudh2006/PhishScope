@@ -167,20 +167,50 @@ def test_a_pipe_inside_a_cell_does_not_open_a_column():
     structural = subject_row[0].count("|") - subject_row[0].count("\\|")
     assert structural == 3, subject_row[0]
 
-def test_a_negative_weight_is_explained_rather_than_left_reading_as_nonsense():
-    """The sample's "against" bucket opens with a high-risk link at a negative weight.
+def test_every_negatively_weighted_flag_has_a_reason_naming_its_mechanism():
+    """A negative weight on an incriminating-sounding flag must say which signal already carries it.
 
-    That line is correct arithmetic and terrible explanation: the link is scored in full in the
-    "for" bucket, and the fitted model gives the redundant flag a negative weight so the evidence is
-    not counted twice. The report has to say so, or a reader concludes the tool is confused.
+    The renderer refuses to print one it cannot explain, so this test is what stops that refusal
+    reaching a user: a flag that gains a negative weight without an entry here fails the build
+    instead of raising in the CLI.
     """
+    import json
+    from phishscope.report import NEGATIVE_WEIGHT_REASONS
+
+    weights = json.load(open(os.path.join(HERE, "..", "phishscope", "weights.json")))["weights"]
+    negative = {code for code, weight in weights.items()
+                if isinstance(weight, (int, float)) and weight < 0}
+    missing = sorted(negative - set(NEGATIVE_WEIGHT_REASONS))
+    assert missing == [], (
+        "these flags carry a negative weight and have no explanation in "
+        "NEGATIVE_WEIGHT_REASONS: %s" % missing)
+    for code in negative:
+        reason = NEGATIVE_WEIGHT_REASONS[code]
+        assert len(reason) > 40, "%s's reason is too short to name a mechanism: %r" % (code, reason)
+
+
+def test_an_unexplained_negative_contribution_is_refused_rather_than_printed():
+    """The refusal itself: a finding with a negative contribution and no reason raises."""
+    from phishscope.report import _why_negative
+
+    class Finding:
+        code = "a_flag_nobody_explained"
+
+    with pytest.raises(ValueError) as caught:
+        _why_negative(Finding())
+    assert "a_flag_nobody_explained" in str(caught.value)
+    assert "NEGATIVE_WEIGHT_REASONS" in str(caught.value)
+
+
+def test_the_sample_report_explains_its_negative_lines():
+    """On the sample, the -5.28 high-risk-link line carries the mechanism that produced it."""
     from phishscope.analyzer import analyze_bytes
     from phishscope.report import render_markdown, render_text
 
     sample = os.path.join(HERE, "..", "docs", "samples", "huntington-bank-phish.eml")
-    raw = open(sample, "rb").read()
-    analysis = analyze_bytes(raw)
+    analysis = analyze_bytes(open(sample, "rb").read())
     for rendered in (render_text(analysis), render_markdown(analysis)):
-        assert "Evidence against the verdict" in rendered
         flat = " ".join(rendered.split())
-        assert "not a reason for innocence" in flat, rendered[:800]
+        assert "Evidence against the verdict" in flat
+        assert "already counted:" in flat, rendered[:800]
+        assert "scored in full under Links" in flat, rendered[:800]
