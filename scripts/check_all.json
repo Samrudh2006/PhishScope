@@ -1,7 +1,7 @@
 {
   "self_test_floor": 5,
   "note": "the number of broken figures the self-test proves today; raising it is welcome, lowering it is a red build",
-  "guard_floor": 59,
+  "guard_floor": 60,
   "no_subject_count": [],
   "note_subject_count": "guards that do not yet print how many subjects they examined; removing a name is the fix, adding one is a regression",
   "expected_dependencies": [],

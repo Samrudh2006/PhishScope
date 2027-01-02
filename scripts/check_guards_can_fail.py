@@ -259,6 +259,10 @@ CASES = [
     # would refuse it as ambiguous, which is the right answer to a fault that names two places.
     ("eval/results/console_reasons.json", ["scripts/check_arithmetic_surfaces.py"],
      {"replace": ('"contributions": 17.486', '"contributions": 17.487')}),
+    # One cell of the transfer matrix moved: the table is a measurement over 24 held-out pairs and
+    # a cell that the cache does not produce is the failure the recomputation exists to refuse.
+    ("eval/results/transfer_matrix.json", ["scripts/check_transfer_matrix.py"],
+     {"replace": ('"test_auc": 0.729', '"test_auc": 0.739')}),
     # The browser record's contrast: an ink that is not the stylesheet's, which fails AA. The
     # record is the only evidence the explanation can be read, so it has to reconcile.
     ("eval/results/console_reasons.json", ["scripts/check_console_reasons.py"],
