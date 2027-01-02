@@ -46,8 +46,15 @@ CASES = [
     # picture itself is only checked by comparing it with what its script draws. A chart edited to
     # a number the result files do not produce is the fault that check exists to refuse, and this
     # case is what makes the check a guard rather than a script that prints ok.
+    #
+    # The number is derived, not pinned. This case used to name "1.56 ms" as a literal, and the
+    # night someone re-measured the engine the chart said 1.57 ms instead: the mutation matched
+    # nothing, the case skipped, and the guard it was written to prove was reported as unproven -
+    # a red that reappears after every re-measure. A case that pins today's measurement expires
+    # with it. So the text to break is what the result file currently says, formatted the way the
+    # chart formats it, and the replacement is a number that file does not produce.
     ("docs/img/chart-cost.svg", ["scripts/build_landing_charts.py", "--check"],
-     {"replace": (">1.56 ms<", ">1.57 ms<")}),
+     {"drawn": ("eval/results/engine_speed.json", "held_out.median_ms")}),
     # check_misp_export needs pymisp. Where it is installed the guard runs, so it gets a case: a
     # count in the committed record that the corpus does not produce is the drift it exists to
     # refuse. Where it is absent the case is skipped and the conditional declaration in
@@ -300,6 +307,17 @@ def _bump(value):
     return round(value + 0.05, 6) if abs(value) < 1 else round(value + 1.0, 6)
 
 
+def _drawn(value: float) -> str:
+    """The label a chart draws for a measurement, in the chart's own format.
+
+    build_landing_charts.cost_chart writes `f"{value:,.0f} ms" if value >= 10 else f"{value:g} ms"`.
+    The same rule is repeated here on purpose: if the chart changes how it states a number, this
+    case stops finding the text and reports a hole, which is loud, rather than mutating a string
+    that means something else.
+    """
+    return ("%.0f ms" % value) if value >= 10 else ("%g ms" % value)
+
+
 def _replace_once(text: str, old: str, new: str, pattern: bool = False) -> tuple[str | None, str]:
     """Swap one occurrence, and refuse when the subject is not exactly one occurrence.
 
@@ -392,6 +410,19 @@ def _break(relative: str, spec) -> tuple[str | None, str]:
         end = len(text) if end == -1 else end
         broken = text[:end] + "\n" + addition + text[end:]
         return broken, "inserted %r" % addition[:40]
+    if isinstance(spec, dict) and "drawn" in spec:
+        # A number the artefact draws from a result file: the text to replace is whatever that
+        # file says now, and the replacement is a value it does not produce. Nothing here is a
+        # literal, so a re-measure moves the case with the chart instead of expiring it.
+        source, dotted = spec["drawn"]
+        with open(os.path.join(ROOT, source), encoding="utf-8") as handle:
+            value = _walk(json.load(handle), dotted)
+        if isinstance(value, bool) or not isinstance(value, (int, float)):
+            return None, "%s.%s is not a number" % (source, dotted)
+        step = 0.01 if abs(value) < 10 else 1
+        old = ">%s<" % _drawn(value)
+        new = ">%s<" % _drawn(value + step)
+        return _replace_once(text, old, new)
     if isinstance(spec, dict) and "replace" in spec:
         return _replace_once(text, spec["replace"][0], spec["replace"][1])
     if isinstance(spec, dict) and "regex" in spec:
