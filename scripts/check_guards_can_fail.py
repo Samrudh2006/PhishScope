@@ -172,8 +172,12 @@ CASES = [
      {"replace": ("| 3.49% (605) |", "| 3.49% (606) |")}),
     ("docs/EXTERNAL.md", ["scripts/render_slice_table.py", "--check"],
      {"replace": ("| 200 | 193 | 0.965 |", "| 200 | 194 | 0.965 |")}),
+    # The number is read out of the table, not pinned: this case used to name "14 of 1,475" and
+    # stopped matching the night the relay measurement was re-rendered to 12 - a case that matches
+    # nothing proves nothing, and it was one re-measure away from being the only case for this
+    # renderer. The pattern takes whatever the row says now and moves its count by one.
     ("docs/EXTERNAL.md", ["scripts/render_relay_table.py", "--check"],
-     {"replace": ("| as shipped | 14 of 1,475 |", "| as shipped | 15 of 1,475 |")}),
+     r"match:^\| as shipped \| (\d+) of 1,475 \|"),
     ("docs/engine/report.py", ["scripts/check_engine_copy.py"], "bytes"),
     # The runner guard's subject is check_all.py's choice of runner, so the mutation is that
     # choice: swap pytest for unittest and the guard has to go red. Nothing in the file's numbers
