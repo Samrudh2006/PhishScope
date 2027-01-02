@@ -51,6 +51,16 @@ def split_counts(rows: list[dict]) -> dict:
     return out
 
 
+def _means(cells: dict, part: int) -> dict:
+    """Mean AUC per ham source (part=1) or per phishing source (part=0), over the cells that ran."""
+    groups: dict[str, list[float]] = {}
+    for name, cell in cells.items():
+        if "cannot_decide" in cell:
+            continue
+        groups.setdefault(name.split("__")[part], []).append(float(cell["test_auc"]))
+    return {key: round(sum(values) / len(values), 4) for key, values in sorted(groups.items())}
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--scores", default="eval/results/scores.jsonl")
@@ -135,6 +145,11 @@ def main() -> int:
                               "threshold fixed at the training fit's cutoff"},
         "source_rows": counts,
         "cells": cells,
+        # The means the page quotes, computed here so the check can reconcile them against the
+        # cells in a checkout that has no cache. A number the page states has to be derivable from
+        # the record that carries it, or it is a sentence nothing verifies.
+        "ham_source_means": _means(cells, 1),
+        "phishing_source_means": _means(cells, 0),
         "leave_one_source_out": leave_out,
         "what_it_does_not_cover": "the ham sources carry no phishing and the phishing sources "
                                   "carry no ham, so a cell is always a pair; a source held out on "

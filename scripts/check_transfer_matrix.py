@@ -29,24 +29,87 @@ CACHE = os.path.join(ROOT, "eval", "results", "scores.jsonl")
 TOLERANCE = 0.0006
 
 
+def reconcile(record: dict) -> list:
+    """What the record must be true of whether or not the cache is here.
+
+    The record is a few kilobytes of numbers and it is committed; the cache it was computed from
+    is 13 MB and is not. So the record has to carry enough of its own derivation to be checked on
+    its own: every cell's confusion matrix adds up to its row count, its precision, recall and F1
+    are the ones that matrix gives, its intervals are ordered, and the per-source means are the
+    means of the cells they claim to summarise.
+    """
+    problems = []
+    for name, cell in (record.get("cells") or {}).items():
+        if "cannot_decide" in cell:
+            continue
+        t = cell.get("test") or {}
+        try:
+            tp, fp, tn, fn = (int(t["tp"]), int(t["fp"]), int(t["tn"]), int(t["fn"]))
+        except (KeyError, TypeError, ValueError):
+            problems.append("%s has no confusion matrix to reconcile" % name)
+            continue
+        if tp + fp + tn + fn != int(cell.get("test_rows") or -1):
+            problems.append("%s: tp+fp+tn+fn is %d and test_rows is %r"
+                            % (name, tp + fp + tn + fn, cell.get("test_rows")))
+        precision = tp / (tp + fp) if tp + fp else 0.0
+        recall = tp / (tp + fn) if tp + fn else 0.0
+        f1 = 2 * precision * recall / (precision + recall) if precision + recall else 0.0
+        for field, want in (("precision", precision), ("recall", recall), ("f1", f1)):
+            got = t.get(field)
+            if got is None or abs(float(got) - want) > TOLERANCE:
+                problems.append("%s: %s is %r and its own confusion matrix gives %.4f"
+                                % (name, field, got, want))
+        interval = (cell.get("bootstrap") or {})
+        for key in ("auc", "f1", "recall_at_fpr_1pct"):
+            pair = interval.get(key)
+            if not pair or len(pair) != 2 or float(pair[0]) > float(pair[1]):
+                problems.append("%s: the %s interval is %r, which is not an interval"
+                                % (name, key, pair))
+
+    for field, part in (("ham_source_means", 1), ("phishing_source_means", 0)):
+        stated = record.get(field) or {}
+        if not stated:
+            problems.append("the record carries no %s, so the means the page quotes are not "
+                            "derivable from it" % field)
+            continue
+        groups: dict[str, list] = {}
+        for name, cell in (record.get("cells") or {}).items():
+            if "cannot_decide" in cell:
+                continue
+            groups.setdefault(name.split("__")[part], []).append(float(cell["test_auc"]))
+        for key, values in groups.items():
+            want = round(sum(values) / len(values), 4)
+            got = stated.get(key)
+            if got is None or abs(float(got) - want) > TOLERANCE:
+                problems.append("%s[%s] is %r and the cells give %r" % (field, key, got, want))
+    return problems
+
+
 def main() -> int:
     if not os.path.exists(RECORD):
         print("PROBLEM eval/results/transfer_matrix.json is missing: the measurement this checks "
               "is not in the repository, so there is nothing to verify")
         return 1
-    if not os.path.exists(CACHE):
-        # The cache is 13 MB of per-message scores and is not committed, so a fresh checkout -
-        # which is every CI run - cannot recompute the matrix at all. That is cannot-decide, not
-        # red: a guard that reports a missing instrument as a failure teaches a lane to ignore it.
-        print("skip: eval/results/scores.jsonl")
-        print("cannot decide: eval/results/scores.jsonl is not in this checkout and is not "
-              "committed, so 0 of the 24 cells can be recomputed here. Produce it with the scoring "
-              "run that writes the cache, then run this again.")
-        return 77
 
     import transfer_matrix
 
     record = json.load(open(RECORD, encoding="utf-8"))
+
+    # First the record's own consistency, which holds in every checkout: the confusion matrix has
+    # to add up to the stated rows, the three rates have to be the ones that matrix gives, the
+    # intervals have to be intervals, and the per-source means the page quotes have to be derivable
+    # from the cells. A check that skipped whenever the 13 MB cache was absent would run in no CI
+    # build at all, and a check that always skips is the shape this repository spent a night
+    # removing.
+    problems = reconcile(record)
+    if not os.path.exists(CACHE):
+        if problems:
+            for problem in problems:
+                print("PROBLEM " + problem)
+        print("examined %d cell(s) and %d leave-one-out row(s) for internal consistency; 0 "
+              "recomputed from the cache, which is not in this checkout and is not committed"
+              % (len(record.get("cells") or {}), len(record.get("leave_one_source_out") or {})))
+        return 1 if problems else 0
     rows = transfer_matrix.load(CACHE)
     by_source: dict[str, list[dict]] = {}
     for row in rows:
@@ -58,7 +121,6 @@ def main() -> int:
     def test(sources):
         return [r for s in sources for r in by_source.get(s, []) if r.get("split") == "test"]
 
-    problems = []
     recorded = record.get("cells") or {}
     expected_names = ["%s__%s" % (p, h) for p in transfer_matrix.PHISHING
                       for h in transfer_matrix.HAM]

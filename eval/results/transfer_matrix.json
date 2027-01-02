@@ -1213,6 +1213,20 @@
    }
   }
  },
+ "ham_source_means": {
+  "modern_ham": 0.9171,
+  "spamassassin_easy_ham": 0.9301,
+  "spamassassin_easy_ham_2": 0.9489,
+  "spamassassin_hard_ham": 0.7771
+ },
+ "phishing_source_means": {
+  "nazario_0": 0.9183,
+  "nazario_1": 0.9088,
+  "nazario_2": 0.8781,
+  "nazario_2005": 0.8347,
+  "nazario_3": 0.9181,
+  "phishing_pot": 0.9018
+ },
  "leave_one_source_out": {
   "phishing_pot": {
    "fitted_only_test_auc": 0.7534,
