@@ -31,7 +31,15 @@ jobs:
           git config user.name "Venkata Satya Samrudh Dwivedula"
           git config user.email "samrudhdwivedula12@gmail.com"
       - name: Signal tests and precision gate
-        run: pytest -q
+        run: pytest -q --tb=short -rf
+      # A failed job's log needs authentication, which nothing in this fleet has, and the
+      # check-runs annotation carries only the tail of the log - usually "Process completed with
+      # exit code 1" and nothing else. That is how a version-specific failure gets diagnosed by
+      # rewriting a mechanism on a hunch. So on failure this re-runs with one line per failure,
+      # which is short enough to survive in the tail and names the test and its assertion.
+      - name: The failing test, in the annotation
+        if: failure()
+        run: pytest -q --tb=line -rf --maxfail=5
       # Byte-level checks cannot see what the page renders: a script reading a key the record
       # does not carry prints "generated undefined" while every file matches. This loads the
       # page's own script in a stub DOM and reads the line a person meets.

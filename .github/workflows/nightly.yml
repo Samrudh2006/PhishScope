@@ -42,7 +42,10 @@ jobs:
           python -m pip install --upgrade pip
           pip install -e . pytest pyyaml numpy
       - name: Unit tests
-        run: pytest -q
+        run: pytest -q --tb=short -rf
+      - name: The failing test, in the annotation
+        if: failure()
+        run: pytest -q --tb=line -rf --maxfail=5
       - name: Gate-pack precision and recall must not drop
         run: python scripts/nightly_regression.py
       - name: Upload the measurement
