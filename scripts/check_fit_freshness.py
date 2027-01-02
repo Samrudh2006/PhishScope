@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import json
 import os
+import subprocess
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -35,6 +36,22 @@ RESULTS = os.path.join(ROOT, "eval", "results")
 def _load(path: str):
     with open(path, encoding="utf-8") as fh:
         return json.load(fh)
+
+
+def _last_change() -> str:
+    """The commit that last touched the sources the fingerprint is built from.
+
+    A fingerprint that moved says "refit"; it does not say why, and the why is usually one commit
+    with a sentence attached. Naming it turns "the engine changed, reverse-engineer the cascade"
+    into "the engine changed, here is the change" - which is the difference between a guard that
+    reports a fact and one that answers the question the reader actually has.
+    """
+    sources = [os.path.join(ROOT, "phishscope", name)
+               for name in ("analyzer.py", "scoring.py", "content.py", "auth.py", "eml.py",
+                            "urls.py", "htmlscan.py", "campaign.py", "attachments.py", "intel.py")]
+    result = subprocess.run(["git", "-C", ROOT, "log", "-1", "--format=%h %s", "--"] + sources,
+                            capture_output=True, text=True)
+    return (result.stdout or "").strip()
 
 
 def main() -> int:
@@ -60,9 +77,14 @@ def main() -> int:
             problems.append("metrics.json carries no fit provenance: regenerate it with scripts/report_eval.py")
         else:
             if fit.get("engine") != engine:
+                moved = _last_change()
                 problems.append(
-                    "metrics.json was produced by engine %s, the tree is %s: regenerate the metrics"
-                    % (fit.get("engine"), engine))
+                    "metrics.json was produced by engine %s, the tree is %s%s: regenerate the "
+                    "metrics with scripts/report_eval.py (and the replay capture with "
+                    "scripts/build_site.py --replay, which embeds whole analyses)"
+                    % (fit.get("engine"), engine,
+                       "; the last commit to touch the fingerprinted sources is %s" % moved
+                       if moved else ""))
             if fit.get("features") != features:
                 problems.append(
                     "metrics.json was produced on features %s, the tree is %s" % (fit.get("features"), features))
