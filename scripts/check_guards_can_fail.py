@@ -721,10 +721,17 @@ def coverage_report(exercised: set | None = None) -> int:
             problems.append("%s is declared but is not a guard" % name)
     problems += config.pop("_problems", [])
     problems += unverifiable_reasons(declared, config)
-    print("failure cases: %d of %d guard(s) have been shown to fail; %d declared as never "
-          "having failed. Only a case that ran counts: a case that skipped proves as much as a "
-          "check that never failed. %d attempt(s) are recorded as having proved the guard right "
-          "rather than wrong." % (len(every & covered), len(every), len(declared), len(DROPPED)))
+    # Three outcomes, three counters: proven to fail, declared not proven, and skipped because the
+    # dependency the guard needs is absent here. Summing them made the number move with the box
+    # rather than with the tree - 66 of 67 here, 65 on a box without pymisp - and a count that
+    # changes for a reason that is not the tree is what the rest of today was about.
+    skipped_missing = sorted(in_force)
+    print("failure cases: %d of %d guard(s) proven to fail; %d declared not proven; %d skipped "
+          "for a missing dependency (%s). Only a case that ran counts: a case that skipped proves "
+          "as much as a check that never failed. %d attempt(s) are recorded as having proved the "
+          "guard right rather than wrong."
+          % (len(every & covered), len(every), len(declared), len(skipped_missing),
+             ", ".join(skipped_missing) or "none", len(DROPPED)))
     if problems:
         for item in problems:
             print("  " + item)
