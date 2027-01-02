@@ -80,9 +80,17 @@ jobs:
           {
             echo "### Guard suite in CI"
             echo '```'
-            grep -E "^(fail|skip) |guard\(s\) failed" /tmp/check_all.log | tail -40
+            grep -Ei "^(fail|skip) |guard\(s\) failed" /tmp/check_all.log | tail -40
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
+          # The summary is for a human on the job page. It is not in the API: a red read from
+          # outside the runner is an annotation, and until this line existed the annotation said
+          # only "Process completed with exit code 1", which is a red with no diagnosis - the
+          # thing this step's own comment says must not happen. Workflow commands become
+          # annotations, so each failing line is emitted as one and the summary keeps both.
+          grep -Ei "^(fail|skip) |guard\(s\) failed" /tmp/check_all.log | tail -40 | while IFS= read -r line; do
+            echo "::error title=guard suite::$line"
+          done
           exit "$code"
       - name: Every MISP event exports as something PyMISP parses and MISP's type matrix accepts
         run: |
