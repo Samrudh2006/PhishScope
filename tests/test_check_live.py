@@ -71,9 +71,15 @@ def test_a_failed_fetch_is_unverified_rather_than_a_failure(monkeypatch):
 
 
 def test_a_page_that_changed_inside_the_deploy_window_is_unverified(monkeypatch):
+    """Cannot decide, which is 3 - not 0.
+
+    It returned 0 for a while, and 0 is the sentence "the served page matches this commit": a
+    push build that ran inside the deploy window reported a match for a page it had not seen.
+    CI's live job treats 3 as a warning, so the push still does not fail on the deploy's timing.
+    """
     with open(COMMITTED, encoding="utf-8") as handle:
         committed = handle.read()
-    assert _run(monkeypatch, _alter_a_visible_number(committed), changed_ago=30) == 0
+    assert _run(monkeypatch, _alter_a_visible_number(committed), changed_ago=30) == 3
 
 
 def test_require_turns_the_deploy_window_off(monkeypatch):

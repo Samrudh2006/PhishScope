@@ -144,7 +144,16 @@ jobs:
           python -m pip install --upgrade pip
           pip install -e .
       - name: The page GitHub Pages serves matches this commit
-        run: python scripts/check_live.py
+        # Exit 3 is "the deploy is inside its window", which is not a verdict: the run says so
+        # and continues. Anything else non-zero is a page that disagrees with this commit.
+        run: |
+          python scripts/check_live.py
+          rc=$?
+          if [ "$rc" -eq 3 ]; then
+            echo "::warning::check_live could not verify the deploy yet (exit 3) - see the line above"
+            exit 0
+          fi
+          exit "$rc"
       # The build record proves a file is in the tree and the reader check proves the page renders;
       # neither proves the server hands the file over. This asks the deployed site for every path
       # the page fetches at runtime.

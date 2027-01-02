@@ -11,7 +11,9 @@ Two things keep this from becoming noise, and both matter more than the comparis
 
 - The deployment is asked which commit it was built from. When that is not this
   checkout, the answer is "unverified" with both hashes, not a failure: a guard that
-  goes red for the minute Pages takes to deploy teaches everyone to ignore it.
+  goes red for the minute Pages takes to deploy teaches everyone to ignore it. It is
+  exit 3, not 0: 0 is "the served page matches this commit", which is the one thing a
+  run inside the deploy window cannot say.
 - A fetch that fails is "unverified" too. No network is not a matching page, and it
   is not a mismatch either.
 
@@ -170,11 +172,13 @@ def main(argv=None) -> int:
 
     if in_window:
         # Not a failure and not a pass: the deploy is inside its window, which is what the window
-        # is for. The wording says so and the exit code stays 0 so CI does not fail every push
-        # that changes a page; the landing path reports it as "not verified yet" and retries.
+        # is for. It is the third answer, with the third exit code - 3 - the same one a failed
+        # fetch returns. It used to return 0, and 0 is the sentence "the served page matches this
+        # commit", which is the one thing this run cannot say yet. CI's live job treats 3 as a
+        # warning, so a push that changes a page still does not fail on the deploy's timing.
         print("unverified: the page changed %d seconds ago (%s) and Pages may still be deploying"
               % (age, commit[:7] if commit else "unknown commit"))
-        return 0
+        return 3
 
     for difference in differences[:8]:
         print("FAIL " + difference, file=sys.stderr)
