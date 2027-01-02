@@ -75,11 +75,17 @@ def main() -> int:
         return 1
 
     if not os.path.exists(os.path.join(PACK, "summary.json")):
+        # The internal half was checked; the half that compares against data/pack was not, and
+        # data/pack is not committed, so a clone can never answer it. This used to print the
+        # sentence above and return 0, which made "cannot decide" and "everything fine" the same
+        # byte. 77 is this repository's skip code and it names the dependency, so the runner can
+        # tell an honest skip on a box without the corpus from a dark guard in a job that
+        # installs it - the same shape check_predictions_match_engine.py uses.
         print("ok  %d replay item(s): the stated counts match the items and no item stores a "
-              "timing. cannot decide whether it matches data/pack, which is not in this checkout "
-              "and is not committed - CI is in this state by design"
-              % len(capture.get("items") or []))
-        return 0
+              "timing" % len(capture.get("items") or []))
+        print("skip: data/pack  the replay cannot be compared against data/pack, which is not "
+              "committed; the item counts were still checked")
+        return 77
 
     import build_site  # noqa: E402  (imported here so a checkout without the pack never needs it)
 
