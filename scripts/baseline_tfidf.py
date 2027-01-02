@@ -48,6 +48,17 @@ def split_sets(texts, labels, splits, sources):
     }
 
 
+def _corpus_fingerprint(pack_dir: str) -> str:
+    """A hash of the pack's own indexes, so a record says which corpus it was measured on."""
+    import hashlib
+    digest = hashlib.sha256()
+    for name in sorted(os.listdir(pack_dir)):
+        if name.endswith(".index.json"):
+            with open(os.path.join(pack_dir, name), "rb") as fh:
+                digest.update(fh.read())
+    return digest.hexdigest()[:16]
+
+
 def load_corpus(pack_dir: str) -> tuple[list[str], list[int], list[str], list[str]]:
     texts, labels, splits, sources = [], [], [], []
     summary = json.load(open(os.path.join(pack_dir, "summary.json")))
@@ -148,6 +159,11 @@ def main() -> int:
         "f1": round(float(f1), 4),
         "roc_auc": round(float(auc), 4),
         "features": len(vectorizer.vocabulary_),
+        # Which corpus this row describes. Without it a record outlives the split it was measured
+        # on and nobody can tell: this file said 5,116 test rows against a corpus that has 5,112,
+        # and the difference was invisible until the comparison table put the two denominators
+        # side by side. A fingerprint makes that a failed comparison instead of a quiet one.
+        "corpus_sha256": _corpus_fingerprint(args.pack),
     }
     os.makedirs(os.path.dirname(args.out) or ".", exist_ok=True)
     json.dump(result, open(args.out, "w", encoding="utf-8"), indent=2)

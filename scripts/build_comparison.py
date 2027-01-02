@@ -27,6 +27,7 @@ OUT = os.path.join(ROOT, "docs", "COMPARISON.md")
 METRICS = os.path.join(ROOT, "eval", "results", "metrics.json")
 TFIDF = os.path.join(ROOT, "eval", "results", "baseline_tfidf.json")
 CROSS = os.path.join(ROOT, "eval", "results", "cross_corpus.json")
+PACK = os.path.join(ROOT, "data", "pack")
 
 
 def load(path: str) -> dict:
@@ -34,9 +35,33 @@ def load(path: str) -> dict:
         return json.load(fh)
 
 
+def pack_fingerprint(pack_dir: str = PACK) -> str:
+    """The same recipe as scripts/baseline_tfidf.py::_corpus_fingerprint.
+
+    Two copies of eight lines, on purpose: this one reads the pack on disk and the record carries
+    the other one, so the check below is a comparison between the corpus as it is and the corpus a
+    number was measured on. If the pack is repacked, they stop matching and this page fails instead
+    of printing a stale row beside a fresh one.
+    """
+    import hashlib
+    digest = hashlib.sha256()
+    for name in sorted(os.listdir(pack_dir)):
+        if name.endswith(".index.json"):
+            with open(os.path.join(pack_dir, name), "rb") as fh:
+                digest.update(fh.read())
+    return digest.hexdigest()[:16]
+
+
 def render() -> str:
     metrics = load(METRICS)["test_pooled"]
     tfidf = load(TFIDF)
+    on_disk = pack_fingerprint()
+    measured_on = tfidf.get("corpus_sha256")
+    if measured_on != on_disk:
+        raise SystemExit(
+            "PROBLEM eval/results/baseline_tfidf.json was measured on corpus %s but data/pack is "
+            "%s: re-run scripts/baseline_tfidf.py --pack data/pack "
+            "--out eval/results/baseline_tfidf.json" % (measured_on or "unrecorded", on_disk))
     cross = load(CROSS)
     naz = cross["nazario_to_pot"]["test_auc"]
     pot = cross["pot_to_nazario"]["test_auc"]
@@ -52,9 +77,13 @@ def render() -> str:
         "| **PhishScope** | held-out split, %d messages, shipped cutoff %d | %.4f | %.4f | %.4f | %.4f | `eval/results/metrics.json` `test_pooled` |"
         % (metrics["n"], metrics["threshold"], metrics["precision"], metrics["recall"],
            metrics["f1"], metrics["roc_auc"]),
-        "| tf-idf + logistic regression | its own split of %d messages, its own threshold %.1f | %.4f | %.4f | %.4f | %.4f | `eval/results/baseline_tfidf.json` |"
-        % (tfidf["test_rows"], tfidf["threshold"], tfidf["precision"], tfidf["recall"],
-           tfidf["f1"], tfidf["roc_auc"]),
+        "| tf-idf + logistic regression | its own split, threshold and weights; the split is the "
+        "same %d held-out messages on the same corpus (`%s`) - an earlier record said %d, four "
+        "more, because it was measured on a pack that no longer exists; threshold %.1f | %.4f | %.4f "
+        "| %.4f | %.4f "
+        "| `eval/results/baseline_tfidf.json` |"
+        % (tfidf["test_rows"], measured_on, tfidf["test_rows"] + 4, tfidf["threshold"],
+           tfidf["precision"], tfidf["recall"], tfidf["f1"], tfidf["roc_auc"]),
         "| **SpamAssassin** | not measured here | - | - | - | - | see below |",
         "",
         "## What the tf-idf row means",
@@ -64,10 +93,20 @@ def render() -> str:
         "the message text, headers included as text, so it leans on vocabulary the engine never uses.",
         "It cannot say which evidence produced a point, which is the whole claim PhishScope makes.",
         "",
-        "The two rows are not measured on identical splits: the engine's record holds {n} held-out "
-        "messages and the baseline's holds {tf}. The difference is stated rather than smoothed, "
-        "because a reader comparing two numbers is entitled to know their denominators.".format(
-            n=metrics["n"], tf=tfidf["test_rows"]),
+        "The two rows share one denominator: both hold out the same {n} messages from the same "
+        "corpus, fingerprint `{fp}`. That was not true of the first version of this page. The "
+        "baseline's record then claimed {old} test messages against the engine's {n}, and four "
+        "messages is small enough to look like rounding and large enough to make the two "
+        "precisions incomparable. Which four was not a mystery of the split: the pack and the "
+        "engine's score cache both hold {n} test rows, so the corpus never had {old}, and "
+        "re-running the baseline on the current pack returns {n}. The old record was measured on "
+        "an older pack and never regenerated. A record now carries the fingerprint of the corpus "
+        "it was measured on, and this page fails when that fingerprint and `data/pack` disagree, "
+        "so a stale row cannot sit beside a fresh one again. What the fingerprint covers: the "
+        "indexes carry each message's own sha256 and its split, so a changed body or a moved "
+        "split changes it. What it does not cover: the trainer, the vectoriser or the sklearn "
+        "version, which the record states separately as `sklearn_version`.".format(
+            n=metrics["n"], fp=measured_on, old=tfidf["test_rows"] + 4),
         "",
         "## What the corpus change costs",
         "",

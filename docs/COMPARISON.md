@@ -6,7 +6,7 @@ by hand: the check fails when it and the result files disagree.
 | tool | what is measured | precision | recall | F1 | ROC AUC | the file that measures it |
 | --- | --- | ---: | ---: | ---: | ---: | --- |
 | **PhishScope** | held-out split, 5112 messages, shipped cutoff 51 | 0.9680 | 0.9182 | 0.9424 | 0.9718 | `eval/results/metrics.json` `test_pooled` |
-| tf-idf + logistic regression | its own split of 5116 messages, its own threshold 0.5 | 1.0000 | 0.9981 | 0.9990 | 1.0000 | `eval/results/baseline_tfidf.json` |
+| tf-idf + logistic regression | its own split, threshold and weights; the split is the same 5112 held-out messages on the same corpus (`135d72e8cdfbc65a`) - an earlier record said 5116, four more, because it was measured on a pack that no longer exists; threshold 0.5 | 1.0000 | 0.9977 | 0.9989 | 1.0000 | `eval/results/baseline_tfidf.json` |
 | **SpamAssassin** | not measured here | - | - | - | - | see below |
 
 ## What the tf-idf row means
@@ -16,7 +16,7 @@ publishes the thing that beats it is a tool whose other rows can be trusted. It 
 the message text, headers included as text, so it leans on vocabulary the engine never uses.
 It cannot say which evidence produced a point, which is the whole claim PhishScope makes.
 
-The two rows are not measured on identical splits: the engine's record holds 5112 held-out messages and the baseline's holds 5116. The difference is stated rather than smoothed, because a reader comparing two numbers is entitled to know their denominators.
+The two rows share one denominator: both hold out the same 5112 messages from the same corpus, fingerprint `135d72e8cdfbc65a`. That was not true of the first version of this page. The baseline's record then claimed 5116 test messages against the engine's 5112, and four messages is small enough to look like rounding and large enough to make the two precisions incomparable. Which four was not a mystery of the split: the pack and the engine's score cache both hold 5112 test rows, so the corpus never had 5116, and re-running the baseline on the current pack returns 5112. The old record was measured on an older pack and never regenerated. A record now carries the fingerprint of the corpus it was measured on, and this page fails when that fingerprint and `data/pack` disagree, so a stale row cannot sit beside a fresh one again. What the fingerprint covers: the indexes carry each message's own sha256 and its split, so a changed body or a moved split changes it. What it does not cover: the trainer, the vectoriser or the sklearn version, which the record states separately as `sklearn_version`.
 
 ## What the corpus change costs
 

@@ -147,6 +147,11 @@ CASES = [
     # drift the check exists to refuse.
     ("docs/COMPARISON.md", ["scripts/build_comparison.py", "--check"],
      {"replace": ("| 0.9680 |", "| 0.9681 |")}),
+    # The other way that page goes stale: not a hand edit, but a baseline record measured on a
+    # corpus the checkout no longer has. One leading zero on the recorded fingerprint is enough,
+    # and it does not hardcode the value, so a repack does not silently disable the case.
+    ("eval/results/baseline_tfidf.json", ["scripts/build_comparison.py", "--check"],
+     {"replace": ('"corpus_sha256": "', '"corpus_sha256": "0')}),
     ("eval/results/landing_load.json", ["scripts/check_landing_load.py"],
      {"replace": ('"bytes": 57216', '"bytes": 99999')}),
     ("docs/console.html", ["scripts/check_console_preload.py"],

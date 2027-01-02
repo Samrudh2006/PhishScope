@@ -1,12 +1,13 @@
 {
   "tool": "tfidf-logreg-baseline",
   "sklearn_version": "1.7.2",
-  "train_rows": 11670,
-  "test_rows": 5116,
+  "train_rows": 11674,
+  "test_rows": 5112,
   "threshold": 0.5,
   "precision": 1.0,
-  "recall": 0.9981,
-  "f1": 0.999,
+  "recall": 0.9977,
+  "f1": 0.9989,
   "roc_auc": 1.0,
-  "features": 60000
+  "features": 60000,
+  "corpus_sha256": "135d72e8cdfbc65a"
 }
