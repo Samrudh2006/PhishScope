@@ -38,7 +38,6 @@ class RepairIndex(unittest.TestCase):
         self.path = os.path.join(self.tmp, "docs", "build.json")
         self.write('{"a": 1}')
         self.git("add", "docs/build.json")
-        self.git("commit", "-q", "-m", "first")
         self.original_root = land.ROOT
         land.ROOT = self.tmp
 
@@ -55,9 +54,12 @@ class RepairIndex(unittest.TestCase):
             fh.write(text)
 
     def test_the_stale_entry_is_repaired_before_the_check(self):
-        head_blob = self.git("rev-parse", "HEAD:docs/build.json").stdout.strip()
-        self.assertTrue(head_blob, "the fixture's own commit produced no blob for the record, so "
-                                   "there is no old entry to go stale")
+        # No commit, no rev-parse, no HEAD: the fixture writes both blobs itself, so nothing here
+        # depends on git's identity configuration or on a commit succeeding on a runner.
+        old_blob = self.git("hash-object", "-w", "--", "docs/build.json").stdout.strip()
+        self.assertTrue(old_blob, "could not write the old blob: %s"
+                        % (self.git("hash-object", "-w", "--", "docs/build.json").stderr or "").strip())
+        head_blob = old_blob
         self.write('{"a": 2}')  # same size, different bytes
         # Build the stale entry directly and read it back, rather than relying on a side effect of
         # `git add`: how the local git decides to cache a same-size rewrite is exactly what differs
