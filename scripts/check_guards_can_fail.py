@@ -212,6 +212,16 @@ CASES = [
     # drift this file exists to prevent.
     ("docs/data/negative_reasons.json", ["scripts/build_negative_reasons.py", "--check"],
      {"replace": ('"high_risk_link": "each flagged link', '"high_risk_link": "each risky link')}),
+    # The console's renderer, not the map: point app.js at a file that does not exist and the page
+    # prints no reason for any negative weight, however complete the map is. This is the case that
+    # makes "the page reads the generated file" a claim with a red behind it.
+    ("docs/app.js", ["scripts/check_console_reasons.py"],
+     {"replace": ('./data/negative_reasons.json', './data/negative_reasons_old.json')}),
+    # The served capture: a code carrying a negative weight that the map does not explain. The map
+    # can be complete and the page can still print a number with nothing under it, which is the
+    # state this guard exists to refuse.
+    ("docs/data/replay.json", ["scripts/check_console_reasons.py"],
+     {"replace": ('"code": "threat_language"', '"code": "threat_phrasing"')}),
     ("docs/data/replay.json", ["scripts/check_replay_fresh.py"],
      {"replace": ('"counts": {"phishing": 56', '"counts": {"phishing": 55')}),
     # The runner guard's subject is check_all.py's choice of runner, so the mutation is that

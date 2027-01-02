@@ -8,8 +8,9 @@ put the reason in the verdict data, which changes features_fingerprint and deman
 every published number - a model change bought to deliver a sentence.
 
 So the map is rendered into a data file beside the page, the way figures.json and the digests
-already are, and check_negative_reasons.py refuses a file that has drifted from the Python. One
-source, no refit, and the page explains itself.
+already are, and `--check` refuses a file that has drifted from the Python map. The refusal is
+itself proven: scripts/check_guards_can_fail.py edits one string in the served JSON and requires
+this script to go red. One source, no refit, and the page explains itself.
 
     python3 scripts/build_negative_reasons.py --write
     python3 scripts/build_negative_reasons.py --check
@@ -48,15 +49,18 @@ def main(argv=None) -> int:
         return 0
     if "--check" in args:
         if not os.path.exists(OUT):
-            print("PROBLEM docs/data/negative_reasons.json is missing: run "
-                  "scripts/build_negative_reasons.py --write")
+            print("PROBLEM docs/data/negative_reasons.json is missing, so the console has no "
+                  "explanation for any negative weight it prints. Run "
+                  "scripts/build_negative_reasons.py --write to render it from the map in "
+                  "phishscope/report.py")
             return 1
         with open(OUT, encoding="utf-8") as fh:
             committed = fh.read()
         if committed != text:
-            print("PROBLEM docs/data/negative_reasons.json does not match "
+            print("PROBLEM docs/data/negative_reasons.json does not match the map in "
                   "phishscope/report.py: NEGATIVE_WEIGHT_REASONS changed and the page's copy did "
-                  "not. Run scripts/build_negative_reasons.py --write")
+                  "not, so the console prints a sentence the CLI no longer prints. Run "
+                  "scripts/build_negative_reasons.py --write")
             return 1
         print("ok  docs/data/negative_reasons.json matches phishscope/report.py: %d reason(s), each "
               "naming the signal that already carries the evidence" % len(payload()["reasons"]))

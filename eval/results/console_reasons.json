@@ -1,0 +1,18 @@
+{
+ "what": "the browser check behind the console's negative-weight reasons: on this run the console printed a reason under every negative evidence row, and the sentence it printed is the one docs/data/negative_reasons.json carries",
+ "checked_on": "2027-01-02",
+ "url": "http://127.0.0.1:8791/console.html - docs/ served by python3 -m http.server, the same bytes the repository commits",
+ "browser": "Google Chrome 159.0.8154.58 headless (--headless=new), driven over the DevTools protocol",
+ "viewport": "1280x1400 CSS pixels at device scale 1; the evidence column measured 470px wide",
+ "incident": "replay-0",
+ "negatives_in_data": 3,
+ "negatives_rendered": 3,
+ "reason_shown": "each flagged link is scored in full under Links, so this flag repeats URLs the reader has already seen",
+ "reason_left_px": 948,
+ "note_left_px": 948,
+ "reason_font": "11.5px, rgb(109, 96, 69)",
+ "ticket_lines_with_reason": 3,
+ "screenshot": "eval/evidence/console-reasons-1280.png",
+ "screenshot_sha256": "a91a3ea50d97d6b25fa086e3b7a3b313c25e426a857d2ea827244b047dc7b847",
+ "not_covered": "one viewport, one incident, one browser. The alignment is a pixel measurement of this layout and does not survive a stylesheet change on its own - that is what the screenshot beside this record is for. And the reasons are the model's account of why a weight is negative; no test here can prove that account correct, which is the limit stated in phishscope/report.py."
+}

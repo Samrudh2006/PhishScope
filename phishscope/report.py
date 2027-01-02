@@ -124,6 +124,14 @@ def _clip(text: str, limit: int = EVIDENCE_PREVIEW_CHARS) -> str:
 # has no explanation for, and tests/test_output_formats.py fails when a flag gains a negative weight
 # without one. Each reason names the mechanism (which signal carries the same evidence), because
 # "the model weights it down" explains nothing a reader can check.
+#
+# What that test establishes, and what it does not, so the limit is stated rather than implied:
+# tests/test_output_formats.py proves every negatively weighted flag has an entry and that the
+# sentence is longer than forty characters, which is a test for a mechanism being named, not for
+# the mechanism being right. A wrong reason would pass it. Whether the sentence describes what the
+# model actually did is a claim about weights and messages, and the only instrument that sees those
+# is the corpus: a discount applied for the wrong reason still shows up as recall or false positives
+# moving, and nothing in this file can read it.
 NEGATIVE_WEIGHT_REASONS = {
     "high_risk_link": "each flagged link is scored in full under Links, so this flag repeats URLs "
                       "the reader has already seen",

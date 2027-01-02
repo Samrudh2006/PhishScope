@@ -14,6 +14,7 @@
     query: "",
     sensorFilter: "all",      // "all" or one sensor name from a loaded findings file
     streamRows: [],           // findings from `phishscope stream --jsonl`
+    negativeReasons: {},      // code -> why that flag carries a negative weight
   };
 
   const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
@@ -74,6 +75,30 @@ const $ = (sel) => document.querySelector(sel);
     } catch (err) {
       console.warn("replay data unavailable", err);
     }
+  }
+
+  // A fitted model with correlated features puts negative weights on flags whose text sounds
+  // incriminating, because a stronger signal already carries that evidence. The CLI and the
+  // markdown report print the reason under the line; without it the console shows "-5.28
+  // 1 high-risk link(s)" under a malicious verdict and reads as the tool arguing with itself.
+  // The strings live in phishscope/report.py, and scripts/build_negative_reasons.py renders them
+  // into data/negative_reasons.json, so the page prints the same sentence the terminal does
+  // instead of a copy that drifts. A code with no entry says nothing: a guessed explanation is
+  // worse than a missing one.
+  async function loadNegativeReasons() {
+    try {
+      const res = await fetch("./data/negative_reasons.json", { cache: "no-store" });
+      if (!res.ok) throw new Error(`negative_reasons.json ${res.status}`);
+      const payload = await res.json();
+      state.negativeReasons = (payload && payload.reasons) || {};
+    } catch (err) {
+      console.warn("negative-weight reasons unavailable", err);
+    }
+  }
+
+  function negativeReason(f) {
+    if (!(Number(f.contribution || 0) < 0)) return "";
+    return state.negativeReasons[f.code] || "";
   }
 
   function addIncident(analysis, origin, suppliedAs) {
@@ -475,7 +500,15 @@ const $ = (sel) => document.querySelector(sel);
 
     const findings = (a.findings || []).slice(0, 14);
     $("#dFindings").innerHTML = findings.length
-      ? findings.map((f) => `<div class="finding"><span class="w">${f.contribution >= 0 ? "+" : ""}${Number(f.contribution || 0).toFixed(2)}</span><span class="cat">${esc(f.category)}</span><span>${esc(f.note)}</span></div>`).join("")
+      ? findings.map((f) => {
+        const line = `<div class="finding"><span class="w">${f.contribution >= 0 ? "+" : ""}${Number(f.contribution || 0).toFixed(2)}</span><span class="cat">${esc(f.category)}</span><span>${esc(f.note)}</span></div>`;
+        const why = negativeReason(f);
+        // Under the line, the way the CLI prints it, and not in a title attribute: the reader
+        // who is not looking for the explanation still reads it.
+        return why
+          ? `<div class="finding-block">${line}<div class="finding-why">already counted: ${esc(why)}</div></div>`
+          : line;
+      }).join("")
       : '<div class="meta">No positive findings.</div>';
 
     const urls = (a.urls || []).filter((u) => u.flags && u.flags.length).slice(0, 12);
@@ -660,7 +693,10 @@ const $ = (sel) => document.querySelector(sel);
       "",
       "## Evidence against the verdict",
       "",
-      ...evidenceAgainst(a.findings).map(findingLine),
+      ...evidenceAgainst(a.findings).flatMap((f) => {
+        const why = negativeReason(f);
+        return why ? [findingLine(f), `  already counted: ${why}`] : [findingLine(f)];
+      }),
       ...(evidenceAgainst(a.findings).length ? [] : ["None: every signal above argues for this verdict."]),
       ...(labelled(a.findings).length
         ? ["", "## What the message is, without moving the score", "", ...labelled(a.findings).map(findingLine)]
@@ -839,7 +875,7 @@ const $ = (sel) => document.querySelector(sel);
   async function boot() {
     loadStore();
     bind();
-    await loadReplay();
+    await Promise.all([loadReplay(), loadNegativeReasons()]);
     renderAll();
     if (state.incidents.length) selectIncident(state.incidents[0].id);
     // A deep link (#sensors, #author, #replay) opens that view directly.
