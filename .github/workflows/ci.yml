@@ -39,9 +39,17 @@ jobs:
       # exit code 1" and nothing else. That is how a version-specific failure gets diagnosed by
       # rewriting a mechanism on a hunch. So on failure this re-runs with one line per failure,
       # which is short enough to survive in the tail and names the test and its assertion.
+      # A step's stdout does not reach the annotation - the check-run says only "Process completed
+      # with exit code 1", which is what this step was added to fix and did not. ::error:: is the
+      # one channel that writes text into the annotation itself, and for a lane without a token
+      # that annotation is the only place a failure can be read.
       - name: The failing test, in the annotation
         if: failure()
-        run: pytest -q --tb=line -rf --maxfail=5
+        run: |
+          pytest -q --tb=line -rf --maxfail=5 > /tmp/failures.txt 2>&1 || true
+          tail -n 12 /tmp/failures.txt | while IFS= read -r line; do
+            [ -n "$line" ] && echo "::error::$line"
+          done
       # Byte-level checks cannot see what the page renders: a script reading a key the record
       # does not carry prints "generated undefined" while every file matches. This loads the
       # page's own script in a stub DOM and reads the line a person meets.

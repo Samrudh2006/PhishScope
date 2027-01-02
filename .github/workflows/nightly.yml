@@ -43,9 +43,17 @@ jobs:
           pip install -e . pytest pyyaml numpy
       - name: Unit tests
         run: pytest -q --tb=short -rf
+      # A step's stdout does not reach the annotation - the check-run says only "Process completed
+      # with exit code 1", which is what this step was added to fix and did not. ::error:: is the
+      # one channel that writes text into the annotation itself, and for a lane without a token
+      # that annotation is the only place a failure can be read.
       - name: The failing test, in the annotation
         if: failure()
-        run: pytest -q --tb=line -rf --maxfail=5
+        run: |
+          pytest -q --tb=line -rf --maxfail=5 > /tmp/failures.txt 2>&1 || true
+          tail -n 12 /tmp/failures.txt | while IFS= read -r line; do
+            [ -n "$line" ] && echo "::error::$line"
+          done
       - name: Gate-pack precision and recall must not drop
         run: python scripts/nightly_regression.py
       - name: Upload the measurement
