@@ -800,6 +800,40 @@ def main(argv=None) -> int:
         elif args.verbose:
             print("ok   %s rejected by %s (%s)" % (relative, " ".join(command), what))
 
+    # The index holding a blob that is not the bytes on disk: the fault the worktree guard exists
+    # for. The worktree bytes are untouched, which is the point, so the fault is planted in the
+    # index with hash-object and update-index (git add consults the stat cache per path and skips
+    # the file it believes is unchanged) and put back from HEAD afterwards.
+    stale_rel = "README.md"
+    stale_guard = "scripts/check_worktree_matches_index.py"
+    head_blob = subprocess.run(["git", "-C", ROOT, "rev-parse", "HEAD:%s" % stale_rel],
+                               capture_output=True, text=True).stdout.strip()
+    empty_blob = subprocess.run(["git", "-C", ROOT, "hash-object", "-t", "blob", "--stdin"],
+                                input=b"", capture_output=True).stdout.decode().strip()
+    planted = subprocess.run(["git", "-C", ROOT, "update-index", "--cacheinfo",
+                              "100644,%s,%s" % (empty_blob, stale_rel)],
+                             capture_output=True, text=True)
+    listed = subprocess.run(["git", "-C", ROOT, "ls-files", "-s", "--", stale_rel],
+                            capture_output=True, text=True).stdout.split()
+    try:
+        if planted.returncode != 0 or not listed or listed[1] != empty_blob:
+            print("FAIL the index does not name the stale blob after update-index", file=sys.stderr)
+            return 1
+        result = subprocess.run([sys.executable, stale_guard], cwd=ROOT, capture_output=True,
+                                text=True)
+    finally:
+        subprocess.run(["git", "-C", ROOT, "update-index", "--cacheinfo",
+                        "100644,%s,%s" % (head_blob, stale_rel)], capture_output=True, text=True)
+    checked += 1
+    if result.returncode == 1 and "drift:" in (result.stdout or "") + (result.stderr or ""):
+        exercised.add("check_worktree_matches_index")
+        if args.verbose:
+            print("ok   %s rejected an index blob that is not the bytes on disk" % stale_rel)
+    else:
+        holes.append(stale_guard)
+        print("FAIL %s exited %d on an index blob that is not the bytes on disk"
+              % (stale_guard, result.returncode), file=sys.stderr)
+
     for case in TEMP_REPO_CASES:
         command, files = case[0], case[1]
         identity = case[2] if len(case) > 2 else None
