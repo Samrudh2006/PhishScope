@@ -80,10 +80,7 @@ MIN_HIDDEN_CHARS = 12
 # compared with and without it, and the check that guards this file fails if any message's findings
 # change.
 MAX_START_TAGS = 20000
-
-
-class _TagBudgetReached(StopIteration):
-    """Raised inside the parser to stop walking a document that will not end."""
+_FEED_SLICE = 16384
 
 
 VOID_TAGS = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link",
@@ -107,8 +104,6 @@ class _Scanner(HTMLParser):
     # -- tags -----------------------------------------------------------
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         self._tags += 1
-        if self._tags > MAX_START_TAGS:
-            raise _TagBudgetReached()
         a = {k.lower(): (v or "") for k, v in attrs}
         style = a.get("style", "")
         hidden = "hidden" in a or _HIDDEN_STYLE.search(style or "") is not None
@@ -197,7 +192,14 @@ class _Scanner(HTMLParser):
 def scan_html(html: str) -> HTMLScanResult:
     scanner = _Scanner()
     try:
-        scanner.feed(html or "")
+        # Fed in slices so the walk can stop once the budget is spent, instead of raising out of
+        # the parser: an exception thrown from a tag handler is a behaviour that changes between
+        # Python versions, and this does not depend on that at all.
+        text = html or ""
+        for start in range(0, len(text), _FEED_SLICE):
+            scanner.feed(text[start:start + _FEED_SLICE])
+            if scanner._tags > MAX_START_TAGS:
+                break
         scanner.close()
     except Exception:
         # HTMLParser is tolerant; a failure here means we still keep what we got.

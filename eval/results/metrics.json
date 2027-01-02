@@ -1,10 +1,10 @@
 {
   "fit": {
-    "engine": "0403eccbf3b6",
-    "features": "28c2b3ea2942",
-    "weights_digest": "204afd92d0c6",
+    "engine": "3853a5e36e06",
+    "features": "c278287c02a0",
+    "weights_digest": "d7c87858e50d",
     "shape": "sign_lock",
-    "features_hash_in_weights": "28c2b3ea2942",
+    "features_hash_in_weights": "c278287c02a0",
     "dropped_codes": 0,
     "threshold_rule": "f1 subject to a 0.951 dev-precision floor (promise: held-out precision >= 0.95)",
     "alternative_test": {
@@ -44,7 +44,7 @@
       "l2": 2.0,
       "source": "eval/results/scores.jsonl",
       "shape": "sign_lock",
-      "features_hash": "28c2b3ea2942"
+      "features_hash": "c278287c02a0"
     },
     "dev_metrics": {
       "auc": 0.9731,
