@@ -85,3 +85,10 @@ action - and the signals that argued *against* the verdict are shown in their ow
 block, because a tool that only lists what convicted the message is not
 explaining anything. A test asserts the paragraph changes when the analysis does.
 
+## Adding a test
+
+A new test file changes the number the suite collects, and that number is stated in two places: the
+README line and the page. So adding tests is a two-file change - `python3 scripts/test_count.py
+--write`, then `python3 scripts/render_published_numbers.py --write`. CI catches a miss either way,
+but it catches it as two failures in two different checks, and the connection between them is not
+obvious from either message.

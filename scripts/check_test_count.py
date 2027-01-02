@@ -7,6 +7,11 @@ runs them and fails when the README and the suite disagree.
 
     python3 scripts/check_test_count.py           # check
     python3 scripts/check_test_count.py --write   # update the README line
+
+Adding a test file changes the collected count, and both the README and the page state that count,
+so a new test file is a two-file change: run this with --write, then
+``python3 scripts/render_published_numbers.py --write`` for the page cells. CI catches it either
+way, but as two failures in two different checks whose connection is not obvious from either one.
 """
 
 from __future__ import annotations
