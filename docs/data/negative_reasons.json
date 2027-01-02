@@ -1,0 +1,19 @@
+{
+ "what": "why a flag can carry a negative weight, in the reader's terms: which signal already carries the same evidence. Rendered from phishscope/report.py; do not edit by hand.",
+ "reasons": {
+  "brand_in_body_offdomain": "the identity evidence already reports the brand and domain mismatch",
+  "fake_reply": "the same subject claim is covered by the reply-to and thread checks",
+  "high_risk_link": "each flagged link is scored in full under Links, so this flag repeats URLs the reader has already seen",
+  "iframe": "the HTML scan already reports the structural findings an iframe implies",
+  "link_flood": "every link carries its own risk score, so the count adds nothing to them",
+  "links_off_sender_domain": "the per-link evidence already reports display text that points elsewhere",
+  "many_link_domains": "the per-link scores already name every host the message links to",
+  "multiple_risky_urls": "each risky link is scored individually, so this tally repeats those scores",
+  "reply_to_mismatch": "the Authentication section already prints the Reply-To beside the From domain",
+  "spf_absent": "the Authentication section already states the SPF result, and absence alone is common in the ham corpus",
+  "subject_brand": "the identity evidence already reports the brand and domain mismatch",
+  "subject_caps": "the subject is already scored by the urgency and brand rules, so capitalisation alone repeats them",
+  "subject_exclaim": "the subject is already scored by the urgency and brand rules, so punctuation alone repeats them",
+  "threat_language": "the urgency wording is already scored by the urgency rule, so this phrase list repeats it"
+ }
+}

@@ -208,6 +208,10 @@ CASES = [
      {"replace": ('"after_fetch_ms": 2638', '"after_fetch_ms": 2538')}),
     # The replay capture: one verdict edited in the served file. It is generated from the pack, so
     # an edit is exactly what the freshness check exists to catch, and it names the byte it found.
+    # The page's copy of the reasons: one string edited away from the Python map is exactly the
+    # drift this file exists to prevent.
+    ("docs/data/negative_reasons.json", ["scripts/build_negative_reasons.py", "--check"],
+     {"replace": ('"high_risk_link": "each flagged link', '"high_risk_link": "each risky link')}),
     ("docs/data/replay.json", ["scripts/check_replay_fresh.py"],
      {"replace": ('"counts": {"phishing": 56', '"counts": {"phishing": 55')}),
     # The runner guard's subject is check_all.py's choice of runner, so the mutation is that
