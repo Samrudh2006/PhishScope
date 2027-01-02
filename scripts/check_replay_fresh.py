@@ -32,19 +32,59 @@ PACK = os.path.join(ROOT, "data", "pack")
 COMMITTED = os.path.join(ROOT, "docs", "data", "replay.json")
 
 
+def internal_problems(capture: dict) -> list:
+    """What the capture must be true of whether or not the pack is here.
+
+    A capture that disagrees with itself is wrong in every checkout, and the pack being absent is
+    no excuse: the counts it states are checkable against the items it carries, and a stored
+    verdict should carry no timing. This half is what makes the guard able to fail in CI, where
+    the byte comparison cannot run at all.
+    """
+    problems = []
+    items = capture.get("items") or []
+    counted = {}
+    for item in items:
+        label = item.get("label")
+        counted[label] = counted.get(label, 0) + 1
+    stated = capture.get("counts") or {}
+    if counted != stated:
+        problems.append("the capture states counts %r and its own items are %r"
+                        % (stated, counted))
+    timed = [item.get("capture_id") for item in items if "elapsed_ms" in item]
+    if timed:
+        problems.append("%d item(s) store elapsed_ms, which differs on every run: %s"
+                        % (len(timed), ", ".join(str(t) for t in timed[:3])))
+    if capture.get("kind") != "precomputed-replay":
+        problems.append("the capture says kind %r" % (capture.get("kind"),))
+    return problems
+
+
 def main() -> int:
+    with open(COMMITTED, "rb") as fh:
+        committed = fh.read()
+    try:
+        capture = json.loads(committed)
+    except ValueError as exc:
+        print("PROBLEM docs/data/replay.json is not valid JSON: %s" % exc)
+        return 1
+
+    problems = internal_problems(capture)
+    if problems:
+        for problem in problems:
+            print("PROBLEM " + problem)
+        return 1
+
     if not os.path.exists(os.path.join(PACK, "summary.json")):
-        print("cannot decide: data/pack is not in this checkout, and the corpus is not committed, "
-              "so the committed replay capture cannot be rebuilt here. CI is in this state by "
-              "design; a checkout that has the pack is not.")
+        print("ok  %d replay item(s): the stated counts match the items and no item stores a "
+              "timing. cannot decide whether it matches data/pack, which is not in this checkout "
+              "and is not committed - CI is in this state by design"
+              % len(capture.get("items") or []))
         return 0
 
     import build_site  # noqa: E402  (imported here so a checkout without the pack never needs it)
 
     os.chdir(ROOT)
     expected = json.dumps(build_site.replay_payload(PACK)).encode()
-    with open(COMMITTED, "rb") as fh:
-        committed = fh.read()
 
     if expected == committed:
         print("ok  docs/data/replay.json is byte-identical to what data/pack produces: %d items, "
