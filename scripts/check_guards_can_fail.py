@@ -152,6 +152,10 @@ CASES = [
     # and it does not hardcode the value, so a repack does not silently disable the case.
     ("eval/results/baseline_tfidf.json", ["scripts/build_comparison.py", "--check"],
      {"replace": ('"corpus_sha256": "', '"corpus_sha256": "0')}),
+    # The console speed record: one median moved by a tenth of a millisecond, which is the size of
+    # edit a hand correction makes and which must break the ratio that was computed from it.
+    ("eval/results/console_scan_speed.json", ["scripts/measure_scan_speed.py", "--check"],
+     {"replace": ('"median_ms": 4.2', '"median_ms": 4.3')}),
     ("eval/results/landing_load.json", ["scripts/check_landing_load.py"],
      {"replace": ('"bytes": 57216', '"bytes": 99999')}),
     ("docs/console.html", ["scripts/check_console_preload.py"],

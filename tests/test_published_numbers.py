@@ -26,6 +26,10 @@ from scripts.render_published_numbers import apply_cells  # noqa: E402
 
 FIXTURE = {
     "precision3": "0.951", "recall3": "0.935", "recall4": "0.9354", "f13": "0.943",
+    # The console's speed sentence: a fixed cost and a per-KB cost, each formatted by FORMATS,
+    # so the fixture pins "0.16 ms" and "0.08 ms" rather than letting a rounding change through.
+    "scan_browser_fixed": "3.6 ms", "scan_browser_per_kb": "0.16 ms",
+    "scan_native_fixed": "1.3 ms", "scan_native_per_kb": "0.08 ms",
     "auc3": "0.972", "threshold": "47", "ham_pct": "1.49%", "ham_count": "22",
     "ham_total": "1,475", "modern_precision3": "0.998", "modern_recall3": "0.955",
     "modern_ham_pct": "2.00%", "capture_median": "1.5 ms", "capture_p95": "3.27 ms",
@@ -157,6 +161,13 @@ SAMPLES = [
      "Nazario &rarr; phishing_pot: AUC <b>0.656</b> [0.637, 0.675], <b>4.4%</b> recall at 1% FP"),
     # The fitted lines are the model's own numbers, not the integer cutoff the engine
     # compares against: a page that showed 47 for both would hide a threshold move.
+    # The console's speed sentence, with placeholder numbers in the "before" text: the cell has to
+    # match whatever is there and write the fixture's figures, which is the whole point of it.
+    ("docs/console.html",
+     "A scan costs about 9.9 ms plus 9.99 ms per KB of message in this tab, against about 9.9 ms "
+     "plus 9.99 ms per KB for the same engine running natively",
+     "A scan costs about 3.6 ms plus 0.16 ms per KB of message in this tab, against about 1.3 ms "
+     "plus 0.08 ms per KB for the same engine running natively"),
     ("docs/METHOD.md", "Thresholds: malicious >= 50, suspicious >= 40.",
      "Thresholds: malicious >= 47.5, suspicious >= 37.5."),
 ]

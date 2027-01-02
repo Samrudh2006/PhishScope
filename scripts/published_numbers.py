@@ -78,6 +78,9 @@ FORMATS = {
     # check_readme_claims renders the slowest message as "8.0 ms", so the cell that states it
     # has to use the same precision or the guard and the generator disagree about the string.
     "ms1": lambda v: "%.1f ms" % float(v),
+    # A per-KB cost keeps two decimals: 0.08 must not render as 0.1, because the sentence
+    # compares it with a browser figure that would then look like a different quantity.
+    "ms2b": lambda v: "%.2f ms" % float(v),
     "count": lambda v: "{:,}".format(int(v)),
     # The per-link cost is quoted to three decimals in the README, so the cell that states it
     # has to keep them: 0.291 must not render as 0.29.
@@ -95,6 +98,7 @@ def values():
     speed = _read("eval/results/engine_speed.json")
     url_cost = _read("eval/results/url_cost.json")
     sources = _per_source()
+    scan = _read("eval/results/console_scan_speed.json")
 
     pooled = metrics["test_pooled"]
     modern = metrics["test_modern_slice"]
@@ -123,6 +127,13 @@ def values():
         # The README's per-link sentence was hand-typed and drifted from the file when the cost
         # was re-measured; check_readme_claims caught it. It is generated now.
         "url_cost_ms": FORMATS["ms3"](_field(url_cost, "ms_per_link_median", "url_cost.json")),
+        # The console's own cost, from the two points in console_scan_speed.json. The page states
+        # the fit rather than a multiplier, because a reader can apply "3.6 ms plus 0.16 ms per KB"
+        # to their own message and cannot apply "2.5x" to anything.
+        "scan_browser_fixed": FORMATS["ms1"](_field(scan, "fit.browser_fixed_ms", "console_scan_speed.json")),
+        "scan_browser_per_kb": FORMATS["ms2b"](_field(scan, "fit.browser_ms_per_kb", "console_scan_speed.json")),
+        "scan_native_fixed": FORMATS["ms1"](_field(scan, "fit.native_fixed_ms", "console_scan_speed.json")),
+        "scan_native_per_kb": FORMATS["ms2b"](_field(scan, "fit.native_ms_per_kb", "console_scan_speed.json")),
         "capture_median": FORMATS["ms2"](captured["median_ms"]),
         "capture_p95": FORMATS["ms2"](captured["p95_ms"]),
         "capture_max": FORMATS["ms1"](captured["max_ms"]),
@@ -221,6 +232,15 @@ def _missing(source, field):
 # (file, pattern, template). The pattern matches the rendered text whatever it says,
 # so the same cell can be re-rendered after any refit.
 CELLS = [
+    # The console's speed sentence. It said nothing about the engine's cost before, so a reader
+    # could not tell whether the tab was fast and the start slow, or the reverse. Both halves of
+    # the fit come from the record, and the browser figure is the stable half of that measurement.
+    ("docs/console.html",
+     r"A scan costs about \d+\.\d ms plus \d+\.\d{2} ms per KB of message in this tab, against "
+     r"about \d+\.\d ms plus \d+\.\d{2} ms per KB for the same engine running natively",
+     "A scan costs about {scan_browser_fixed} plus {scan_browser_per_kb} per KB of message in this "
+     "tab, against about {scan_native_fixed} plus {scan_native_per_kb} per KB for the same engine "
+     "running natively"),
     ("README.md", r"\| \*\*0\.\d+\*\* on the 5,112-message held-out split",
      "| **{precision3}** on the 5,112-message held-out split"),
     ("README.md", r"\| \*\*\d+\.\d+%\*\*, [\d,]+ of [\d,]+ ham messages",

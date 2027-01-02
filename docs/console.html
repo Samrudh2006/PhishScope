@@ -227,7 +227,7 @@
     <section class="view" id="view-live">
       <div class="scan">
         <h1>Live scan</h1>
-        <p class="lede">Drop an <code>.eml</code> file or paste raw headers and body. The analyser runs in this browser tab on your own machine: nothing is uploaded, and no server is involved. When it finishes, the result is yours: the sample queue steps aside so your message is the only row until you bring it back.</p>
+        <p class="lede">Drop an <code>.eml</code> file or paste raw headers and body. The analyser runs in this browser tab on your own machine: nothing is uploaded, and no server is involved. When it finishes, the result is yours: the sample queue steps aside so your message is the only row until you bring it back. A scan costs about 3.6 ms plus 0.16 ms per KB of message in this tab, against about 1.3 ms plus 0.08 ms per KB for the same engine running natively; the seconds before the first verdict are the Python runtime starting, not the scan.</p>
         <div class="urlcheck">
           <label for="urlInput"><b>Or check one URL</b> - the same link scorer the message scan uses, run here in the tab</label>
           <div class="urlrow">
