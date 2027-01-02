@@ -6,5 +6,10 @@
 # the edit the status output hides.
 #
 #   git config core.hooksPath .githooks    # once per clone; it was /dev/null in this one
+#
+# The record is deferred, not skipped: a page and its stamp are two commits, because the record
+# names the commit whose page bytes the site serves and cannot name a commit that does not exist
+# yet. Requiring it to be staged here refused every page landing, in this hook and in land.py, and
+# no ordering fixes that - only the deferral does. Everything else must still be staged.
 set -e
-python3 scripts/check_staged.py --intends-all
+python3 scripts/check_staged.py --intends-all --defer docs/build.json

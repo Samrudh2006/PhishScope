@@ -147,6 +147,10 @@ CASES = [
     # drift the check exists to refuse.
     ("docs/COMPARISON.md", ["scripts/build_comparison.py", "--check"],
      {"replace": ("| 0.9680 |", "| 0.9681 |")}),
+    # The deferral that unblocks a two-commit page landing must not blind the guard to the file
+    # it is actually for: a page left unstaged while the record is deferred still has to be red.
+    ("docs/index.html", ["scripts/check_staged.py", "--intends-all", "--defer", "docs/build.json"],
+     "text"),
     # The other way that page goes stale: not a hand edit, but a baseline record measured on a
     # corpus the checkout no longer has. One leading zero on the recorded fingerprint is enough,
     # and it does not hardcode the value, so a repack does not silently disable the case.

@@ -111,6 +111,10 @@ def main(argv: list[str] | None = None) -> int:
                     help="files the commit says it changes")
     ap.add_argument("--intends-all", action="store_true",
                     help="every path that differs from HEAD in the working tree")
+    ap.add_argument("--defer", nargs="*", default=[],
+                    help="paths this commit deliberately leaves unstaged, because the landing "
+                         "commits them next: a page and its record are two commits, and the "
+                         "record cannot be in the commit whose page it names")
     ap.add_argument("--root", default=ROOT, help="the repository to check (a test uses a temp one)")
     args = ap.parse_args(argv)
     global REPO
@@ -130,6 +134,15 @@ def main(argv: list[str] | None = None) -> int:
         # nothing and passes. That bug was in the shipped version of this file.
         changed = git("diff", "HEAD", "--name-only").splitlines()
         intended.extend(p for p in changed if p not in intended)
+    # The record is deferred rather than forgotten. A landing that publishes a page writes the
+    # record against that page's commit, which does not exist until the page is committed, so the
+    # record is unstaged for the page commit on purpose. Without this the hook and land.py refused
+    # every page landing for demanding that the next commit's file be staged during this one, and
+    # the two rules could not both hold. What keeps it honest: a deferred path that is also staged
+    # is a contradiction, and is refused.
+    deferred = [path for path in args.defer if path in intended]
+    intended = [path for path in intended if path not in args.defer]
+
     if not intended and not args.intends_all:
         # Bare invocation happens in the repo-wide check sweep, where there is no commit to
         # check. Rather than reporting nothing to do (the "0 checks, ok" failure mode), compare
@@ -228,6 +241,13 @@ def main(argv: list[str] | None = None) -> int:
 
     problems = []
     deletions = []
+    for path in deferred:
+        entry = git("ls-files", "-s", "--", path).split()
+        head = at_head(path)
+        if len(entry) >= 2 and head is not None and entry[1] != head:
+            problems.append("%s is named as deferred and is also staged: a deferred path is one "
+                            "this commit does not carry, so staging it and deferring it is a "
+                            "contradiction and one of the two is wrong" % path)
     for path in intended:
         full = os.path.join(REPO, path)
         if not os.path.exists(full):
