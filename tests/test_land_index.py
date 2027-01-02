@@ -33,7 +33,9 @@ class RepairIndex(unittest.TestCase):
         self.git("init", "-q")
         self.git("config", "user.name", "Venkata Satya Samrudh Dwivedula")
         self.git("config", "user.email", "samrudhdwivedula12@gmail.com")
-        self.git("config", "core.checkStat", "false")
+        # No core.checkStat here: the values git accepts are default and minimal, so "false" is a
+        # fatal config error on a newer git and it broke every git call in this fixture on the
+        # runner. The fixture builds the stale entry itself now, so it does not need the setting.
         os.makedirs(os.path.join(self.tmp, "docs"))
         self.path = os.path.join(self.tmp, "docs", "build.json")
         self.write('{"a": 1}')
