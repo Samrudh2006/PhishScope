@@ -56,13 +56,25 @@ class RepairIndex(unittest.TestCase):
 
     def test_the_stale_entry_is_repaired_before_the_check(self):
         head_blob = self.git("rev-parse", "HEAD:docs/build.json").stdout.strip()
+        self.assertTrue(head_blob, "the fixture's own commit produced no blob for the record, so "
+                                   "there is no old entry to go stale")
         self.write('{"a": 2}')  # same size, different bytes
-        self.git("add", "docs/build.json")
-        # The condition: the index keeps the blob from before the rewrite.
-        self.git("update-index", "--cacheinfo", "100644,%s,docs/build.json" % head_blob)
+        # Build the stale entry directly and read it back, rather than relying on a side effect of
+        # `git add`: how the local git decides to cache a same-size rewrite is exactly what differs
+        # between this box and the runner, and a fixture that depends on it proves nothing where it
+        # is most needed.
+        forced = self.git("update-index", "--add", "--cacheinfo",
+                          "100644,%s,docs/build.json" % head_blob)
+        self.assertEqual(forced.returncode, 0, "could not build the stale entry: %s"
+                         % (forced.stderr or forced.stdout).strip())
+        staged = self.git("ls-files", "-s", "--", "docs/build.json").stdout.split()[1]
+        on_disk = self.git("hash-object", "--", "docs/build.json").stdout.strip()
+        self.assertEqual(staged, head_blob, "the index does not hold the old blob, so the "
+                                           "condition under test was never built")
+        self.assertNotEqual(on_disk, head_blob, "the working tree still holds the old bytes, so "
+                                                "there is nothing to repair")
         self.assertEqual([gap[0] for gap in land.index_gaps()], ["docs/build.json"],
-                         "the fixture did not produce a stale index entry, so the repair below "
-                         "would pass without proving anything")
+                         "the fixture built a stale entry and index_gaps did not see it")
         self.assertGreater(land.repair_index(), 0)
         self.assertEqual(land.index_gaps(), [])
         staged = self.git("ls-files", "-s", "--", "docs/build.json").stdout.split()[1]
