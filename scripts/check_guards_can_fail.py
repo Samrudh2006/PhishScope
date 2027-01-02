@@ -143,6 +143,10 @@ CASES = [
     # preloading a file nothing loads, which costs the cold start and says nothing.
     # The hero picture: dropping the WebP source is what a reader would feel as the old weight
     # coming back, and it cannot be planted in the served page.
+    # The comparison table: a number edited away from the result file it names is exactly the
+    # drift the check exists to refuse.
+    ("docs/COMPARISON.md", ["scripts/build_comparison.py", "--check"],
+     {"replace": ("| 0.9680 |", "| 0.9681 |")}),
     ("eval/results/landing_load.json", ["scripts/check_landing_load.py"],
      {"replace": ('"bytes": 57216', '"bytes": 99999')}),
     ("docs/console.html", ["scripts/check_console_preload.py"],

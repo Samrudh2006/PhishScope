@@ -76,6 +76,7 @@ STEPS = [
     ("header", ["scripts/build_header_svg.py"]),
     ("charts", ["scripts/build_landing_charts.py"]),
     ("attack-matrix", ["scripts/build_attack_matrix.py"]),
+    ("comparison", ["scripts/build_comparison.py", "--write"]),
     ("flag-fps", ["scripts/build_flag_fps.py", "--write"]),
     ("facts", ["scripts/build_facts.py"]),
     ("site", ["scripts/build_site.py", "--pack", "data/pack", "--site", "web/static"]),

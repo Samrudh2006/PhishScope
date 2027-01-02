@@ -388,6 +388,10 @@ footer{padding:26px 0 40px;border-top:1px solid var(--line);color:var(--muted);f
     <tr><td data-label="tool"><b>PhishScope</b></td><td data-label="what it gives you">a 0&ndash;100 verdict on a whole <em>message</em>, with the SPF, DKIM and DMARC results as recorded, every risky link and attachment, and one line per point of the score</td><td data-label="what it needs from you">nothing: no install, no account, no key, and no upload &mdash; the engine runs in the tab</td></tr>
   </tbody></table></div>
   <figure class="fig"><img src="./img/chart-pipeline.svg" alt="Seven stages left to right - parse, auth, links, attachments, content, score, ticket - each labelled with the module that implements it."><figcaption><b>What a message passes through before it gets a number.</b> Each stage is a module in <span class="mono">phishscope/</span>, and every point of the score names the stage it came from.</figcaption></figure>
+  <p class="note">The rows above are the shape of each tool, not a scoreboard. The measured comparison -
+    including the tf-idf baseline that beats this engine on this corpus, and the SpamAssassin row that says
+    plainly that it is not measured here and how to measure it - is in
+    <a href="https://github.com/Samrudh2006/PhishScope/blob/main/docs/COMPARISON.md" style="color:inherit;text-decoration:underline;text-underline-offset:2px">docs/COMPARISON.md</a>, generated from the result files it names.</p>
   <p class="note">The difference that matters for a triage queue is not that this flags a message; it is that
     every point can be pointed at, and the ticket exports as the ticket the command line produces. It is also
     the difference that makes it weaker in one way: those services keep lists and feeds this does not, so a
