@@ -134,6 +134,10 @@ CASES = [
      {"replace": ('id="engineLabel"', 'id="engineLabelRenamed"')}),
     # The runtime preloads: bumping the version in one place and not the other leaves the page
     # preloading a file nothing loads, which costs the cold start and says nothing.
+    # The hero picture: dropping the WebP source is what a reader would feel as the old weight
+    # coming back, and it cannot be planted in the served page.
+    ("eval/results/landing_load.json", ["scripts/check_landing_load.py"],
+     {"replace": ('"bytes": 57216', '"bytes": 99999')}),
     ("docs/console.html", ["scripts/check_console_preload.py"],
      {"replace": ("pyodide/v0.26.4/full/", "pyodide/v0.26.5/full/")}),
     # A sha citation that loses its repository: the row used to read "past the cap at 9b76669",

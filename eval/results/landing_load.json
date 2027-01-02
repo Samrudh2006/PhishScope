@@ -1,0 +1,56 @@
+{
+ "browser": "Chrome, a server-side tab with no install, no account and no key, viewport set per width",
+ "caveat": "one run per figure on one server-side browser and one network. These are spot checks that the page paints its own numbers quickly, not a benchmark; the paint figures move with the machine, which is why the guard checks the picture sources and the recorded byte sizes and not the milliseconds",
+ "checked_on": "2027-01-02",
+ "method": "navigation with a cache-busting parameter on a browser acquired with an empty cache; performance.now() polled every 20 ms until the hero's own figure (0.968) was in the DOM with a non-zero box, and paint entries read from performance.getEntriesByType('paint'); transfer sizes summed over getEntriesByType('resource')",
+ "quality_decision": "quality 70 was chosen by looking at it: a 760x300 crop of the console UI at 100% is indistinguishable from the PNG (nav, the Live scan heading, the Return-Path block), and 62 would have saved 3 KB more for no reason anyone would notice",
+ "url": "https://samrudh2006.github.io/PhishScope/",
+ "viewports": {
+  "1440": {
+   "after": {
+    "fcp_ms": 580,
+    "hero_figure_ms": 637,
+    "hero_image": {
+     "bytes": 57216,
+     "file": "docs/img/console-live.webp"
+    },
+    "requests": 13,
+    "transfer_kb": 197
+   },
+   "before": {
+    "fcp_ms": 656,
+    "hero_figure_ms": 730,
+    "hero_image": {
+     "bytes": 148237,
+     "file": "docs/img/console-live.png"
+    },
+    "requests": 13,
+    "transfer_kb": 286
+   }
+  },
+  "390": {
+   "after": {
+    "fcp_ms": 536,
+    "hero_figure_ms": 646,
+    "hero_image": {
+     "bytes": 33296,
+     "file": "docs/img/console-live-390.webp"
+    },
+    "requests": 13,
+    "transfer_kb": 174
+   },
+   "before": {
+    "fcp_ms": 560,
+    "hero_figure_ms": 634,
+    "hero_image": {
+     "bytes": 93279,
+     "file": "docs/img/console-live-390.png"
+    },
+    "requests": 13,
+    "transfer_kb": 232
+   }
+  }
+ },
+ "what_changed": "the hero screenshot is served as WebP ahead of the PNG in the existing picture element; the PNG stays as the fallback and the 390 variant still goes to phones. width and height are untouched, so nothing shifts",
+ "what_it_does_not_cover": "field data from real visitors, and anything about a slow connection: both were measured on a fast server-side network, so treat the milliseconds as a floor rather than a promise"
+}
