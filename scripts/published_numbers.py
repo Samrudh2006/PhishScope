@@ -81,6 +81,9 @@ FORMATS = {
     # A per-KB cost keeps two decimals: 0.08 must not render as 0.1, because the sentence
     # compares it with a browser figure that would then look like a different quantity.
     "ms2b": lambda v: "%.2f ms" % float(v),
+    # A floor measured in milliseconds but stated in seconds: 1140 ms reads as 1.1 s, and the page
+    # says "about" because the subtraction behind it is rounded.
+    "s1": lambda v: "%.1f s" % (float(v) / 1000.0),
     "count": lambda v: "{:,}".format(int(v)),
     # The per-link cost is quoted to three decimals in the README, so the cell that states it
     # has to keep them: 0.291 must not render as 0.29.
@@ -99,6 +102,7 @@ def values():
     url_cost = _read("eval/results/url_cost.json")
     sources = _per_source()
     scan = _read("eval/results/console_scan_speed.json")
+    runtime = _read("eval/results/runtime_start.json")
 
     pooled = metrics["test_pooled"]
     modern = metrics["test_modern_slice"]
@@ -130,6 +134,9 @@ def values():
         # The console's own cost, from the two points in console_scan_speed.json. The page states
         # the fit rather than a multiplier, because a reader can apply "3.6 ms plus 0.16 ms per KB"
         # to their own message and cannot apply "2.5x" to anything.
+        # The two floors of the warm start, from the record that checks its own arithmetic.
+        "runtime_pyodide_floor": FORMATS["s1"](_field(runtime, "floors.inside_pyodide_ms", "runtime_start.json")),
+        "runtime_import_floor": FORMATS["ms2"](_field(runtime, "floors.engine_imports_ms", "runtime_start.json")),
         "scan_browser_fixed": FORMATS["ms1"](_field(scan, "fit.browser_fixed_ms", "console_scan_speed.json")),
         "scan_browser_per_kb": FORMATS["ms2b"](_field(scan, "fit.browser_ms_per_kb", "console_scan_speed.json")),
         "scan_native_fixed": FORMATS["ms1"](_field(scan, "fit.native_fixed_ms", "console_scan_speed.json")),
@@ -232,6 +239,15 @@ def _missing(source, field):
 # (file, pattern, template). The pattern matches the rendered text whatever it says,
 # so the same cell can be re-rendered after any refit.
 CELLS = [
+    # The limits sentence: what the wait is made of, and which part of it nobody can fix. Both
+    # numbers are floors derived in eval/results/runtime_start.json, and check_runtime_start
+    # refuses a floor that does not follow from the measurement beside it.
+    ("docs/console.html",
+     r"Of the wait before the first verdict, about \d+\.\d s is inside the Python runtime and about "
+     r"\d+ ms is the engine's own imports compiling; neither goes away with a cache",
+     "Of the wait before the first verdict, about {runtime_pyodide_floor} is inside the Python "
+     "runtime and about {runtime_import_floor} is the engine's own imports compiling; neither "
+     "goes away with a cache"),
     # The console's speed sentence. It said nothing about the engine's cost before, so a reader
     # could not tell whether the tab was fast and the start slow, or the reverse. Both halves of
     # the fit come from the record, and the browser figure is the stable half of that measurement.

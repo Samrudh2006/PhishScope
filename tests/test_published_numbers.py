@@ -29,6 +29,8 @@ FIXTURE = {
     # The console's speed sentence: a fixed cost and a per-KB cost, each formatted by FORMATS,
     # so the fixture pins "0.16 ms" and "0.08 ms" rather than letting a rounding change through.
     "scan_browser_fixed": "3.6 ms", "scan_browser_per_kb": "0.16 ms",
+    # The two floors of the console's warm start, one in seconds and one in milliseconds.
+    "runtime_pyodide_floor": "1.1 s", "runtime_import_floor": "379 ms",
     "scan_native_fixed": "1.3 ms", "scan_native_per_kb": "0.08 ms",
     "auc3": "0.972", "threshold": "47", "ham_pct": "1.49%", "ham_count": "22",
     "ham_total": "1,475", "modern_precision3": "0.998", "modern_recall3": "0.955",
@@ -168,6 +170,11 @@ SAMPLES = [
      "plus 9.99 ms per KB for the same engine running natively",
      "A scan costs about 3.6 ms plus 0.16 ms per KB of message in this tab, against about 1.3 ms "
      "plus 0.08 ms per KB for the same engine running natively"),
+    ("docs/console.html",
+     "Of the wait before the first verdict, about 9.9 s is inside the Python runtime and about 999 "
+     "ms is the engine's own imports compiling; neither goes away with a cache",
+     "Of the wait before the first verdict, about 1.1 s is inside the Python runtime and about 379 "
+     "ms is the engine's own imports compiling; neither goes away with a cache"),
     ("docs/METHOD.md", "Thresholds: malicious >= 50, suspicious >= 40.",
      "Thresholds: malicious >= 47.5, suspicious >= 37.5."),
 ]
