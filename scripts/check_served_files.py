@@ -83,7 +83,12 @@ def main() -> int:
               "skips paths whose segments start with an underscore unless .nojekyll is present",
               file=sys.stderr)
         return 1
-    print("check_served_files: %d runtime path(s) fetched from %s, every one answered 200"
+    # The scope is in the sentence, not only in the name: this asks whether the paths a page
+    # fetches are served, and a page the site has never deployed still answers 200 for all of
+    # them. A reader must not take this green for "the deploy is current" - check_live answers
+    # that question, and it compares the served page with this commit.
+    print("check_served_files: %d runtime path(s) fetched from %s, every one answered 200; this "
+          "does not check whether the deploy is current, only that these paths are served"
           % (checked, BASE))
     return 0
 
