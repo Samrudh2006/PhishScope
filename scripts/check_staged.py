@@ -140,8 +140,26 @@ def main(argv: list[str] | None = None) -> int:
     # every page landing for demanding that the next commit's file be staged during this one, and
     # the two rules could not both hold. What keeps it honest: a deferred path that is also staged
     # is a contradiction, and is refused.
-    deferred = [path for path in args.defer if path in intended]
-    intended = [path for path in intended if path not in args.defer]
+    # A deferred path is one this commit does not carry. That is only true while it is unstaged: in
+    # the record's own commit the record IS staged, and then it is checked like any other file.
+    # Making the deferral unconditional refused the stamp commit for having nothing left to check,
+    # which is the same conflict as before with the sides swapped.
+    deferred = []
+    still_intended = []
+    for path in intended:
+        if path in args.defer:
+            entry = git("ls-files", "-s", "--", path).split()
+            head = at_head(path)
+            staged_here = len(entry) >= 2 and (head is None or entry[1] != head)
+            if not staged_here:
+                deferred.append(path)
+                continue
+        still_intended.append(path)
+    intended = still_intended
+
+    if deferred:
+        print("deferred: %s - unstaged on purpose; the landing commits it next"
+              % ", ".join(deferred))
 
     if not intended and not args.intends_all:
         # Bare invocation happens in the repo-wide check sweep, where there is no commit to
@@ -241,13 +259,6 @@ def main(argv: list[str] | None = None) -> int:
 
     problems = []
     deletions = []
-    for path in deferred:
-        entry = git("ls-files", "-s", "--", path).split()
-        head = at_head(path)
-        if len(entry) >= 2 and head is not None and entry[1] != head:
-            problems.append("%s is named as deferred and is also staged: a deferred path is one "
-                            "this commit does not carry, so staging it and deferring it is a "
-                            "contradiction and one of the two is wrong" % path)
     for path in intended:
         full = os.path.join(REPO, path)
         if not os.path.exists(full):
