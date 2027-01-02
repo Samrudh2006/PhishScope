@@ -171,7 +171,7 @@ CASES = [
     # The engine module list: dropping a module the engine imports is exactly the fault that
     # broke the live demo, and the guard has to be red for it.
     ("docs/engine.js", ["scripts/check_engine_modules.py"],
-     {"replace": ('"redact", "params"]', '"redact"]')}),
+     {"replace": ('"dom",\n    "params"]', '"dom"]')}),
     # The SBOM guard regenerates the file and diffs it, so the fault is a stale field in it. The
     # declared reason said a dependency was missing; the dependency is installed here and the
     # guard runs, which is what makes a case possible at all.
@@ -195,7 +195,9 @@ CASES = [
     # renderer. The pattern takes whatever the row says now and moves its count by one.
     ("docs/EXTERNAL.md", ["scripts/render_relay_table.py", "--check"],
      r"match:^\| as shipped \| (\d+) of 1,475 \|"),
-    ("docs/engine/report.py", ["scripts/check_engine_copy.py"], "bytes"),
+    # auth.py rather than report.py: report and redact are no longer mounted, so their copies are
+    # gone and a case that breaks a file the page does not load proves nothing.
+    ("docs/engine/auth.py", ["scripts/check_engine_copy.py"], "bytes"),
     # The runner guard's subject is check_all.py's choice of runner, so the mutation is that
     # choice: swap pytest for unittest and the guard has to go red. Nothing in the file's numbers
     # is what it reads.

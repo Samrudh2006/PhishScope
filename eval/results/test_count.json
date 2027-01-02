@@ -1,6 +1,6 @@
 {
-  "count": 508,
-  "collected_at": "2027-01-02T03:14:17Z",
+  "count": 510,
+  "collected_at": "2027-01-02T05:57:26Z",
   "command": "python -m pytest --collect-only",
   "environment": "pip install -e . pytest pyyaml numpy pymisp playwright",
   "environment_note": "a checkout without the optional dependencies collects fewer tests and cannot verify this record"

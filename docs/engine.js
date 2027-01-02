@@ -8,9 +8,16 @@
   // written into the browser's filesystem. "params" was missing and the console booted to
   // "engine: failed to load" for every visitor, while the precomputed queue rendered normally
   // and hid it. scripts/check_engine_modules.py now compares this list with the imports.
+  // The list is what gets written into the browser's filesystem, so it has to be exactly the set
+  // the engine can reach - no more, no less. Two entries were dead weight: "report" and "redact"
+  // are imported by the command-line tool, never by the analyser or the link scorer, so they were
+  // fetched and written on every visit for nothing. dnsq stays for the opposite reason: auth.py
+  // imports it inside a function, so it never shows up in a module-level scan of imports and a
+  // reader would call it unused - remove it and the SPF/DKIM path raises on the messages that
+  // need it. tests/test_console_mounts.py compares this list with the import closure both ways.
   const MODULES = ["__init__", "analyzer", "auth", "content", "eml", "htmlscan",
-    "intel", "urls", "attachments", "scoring", "report", "dnsq", "campaign", "dom",
-    "redact", "params"];
+    "intel", "urls", "attachments", "scoring", "dnsq", "campaign", "dom",
+    "params"];
 
   const dot = document.getElementById("engineDot");
   const label = document.getElementById("engineLabel");
