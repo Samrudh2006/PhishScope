@@ -167,8 +167,16 @@ const $ = (sel) => document.querySelector(sel);
     const clamped = Math.max(-span, Math.min(span, raw));
     const linear = Math.round(100 * (clamped + span) / (2 * span));
     const score = Number(a.score);
+    // What a reader gets by adding the column: each row is printed to two decimals, so their sum
+    // is not the unrounded total and can differ from it by up to half a hundredth per row. The
+    // sentence states that sum when it differs, because a reader who adds the column will find it
+    // and the difference has to be explained on the page rather than left as a gap.
+    const rows = (a.findings || []).map((f) => Number(Number(f.contribution || 0).toFixed(2)));
+    const columnSum = Number(rows.reduce((total, value) => total + value, 0).toFixed(2));
     return {
       contributions,
+      columnSum,
+      rowCount: rows.length,
       intercept,
       raw,
       statedRaw: Number(sd.raw_points),
@@ -186,8 +194,11 @@ const $ = (sel) => document.querySelector(sel);
     // Three decimals, which is the precision the record publishes the parts at, and no trailing
     // zeros: the reader is going to add these numbers, so they have to add up as printed.
     const n = (x) => String(Number(Number(x).toFixed(3)));
-    const head = `${n(m.contributions)} in contributions plus an intercept of ${n(m.intercept)} `
-      + `gives ${n(m.raw)} raw`;
+    const added = m.rowCount > 0 && Math.abs(m.columnSum - m.contributions) >= 0.005
+      ? ` (the evidence rows are rounded to two decimals, so adding them gives ${n(m.columnSum)})`
+      : "";
+    const head = `${n(m.contributions)} in contributions${added} plus an intercept of `
+      + `${n(m.intercept)} gives ${n(m.raw)} raw`;
     const scaleText = `the scale runs linearly from -${n(m.span)} to +${n(m.span)}`;
     if (m.ceiling) {
       return `${head}; ${scaleText} and maps that to ${m.linear}/100, but ${m.ceiling.why}, so `

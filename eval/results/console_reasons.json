@@ -28,14 +28,15 @@
   "intercept": -2.69,
   "raw": 14.796,
   "score": 100,
-  "panel_text": "17.486 in contributions plus an intercept of -2.69 gives 14.796 raw; the scale runs linearly from -11 to +11, so that is above the top of the scale and the score is 100/100 - the top of the scale, not a percentage.",
-  "ticket_line": "- Score arithmetic: 17.486 in contributions plus an intercept of -2.69 gives 14.796 raw; the scale runs linearly from -11 to +11, so that is above the top of the scale and the score is 100/100 - the top of the scale, not a percentage.",
+  "panel_text": "17.486 in contributions (the evidence rows are rounded to two decimals, so adding them gives 17.5) plus an intercept of -2.69 gives 14.796 raw; the scale runs linearly from -11 to +11, so that is above the top of the scale and the score is 100/100 - the top of the scale, not a percentage.",
+  "ticket_line": "- Score arithmetic: 17.486 in contributions (the evidence rows are rounded to two decimals, so adding them gives 17.5) plus an intercept of -2.69 gives 14.796 raw; the scale runs linearly from -11 to +11, so that is above the top of the scale and the score is 100/100 - the top of the scale, not a percentage.",
   "ceiling_branch": {
    "driven_by": "a synthetic analysis, because 0 of the 92 served rows reach a ceiling",
    "text": "5.69 in contributions plus an intercept of -2.69 gives 3 raw; the scale runs linearly from -11 to +11 and maps that to 64/100, but no signal argues for risk, and the suspicious threshold is 40.5, less one, so the score is held at 39."
   },
   "not_fitted_says_nothing": true,
-  "contrast_ratio": 6.06
+  "contrast_ratio": 6.06,
+  "column_sum": 17.5
  },
  "links_table": {
   "host": "203.198.164.122",

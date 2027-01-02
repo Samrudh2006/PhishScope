@@ -122,6 +122,14 @@ def record_checks(record: dict) -> list:
             if ticket and ticket != "- Score arithmetic: " + panel:
                 problems.append("the panel and the ticket do not say the same thing: %r against %r"
                                 % (panel, ticket))
+        column = arithmetic.get("column_sum")
+        if column is None:
+            problems.append("the record carries no column_sum: the total a reader gets by adding "
+                            "the printed rows is the one number on that page they can check")
+        elif abs(float(column) - parts[0]) >= 0.005 and ("adding them gives %g" % float(column)) not in panel:
+            problems.append("adding the printed rows gives %r and the sentence does not say so: a "
+                            "reader who adds the column finds a disagreement the page leaves "
+                            "unexplained" % (float(column),))
         if not arithmetic.get("not_fitted_says_nothing"):
             problems.append("the record does not state that a non-fitted model prints no "
                             "arithmetic, which is the branch that keeps the page from describing "

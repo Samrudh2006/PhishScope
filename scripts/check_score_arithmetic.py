@@ -100,6 +100,7 @@ def main() -> int:
     capped = 0
     at_top = 0
     widest = 0.0
+    widest_column = 0.0
     for item in items:
         sd = item.get("score_detail") or {}
         where = item.get("capture_id") or "?"
@@ -118,6 +119,21 @@ def main() -> int:
                             "raw_points is %r - a gap of %r, wider than the published rounding"
                             % (where, sd["intercept"], sd["contributions_total"], round(z, 3),
                                sd["raw_points"], round(gap, 4)))
+        # What a reader gets by adding the column: each row printed to two decimals. The page
+        # states that sum when it differs from the total, and this is the width the difference is
+        # allowed to reach - half a hundredth per row, because that is what the rounding can move.
+        rows = [round(float(f.get("contribution") or 0), 2) for f in item.get("findings") or []]
+        column = round(sum(rows), 2)
+        allowed = len(rows) * 0.005 + 0.0005
+        column_gap = abs(column - float(sd["contributions_total"]))
+        widest_column = max(widest_column, column_gap)
+        if column_gap > allowed:
+            problems.append("%s: adding its %d printed row(s) gives %r and its contributions total "
+                            "is %r - a gap of %r, wider than the %r the two-decimal rows can "
+                            "explain, so a reader who adds the column finds a disagreement the "
+                            "page does not state"
+                            % (where, len(rows), column, sd["contributions_total"],
+                               round(column_gap, 4), round(allowed, 4)))
         findings = [Finding(code=f.get("code", ""), note=f.get("note", ""),
                             points=f.get("points", 0), category=f.get("category", ""),
                             contribution=float(f.get("contribution") or 0))
@@ -145,17 +161,21 @@ def main() -> int:
         for problem in problems:
             print("PROBLEM " + problem)
         print("examined %d replay item(s), %d capped by a ceiling, %d at the top of the scale, "
-              "widest parts-to-whole gap %s, against span %s and %d anchor code(s)"
-              % (len(items), capped, at_top, round(widest, 4), scale.get("logit_span"),
+              "widest parts-to-whole gap %s, widest column-to-total gap %s, against span %s and %d "
+              "anchor code(s)"
+              % (len(items), capped, at_top, round(widest, 4), round(widest_column, 4),
+                 scale.get("logit_span"),
                  len(scale.get("anchor_codes") or [])))
         return 1
 
     print("ok  %d replay item(s): intercept plus contributions is the stated raw logit on every "
-          "one (widest gap %s, the published rounding), the engine's chain reproduces every score "
-          "(%d capped by a ceiling, %d at the top of the scale), docs/data/score_scale.json is what "
-          "phishscope/scoring.py gives today (span %s, anchors %s/%s/%s, ceilings %s/%s/%s) and "
-          "docs/app.js reads it"
-          % (len(items), round(widest, 4), capped, at_top, scale["logit_span"],
+          "one (widest gap %s, the published rounding), adding each row's printed contribution "
+          "reconciles with the stated total within the two-decimal rounding (widest column gap %s), "
+          "the engine's chain reproduces every score (%d capped by a ceiling, %d at the top of the "
+          "scale), docs/data/score_scale.json is what phishscope/scoring.py gives today (span %s, "
+          "anchors %s/%s/%s, ceilings %s/%s/%s) and docs/app.js reads it"
+          % (len(items), round(widest, 4), round(widest_column, 4), capped, at_top,
+             scale["logit_span"],
              scale["anchors"]["at_minus_span"], scale["anchors"]["at_zero"],
              scale["anchors"]["at_plus_span"], scale["ceilings"]["no_substantive_evidence"],
              scale["ceilings"]["only_no_evidence_codes"],

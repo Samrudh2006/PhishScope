@@ -240,6 +240,13 @@ CASES = [
     # nothing about the check. A hundredth is a disagreement no rounding explains.
     ("docs/data/replay.json", ["scripts/check_score_arithmetic.py"],
      {"replace": ('"contributions_total": 17.486', '"contributions_total": 17.496')}),
+    # The stated contributions total moved by 0.05: the column a reader adds then misses it by
+    # more than eight two-decimal rows can explain. The same edit also breaks the parts-to-raw sum,
+    # so the refusal that matters is the one naming the column gap - the only check of the page's
+    # own arithmetic rather than the engine's. A row-level mutation was the first attempt and no
+    # row in the capture is uniquely anchored: every note-and-contribution pair appears twice.
+    ("docs/data/replay.json", ["scripts/check_score_arithmetic.py"],
+     {"replace": ('"contributions_total": 17.486', '"contributions_total": 17.436')}),
     # The browser record's contrast: an ink that is not the stylesheet's, which fails AA. The
     # record is the only evidence the explanation can be read, so it has to reconcile.
     ("eval/results/console_reasons.json", ["scripts/check_console_reasons.py"],
