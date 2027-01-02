@@ -206,6 +206,10 @@ CASES = [
     # only thing a script can check about a number measured in a browser.
     ("eval/results/runtime_start.json", ["scripts/check_runtime_start.py"],
      {"replace": ('"after_fetch_ms": 2638', '"after_fetch_ms": 2538')}),
+    # The replay capture: one verdict edited in the served file. It is generated from the pack, so
+    # an edit is exactly what the freshness check exists to catch, and it names the byte it found.
+    ("docs/data/replay.json", ["scripts/check_replay_fresh.py"],
+     {"replace": ('"counts": {"phishing": 56', '"counts": {"phishing": 55')}),
     # The runner guard's subject is check_all.py's choice of runner, so the mutation is that
     # choice: swap pytest for unittest and the guard has to go red. Nothing in the file's numbers
     # is what it reads.

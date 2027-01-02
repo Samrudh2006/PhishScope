@@ -57,6 +57,11 @@ def main(argv=None) -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--pack", default="data/pack")
     parser.add_argument("--site", default="docs")
+    parser.add_argument("--replay", action="store_true",
+                        help="rebuild docs/data/replay.json from the pack. Off by default: the "
+                             "capture is a measured artefact, not something a routine site build "
+                             "should silently regenerate, and a checkout without data/pack cannot "
+                             "reproduce it at all")
     args = parser.parse_args(argv)
 
     engine_dir = os.path.join(args.site, "engine")
@@ -69,7 +74,9 @@ def main(argv=None) -> int:
             os.remove(os.path.join(engine_dir, stale))
     shutil.copyfile("phishscope/weights.json", os.path.join(engine_dir, "weights.json"))
 
-    summary = json.load(open(os.path.join(args.pack, "summary.json")))
+def replay_payload(pack: str) -> dict:
+    """The replay capture for a pack: the same bytes on every run, or it is not a capture."""
+    summary = json.load(open(os.path.join(pack, "summary.json")))
     picked = {label: [] for label in TARGETS}
     per_source_cap = {"phishing_pot": 30, "nazario": 26}
     counts = {}
@@ -77,8 +84,8 @@ def main(argv=None) -> int:
     for name, stats in summary.items():
         if stats.get("missing"):
             continue
-        index = json.load(open(os.path.join(args.pack, f"{name}.index.json")))
-        for record, raw in iter_pack(os.path.join(args.pack, f"{name}.pack"), index):
+        index = json.load(open(os.path.join(pack, f"{name}.index.json")))
+        for record, raw in iter_pack(os.path.join(pack, f"{name}.pack"), index):
             label = record["label"]
             if label not in TARGETS or len(picked[label]) >= TARGETS[label]:
                 continue
@@ -90,8 +97,17 @@ def main(argv=None) -> int:
             if key in per_source_cap and counts.get(key, 0) >= per_source_cap[key]:
                 continue
             analysis = analyze_bytes(raw, source=record["id"]).to_dict()
+            # The other half of the same problem: every analysis carries how long it took, which is
+            # different on every run. A stored verdict is a verdict, not a timing, so the timing is
+            # dropped before it is written - otherwise no two builds of this file ever agree.
+            analysis.pop("elapsed_ms", None)
             stamp = parse_date(analysis["email"].get("date", ""))
-            analysis["received"] = (stamp or datetime.now(timezone.utc)).isoformat()
+            # A capture that embeds the build clock is not a capture: the fallback used to be
+            # datetime.now(), so any sampled message without a parseable Date header made the
+            # output differ on every run, and a checkout with data/pack produced bytes CI could
+            # never reproduce. The fallback is a fixed epoch, so two runs on the same pack are
+            # byte-identical and a diff in docs/data/replay.json means the pack moved.
+            analysis["received"] = (stamp or datetime(1970, 1, 1, tzinfo=timezone.utc)).isoformat()
             analysis["label"] = label
             analysis["capture_id"] = record["id"]
             picked[label].append(analysis)
@@ -110,6 +126,37 @@ def main(argv=None) -> int:
         "counts": {label: len(picked[label]) for label in picked},
         "items": items,
     }
+    return payload
+
+
+def main(argv=None) -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--pack", default="data/pack")
+    parser.add_argument("--site", default="docs")
+    parser.add_argument("--replay", action="store_true",
+                        help="rebuild docs/data/replay.json from the pack. Off by default: the "
+                             "capture is a measured artefact, not something a routine site build "
+                             "should silently regenerate, and a checkout without data/pack cannot "
+                             "reproduce it at all")
+    args = parser.parse_args(argv)
+
+    engine_dir = os.path.join(args.site, "engine")
+    os.makedirs(engine_dir, exist_ok=True)
+    for name in MODULES:
+        shutil.copyfile(f"phishscope/{name}.py", os.path.join(engine_dir, f"{name}.py"))
+    for stale in sorted(os.listdir(engine_dir)):
+        if stale.endswith(".py") and stale[: -len(".py")] not in MODULES:
+            os.remove(os.path.join(engine_dir, stale))
+    shutil.copyfile("phishscope/weights.json", os.path.join(engine_dir, "weights.json"))
+
+    if not args.replay:
+        print("engine copy refreshed; the replay capture was left alone (pass --replay to rebuild "
+              "it from the pack)")
+        return 0
+
+    payload = replay_payload(args.pack)
+    items = payload["items"]
+
     out_dir = os.path.join(args.site, "data")
     os.makedirs(out_dir, exist_ok=True)
     write_text(os.path.join(out_dir, "replay.json"), json.dumps(payload))
