@@ -1,0 +1,468 @@
+{
+ "source": "docs/data/replay.json",
+ "what": "wall-clock milliseconds for one message, timed inside phishscope.analyzer while the replay capture was built",
+ "runtime": "CPython, on the machine that built the capture",
+ "engine_version": "1.0.2",
+ "items": [
+  {
+   "capture_id": "nazario_0:phishing0.mbox#1",
+   "verdict": "malicious",
+   "elapsed_ms": 1.91
+  },
+  {
+   "capture_id": "nazario_0:phishing0.mbox#100",
+   "verdict": "malicious",
+   "elapsed_ms": 2.29
+  },
+  {
+   "capture_id": "nazario_0:phishing0.mbox#101",
+   "verdict": "malicious",
+   "elapsed_ms": 2.23
+  },
+  {
+   "capture_id": "nazario_0:phishing0.mbox#106",
+   "verdict": "malicious",
+   "elapsed_ms": 1.3
+  },
+  {
+   "capture_id": "nazario_0:phishing0.mbox#108",
+   "verdict": "malicious",
+   "elapsed_ms": 1.01
+  },
+  {
+   "capture_id": "nazario_0:phishing0.mbox#109",
+   "verdict": "malicious",
+   "elapsed_ms": 1.19
+  },
+  {
+   "capture_id": "nazario_0:phishing0.mbox#11",
+   "verdict": "malicious",
+   "elapsed_ms": 1.13
+  },
+  {
+   "capture_id": "nazario_0:phishing0.mbox#14",
+   "verdict": "malicious",
+   "elapsed_ms": 1.67
+  },
+  {
+   "capture_id": "nazario_0:phishing0.mbox#16",
+   "verdict": "malicious",
+   "elapsed_ms": 1.54
+  },
+  {
+   "capture_id": "nazario_0:phishing0.mbox#17",
+   "verdict": "malicious",
+   "elapsed_ms": 1.07
+  },
+  {
+   "capture_id": "nazario_0:phishing0.mbox#18",
+   "verdict": "malicious",
+   "elapsed_ms": 1.03
+  },
+  {
+   "capture_id": "nazario_0:phishing0.mbox#19",
+   "verdict": "malicious",
+   "elapsed_ms": 1.73
+  },
+  {
+   "capture_id": "nazario_0:phishing0.mbox#20",
+   "verdict": "benign",
+   "elapsed_ms": 1.07
+  },
+  {
+   "capture_id": "nazario_0:phishing0.mbox#27",
+   "verdict": "suspicious",
+   "elapsed_ms": 1.74
+  },
+  {
+   "capture_id": "nazario_0:phishing0.mbox#28",
+   "verdict": "suspicious",
+   "elapsed_ms": 1.78
+  },
+  {
+   "capture_id": "nazario_0:phishing0.mbox#30",
+   "verdict": "malicious",
+   "elapsed_ms": 1.35
+  },
+  {
+   "capture_id": "nazario_0:phishing0.mbox#33",
+   "verdict": "malicious",
+   "elapsed_ms": 4.06
+  },
+  {
+   "capture_id": "nazario_0:phishing0.mbox#39",
+   "verdict": "suspicious",
+   "elapsed_ms": 1.72
+  },
+  {
+   "capture_id": "nazario_0:phishing0.mbox#5",
+   "verdict": "malicious",
+   "elapsed_ms": 2.89
+  },
+  {
+   "capture_id": "nazario_0:phishing0.mbox#6",
+   "verdict": "malicious",
+   "elapsed_ms": 1.69
+  },
+  {
+   "capture_id": "nazario_0:phishing0.mbox#62",
+   "verdict": "malicious",
+   "elapsed_ms": 2.47
+  },
+  {
+   "capture_id": "nazario_0:phishing0.mbox#69",
+   "verdict": "malicious",
+   "elapsed_ms": 1.3
+  },
+  {
+   "capture_id": "nazario_0:phishing0.mbox#88",
+   "verdict": "malicious",
+   "elapsed_ms": 2.19
+  },
+  {
+   "capture_id": "nazario_0:phishing0.mbox#89",
+   "verdict": "malicious",
+   "elapsed_ms": 2.44
+  },
+  {
+   "capture_id": "nazario_0:phishing0.mbox#96",
+   "verdict": "malicious",
+   "elapsed_ms": 2.29
+  },
+  {
+   "capture_id": "nazario_0:phishing0.mbox#99",
+   "verdict": "malicious",
+   "elapsed_ms": 1.39
+  },
+  {
+   "capture_id": "phishing_pot:sample-10.eml",
+   "verdict": "malicious",
+   "elapsed_ms": 5.11
+  },
+  {
+   "capture_id": "phishing_pot:sample-10002.eml",
+   "verdict": "malicious",
+   "elapsed_ms": 2.2
+  },
+  {
+   "capture_id": "phishing_pot:sample-1001.eml",
+   "verdict": "suspicious",
+   "elapsed_ms": 1.96
+  },
+  {
+   "capture_id": "phishing_pot:sample-10014.eml",
+   "verdict": "malicious",
+   "elapsed_ms": 1.64
+  },
+  {
+   "capture_id": "phishing_pot:sample-10020.eml",
+   "verdict": "malicious",
+   "elapsed_ms": 3.89
+  },
+  {
+   "capture_id": "phishing_pot:sample-10022.eml",
+   "verdict": "malicious",
+   "elapsed_ms": 1.34
+  },
+  {
+   "capture_id": "phishing_pot:sample-10033.eml",
+   "verdict": "malicious",
+   "elapsed_ms": 3.94
+  },
+  {
+   "capture_id": "phishing_pot:sample-10034.eml",
+   "verdict": "suspicious",
+   "elapsed_ms": 1.8
+  },
+  {
+   "capture_id": "phishing_pot:sample-10036.eml",
+   "verdict": "malicious",
+   "elapsed_ms": 1.47
+  },
+  {
+   "capture_id": "phishing_pot:sample-10038.eml",
+   "verdict": "malicious",
+   "elapsed_ms": 1.72
+  },
+  {
+   "capture_id": "phishing_pot:sample-1004.eml",
+   "verdict": "malicious",
+   "elapsed_ms": 1.81
+  },
+  {
+   "capture_id": "phishing_pot:sample-10040.eml",
+   "verdict": "malicious",
+   "elapsed_ms": 2.34
+  },
+  {
+   "capture_id": "phishing_pot:sample-10042.eml",
+   "verdict": "suspicious",
+   "elapsed_ms": 3.16
+  },
+  {
+   "capture_id": "phishing_pot:sample-10044.eml",
+   "verdict": "malicious",
+   "elapsed_ms": 1.92
+  },
+  {
+   "capture_id": "phishing_pot:sample-10049.eml",
+   "verdict": "malicious",
+   "elapsed_ms": 2.09
+  },
+  {
+   "capture_id": "phishing_pot:sample-10065.eml",
+   "verdict": "malicious",
+   "elapsed_ms": 1.41
+  },
+  {
+   "capture_id": "phishing_pot:sample-10066.eml",
+   "verdict": "malicious",
+   "elapsed_ms": 1.76
+  },
+  {
+   "capture_id": "phishing_pot:sample-10068.eml",
+   "verdict": "malicious",
+   "elapsed_ms": 1.29
+  },
+  {
+   "capture_id": "phishing_pot:sample-10075.eml",
+   "verdict": "malicious",
+   "elapsed_ms": 1.85
+  },
+  {
+   "capture_id": "phishing_pot:sample-10077.eml",
+   "verdict": "malicious",
+   "elapsed_ms": 6.39
+  },
+  {
+   "capture_id": "phishing_pot:sample-10081.eml",
+   "verdict": "suspicious",
+   "elapsed_ms": 2.08
+  },
+  {
+   "capture_id": "phishing_pot:sample-10089.eml",
+   "verdict": "malicious",
+   "elapsed_ms": 2.26
+  },
+  {
+   "capture_id": "phishing_pot:sample-10092.eml",
+   "verdict": "malicious",
+   "elapsed_ms": 1.77
+  },
+  {
+   "capture_id": "phishing_pot:sample-10094.eml",
+   "verdict": "malicious",
+   "elapsed_ms": 1.73
+  },
+  {
+   "capture_id": "phishing_pot:sample-10097.eml",
+   "verdict": "malicious",
+   "elapsed_ms": 1.66
+  },
+  {
+   "capture_id": "phishing_pot:sample-10099.eml",
+   "verdict": "malicious",
+   "elapsed_ms": 2.41
+  },
+  {
+   "capture_id": "phishing_pot:sample-10103.eml",
+   "verdict": "malicious",
+   "elapsed_ms": 2.11
+  },
+  {
+   "capture_id": "phishing_pot:sample-10105.eml",
+   "verdict": "malicious",
+   "elapsed_ms": 1.69
+  },
+  {
+   "capture_id": "phishing_pot:sample-10106.eml",
+   "verdict": "malicious",
+   "elapsed_ms": 2.74
+  },
+  {
+   "capture_id": "phishing_pot:sample-10109.eml",
+   "verdict": "malicious",
+   "elapsed_ms": 2.49
+  },
+  {
+   "capture_id": "spamassassin_easy_ham:00001.7c53336b37003a9286aba55d2945844c",
+   "verdict": "benign",
+   "elapsed_ms": 0.89
+  },
+  {
+   "capture_id": "spamassassin_easy_ham:00002.9c4069e25e1ef370c078db7ee85ff9ac",
+   "verdict": "benign",
+   "elapsed_ms": 0.71
+  },
+  {
+   "capture_id": "spamassassin_easy_ham:00004.864220c5b6930b209cc287c361c99af1",
+   "verdict": "benign",
+   "elapsed_ms": 0.71
+  },
+  {
+   "capture_id": "spamassassin_easy_ham:00013.81c34741dbed59c6dde50777e27e7ea3",
+   "verdict": "benign",
+   "elapsed_ms": 0.68
+  },
+  {
+   "capture_id": "spamassassin_easy_ham:00014.cb20e10b2bfcb8210a1c310798532a57",
+   "verdict": "benign",
+   "elapsed_ms": 1.23
+  },
+  {
+   "capture_id": "spamassassin_easy_ham:00017.08ef2d89f14cf7e2a458b80697eb1837",
+   "verdict": "benign",
+   "elapsed_ms": 0.72
+  },
+  {
+   "capture_id": "spamassassin_easy_ham:00020.d10651e31fcb92630c6229ec773cfe26",
+   "verdict": "benign",
+   "elapsed_ms": 0.54
+  },
+  {
+   "capture_id": "spamassassin_easy_ham:00029.56d4310a82386b76b9e771523d571e67",
+   "verdict": "benign",
+   "elapsed_ms": 0.59
+  },
+  {
+   "capture_id": "spamassassin_easy_ham:00035.9069e05ad40dd0f98cdae72072ee7186",
+   "verdict": "benign",
+   "elapsed_ms": 0.73
+  },
+  {
+   "capture_id": "spamassassin_easy_ham:00038.cd457af47eb78d4b93c7d94043a43108",
+   "verdict": "benign",
+   "elapsed_ms": 0.74
+  },
+  {
+   "capture_id": "spamassassin_easy_ham:00039.be5e34dcebd922928045634015e3ed78",
+   "verdict": "benign",
+   "elapsed_ms": 0.76
+  },
+  {
+   "capture_id": "spamassassin_easy_ham:00044.d087bf5e76ba737908b482cb028b056c",
+   "verdict": "benign",
+   "elapsed_ms": 0.7
+  },
+  {
+   "capture_id": "spamassassin_easy_ham:00048.1e067f31e83cc6ea3e9103b52f15588e",
+   "verdict": "benign",
+   "elapsed_ms": 0.77
+  },
+  {
+   "capture_id": "spamassassin_easy_ham:00058.ecfc3a7f406355a82abe9d16d3d5733a",
+   "verdict": "suspicious",
+   "elapsed_ms": 0.86
+  },
+  {
+   "capture_id": "spamassassin_easy_ham:00060.d51949a7342f8adc568483f6e799ee25",
+   "verdict": "benign",
+   "elapsed_ms": 0.5
+  },
+  {
+   "capture_id": "spamassassin_easy_ham:00061.9cc2b5c110807914cc6c38263b7dd62a",
+   "verdict": "benign",
+   "elapsed_ms": 1.07
+  },
+  {
+   "capture_id": "spamassassin_easy_ham:00065.fa593405941ce1f32a29e813493eacf2",
+   "verdict": "benign",
+   "elapsed_ms": 0.36
+  },
+  {
+   "capture_id": "spamassassin_easy_ham:00066.7dda463deb5e41ba1af3a0da55ab504b",
+   "verdict": "benign",
+   "elapsed_ms": 0.67
+  },
+  {
+   "capture_id": "spamassassin_easy_ham:00067.23813c5ac6ce66fd892ee5501fd5dbd2",
+   "verdict": "benign",
+   "elapsed_ms": 1.03
+  },
+  {
+   "capture_id": "spamassassin_easy_ham:00069.1477f740f56d3e0bd132ad70993edda5",
+   "verdict": "benign",
+   "elapsed_ms": 0.79
+  },
+  {
+   "capture_id": "spamassassin_easy_ham:00070.c62a036deb1de40aa32cabc761b0861c",
+   "verdict": "suspicious",
+   "elapsed_ms": 1.23
+  },
+  {
+   "capture_id": "spamassassin_easy_ham:00074.71045f0bdb236b814e4729d318bd6509",
+   "verdict": "benign",
+   "elapsed_ms": 1.09
+  },
+  {
+   "capture_id": "spamassassin_easy_ham:00077.24cfaba59d55d652be33b58bd7d41ca2",
+   "verdict": "suspicious",
+   "elapsed_ms": 1.15
+  },
+  {
+   "capture_id": "spamassassin_easy_ham:00082.b40e4eedafc60aef72a0a0cbb63c2406",
+   "verdict": "benign",
+   "elapsed_ms": 0.55
+  },
+  {
+   "capture_id": "spamassassin_spam:00002.d94f1b97e48ed3b553b3508d116e6a09",
+   "verdict": "suspicious",
+   "elapsed_ms": 1.02
+  },
+  {
+   "capture_id": "spamassassin_spam:00005.57696a39d7d84318ce497886896bf90d",
+   "verdict": "benign",
+   "elapsed_ms": 0.87
+  },
+  {
+   "capture_id": "spamassassin_spam:00007.d8521faf753ff9ee989122f6816f87d7",
+   "verdict": "benign",
+   "elapsed_ms": 0.62
+  },
+  {
+   "capture_id": "spamassassin_spam:00008.dfd941deb10f5eed78b1594b131c9266",
+   "verdict": "suspicious",
+   "elapsed_ms": 5.2
+  },
+  {
+   "capture_id": "spamassassin_spam:00009.027bf6e0b0c4ab34db3ce0ea4bf2edab",
+   "verdict": "benign",
+   "elapsed_ms": 1.05
+  },
+  {
+   "capture_id": "spamassassin_spam:00010.445affef4c70feec58f9198cfbc22997",
+   "verdict": "benign",
+   "elapsed_ms": 0.9
+  },
+  {
+   "capture_id": "spamassassin_spam:00011.61816b9ad167657773a427d890d0468e",
+   "verdict": "malicious",
+   "elapsed_ms": 0.77
+  },
+  {
+   "capture_id": "spamassassin_spam:00012.381e4f512915109ba1e0853a7a8407b2",
+   "verdict": "suspicious",
+   "elapsed_ms": 0.75
+  },
+  {
+   "capture_id": "spamassassin_spam:00013.d3f0b591a65f116ea5d9d4ad919f83aa",
+   "verdict": "malicious",
+   "elapsed_ms": 0.83
+  },
+  {
+   "capture_id": "spamassassin_spam:00016.67fb281761ca1051a22ec3f21917e7c0",
+   "verdict": "benign",
+   "elapsed_ms": 0.84
+  },
+  {
+   "capture_id": "spamassassin_spam:00017.1a938ecddd047b93cbd7ed92c241e6d1",
+   "verdict": "benign",
+   "elapsed_ms": 0.58
+  },
+  {
+   "capture_id": "spamassassin_spam:00032.7b07a09236ce9feb12d80197144d3206",
+   "verdict": "suspicious",
+   "elapsed_ms": 0.96
+  }
+ ]
+}

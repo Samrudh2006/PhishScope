@@ -24,7 +24,7 @@ import statistics
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-CAPTURE = os.path.join(ROOT, "web", "static", "data", "replay.json")
+CAPTURE = os.path.join(ROOT, "eval", "results", "replay_timings.json")
 TIMING = os.path.join(ROOT, "eval", "results", "score_timing.json")
 OUT = os.path.join(ROOT, "eval", "results", "engine_speed.json")
 
@@ -59,18 +59,26 @@ def held_out_cost(timing_path: str) -> dict:
     }
 
 
-def summarise(capture_path: str) -> dict:
-    with open(capture_path, encoding="utf-8") as fh:
+def summarise(timings_path: str) -> dict:
+    """The capture's timings, from the record built beside it.
+
+    Not from the capture itself: a capture that embeds elapsed_ms differs on every run, which is
+    why it carries none since 2 January. This check kept passing by reading a stale copy that still
+    had them, and the first regeneration crashed it with a KeyError. The timings are their own
+    record now - same 92 messages, same per-message numbers, written by the build that made the
+    capture.
+    """
+    with open(timings_path, encoding="utf-8") as fh:
         capture = json.load(fh)
     items = capture["items"]
     timings = sorted(float(item["elapsed_ms"]) for item in items)
     if not timings:
-        raise SystemExit("the replay capture holds no timings")
+        raise SystemExit("the replay timings record holds no timings")
     by_verdict: dict[str, int] = {}
     for item in items:
         by_verdict[item["verdict"]] = by_verdict.get(item["verdict"], 0) + 1
     return {
-        "source": "web/static/data/replay.json",
+        "source": "eval/results/replay_timings.json",
         "what": "wall-clock milliseconds for one message, timed inside phishscope.analyzer",
         "runtime": "CPython, on the machine that built the capture",
         "engine_version": capture.get("engine_version"),

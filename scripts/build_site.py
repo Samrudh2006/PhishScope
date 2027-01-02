@@ -37,6 +37,7 @@ def page_modules() -> list[str]:
 
 
 MODULES = page_modules()
+ROOT_EVAL = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "eval", "results")
 
 TARGETS = {"phishing": 56, "ham": 24, "spam": 12}
 MAX_BYTES = 120_000
@@ -74,10 +75,11 @@ def main(argv=None) -> int:
             os.remove(os.path.join(engine_dir, stale))
     shutil.copyfile("phishscope/weights.json", os.path.join(engine_dir, "weights.json"))
 
-def replay_payload(pack: str) -> dict:
+def replay_payload(pack: str) -> tuple[dict, list]:
     """The replay capture for a pack: the same bytes on every run, or it is not a capture."""
     summary = json.load(open(os.path.join(pack, "summary.json")))
     picked = {label: [] for label in TARGETS}
+    timings: list[dict] = []
     per_source_cap = {"phishing_pot": 30, "nazario": 26}
     counts = {}
 
@@ -100,6 +102,7 @@ def replay_payload(pack: str) -> dict:
             # The other half of the same problem: every analysis carries how long it took, which is
             # different on every run. A stored verdict is a verdict, not a timing, so the timing is
             # dropped before it is written - otherwise no two builds of this file ever agree.
+            timing = analysis.get("elapsed_ms")
             analysis.pop("elapsed_ms", None)
             stamp = parse_date(analysis["email"].get("date", ""))
             # A capture that embeds the build clock is not a capture: the fallback used to be
@@ -111,6 +114,8 @@ def replay_payload(pack: str) -> dict:
             analysis["label"] = label
             analysis["capture_id"] = record["id"]
             picked[label].append(analysis)
+            timings.append({"capture_id": record["id"], "verdict": analysis.get("verdict"),
+                            "elapsed_ms": timing})
             counts[key] = counts.get(key, 0) + 1
 
     items = []
@@ -126,7 +131,7 @@ def replay_payload(pack: str) -> dict:
         "counts": {label: len(picked[label]) for label in picked},
         "items": items,
     }
-    return payload
+    return payload, sorted(timings, key=lambda row: str(row["capture_id"]))
 
 
 def main(argv=None) -> int:
@@ -154,12 +159,24 @@ def main(argv=None) -> int:
               "it from the pack)")
         return 0
 
-    payload = replay_payload(args.pack)
+    payload, timings = replay_payload(args.pack)
     items = payload["items"]
 
+    # The timings go beside the capture, not inside it. A capture that embeds elapsed_ms differs on
+    # every run, which is why it carried none from 2 January - and check_engine_speed was reading
+    # them from a stale copy of it, green for the wrong reason until the first regeneration crashed
+    # it. The timing record keeps the same 92 messages and the same per-message numbers.
+    timing_record = {"source": os.path.join(args.site, "data", "replay.json"),
+                     "what": "wall-clock milliseconds for one message, timed inside "
+                             "phishscope.analyzer while the replay capture was built",
+                     "runtime": "CPython, on the machine that built the capture",
+                     "engine_version": payload["engine_version"],
+                     "items": timings}
     out_dir = os.path.join(args.site, "data")
     os.makedirs(out_dir, exist_ok=True)
     write_text(os.path.join(out_dir, "replay.json"), json.dumps(payload))
+    write_text(os.path.join(ROOT_EVAL, "replay_timings.json"),
+               json.dumps(timing_record, indent=1) + "\n")
     print(f"replay capture: {len(items)} messages {payload['counts']}")
     return 0
 

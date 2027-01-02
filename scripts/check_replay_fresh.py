@@ -84,7 +84,7 @@ def main() -> int:
     import build_site  # noqa: E402  (imported here so a checkout without the pack never needs it)
 
     os.chdir(ROOT)
-    expected = json.dumps(build_site.replay_payload(PACK)).encode()
+    expected = json.dumps(build_site.replay_payload(PACK)[0]).encode()
 
     if expected == committed:
         print("ok  docs/data/replay.json is byte-identical to what data/pack produces: %d items, "
