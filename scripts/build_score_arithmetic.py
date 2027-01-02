@@ -34,54 +34,9 @@ OUT = os.path.join(ROOT, "docs", "data", "score_scale.json")
 
 def payload() -> dict:
     sys.path.insert(0, ROOT)
-    from phishscope import scoring
-    from phishscope.analyzer import __version__ as engine_version
+    from phishscope.arithmetic import scale
 
-    model = scoring.load_model()
-    if not model:
-        raise SystemExit("phishscope/weights.json is missing: the fitted path is the one the "
-                         "console runs, so there is no bridge to describe")
-    span = scoring.LOGIT_SPAN
-    Finding = scoring.Finding
-    thresholds = model.get("thresholds", {})
-    return {
-        "what": "how the per-finding contributions become the 0-100 score the console prints. "
-                "Rendered from phishscope/scoring.py by scripts/build_score_arithmetic.py; do not "
-                "edit by hand.",
-        "model": "fitted",
-        "engine_version": engine_version,
-        "model_digest": scoring.model_digest(),
-        "logit_span": span,
-        # The scale's three anchor points, asked of the function rather than restated: if the map
-        # stops being linear these stop being 0/50/100 and every sentence built from them moves.
-        "anchors": {
-            "at_minus_span": scoring.score_from_logit(-span),
-            "at_zero": scoring.score_from_logit(0.0),
-            "at_plus_span": scoring.score_from_logit(span),
-        },
-        "map": "score = round(100 * (clamp(raw, -span, +span) + span) / (2 * span))",
-        "thresholds": {
-            "malicious": thresholds.get("malicious", scoring.VERDICT_MALICIOUS),
-            "suspicious": thresholds.get("suspicious", scoring.VERDICT_SUSPICIOUS),
-        },
-        # Each ceiling is obtained by asking the function that applies it, with the input that
-        # triggers its branch: no findings at all, a finding that is only the absence of a body,
-        # and bulk marketing with nothing anchoring it.
-        "ceilings": {
-            "no_substantive_evidence": scoring.evidence_ceiling([], model),
-            "only_no_evidence_codes": scoring.evidence_ceiling(
-                [Finding("empty_body", "", 1, "content")], model),
-            "bulk_marketing_no_anchor": scoring.finalize_score({"bulk_marketing"}, 999.0, model),
-        },
-        "anchor_codes": sorted(scoring.ANCHOR_CODES),
-        "no_evidence_codes": sorted(scoring.NO_EVIDENCE_CODES),
-        "provenance": "phishscope/scoring.py: LOGIT_SPAN, score_from_logit, finalize_score, "
-                      "evidence_ceiling, ANCHOR_CODES, NO_EVIDENCE_CODES; thresholds from "
-                      "phishscope/weights.json",
-        "not_covered": "the hand-weights fallback, which maps a capped point total through "
-                       "100*(1-exp(-raw/52)); the console renders no arithmetic line when the "
-                       "analysis says its model is not the fitted one",
-    }
+    return scale()
 
 
 def main(argv=None) -> int:

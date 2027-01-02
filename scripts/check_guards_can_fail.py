@@ -249,6 +249,16 @@ CASES = [
     # so the mutation moves the total instead, which is one string and names itself.
     ("docs/data/replay.json", ["scripts/check_score_arithmetic.py"],
      {"replace": ('"contributions_total": 17.486', '"contributions_total": 17.436')}),
+    # The CLI drops the arithmetic block: the numbers are then printed by the page and the report
+    # and not by the terminal, which is the gap this check was written for.
+    ("phishscope/report.py", ["scripts/check_arithmetic_surfaces.py"],
+     {"replace": ('    lines.extend(arithmetic.terminal_lines(analysis))\n', '')}),
+    # The browser record's contributions edited alone: the same message then reads with a different
+    # number in the console than in the report, the terminal and the served row. The sentence text
+    # itself cannot be the mutation - it appears in both panel_text and ticket_line, so the harness
+    # would refuse it as ambiguous, which is the right answer to a fault that names two places.
+    ("eval/results/console_reasons.json", ["scripts/check_arithmetic_surfaces.py"],
+     {"replace": ('"contributions": 17.486', '"contributions": 17.487')}),
     # The browser record's contrast: an ink that is not the stylesheet's, which fails AA. The
     # record is the only evidence the explanation can be read, so it has to reconcile.
     ("eval/results/console_reasons.json", ["scripts/check_console_reasons.py"],

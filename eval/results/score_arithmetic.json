@@ -1,0 +1,24 @@
+{
+ "what": "one message printed on four surfaces - the CLI's short lines, the markdown report's sentence, the console's sentence, and the served capture row - with the numbers they share, and the width decision behind the terminal's own shape",
+ "message_id": "<20050127212713.43FEB85A663@mail1.domain.com>",
+ "capture_id": "nazario_0:phishing0.mbox#69",
+ "sample": "docs/samples/huntington-bank-phish.eml",
+ "numbers": {
+  "contributions": 17.486,
+  "intercept": -2.69,
+  "raw": 14.796,
+  "score": 100,
+  "column_sum": 17.5
+ },
+ "terminal_lines": [
+  "arithmetic  : 17.486 contributions + -2.69 intercept = 14.796 raw",
+  "              the rows print rounded to 2dp; adding them gives 17.5",
+  "              score = raw clamped to -11..+11, mapped linearly to 0..100",
+  "              raw is above +11: 100 is the top of the scale, not a percentage"
+ ],
+ "terminal_width_decision": "the terminal does not print the console's sentence. At 80 columns that sentence wraps to four lines of prose with no shape, so the numbers are printed in the same order as four short lines: the widest is 77 columns, and the check refuses any line past 80.",
+ "markdown_sentence": "17.486 in contributions (the evidence rows are rounded to two decimals, so adding them gives 17.5) plus an intercept of -2.69 gives 14.796 raw; the scale runs linearly from -11 to +11, so that is above the top of the scale and the score is 100/100 - the top of the scale, not a percentage.",
+ "page_sentence": "17.486 in contributions (the evidence rows are rounded to two decimals, so adding them gives 17.5) plus an intercept of -2.69 gives 14.796 raw; the scale runs linearly from -11 to +11, so that is above the top of the scale and the score is 100/100 - the top of the scale, not a percentage.",
+ "wording": "the page, the exported ticket and the markdown report print one sentence, and the check compares them as strings so neither can be edited alone; the terminal prints the same four numbers in its own shape. The surfaces differ in wording and agree in numbers, which is what the check decides.",
+ "not_covered": "the ceiling branch of the sentence is not reachable from this message, so its wording is unchecked here; eval/results/console_reasons.json carries the sentence that branch produced in the browser. And the terminal's shape is a decision about one message: a message with many findings and a ceiling prints one more line, still inside 80 columns, which the module wraps and the check measures only on this subject."
+}

@@ -51,5 +51,5 @@
   "empty_body"
  ],
  "provenance": "phishscope/scoring.py: LOGIT_SPAN, score_from_logit, finalize_score, evidence_ceiling, ANCHOR_CODES, NO_EVIDENCE_CODES; thresholds from phishscope/weights.json",
- "not_covered": "the hand-weights fallback, which maps a capped point total through 100*(1-exp(-raw/52)); the console renders no arithmetic line when the analysis says its model is not the fitted one"
+ "not_covered": "the hand-weights fallback, which maps a capped point total through 100*(1-exp(-raw/52)); every surface renders no arithmetic line when the analysis says its model is not the fitted one"
 }

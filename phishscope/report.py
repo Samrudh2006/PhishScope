@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from . import arithmetic
 from .redact import redact_payload
 
 import html
@@ -186,6 +187,7 @@ def render_text(analysis) -> str:
     lines.append(f"subject     : {email.subject or '-'}")
     lines.append(f"date        : {email.date or '-'}")
     lines.append(f"message-id  : {email.message_id or '-'}")
+    lines.extend(arithmetic.terminal_lines(analysis))
     lines.append("")
 
     lines.append("Authentication")
@@ -317,6 +319,9 @@ def render_markdown(analysis) -> str:
 
     for_, against, neutral = _directions(analysis.findings)
     argued = any(f.contribution for f in analysis.findings)
+    if arithmetic.sentence(analysis):
+        lines.append(f"**Score arithmetic.** {arithmetic.sentence(analysis)}")
+        lines.append("")
     lines.append(f"## Evidence for the verdict ({len(for_)})")
     lines.append("")
     for finding in for_:
