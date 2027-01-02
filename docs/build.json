@@ -1,10 +1,10 @@
 {
-  "commit": "d42a38a613e26357a2a01694f910f662476cb897",
-  "short": "d42a38a",
-  "page_sha256": "f38b3ed88e126e58348f6f7f918d16f04724e67ade36f00c1e9c6b844c9e8791",
-  "generated": "2027-01-02T09:00:39Z",
+  "commit": "cafcd0056f0c64bc81ae7827fe77a6344985c4be",
+  "short": "cafcd00",
+  "page_sha256": "3d5879a0edb9684902ffe917cfcff830d8a078c50084f253ccb0b1745d1ea230",
+  "generated": "2027-01-02T09:07:21Z",
   "files": {
-    "docs/index.html": "f38b3ed88e126e58348f6f7f918d16f04724e67ade36f00c1e9c6b844c9e8791",
+    "docs/index.html": "3d5879a0edb9684902ffe917cfcff830d8a078c50084f253ccb0b1745d1ea230",
     "docs/facts.html": "47e7a5d9e4327a24103edaf5e49add645a810ff7c32f170b5575513ba54f9c7f",
     "docs/console.html": "0204bbbf42a3f09dda215e9afe7cd639104f381e527acc4d5e3b2f7c43266acf"
   },
