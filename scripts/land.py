@@ -85,8 +85,23 @@ def record_state(tag: str) -> None:
     raw = open(path, "rb").read()
     stat = os.stat(path)
     status = run(["git", "status", "--porcelain", "--", "docs/build.json"]).stdout.strip() or "clean"
+    # The index itself, beside the file. A refusal that names an older blob than the one just
+    # staged is either a read-side fault or something rewriting the index underneath the landing
+    # path, and those two look identical from the refusal alone. The index's own identity, and
+    # the blob it holds for the record, separate them in one run's output: if the inode or mtime
+    # moves between two of these prints, something wrote the index; if it does not and the blob
+    # still reads old, the reading is wrong.
+    index_path = run(["git", "rev-parse", "--git-path", "index"]).stdout.strip()
+    index_stat = os.stat(index_path) if os.path.exists(index_path) else None
+    entry = run(["git", "ls-files", "-s", "--", "docs/build.json"]).stdout.split()
     print("record[%s]: sha256 %s size %d mtime %.3f status %r"
           % (tag, hashlib.sha256(raw).hexdigest()[:12], stat.st_size, stat.st_mtime, status))
+    print("  index: %s inode %s mtime %.3f size %s; blob for the record: %s"
+          % (index_path,
+             getattr(index_stat, "st_ino", "absent"),
+             getattr(index_stat, "st_mtime", 0.0),
+             getattr(index_stat, "st_size", "absent"),
+             entry[1][:12] if len(entry) >= 2 else "not in the index"))
 
 
 def git_lines(args):
